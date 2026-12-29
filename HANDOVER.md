@@ -1,7 +1,7 @@
 # HANDOVER
 
 For the next Claude session (either account). Read this first, then `CONVENTIONS.md`, `GAME_DESIGN.md` and `TASKS.md`.
-Updated 29 December 2026, 22:55 IST, by the first account's session, which has taken over again. Version 0.4.0 follows 0.3.0 on `main`: recorded voices and comedy, accidents with crowd, police and ambulance, vehicle damage.
+Updated 30 December 2026, 02:15 IST. Version 0.5.0 (code 7) follows 0.4.0 on `main`: second stage of meme audio, daily goals, police chase, riverfront garden and two bridges (scenery).
 
 ## Branches
 
@@ -54,7 +54,8 @@ All areas run together on `main`, 29 December 2026, 22:50: **243 passed, 0 faile
 
 1. Done: faults 1 to 3, all tests together.
 2. Done: 0.2.0 built, pushed to `main` and sent. Waiting for the owner's answer: the line at the bottom of the screen (FPS, step, lines, script, draw, gpu), whether the voice speaks, how the car feels.
-**Now (30 December, 02:00):** 0.4.0 is on `main` and sent. `wip/live` holds the second stage of meme audio (modes, 17 new events, music, own packs, daily goals, police chase), the riverfront garden and two bridges. The programmer's report: audio 50/51, rides 80/80, ui 45/45, incident 7/7. Open: the last new and cheeky lines are still being recorded by `tools/voice/make_voice.py` (logs in `/home/claude/tts`); the voice budget is 19 MB by contract, the test still says 14. Then all tests together, version 0.5.0 (code 7), APK, `main`.
+**Now (30 December, 02:15):** 0.5.0 is tested and on `main`. All 523 lines are recorded in English, Gujarati and Hindi (1682 clips, 19.0 MB; the budget is full, so new lines need room first). Tests, all areas on the same commit: audio 51, incident 7, rides 80, ui 45, vehicles 47, characters 10, people 22, world 43, core 19 = 324 passed, 0 failed. The APK's own files start with the auto and the car; valgrind 0 errors.
+Not proven: frame rate and memory on the tablet since 0.1.1, the Android file picker for own sound packs, how the voices sound to a person, and the Gujarati and Hindi texts by a native speaker. Drift, jump, U-turn and overtake were only tested with simulated motion.
 3. Owner listens to the voices (are the Gujarati lines natural, too often, too loud?) and tries an accident. Tune in `voice_events.gd` and `incident_director.gd`.
 4. A second road level so that the two bridges can be driven, more landmarks, more zones of Ahmedabad. Denser traffic and crowds if the tablet has room.
 5. Later: missions, garage, more vehicles, Play Store bundle. Old people in `assets/characters` (all but `helmet*` and `person.gdshader`) can go; they are already left out of the APK.
