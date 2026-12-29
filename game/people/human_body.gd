@@ -78,7 +78,6 @@ static func pick(rng: RandomNumberGenerator, role: String) -> int:
 
 ## Metres up to which the full and the middle model are shown; the light one takes over beyond. Drivers are always close.
 const LOD_AT := {"driver": [14.0, 40.0], "passenger": [8.0, 24.0], "pedestrian": [6.0, 18.0], "police": [9.0, 26.0], "medic": [9.0, 26.0]}
-const MARGIN := 0.6
 ## The model with its materials, detail levels and this person's cloth colours.
 static func make(id: String, rng: RandomNumberGenerator, role: String = "pedestrian") -> Node3D:
 	if not _scenes.has(id):
@@ -95,12 +94,11 @@ static func make(id: String, rng: RandomNumberGenerator, role: String = "pedestr
 		for i in m.mesh.get_surface_count(): m.set_surface_override_material(i, material(id, i, level))
 		m.set_instance_shader_parameter("tint_a", look[0])
 		m.set_instance_shader_parameter("tint_b", look[1])
+		## No margins: inside a margin a figure that has just appeared matches neither model and is not drawn at all.
 		if level > 0:
 			m.visibility_range_begin = far[level - 1]
-			m.visibility_range_begin_margin = MARGIN
 		if level < 2:
 			m.visibility_range_end = far[level]
-			m.visibility_range_end_margin = MARGIN
 	return root
 
 

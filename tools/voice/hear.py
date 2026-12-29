@@ -46,12 +46,13 @@ def _near(heard, text, lang):
     return difflib.SequenceMatcher(None, skeleton(text, lang), skeleton(heard, script), autojunk=False).ratio()
 
 
-def score(x, text, lang):
+def score(x, text, lang, second=False):
     """1.0 = heard exactly the intended sounds; the script of the answer does not matter. The quick recogniser guesses
-    the language by itself and sometimes answers in Arabic letters, so a poor result gets a second opinion from Whisper."""
+    the language by itself and sometimes answers in Arabic letters, so `redo` asks Whisper for a second
+    opinion on a poor result."""
     heard = omni(x)
     s = _near(heard, text, lang)
-    if s < .8:
+    if second and s < .8:
         h2 = whisper(x, lang)
         s2 = _near(h2, text, lang)
         if s2 > s:

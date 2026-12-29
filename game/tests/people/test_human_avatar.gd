@@ -484,3 +484,15 @@ func test_ten_near_people_fit_the_budget() -> void:
 	check(best - plain < 500.0, "scripts of ten people take %.0f us" % (best - plain))
 	for h in list: h.queue_free()
 	target.queue_free()
+
+
+## At every distance exactly one model is drawn, also for somebody who has just appeared.
+func test_one_model_at_every_distance() -> void:
+	var h := _avatar(0); var all := h.find_children("LOD*", "MeshInstance3D", true, false)
+	for i in 400:
+		var d := i * 0.1; var n := 0
+		for m: MeshInstance3D in all:
+			equal([m.visibility_range_begin_margin, m.visibility_range_end_margin], [0.0, 0.0], "margins")
+			if d >= m.visibility_range_begin and (m.visibility_range_end == 0.0 or d < m.visibility_range_end): n += 1
+		if n != 1: check(false, "%d models at %.1f m" % [n, d]); break
+	h.queue_free()

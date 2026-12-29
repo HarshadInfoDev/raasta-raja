@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://0qsnay3jim16"
-path="res://.godot/imported/ambulance_atlas_orm.png-6604829846246962ff8292e0edfb69db.ctex"
+path.s3tc="res://.godot/imported/ambulance_atlas_orm.png-6604829846246962ff8292e0edfb69db.s3tc.ctex"
+path.etc2="res://.godot/imported/ambulance_atlas_orm.png-6604829846246962ff8292e0edfb69db.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "41bddcfb3f854a5a73ade0e07ad7cd5c"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/vehicles/ambulance_atlas_orm.png"
-dest_files=["res://.godot/imported/ambulance_atlas_orm.png-6604829846246962ff8292e0edfb69db.ctex"]
+dest_files=["res://.godot/imported/ambulance_atlas_orm.png-6604829846246962ff8292e0edfb69db.s3tc.ctex", "res://.godot/imported/ambulance_atlas_orm.png-6604829846246962ff8292e0edfb69db.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

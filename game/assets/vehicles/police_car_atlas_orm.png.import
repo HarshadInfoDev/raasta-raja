@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bsmsa4g0mbpql"
-path="res://.godot/imported/police_car_atlas_orm.png-68e8e37b2b82bc31914421c9add8ded8.ctex"
+path.s3tc="res://.godot/imported/police_car_atlas_orm.png-68e8e37b2b82bc31914421c9add8ded8.s3tc.ctex"
+path.etc2="res://.godot/imported/police_car_atlas_orm.png-68e8e37b2b82bc31914421c9add8ded8.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "41bddcfb3f854a5a73ade0e07ad7cd5c"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/vehicles/police_car_atlas_orm.png"
-dest_files=["res://.godot/imported/police_car_atlas_orm.png-68e8e37b2b82bc31914421c9add8ded8.ctex"]
+dest_files=["res://.godot/imported/police_car_atlas_orm.png-68e8e37b2b82bc31914421c9add8ded8.s3tc.ctex", "res://.godot/imported/police_car_atlas_orm.png-68e8e37b2b82bc31914421c9add8ded8.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

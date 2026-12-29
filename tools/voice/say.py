@@ -1,5 +1,5 @@
 """Text to phonemes to raw speech with Kokoro-82M. Shared by make_voice.py and cast_check.py."""
-import os, re
+import os, re, unicodedata
 import numpy as np
 import onnxruntime as ort
 from kokoro_onnx import Kokoro
@@ -43,7 +43,7 @@ def phonemes(text, lang, route=0):
         else:
             p = _tok.phonemize(text, "gu").replace("r.", "l").replace("ʌ̃", "ã")
         p = re.sub(r"ʊn(?=[ ,.!?…]|$)", "ũ", p).replace("pʰ", "f")
-        return p.replace("r.", RR)
+        return unicodedata.normalize("NFD", p.replace("r.", RR)).replace("c\u0327", "ç")
     if lang == "hi":
         return _tok.phonemize(text, "hi").replace("r.", RR)
     p = _tok.phonemize(text, "en-us").replace("ɾ", "t")     # no American flapped t

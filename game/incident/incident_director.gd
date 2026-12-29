@@ -320,7 +320,7 @@ func _once(event: String, who: SceneActor) -> void:
 func _send() -> void:
 	if _wanted.is_empty(): return
 	var kind := _wanted[0]
-	if kind == "ambulance" and police != null and not police.on_scene and _t < 6.0: return
+	if kind == "ambulance" and police != null and not police.on_scene and _t < 16.0: return      # police first, it shields the scene
 	_tries += 1
 	var lane := _world.graph.lanes[rng.randi() % _world.graph.lanes.size()]; var p := lane.at(lane.length * 0.5); var d := p.distance_to(incident.at)
 	if d > EMERGENCY_FROM.x and d < EMERGENCY_FROM.y and not _seen(p) and _clear_spot(p):
@@ -429,7 +429,7 @@ func _medics_here() -> void:
 	if stage == Stage.RESPONSE: _enter(Stage.ON_SCENE)
 	var m := _of("medic"); var hurt := _hurt()
 	if m.size() < 2 or hurt == null: _medics_done = true; return
-	speaks.emit("medic_arrive", m[0])
+	speaks.emit("medic_arrive", m[0]); ambulance.doors_open = true
 	var back := ambulance.global_transform * Vector3(0.0, 0.0, ambulance.size.z * 0.5 + 1.3); back.y = 0.0
 	_stretcher = _prop("stretcher"); _stretcher.global_position = back; _stretcher.global_rotation.y = atan2(-incident.left.x, -incident.left.z)
 	for i in 2:
@@ -529,6 +529,7 @@ func hospital() -> Vector3:
 
 func _depart(e: EmergencyVehicle, to: Vector3, with_siren: bool) -> void:
 	if e == null: return
+	e.doors_open = false
 	if not e.drive(e.global_position, to, 0.0, e.siren.dir): e.on_scene = true
 	e.siren.on = with_siren
 	_going.append(e)

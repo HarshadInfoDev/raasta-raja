@@ -4,9 +4,10 @@ recognition and writes game/assets/voice/. Resumable: finished clips are kept un
   make_voice.py            make what is missing, then clips.json
   make_voice.py plan       only show how many clips there will be
   make_voice.py redo 0.7   try again every clip that scored below 0.7
+                           (BHOPU_SHARD=0 or 1 with BHOPU_SHARDS=2: two processes share the work; then run `pack`)
   make_voice.py encode     compress all masters again (BHOPU_KBPS=24)
   make_voice.py pack       only write clips.json and the report"""
-import csv, hashlib, json, os, sys, time, zlib
+import csv, hashlib, json, os, shutil, sys, time, zlib
 from collections import Counter, defaultdict
 from fractions import Fraction
 import numpy as np
@@ -66,6 +67,9 @@ def plan(lines):
             if not use[l["id"]]:
                 can = [n for n, v in voices.items() if role in v["role"] and fits(l, v)]
                 use[l["id"]].append(min(can, key=lambda n: sum(n in use[x["id"]] for x in pool)))
+    first = Counter()                               # the first voice of a line is recorded for certain: spread these evenly
+    for l in lines:
+        use[l["id"]].sort(key=lambda n: first[n]); first[use[l["id"]][0]] += 1
     return use
 
 
@@ -196,24 +200,25 @@ class Studio:
         speed = c["speed"] * MOOD[mood][1] * slower / (c["pitch"] * MOOD[mood][0])
         return finish(self.sp.raw(self.say.phonemes(text, lang, route), vec, speed), c, mood)
 
-    def clip(self, text, lang, voice, mood, tries):
-        best, faster = None, 1.0
+    def clip(self, text, lang, voice, mood, tries=((0, 1, 0),), second=False):
+        """Best of `tries`; a take that is too long is spoken again a little faster. One listening per take."""
+        best = None
         for route, slower, native in tries:
-            x = self.take(text, lang, voice, mood, route, slower * faster, native)
-            s, heard = self.hear.score(x, text, lang)
+            x = self.take(text, lang, voice, mood, route, slower, native)
             d = len(x) / SR
-            if d > 3.9 and faster == 1.0:
-                faster = min(1.18, d / 3.6)
-            rank = s - max(0, d - 4.0) * .15
-            if best is None or rank > best[0]:
-                best = (rank, x, s, heard)
-            if s >= .86 and d <= 4.1:
+            if d > 4.0:
+                x = self.take(text, lang, voice, mood, route, slower * min(1.2, d / 3.6), native)
+            s, heard = self.hear.score(x, text, lang, second)
+            if best is None or s > best[0]:
+                best = (s, x, heard)
+            if s >= .86:
                 break
-        return best[1:]
+        return best[1], best[0], best[2]
 
 
-FIRST = [(0, 1, 0), (0, .92, 1), (1, .95, 1)]
-AGAIN = [(0, .86, 1), (1, .88, 1), (1, 1, 0)]
+AGAIN = [(0, .92, 1), (1, .95, 1), (0, .86, 1)]
+# Recorded first, so that the game can use them early.
+EARLY = ("acc_", "police_", "medic_", "ride_chat", "near_miss", "crash_", "harsh_brake", "speeding", "ped_", "traffic_", "long_jam", "greet_")
 
 
 def main():
@@ -226,36 +231,44 @@ def main():
         print(len(lines), "lines,", len(jobs), "clips", Counter(v for _, _, v in jobs)); return
     os.makedirs(WORK, exist_ok=True)
     log = f"{WORK}/clips.jsonl"; done = {}
-    if os.path.exists(log):
-        for r in map(json.loads, open(log)):
-            done[r["key"]] = r
+
+    def reload():
+        if os.path.exists(log):
+            for r in map(json.loads, open(log)):
+                done[r["key"]] = r
+    reload()
     key = lambda j: f"{j[1]}/{j[0]}__{j[2]}"
     stamp = lambda j: hashlib.md5(json.dumps([byid[j[0]][j[1]], byid[j[0]]["mood"], CAST[j[2]]], sort_keys=True).encode()).hexdigest()[:10]
     ok = lambda j: key(j) in done and done[key(j)]["h"] == stamp(j) and os.path.exists(f"{OUT}/{key(j)}.ogg")
     def pack():
+        reload()
         good = [j for j in jobs if ok(j)]
         want = {key(j) for j in good}
         for g in LANGS:                                 # files of dropped lines or voices
             for f in os.listdir(f"{OUT}/{g}") if os.path.isdir(f"{OUT}/{g}") else []:
-                if f.endswith(".ogg") and f"{g}/{f[:-4]}" not in want:
+                if mode == "pack" and f.endswith(".ogg") and f"{g}/{f[:-4]}" not in want:
                     os.remove(f"{OUT}/{g}/{f}")
         clips = {}
         for j in good:
             r = done[key(j)]
             clips.setdefault(j[0], {}).setdefault(j[1], []).append({"v": j[2], "s": r["s"], "m": r["m"]})
-        json.dump(clips, open(f"{OUT}/clips.json", "w"), separators=(",", ":"))
+        with open(f"{WORK}/clips.json", "w") as f:
+            json.dump(clips, f, separators=(",", ":"))
+        shutil.copy(f"{WORK}/clips.json", f"{OUT}/.clips.tmp"); os.replace(f"{OUT}/.clips.tmp", f"{OUT}/clips.json")
         return good
 
     if mode in ("make", "redo"):
+        shard, shards = int(os.environ.get("BHOPU_SHARD", "0")), int(os.environ.get("BHOPU_SHARDS", "1"))   # several processes at once
         bar = float(sys.argv[2]) if mode == "redo" else 0
         todo = [j for j in jobs if (done.get(key(j), {}).get("score", 1) < bar and not done[key(j)].get("re")) if ok(j)] if mode == "redo" else [j for j in jobs if not ok(j)]
-        todo.sort(key=lambda j: (use[j[0]].index(j[2]) > 0, LANGS.index(j[1])))     # one voice for every line first, Gujarati first
+        todo.sort(key=lambda j: (use[j[0]].index(j[2]) > 0, not j[0].startswith(EARLY)))     # one voice for every line in all languages first
+        todo = todo[shard::shards]
         st = Studio(); t0 = time.time(); print(len(todo), "to do", flush=True)
         for n, j in enumerate(todo):
             if use[j[0]].index(j[2]) and sum(done[key(q)]["bytes"] for q in jobs if key(q) in done) > BUDGET:
                 print("budget reached, the remaining extra voices are left out"); break
             l = byid[j[0]]; old = done.get(key(j)) if ok(j) else None
-            x, s, heard = st.clip(l[j[1]], j[1], j[2], l["mood"], AGAIN if mode == "redo" else FIRST)
+            x, s, heard = st.clip(l[j[1]], j[1], j[2], l["mood"], *((AGAIN, True) if mode == "redo" else ()))
             better = not old or s > old["score"] + .01
             if better:
                 os.makedirs(f"{WORK}/master/{j[1]}", exist_ok=True)
@@ -272,7 +285,7 @@ def main():
             open(log, "a").write(json.dumps(r, ensure_ascii=False) + "\n")
             if n % 20 == 0:
                 print(f"{n} {time.time() - t0:.0f}s {key(j)} {s:.2f}", flush=True)
-            if n % 30 == 29:
+            if n % 20 == 19 and shard == 0:
                 pack()
     if mode == "encode":
         for j in jobs:

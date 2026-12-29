@@ -27,6 +27,9 @@ var _beacons: Array[StandardMaterial3D] = []
 var _light: OmniLight3D
 var _blink := 0.0
 var _wheels: Array[Node3D] = []
+var _doors: Array = [null, null]
+var _open := 0.0
+var doors_open := false
 
 
 func setup(p_kind: String, world: CityWorld, lights: bool) -> void:
@@ -47,13 +50,16 @@ func _dress() -> void:
 		var m := (load(path) as PackedScene).instantiate(); add_child(m)
 		for n in m.find_children("*", "MeshInstance3D", true, false):
 			var mi := n as MeshInstance3D
-			if mi.name.begins_with("LOD1"): mi.visibility_range_begin = 45.0; mi.visibility_range_end = 220.0
+			var far := mi.name.begins_with("LOD1") or mi.get_parent().name.begins_with("LOD1")
+			if far: mi.visibility_range_begin = 45.0; mi.visibility_range_end = 220.0
+			else: mi.visibility_range_end = 45.0
 			for i in mi.mesh.get_surface_count():
 				var mat := mi.mesh.surface_get_material(i)
 				if mat is StandardMaterial3D and mat.resource_name.begins_with("Beacon"):
 					var own := mat.duplicate() as StandardMaterial3D; own.emission_enabled = true; own.emission = own.albedo_color
 					mi.set_surface_override_material(i, own); _beacons.append(own)
 		for n in m.find_children("Wheel*", "Node3D", true, false): _wheels.append(n)
+		_doors = [m.find_child("DoorRearL", true, false), m.find_child("DoorRearR", true, false)]
 		return
 	## Without the model: a plain box, so that the rest can be built and tested.
 	var b := MeshInstance3D.new(); b.mesh = BoxMesh.new(); (b.mesh as BoxMesh).size = size; b.position.y = size.y * 0.5 + 0.2; add_child(b)
@@ -82,6 +88,9 @@ func tick(dt: float) -> void:
 		_light.visible = siren.on or on_scene
 		_light.light_color = (Color(1.0, 0.15, 0.1) if a else Color(0.15, 0.3, 1.0)) if kind == "police" else (Color(1.0, 0.2, 0.12) if a else Color(1.0, 0.75, 0.6))
 		_light.light_energy = 1.6
+	if doors_open != (_open >= 1.0) or _open > 0.0 and _open < 1.0:
+		_open = move_toward(_open, 1.0 if doors_open else 0.0, dt / 0.9)
+		for i in 2: if _doors[i] != null: (_doors[i] as Node3D).rotation.y = deg_to_rad(-100.0 if i == 0 else 100.0) * smoothstep(0.0, 1.0, _open)
 	if on_scene or _route.is_empty(): return
 	var want: float = KINDS[kind].speed
 	want = minf(want, sqrt(2.0 * 2.4 * left_to_go()))
@@ -100,7 +109,7 @@ func tick(dt: float) -> void:
 	_stuck = _stuck + dt if speed < 0.2 else 0.0
 	for w in _wheels: w.rotate_object_local(Vector3.RIGHT, -speed * dt / 0.3)
 	_place()
-	if left_to_go() < 0.4 or _stuck > 12.0 and left_to_go() < 35.0:
+	if left_to_go() < 0.4 or _stuck > (5.0 if left_to_go() < 25.0 else 20.0):
 		on_scene = true; siren.on = false; speed = 0.0
 		arrived.emit()
 
@@ -133,7 +142,8 @@ func _gap(lat: float) -> float:
 		if q.x < 0.5 or absf(q.y - lat) > hw + size.x * 0.5 + 0.25: return
 		best = minf(best, q.x - hl - size.z * 0.5)
 	for a in _world.traffic.agents: look.call(a.xf.origin, a.width * 0.5, a.length * 0.5)
-	for m in _world.traffic.marks: if m.owner != self: look.call(m.pos, m.hw, m.hl)
+	for m in _world.traffic.marks:
+		if m.owner != self: look.call(m.pos, m.hw, m.hl + (4.5 if m.owner is EmergencyVehicle and (m.owner as EmergencyVehicle).kind == "ambulance" else 0.0))      # leave room for the stretcher
 	var pl := _world.traffic.player
 	if pl != null and is_instance_valid(pl): look.call(pl.global_position, 0.75, 1.6)
 	for k in _world.crowd.walkers:
