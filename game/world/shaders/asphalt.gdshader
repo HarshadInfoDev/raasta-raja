@@ -23,9 +23,9 @@ void vertex() {
 
 void fragment() {
 	vec3 a = texture(albedo_tex, wp.xz / 3.0).rgb * 0.66;
-	vec3 nr = texture(nr_tex, wp.xz / 3.0).rgb;
+	vec3 nr = fine ? texture(nr_tex, wp.xz / 3.0).rgb : vec3(0.5, 0.5, 0.852);
 	vec3 m = texture(noise_tex, wp.xz / 59.0).rgb;
-	vec3 m2 = texture(noise_tex, wp.xz / 13.0 + 0.31).rgb;
+	vec3 m2 = fine ? texture(noise_tex, wp.xz / 13.0 + 0.31).rgb : m.brg;
 	vec3 wear = texture(wear_tex, wp.xz / 17.0).rgb;
 	// Macro: bleached and darker stretches, then square repairs in newer, darker tar.
 	a *= mix(0.80, 1.24, m.r) * mix(0.92, 1.08, m2.g);
@@ -59,7 +59,7 @@ void fragment() {
 	rough = mix(mix(rough, 0.30, wet), 0.05, pud);
 	n *= (1.0 - 0.55 * wet) * (1.0 - pud);
 	// Rings from rain drops on standing water.
-	if (wet > 0.3 && -VERTEX.z < 16.0) {
+	if (fine && wet > 0.3 && -VERTEX.z < 16.0) {
 		vec2 g = wp.xz * 3.4; vec2 id = floor(g); vec2 r = fract(sin(vec2(dot(id, vec2(127.1, 311.7)), dot(id, vec2(269.5, 183.3)))) * 43758.5);
 		float ph = fract(TIME * 0.9 + r.x); vec2 q = fract(g) - 0.5 - (r - 0.5) * 0.5; float l = length(q);
 		n.xz += q / max(l, 0.02) * sin((l - ph * 0.30) * 60.0) * smoothstep(0.07, 0.0, abs(l - ph * 0.30)) * (1.0 - ph) * (0.14 + 0.32 * pud) * wet;
@@ -75,7 +75,9 @@ void fragment() {
 		// Without the mirror camera, stretch the lamp map towards the viewer: warm streaks under every lamp.
 		vec3 v = normalize((INV_VIEW_MATRIX * vec4(-VERTEX, 0.0)).xyz);
 		vec2 away = v.xz * -1.0;
-		vec3 s = lamp_light(wp + vec3(away.x, 0.0, away.y) * 3.0 + vec3(n.x, 0.0, n.z) * 5.0, vec3(0.0, 1.0, 0.0)) * 0.5
+		vec3 s = vec3(0.0);
+		if (!fine) { s = lamp_light(wp + vec3(away.x, 0.0, away.y) * 5.0, vec3(0.0, 1.0, 0.0)); }
+		else s = lamp_light(wp + vec3(away.x, 0.0, away.y) * 3.0 + vec3(n.x, 0.0, n.z) * 5.0, vec3(0.0, 1.0, 0.0)) * 0.5
 			+ lamp_light(wp + vec3(away.x, 0.0, away.y) * 7.0 + vec3(n.x, 0.0, n.z) * 9.0, vec3(0.0, 1.0, 0.0)) * 0.3
 			+ lamp_light(wp + vec3(away.x, 0.0, away.y) * 13.0 + vec3(n.x, 0.0, n.z) * 14.0, vec3(0.0, 1.0, 0.0)) * 0.2;
 		e += s * s * (0.12 + f) * wet * mix(0.48, 0.72, pud) * mix(1.0, 0.45, mirror);

@@ -6,11 +6,11 @@ varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	float g = texture(noise_tex, wp.xz * 0.61).g;
-	float g2 = texture(noise_tex, wp.xz * 0.13).r;
+	float g2 = fine ? texture(noise_tex, wp.xz * 0.13).r : 0.5;
 	float a = COLOR.a;
 	if (UV.x > 5.0) {
 		// Worn by tyres: scuffed everywhere, gone in places.
-		float g3 = texture(noise_tex, wp.xz * 2.3).g;
+		float g3 = fine ? texture(noise_tex, wp.xz * 2.3).g : g;
 		a *= smoothstep(0.36, 0.56, g * 0.45 + g2 * 0.42 + g3 * 0.20) * mix(0.62, 1.0, g3);
 	}
 	else if (UV.x > -4.0 && UV.x < -0.999) { vec2 q = UV + vec2(2.0, 0.0); vec2 e = smoothstep(vec2(1.0), vec2(0.35), abs(q)); a *= e.x * e.y; }

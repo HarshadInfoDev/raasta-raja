@@ -21,6 +21,7 @@ var traffic: TrafficField
 var crowd: CrowdField
 var is_night: bool = false
 var quality: int = 1
+var fine: bool = true
 var build_ms: Dictionary = {}
 var layout_print: Dictionary = {}    ## see _fingerprint, debug builds only
 var stats: Dictionary = {}           ## triangles in the whole district by group
@@ -105,9 +106,23 @@ func set_player(p: Node3D) -> void:
 	_player = p; ropes.target = p; traffic.player = p; crowd.player = p
 
 func set_time(hours: float) -> void:
-	_hour = fposmod(hours, 24.0); _refresh_sky()
+	_hour = fposmod(hours, 24.0); _look_again()
 func set_rain(amount: float) -> void:
-	_rain = clampf(amount, 0.0, 1.0); _refresh_sky()
+	_rain = clampf(amount, 0.0, 1.0); _look_again()
+
+## Every change of sun or sky makes the engine redraw the reflection map, so small changes are collected:
+## the sun moves about half a degree at a time, every five seconds at normal game speed.
+const HOUR_STEP := 0.04
+const RAIN_STEP := 0.05
+var _shown := Vector2(0, -1)         ## hour and rain on screen now
+var sky_updates := 0
+func _look_again() -> void:
+	var dh := absf(_hour - _shown.x); dh = minf(dh, 24.0 - dh)
+	var dr := absf(_rain - _shown.y)
+	var rain_ends := dr > 0.0 and (_rain == 0.0 or _rain == 1.0)
+	if dh < HOUR_STEP and dr < RAIN_STEP and not rain_ends: return
+	_shown = Vector2(_hour, _rain); sky_updates += 1
+	_refresh_sky()
 
 func _refresh_sky() -> void:
 	sky.apply(_hour, _rain)
@@ -129,6 +144,11 @@ func set_quality(level: int) -> void:
 ## Light cards under street lamps and headlight haze.
 func set_volumetrics(on: bool) -> void:
 	_volumetrics = on; _update_beams()
+## Fine surfaces read many textures per pixel: grain, wear, streaks and relief. Without them walls and roads keep
+## their base picture, colours, big stains and lamp light, at well under half the texture reads.
+func set_fine(on: bool) -> void:
+	fine = on
+	for k: String in ["city", "moving", "asphalt", "paint"]: (_mats[k] as ShaderMaterial).set_shader_parameter("fine", on)
 ## Mirrored picture on wet roads and the river. Off falls back to the sky reflection.
 func set_reflections(on: bool) -> void:
 	_mirror_wanted = on; _update_mirror()

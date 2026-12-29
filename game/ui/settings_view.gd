@@ -41,8 +41,7 @@ func _ready() -> void:
 	_toggle(pair, "ui_haptics", "haptics")
 	_slider(_pages[1], "ui_volume_master", "volume_master", 0.0, 1.0)
 	_slider(_pages[1], "ui_volume_vehicle", "volume_vehicle", 0.0, 1.0)
-	_slider(_pages[1], "ui_volume_city", "volume_city", 0.0, 1.0)
-	var langs: Array = []
+	_slider(_pages[1], "ui_volume_city", "volume_city", 0.0, 1.0)	var langs: Array = []
 	for code: String in UiText.LANGUAGES: langs.append([UiText.LANGUAGES[code], code])
 	_choice(_pages[2], "ui_graphics", "graphics", [["ui_low", 0], ["ui_medium", 1], ["ui_high", 2]])
 	_toggle(_pages[2], "ui_auto_quality", "auto_quality")
@@ -51,6 +50,7 @@ func _ready() -> void:
 	_toggle(looks, "ui_motion_blur", "motion_blur")
 	_toggle(looks, "ui_camera_shake", "camera_shake")
 	_choice(_pages[3], "ui_language", "language", langs, false)
+	_toggle(_pages[3], "ui_voice_jokes", "voice_jokes")  # spoken in the language above; the sound page is full
 	settings.changed.connect(_on_changed)
 	show_page(0)
 

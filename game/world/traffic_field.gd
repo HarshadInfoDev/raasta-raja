@@ -12,6 +12,7 @@ const TINTS: Array = [Color(0.78, 0.78, 0.76), Color(0.70, 0.71, 0.72), Color(0.
 const SLOTS := 16                ## per vehicle type
 const KEEP := 165.0              ## vehicles further from the player are recycled
 const LOOK := 45.0
+const SOLID := 70.0
 const BRAKE := 2.6               ## comfortable braking
 
 class Agent:
@@ -40,6 +41,13 @@ class Agent:
 	var tint: Color
 	var stuck: float             ## seconds standing still for a reason other than a red light
 	var room_blocked: bool
+	var acc: float               ## result of the last look
+	var gap: float = 1e6
+	var lead_v: float
+	var odd: bool                ## which half looks around on this tick
+	var fresh := true
+	var brake: bool
+	var solid := true            ## its body stands where it is drawn
 
 class Obstacle:
 	var pos: Vector3
@@ -82,6 +90,8 @@ var _beams: MultiMesh
 var _beam_node: MultiMeshInstance3D
 var _beam_mat: ShaderMaterial
 var _filled := false
+var _odd := false
+var _born := 0
 const HIDDEN := Transform3D(Basis.IDENTITY, Vector3(0, -300, 0))
 
 func setup(w: CityWorld, mat: Material, seed: int) -> void:
@@ -130,8 +140,13 @@ func tick(dt: float) -> void:
 	_used.clear()
 	for a in agents: _register(a.seg, a.s, a); if a.ghost != null: _register(a.ghost, a.ghost.project(a.xf.origin, a.s).x, a)
 	_obstacles(dt)
-	for a in agents: _drive(a, dt)
-	for a in agents: _pose(a)
+	## Everybody moves every tick, but looks around only every second one: half of them now, half next time.
+	_odd = not _odd
+	for a in agents:
+		if a.odd == _odd or a.fresh: a.fresh = false; _look(a)
+		_move(a, dt)
+	var at := focus()
+	for a in agents: _pose(a, at)
 	for c in cows: _move_cow(c, dt)
 	if _beam_node.visible:
 		var n := mini(agents.size(), 40); _beams.visible_instance_count = n
@@ -157,7 +172,8 @@ func _obstacles(dt: float) -> void:
 		if not a.seg.is_conn and a.seg.right_lane == null and a.lat > a.seg.edge.lane_w * 0.5 - a.width * 0.5 + 0.30:
 			var o := Obstacle.new(); o.pos = a.xf.origin; o.hw = a.width * 0.5; o.hl = a.length * 0.5 + 2.0; o.owner = a; _obs.append(o)
 
-func _drive(a: Agent, dt: float) -> void:
+## Decides: lane position to aim for, right of way, and how hard to push or brake until the next look.
+func _look(a: Agent) -> void:
 	var v0 := a.seg.limit * a.pace
 	var bend := a.seg.dir(a.s + 1.0).angle_to(a.seg.dir(minf(a.s + 9.0, a.seg.length)))
 	if bend > 0.08: v0 = minf(v0, sqrt(2.0 * 8.0 / bend))
@@ -220,21 +236,28 @@ func _drive(a: Agent, dt: float) -> void:
 	var want := 1.7 + a.v * 1.05 + a.v * dv / (2.0 * sqrt(a.accel * BRAKE))
 	acc = a.accel * (1.0 - pow(a.v / maxf(v0, 0.5), 4.0))
 	if gap < 200.0: acc -= a.accel * pow(maxf(want, 0.0) / maxf(gap, 0.15), 2.0)
-	acc = clampf(acc, -8.0, a.accel)
-	a.v = maxf(a.v + acc * dt, 0.0)
-	if gap < 0.25: a.v = 0.0
-	if gap < 200.0: a.v = minf(a.v, maxf(gap, 0.0) / dt)
+	a.acc = clampf(acc, -8.0, a.accel); a.gap = gap; a.lead_v = lv
+
+func _move(a: Agent, dt: float) -> void:
+	a.v = maxf(a.v + a.acc * dt, 0.0)
+	if a.gap < 0.25: a.v = 0.0
+	if a.gap < 200.0: a.v = minf(a.v, maxf(a.gap, 0.0) / dt)
 	a.s += a.v * dt
+	a.gap -= maxf(a.v - a.lead_v, 0.0) * dt      # until the next look; never assume the gap grew
 	var rate := minf(0.35 + a.v * 0.32, 1.5) * dt
 	a.lat = move_toward(a.lat, a.lat_goal, rate)
 	if a.ghost != null and absf(a.lat - a.lat_home) < 0.5: a.ghost = null
 	a.wait = a.wait + dt if a.v < 0.3 else 0.0
 	a.stuck = a.stuck + dt if a.v < 0.3 and not a.light_wait else 0.0
-	_mm[a.kind].set_instance_custom_data(a.slot, Color(a.tint.r, a.tint.g, a.tint.b, 1.0 if acc < -0.7 or a.v < 0.2 else 0.0))
+	var brake := a.acc < -0.7 or a.v < 0.2
+	if brake != a.brake: a.brake = brake; _dress(a)
 	a.think -= dt
-	if a.think <= 0.0: a.think = _rng.randf_range(1.5, 4.0); _consider_lane(a, gap, lv)
+	if a.think <= 0.0: a.think = _rng.randf_range(1.5, 4.0); _consider_lane(a, a.gap, a.lead_v)
 	if a.s > a.seg.length: _advance(a)
 	if a.claim != null and a.claim != a.seg and a.claim != a.conn and a.s - a.length * 0.5 > 0.3: _drop_claim(a)
+
+func _dress(a: Agent) -> void:
+	(_mm[a.kind] as MultiMesh).set_instance_custom_data(a.slot, Color(a.tint.r, a.tint.g, a.tint.b, 1.0 if a.brake else 0.0))
 
 func _ahead(a: Agent, sg: RoadGraph.Seg, from: float, base: float) -> Array:
 	var bd := 1e6; var bo: Agent = null
@@ -347,13 +370,15 @@ func _at(a: Agent, s: float) -> Vector3:
 	var d := sg.dir(q)
 	return sg.at(q) + Vector3(-d.z, 0, d.x) * a.lat
 
-func _pose(a: Agent) -> void:
+func _pose(a: Agent, player_at: Vector3) -> void:
 	var f := _at(a, a.s + a.wb * 0.5); var r := _at(a, a.s - a.wb * 0.5)
 	var d := f - r
 	if d.length_squared() < 0.01: d = a.seg.dir(a.s)
 	f.y = _bump(a, a.s + a.wb * 0.5); r.y = _bump(a, a.s - a.wb * 0.5); d.y = f.y - r.y
 	a.xf = Transform3D(Basis.looking_at(d.normalized(), Vector3.UP), (f + r) * 0.5)
-	a.body.global_transform = a.xf
+	## Only the player can touch traffic, so only vehicles near the player need a body in the right place.
+	if a.xf.origin.distance_squared_to(player_at) < SOLID * SOLID: a.body.global_transform = a.xf; a.solid = true
+	elif a.solid: a.body.global_transform = HIDDEN; a.solid = false
 	_mm[a.kind].set_instance_transform(a.slot, a.xf)
 
 func _bump(a: Agent, s: float) -> float:
@@ -402,7 +427,7 @@ func _spawn(at: Vector3) -> bool:
 	a.lat_home = _rng.randf_range(-0.75, 0.55) if kind in ["bike", "scooter"] else (_rng.randf_range(-0.30, 0.10) if kind == "auto" else _rng.randf_range(-0.08, 0.08))
 	a.lat = a.lat_home; a.lat_goal = a.lat_home
 	a.tint = TINTS[_rng.randi() % TINTS.size()]; a.slot = (_slots[kind] as Array).size(); _slots[kind].append(a); (_mm[kind] as MultiMesh).visible_instance_count = a.slot + 1
-	a.body = _body(kind, spec); agents.append(a); _pose(a)
+	a.body = _body(kind, spec); _born += 1; a.odd = _born % 2 == 0; agents.append(a); _dress(a); _pose(a, at)
 	a.body.reset_physics_interpolation(); (_mm[kind] as MultiMesh).reset_instance_physics_interpolation(a.slot)
 	return true
 
@@ -417,7 +442,7 @@ func _remove(i: int) -> void:
 	if a.claim != null: _drop_claim(a)
 	## The last instance moves into the gap.
 	var mm: MultiMesh = _mm[a.kind]; var list: Array = _slots[a.kind]; var last: Agent = list.pop_back()
-	if last != a: last.slot = a.slot; list[a.slot] = last; mm.set_instance_transform(a.slot, last.xf); mm.reset_instance_physics_interpolation(a.slot)
+	if last != a: last.slot = a.slot; list[a.slot] = last; _dress(last); mm.set_instance_transform(a.slot, last.xf); mm.reset_instance_physics_interpolation(a.slot)
 	mm.visible_instance_count = list.size()
 	a.body.global_transform = HIDDEN; a.body.reset_physics_interpolation(); _pool[a.kind].append(a.body)
 	agents.remove_at(i)

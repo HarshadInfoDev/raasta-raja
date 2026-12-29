@@ -16,6 +16,8 @@ void fragment() {
 }"""
 const SKID_FROM: float = 0.35
 const WET_BELOW: float = 0.85     ## grip_scale
+const DOOR_OPEN_DEG: float = 62.0  ## car, rear left
+const DOOR_SECONDS: float = 0.45
 const MESH_LAYERS: int = 1 | 2    ## render layer 2 marks the player's vehicle
 # Emission energies, all above 1 so that glow picks them up.
 const GLOW_HEAD: float = 5.0
@@ -38,13 +40,16 @@ static var _reported: Dictionary = {}
 var model: Node3D
 var headlight: SpotLight3D
 var beam: MeshInstance3D
-var charm: HangingCharm           ## auto only, null on the bike
+var charm: HangingCharm           ## null on the bike
 var dust: GPUParticles3D
 var smoke: GPUParticles3D          ## dry skid
 var spray: GPUParticles3D          ## wet skid
 var reverse_lamps: Array[MeshInstance3D] = []
 var indicators_left: Array[MeshInstance3D] = []
 var indicators_right: Array[MeshInstance3D] = []
+
+var door_goal: float = 0.0        ## 0 shut, 1 open; the door swings there by itself
+var door: float = 0.0             ## where it is now
 
 var _vehicle: RideVehicle
 var _spec: VehicleSpec
@@ -63,7 +68,7 @@ func setup(vehicle: RideVehicle) -> void:
 	_spec = vehicle.spec
 	_make_lamps()
 	_make_particles()
-	if _spec.kind == VehicleSpec.Kind.AUTO:
+	if _spec.kind != VehicleSpec.Kind.BIKE:
 		charm = HangingCharm.new()
 		charm.name = "Charm"
 		charm.position = _spec.charm_pos
@@ -98,6 +103,7 @@ func attach_model(node: Node3D) -> void:
 	var names: PackedStringArray = ["Body", "SteerPivot", "Handlebar", "SeatDriver", "SeatPassenger",
 		"HandL", "HandR", "FootL", "FootR", "HeadlightPoint", "TailPoint", "MeterPoint"]
 	for w in _vehicle.wheels: names.append(w.node_name)
+	if _spec.kind == VehicleSpec.Kind.CAR: names.append_array(["SteerFL", "SteerFR", "DoorRL"])
 	for n in names:
 		var part: Node3D = node.find_child(n, true, false) as Node3D
 		if part == null:
@@ -120,6 +126,11 @@ func find_part(node_name: String) -> Node3D:
 	return _parts.get(node_name) as Node3D
 
 
+## True when the vehicle has a door that a passenger must open.
+func has_door() -> bool:
+	return _parts.has("DoorRL")
+
+
 func set_paint(color: Color) -> void:
 	for m in _paint_mats: m.albedo_color = color
 
@@ -132,16 +143,28 @@ func update_visual(dt: float) -> void:
 	for w in _vehicle.wheels:
 		var travel: float = w.x - _spec.static_deflection_m
 		if w.front:
-			if _parts.has("SteerPivot"):
-				var rest: Transform3D = _rest["SteerPivot"]
-				var pivot: Node3D = _parts["SteerPivot"]
-				pivot.transform = Transform3D(rest.basis * Basis(Vector3.UP, -bars), rest.origin)
-				# Only the wheel rides up and down; the bars, and the driver's hands on them, stay put.
-				_spin(w, pivot.basis.transposed() * Vector3.UP * travel)
+			# One front wheel turns with the bars. A car has a steering wheel, and a pivot of its own for each front wheel.
+			var name_of_pivot: String = "SteerPivot" if w.mate < 0 else w.node_name.replace("Wheel", "Steer")
+			var pivot: Node3D = _turn(name_of_pivot, bars if w.mate < 0 else w.steer)
+			# Only the wheel rides up and down; the bars, and the driver's hands on them, stay put.
+			if pivot != null: _spin(w, pivot.basis.transposed() * Vector3.UP * travel)
 		else:
 			_spin(w, Vector3.UP * travel)
+	if _spec.kind == VehicleSpec.Kind.CAR:
+		_turn("SteerPivot", bars * _spec.hand_ratio)
+		door = move_toward(door, door_goal, dt / DOOR_SECONDS)
+		_turn("DoorRL", deg_to_rad(DOOR_OPEN_DEG) * smoothstep(0.0, 1.0, door)) # hinge at its front edge
 	_update_lamps(dt)
 	_update_details(dt)
+
+
+## Turns a pivot about its own upright axis, clockwise from above for positive angles.
+func _turn(part: String, angle: float) -> Node3D:
+	if not _parts.has(part): return null
+	var rest: Transform3D = _rest[part]
+	var pivot: Node3D = _parts[part]
+	pivot.transform = Transform3D(rest.basis * Basis(Vector3.UP, -angle), rest.origin)
+	return pivot
 
 
 func _spin(w: RideVehicle.Wheel, offset: Vector3) -> void:
@@ -247,13 +270,18 @@ func _make_beam() -> void:
 	var ends: Array[float] = [0.05, 3.2, 7.0]       # metres ahead
 	var radii: Array[float] = [0.07, 0.75, 1.5]
 	var glow: Array[float] = [0.16, 0.045, 0.0]
-	for k in 2:
+	var lamps: Array[float] = [0.0]
+	if _spec.headlight_spread_m > 0.0:
+		lamps = [-_spec.headlight_spread_m * 0.5, _spec.headlight_spread_m * 0.5]
+	for n in lamps.size() * 2:
+		var k: int = n % 2
+		var x: float = lamps[n / 2]
 		for i in sides:
 			var a := Vector2.from_angle(TAU * i / sides)
 			var b := Vector2.from_angle(TAU * (i + 1) / sides)
 			var quad: Array[Vector3] = [
-				Vector3(a.x * radii[k], a.y * radii[k], -ends[k]), Vector3(b.x * radii[k], b.y * radii[k], -ends[k]),
-				Vector3(b.x * radii[k + 1], b.y * radii[k + 1], -ends[k + 1]), Vector3(a.x * radii[k + 1], a.y * radii[k + 1], -ends[k + 1])]
+				Vector3(x + a.x * radii[k], a.y * radii[k], -ends[k]), Vector3(x + b.x * radii[k], b.y * radii[k], -ends[k]),
+				Vector3(x + b.x * radii[k + 1], b.y * radii[k + 1], -ends[k + 1]), Vector3(x + a.x * radii[k + 1], a.y * radii[k + 1], -ends[k + 1])]
 			for c: int in [0, 1, 2, 0, 2, 3]:
 				var g: float = glow[k] if c < 2 else glow[k + 1]
 				st.set_color(Color(g, g * 0.94, g * 0.8))

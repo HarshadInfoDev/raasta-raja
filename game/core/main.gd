@@ -6,11 +6,14 @@ const VEHICLES := {"auto": "res://vehicles/auto_rickshaw.tscn", "bike": "res://v
 const CITY_PACK := "res://world/packs/sabarpur.tres"
 const SAVE_PATH := "user://raasta_raja_save.json"
 const STUCK_S := 3.0
+const QUALITY_PATH := "user://quality.cfg"
 
 var world: CityWorld
 var vehicle: RideVehicle
 var rides: RideManager
 var hud: Hud
+var traffic_rules: TrafficRules
+var quips: DriverQuips
 var camera: ChaseCamera
 var director: PassengerDirector
 var driver: Person
@@ -98,6 +101,17 @@ func start(kind: String) -> void:
 	hud.camera_changed.connect(_on_camera)
 	hud.bind(vehicle, rides, world)
 
+	traffic_rules = TrafficRules.new()
+	add_child(traffic_rules)
+	traffic_rules.setup(vehicle, world, rides.wallet)
+	traffic_rules.memo_issued.connect(func(_m: Memo) -> void: rides.save_now())
+	traffic_rules.memo_issued.connect(hud.show_memo)
+	quips = DriverQuips.new()
+	quips.rng.seed = _rng.seed  # its own generator, so the weather and the rides stay as they were
+	add_child(quips)
+	quips.bind(vehicle, traffic_rules)
+	quips.said.connect(hud.driver_says)
+
 	var sound := VehicleAudio.new()
 	vehicle.add_child(sound)
 	sound.bind(vehicle, kind)
@@ -118,7 +132,8 @@ func start(kind: String) -> void:
 	_title_layer = null
 	print("READY ", kind, " after ", Time.get_ticks_msec(), " ms")
 
-## Test builds only: frame rate, and how many effects the automatic control has switched off.
+## Test builds only: frame rate, how many quality steps the automatic control has gone down, height of the 3D picture,
+## and the worst script time, drawing preparation and graphics time in milliseconds (? = this phone does not tell).
 func _add_fps_label() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 50
@@ -131,16 +146,22 @@ func _add_fps_label() -> void:
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	layer.add_child(label)
 	add_child(layer)
+	var rid := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(rid, true)
 	var timer := Timer.new()
 	timer.wait_time = 1.0
 	timer.autostart = true
 	timer.timeout.connect(func() -> void:
-		label.text = "v%s  %d FPS  step %d" % [ProjectSettings.get_setting("application/config/version"), Engine.get_frames_per_second(), governor.step])
+		var cpu := RenderingServer.viewport_get_measured_render_time_cpu(rid) + RenderingServer.get_frame_setup_time_cpu()
+		var gpu := RenderingServer.viewport_get_measured_render_time_gpu(rid)
+		label.text = "v%s  %d FPS  step %d  %d lines  script %.1f  draw %.1f  gpu %s ms" % [ProjectSettings.get_setting("application/config/version"), Engine.get_frames_per_second(), governor.step,
+			roundi(get_window().size.y * get_viewport().scaling_3d_scale), (Performance.get_monitor(Performance.TIME_PROCESS) + Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)) * 1000.0, cpu, ("%.1f" % gpu) if gpu > 0.0 else "?"])
 	add_child(timer)
 
 func _physics_process(dt: float) -> void:
 	if rides == null: return
 	rides.tick(dt)
+	if traffic_rules != null: traffic_rules.tick(dt)
 	_rescue(dt)
 
 func _process(dt: float) -> void:
@@ -180,15 +201,21 @@ func apply_quality() -> void:
 	VehicleVisual.set_beams(governor.volumetrics_on(preset))
 	VehicleVisual.high_detail = governor.level(preset) > 0
 	blur.enabled = governor.motion_blur_on(preset) and bool(_settings.value("motion_blur"))
-	get_viewport().scaling_3d_scale = governor.render_scale(preset)
+	world.set_fine(governor.fine_surfaces_on(preset))
+	var vp := get_viewport()
+	vp.scaling_3d_scale = governor.render_scale(preset, get_window().size.y)
+	vp.msaa_3d = UiSettings.GRAPHICS[preset].msaa if governor.msaa_on(preset) else Viewport.MSAA_DISABLED
+	vp.anisotropic_filtering_level = Viewport.ANISOTROPY_4X if governor.fine_surfaces_on(preset) else Viewport.ANISOTROPY_2X
+	Engine.max_fps = int(governor.fps_cap())
 
 func _on_setting(key: String) -> void:
 	if not key in ["graphics", "auto_quality", "motion_blur"]: return
-	var low := int(_settings.value("graphics")) == 0
-	Engine.max_fps = 30 if low else 60
-	governor.target_fps = 30.0 if low else 60.0
+	if key == "motion_blur": apply_quality(); return
+	var preset := int(_settings.value("graphics"))
+	governor.target_fps = 30.0 if preset == 0 else 60.0
 	governor.enabled = bool(_settings.value("auto_quality"))
-	governor.reset()  # emits, which applies
+	governor.memory_path = QUALITY_PATH
+	governor.reset("%d %s" % [preset, ProjectSettings.get_setting("application/config/version")])  # emits, which applies
 
 func _on_ride_state(state: int, ride: Ride) -> void:
 	match state:

@@ -2,7 +2,7 @@ class_name VehicleSpec
 extends Resource
 ## Every tuning number of one vehicle. RideVehicle holds the logic, this holds the feel.
 
-enum Kind { AUTO, BIKE }
+enum Kind { AUTO, BIKE, CAR }
 
 @export var id: String = "auto_rickshaw"
 @export var kind: Kind = Kind.AUTO
@@ -12,6 +12,7 @@ enum Kind { AUTO, BIKE }
 @export var mass_kg: float = 420.0                       ## with driver
 @export var wheelbase_m: float = 2.0
 @export var rear_track_m: float = 1.15                   ## 0 for a bike
+@export var front_track_m: float = 0.0                   ## 0 = one front wheel
 @export var wheel_radius_m: float = 0.23
 @export var com: Vector3 = Vector3(0.0, 0.62, 0.3)       ## origin = ground, wheelbase centre
 @export var inertia: Vector3 = Vector3(280.0, 260.0, 140.0) ## pitch, yaw, roll (kg m2)
@@ -25,7 +26,7 @@ enum Kind { AUTO, BIKE }
 @export var static_deflection_m: float = 0.05            ## sag at rest, sets spring rate
 @export var travel_up_m: float = 0.08
 @export var damping_ratio: float = 0.55
-@export var antiroll_n_per_m: float = 6000.0             ## rear axle bar
+@export var antiroll_n_per_m: float = 6000.0             ## bar on every axle with two wheels
 @export_range(0.0, 1.0) var roll_influence: float = 1.0  ## 0 = tyre side force never rolls the body
 @export_range(0.0, 1.0) var pitch_influence: float = 1.0
 @export var max_load_factor: float = 5.0                 ## spring force cap, times static load
@@ -43,6 +44,7 @@ enum Kind { AUTO, BIKE }
 @export var steer_rate_high: float = 3.6                 ## same at top speed
 @export var steer_return_gain: float = 1.5
 @export var steer_expo: float = 0.25                     ## 0 linear, 1 cubic
+@export var hand_ratio: float = 1.0                      ## turn of the bars or steering wheel per turn of the road wheels, looks only
 @export var lateral_g_assist: float = 0.50               ## full stick lateral g, assist on
 @export var lateral_g_free: float = 0.80                 ## full stick lateral g, assist off
 
@@ -54,6 +56,7 @@ enum Kind { AUTO, BIKE }
 @export var max_rpm: float = 6200.0
 @export var gear_ratios: PackedFloat32Array = PackedFloat32Array([30.0, 17.5, 11.5, 8.5]) ## engine turns per wheel turn
 @export var driveline_efficiency: float = 0.9
+@export var front_drive: bool = false                    ## engine drives and brakes the front wheels
 @export var shift_up: float = 0.86                       ## rpm share, full throttle
 @export var shift_up_easy: float = 0.60                  ## rpm share, light throttle
 @export var shift_down: float = 0.40
@@ -91,7 +94,8 @@ enum Kind { AUTO, BIKE }
 @export var indicator_front: Vector3 = Vector3(0.45, 0.80, -1.10) ## right side, mirrored for left
 @export var indicator_rear: Vector3 = Vector3(0.43, 0.61, 1.39)
 @export var reverse_lamp: Vector3 = Vector3(0.43, 0.56, 1.39) ## right side, mirrored; zero = none fitted
-@export var charm_pos: Vector3 = Vector3(0.24, 1.53, -0.66) ## auto: top of the windscreen, inside
+@export var charm_pos: Vector3 = Vector3(0.24, 1.53, -0.66) ## top of the windscreen, inside; the bike has none
+@export var headlight_spread_m: float = 0.0              ## 0 = one lamp, else the distance between two
 @export var eye: Vector3 = Vector3(0.0, 1.38, -0.25)
 @export var eye_down_deg: float = 4.0                    ## first-person view below the horizon
 @export var camera_distance: float = 4.6
@@ -102,7 +106,7 @@ func static_load(front: bool) -> float:
 	## Newtons on one wheel at rest.
 	var rear_share: float = 0.5 + com.z / wheelbase_m
 	var w: float = mass_kg * 9.81
-	if front: return w * (1.0 - rear_share)
+	if front: return w * (1.0 - rear_share) / (2.0 if front_track_m > 0.0 else 1.0)
 	return w * rear_share / (2.0 if rear_track_m > 0.0 else 1.0)
 
 
