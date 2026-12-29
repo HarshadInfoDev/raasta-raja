@@ -38,6 +38,7 @@ static func clip_for(name: String, who: Dictionary) -> String:
 	match name:
 		"idle_b": return "idle_3" if female else ("idle_4" if who.get("old", false) else "idle_2")
 		"walk": return "walk_old" if who.get("old", false) else ("walk_f" if female else "walk")
+		"walk_fast": return "walk" if who.get("old", false) else name      # elders do not stride, they walk quicker
 	return name
 
 

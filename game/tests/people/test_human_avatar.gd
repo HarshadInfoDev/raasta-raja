@@ -62,6 +62,7 @@ func test_feet_do_not_slide() -> void:
 		var h := _avatar(look)
 		var s := h.skeleton()
 		for id in LOOPING_MOVES:
+			if id == "walk_fast" and HumanBody.facts(HumanBody.ids()[look]).get("old", false): continue      # never played by elders, see HumanCrowd.clip_for
 			var f := HumanClips.facts(id)
 			var v := float(f.speed) * s.motion_scale
 			var n := int(roundf(float(f.seconds) * 60.0))

@@ -43,7 +43,7 @@ PEOPLE = [
       [("kurti", dict(fabric="mustard_block", sleeve=0.80, length=.52, zone="A")), ("leggings", dict(fabric="navy", zone="B")), ("toigo_ballet_flats", {})],
       {"head/head-triangular": .35, "nose/nose-scale-horiz-incr": .35, "mouth/mouth-upperlip-volume-incr": .35, "mouth/mouth-lowerlip-volume-incr": .4, "cheek/cheek-bones-incr": .3},
       (0.48, 0.40), race=dict(african=.28, asian=.24, caucasian=.48)),
-    p("w4_office", "f", 34, 1.67, (180, 129, 93), "onlytheghosts_young_eurasian_female", "eyebrow011", ("bob01", "darkbrown", {}),
+    p("w4_office", "f", 34, 1.67, (180, 129, 93), "onlytheghosts_young_eurasian_female", "eyebrow011", ("bob02", "darkbrown", {}),
       [("shirt", dict(fabric="ivory", sleeve=0.80, collar=True, pockets=0, tuck=True, zone="A")), ("trousers", dict(fabric="black", zone="B")), ("toigo_flats", {})],
       {"head/head-rectangular": .25, "nose/nose-scale-depth-incr": .25, "nose/nose-hump-incr": .2, "chin/chin-height-incr": .2}, (0.5, 0.47)),
     p("w5_elder", "f", 66, 1.52, (134, 91, 64), "onlytheghosts_old_eurasian_female", "eyebrow003", ("bun", "grey", {}),
