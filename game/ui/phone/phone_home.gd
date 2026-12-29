@@ -9,12 +9,14 @@ var money: DrumCounter
 var today_label: Label
 var done_label: Label
 var average_label: Label
+var level_label: Label
+var career: Career
 var _stop_after := false
 
 
 func build() -> void:
 	title_key = "ui_home"
-	add_theme_constant_override("separation", 7)
+	add_theme_constant_override("separation", 3)
 	add_child(flag)
 	toggle = KitButton.make("", "GoButton")
 	toggle.pressed.connect(_on_toggle)
@@ -24,6 +26,9 @@ func build() -> void:
 	add_child(today_label)
 	money = DrumCounter.make(5, Vector2(48, 62))
 	add_child(money)
+	level_label = one_line(UiKit.label("", "CaptionLabel"))
+	level_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	add_child(level_label)
 	add_child(UiKit.spacer())
 	var facts := row(14)
 	done_label = UiKit.label("", "StrongLabel", HORIZONTAL_ALIGNMENT_CENTER)
@@ -33,7 +38,7 @@ func build() -> void:
 	stars.add_child(UiKit.icon_rect("star", 34, UiKit.MARIGOLD_DEEP))
 	stars.add_child(average_label)
 	for inner: Control in [done_label, stars]:
-		var t := tile(UiKit.IVORY_SHADE, inner)
+		var t := tile(UiKit.IVORY_SHADE, inner, Vector2(18, 4))
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		facts.add_child(t)
 	add_child(facts)
@@ -56,6 +61,15 @@ func refresh() -> void:
 	money.show_value(maxi(earned_since(rides.wallet, today_start()), 0))
 	done_label.text = UiText.t("ui_rides_done", {"n": rides.rides_done})
 	average_label.text = "%.1f" % rides.driver_average()
+	level_label.visible = career != null
+	if career == null: return
+	var left := Career.to_next(rides.rides_done)
+	level_label.text = UiText.t("ui_level", {"n": career.level}) + ": " + title_of(career.level) + ("" if left == 0 else "  ·  " + UiText.t("ui_level_next", {"n": left}))
+
+
+const TITLES: PackedStringArray = ["ui_title_1", "ui_title_2", "ui_title_3", "ui_title_4", "ui_title_5", "ui_title_6", "ui_title_7", "ui_title_8", "ui_title_9", "ui_title_10"]
+static func title_of(level: int) -> String:
+	return UiText.t(TITLES[clampi(level, 1, TITLES.size()) - 1])
 
 
 static func flag_key(s: int) -> String:
@@ -89,7 +103,7 @@ static func today_start() -> int:
 
 
 static func is_ride_money(reason: String) -> bool:
-	return reason.begins_with("fare_") or reason in ["commission", "tip"]
+	return reason.begins_with("fare_") or reason in ["commission", "tip", "special"]
 
 
 static func earned_since(wallet: Wallet, from_time: int) -> int:

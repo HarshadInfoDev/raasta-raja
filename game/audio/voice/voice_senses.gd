@@ -132,6 +132,12 @@ func bind(main: Node) -> void:
 		goals.connect(&"done", func(_g: Object) -> void: tell("mission_done"))
 		goals.connect(&"failed", func(_g: Object) -> void: tell("mission_failed"))
 		goals.connect(&"record", func(_p: int) -> void: tell("day_record"))
+	var special: Object = main.get(&"special")
+	if special != null:
+		special.connect(&"done", func(_r: Object) -> void: tell("mission_done"))
+		special.connect(&"failed", func(_r: Object) -> void: tell("mission_failed"))
+	var career: Object = main.get(&"career")
+	if career != null: career.connect(&"level_up", func(_n: int, _p: int) -> void: tell("mission_done"))
 	_raining = _rain_now()
 	_night = bool(_world.get(&"is_night"))
 	_box.size = Vector3.ONE

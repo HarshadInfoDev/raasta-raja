@@ -17,6 +17,8 @@ var incidents: IncidentDirector
 var chase: PoliceChase
 var goals: DailyGoals
 var garage: Garage
+var special: SpecialRides
+var career: Career
 var camera: ChaseCamera
 var director: PassengerDirector
 var driver: HumanAvatar
@@ -116,6 +118,13 @@ func start(kind: String) -> void:
 	add_child(goals)
 	goals.setup(rides, vehicle, traffic_rules)
 	hud.show_goals(goals)
+	special = SpecialRides.new()
+	add_child(special)
+	special.setup(rides, vehicle, traffic_rules)
+	career = Career.new()
+	add_child(career)
+	career.setup(rides)
+	hud.show_missions(special, career)
 	voices = VoiceDirector.new()
 	voices.rng.seed = _rng.seed  # its own generator, so the weather and the rides stay as they were
 	add_child(voices)
@@ -187,6 +196,7 @@ func _physics_process(dt: float) -> void:
 	if traffic_rules != null: traffic_rules.tick(dt)
 	if goals != null: goals.tick(dt)
 	if garage != null: garage.tick(dt)
+	if special != null: special.tick(dt)
 	_rescue(dt)
 
 func _process(dt: float) -> void:

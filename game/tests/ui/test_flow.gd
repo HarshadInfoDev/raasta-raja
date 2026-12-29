@@ -152,12 +152,15 @@ func _give_camera_a_mode() -> void:
 	cam.set_script(s)
 	cam.global_transform = keep
 
+## Height between the band and the tabs on a 720 unit high screen, the lowest there is. The test window may be higher.
+const PAGE_ROOM := 720.0 - 48.0 - 96.0 - 114.0 - 16.0
+
 func test_garage_pages_fit_and_sell() -> void:
 	for lang: String in UiText.LANGUAGES:
 		for id in ["garage_care", "garage_upgrades", "garage_paint"]:
 			await open(id, lang)
 			var p := stage.hud.phone
-			check(p.garage.get_combined_minimum_size().y <= p.tabs.position.y - 96.0 - 16.0, "%s in %s is %.0f high" % [id, lang, p.garage.get_combined_minimum_size().y])
+			check(p.garage.get_combined_minimum_size().y <= PAGE_ROOM, "%s in %s is %.0f high" % [id, lang, p.garage.get_combined_minimum_size().y])
 			check(not p.garage.note.text.contains("{"), "note is filled in")
 	await open("garage_care")
 	var g := stage.hud.phone.garage
@@ -168,6 +171,16 @@ func test_garage_pages_fit_and_sell() -> void:
 	check(g.fuel_button.disabled, "a full tank is not sold twice")
 	var items := PhoneEarnings.entries(stage.rides)
 	equal(items[0].title, "Fuel", "and the wallet says what it was for")
+
+func test_home_with_a_level_fits() -> void:
+	for lang: String in UiText.LANGUAGES:
+		await open("home_on", lang)
+		var p := stage.hud.phone
+		check(p.home.level_label.visible and not p.home.level_label.text.contains("{"), "level is shown: " + p.home.level_label.text)
+		check(p.home.get_combined_minimum_size().y <= PAGE_ROOM, "home in %s is %.0f high" % [lang, p.home.get_combined_minimum_size().y])
+		await open("offer_wish", lang)
+		var w := stage.hud.offer.wish
+		check(w.visible and w.size.x <= stage.hud.offer.size.x + 40.0, "%s: the wish is %.0f wide" % [lang, w.size.x])
 
 func test_title() -> void:
 	await open("title")

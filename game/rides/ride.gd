@@ -44,6 +44,12 @@ var patience_s: float = 0.0
 var plan_changes: bool = false
 var chats_said: int = 0
 
+## The passenger's special wish, a key of SpecialRides.TABLE, or empty.
+var special: String = ""
+var special_paise: int = 0
+var special_lost: bool = false     ## broken on the way
+var special_won: bool = false      ## fixed on arrival
+
 
 ## Key used in the wallet ledger, so a ride is never paid twice.
 func ref() -> String:
@@ -67,6 +73,7 @@ func to_dict() -> Dictionary:
 		"otp": otp, "otp_tries": otp_tries, "payment_mode": payment_mode, "driver_rating": driver_rating,
 		"passenger_stars": passenger_stars, "patience_s": patience_s, "plan_changes": plan_changes,
 		"chats_said": chats_said,
+		"special": special, "special_paise": SaveStore.pack_int(special_paise), "special_lost": special_lost, "special_won": special_won,
 	}
 
 
@@ -99,6 +106,12 @@ static func from_dict(d: Dictionary) -> Ride:
 	r.patience_s = d.patience_s
 	r.plan_changes = d.plan_changes
 	r.chats_said = int(d.chats_said)
+	# Saves from before the wishes have none of these.
+	if SpecialRides.TABLE.has(d.get("special", "")):
+		r.special = d.special
+		r.special_paise = SaveStore.unpack_int(d.special_paise)
+		r.special_lost = d.special_lost
+		r.special_won = d.special_won
 	return r
 
 

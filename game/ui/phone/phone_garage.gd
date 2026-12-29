@@ -20,7 +20,7 @@ var _pages: Array[Control] = []
 
 func build() -> void:
 	title_key = "ui_garage"
-	add_theme_constant_override("separation", 7)
+	add_theme_constant_override("separation", 3)
 	var top := row(6)
 	for i in PAGES.size():
 		var b := KitButton.make(PAGES[i], "QuietButton")

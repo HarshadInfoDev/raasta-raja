@@ -6,6 +6,7 @@ var rides: RideManager
 var accept: KitButton
 var decline: KitButton
 var ring := CountdownRing.new()
+var wish := WishTag.new()
 var _fare: Label
 var _who: Label
 var _rating: Label
@@ -83,6 +84,8 @@ func setup(manager: RideManager) -> void:
 	acts.add_child(decline)
 	acts.add_child(accept)
 	col.add_child(acts)
+	wish.position = Vector2(26, size.y + 6.0)
+	add_child(wish)
 	visible = false
 
 
@@ -116,6 +119,7 @@ func refresh() -> void:
 	_rating.text = "%.1f" % r.passenger_rating
 	_near.text = UiText.t("ui_away", {"d": UiText.distance(r.pickup_distance_m)})
 	_to.text = tr(r.drop.name_key)
+	wish.offer(r)
 
 
 func _process(_delta: float) -> void:

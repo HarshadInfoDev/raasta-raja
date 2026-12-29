@@ -12,7 +12,7 @@ var goal_rows: Array[Array] = []     ## [text, state] labels of today's goals
 const GOAL_TEXTS: Dictionary = {"rides": "ui_goal_rides", "earn": "ui_goal_earn", "calm": "ui_goal_calm", "stars": "ui_goal_stars",
 	"quiet": "ui_goal_quiet", "clean": "ui_goal_clean", "far": "ui_goal_far"}
 
-const SPENT: Dictionary = {"fuel": "ui_fuel", "service": "ui_service", "upgrade": "ui_garage_upgrades", "paint": "ui_garage_paint"}
+const SPENT: Dictionary = {"fuel": "ui_fuel", "service": "ui_service", "upgrade": "ui_garage_upgrades", "paint": "ui_garage_paint", "special": "ui_bill_wish", "level": "ui_level_prize"}
 
 
 func build() -> void:

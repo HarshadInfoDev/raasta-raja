@@ -206,3 +206,31 @@ ui_up_brakes,Brakes,બ્રેક,ब्रेक
 ui_up_tyres,Tyres,ટાયર,टायर
 ui_up_seats,Seats,સીટ,सीट
 ui_up_best,The best,સૌથી સારું,सबसे अच्छा
+ui_wish_train,Train to catch,ટ્રેન પકડવી છે,ट्रेन पकड़नी है
+ui_wish_train_rule,Be there in time,સમયસર પહોંચાડો,समय पर पहुँचाएँ
+ui_wish_cake,Cake on board,સાથે કેક છે,साथ में केक है
+ui_wish_cake_rule,No hard bumps,જોરથી ઉછાળશો નહીં,ज़ोर से उछालें नहीं
+ui_wish_call,Interview on the phone,ફોન પર ઇન્ટરવ્યૂ,फ़ोन पर इंटरव्यू
+ui_wish_call_rule,No horn,ભોંપુ નહીં,भोंपू नहीं
+ui_wish_slow,Twelve jalebis eaten,બાર જલેબી ખાધી છે,बारह जलेबी खाई हैं
+ui_wish_slow_rule,Not above 30,30થી ઉપર નહીં,30 से ऊपर नहीं
+ui_wish_rules,Driving teacher,ડ્રાઇવિંગ શિક્ષક,ड्राइविंग टीचर
+ui_wish_rules_rule,"No memo, no hit","મેમો નહીં, ટક્કર નહીં","मेमो नहीं, टक्कर नहीं"
+ui_wish_lost,Wish missed,ઇચ્છા અધૂરી રહી,इच्छा अधूरी रही
+ui_wish_done,"Wish kept! {sum} extra.","ઇચ્છા પૂરી! {sum} વધારાના.","इच्छा पूरी! {sum} ऊपर से।"
+ui_wish_failed,"Wish missed. The fare stays.","ઇચ્છા અધૂરી રહી. ભાડું મળશે.","इच्छा अधूरी रही। किराया मिलेगा।"
+ui_bill_wish,Special wish,ખાસ ઇચ્છા,ख़ास इच्छा
+ui_level,Level {n},લેવલ {n},लेवल {n}
+ui_level_next,{n} rides to go,{n} રાઇડ બાકી,{n} राइड बाक़ी
+ui_level_up,"Level {n}: {title}! Prize {sum}.","લેવલ {n}: {title}! ઇનામ {sum}.","लेवल {n}: {title}! इनाम {sum}।"
+ui_level_prize,Level prize,લેવલનું ઇનામ,लेवल का इनाम
+ui_title_1,Fresh Saarthi,નવો સારથિ,नया सारथी
+ui_title_2,Kerb Finder,ફૂટપાથ શોધક,फ़ुटपाथ खोजी
+ui_title_3,Pothole Dodger,ખાડા ચૂકવનાર,गड्ढों से बचने वाला
+ui_title_4,Lane Friend,લેનનો દોસ્ત,लेन का दोस्त
+ui_title_5,Shortcut Scholar,શોર્ટકટનો વિદ્વાન,शॉर्टकट का विद्वान
+ui_title_6,Signal Saint,સિગ્નલનો સંત,सिग्नल का संत
+ui_title_7,Five Star Regular,ફાઇવ સ્ટારવાળો,फ़ाइव स्टार वाला
+ui_title_8,City Compass,શહેરનું હોકાયંત્ર,शहर का कंपास
+ui_title_9,Bhopu Master,ભોંપુ માસ્ટર,भोंपू मास्टर
+ui_title_10,King of the Road,રસ્તાનો રાજા,रास्ते का राजा

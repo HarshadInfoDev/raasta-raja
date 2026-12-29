@@ -163,6 +163,8 @@ func collect_payment() -> void:
 	# post_ride refuses a ride it already holds, so a badly timed kill can never pay twice.
 	if not wallet.has_ref(ride.ref()) and not wallet.post_ride(ride.fare, ride.payment_mode, ride.ref()):
 		push_error("RideManager: fare of %s could not be booked" % ride.ref())
+	var extra: String = "special-%d" % ride.id
+	if ride.special_won and not wallet.has_ref(extra): wallet.post(ride.special_paise, "special", extra)
 	_enter(State.RATING)
 
 
@@ -359,6 +361,7 @@ func _driving_limit() -> float:
 ## Distance is billed by the suggested route and time is capped: detours never pay more.
 func _close_trip() -> void:
 	ride.driver_rating = tracker.stars(ride.mood)
+	SpecialRides.settle(self)
 	var tip: int = 0
 	if ride.driver_rating >= 4.5: tip = rules.tips_great[_rng.randi_range(0, rules.tips_great.size() - 1)] * 100
 	elif ride.driver_rating >= 3.8: tip = rules.tips_good[_rng.randi_range(0, rules.tips_good.size() - 1)] * 100
@@ -468,6 +471,7 @@ func _make_offer() -> void:
 		r.plan_changes = true
 		r.patience_s = _rng.randf_range(rules.cancel_min_s, rules.cancel_max_s)
 	if _rng.randf() < rules.wrong_pin_chance: _misplace_pin(r)
+	SpecialRides.give(r, rides_done)
 	ride = r
 	_enter(State.OFFERED)
 

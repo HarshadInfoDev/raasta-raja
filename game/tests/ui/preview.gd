@@ -3,7 +3,7 @@ extends Node
 ## All in one run: PREVIEW_ALL="outdir" with PREVIEW_LANGS="en,gu" writes one picture per screen.
 const SCREENS: PackedStringArray = ["title", "title_settings", "home_off", "home_on", "drive_online", "offer", "pickup", "pickup_buttons",
 	"lefty", "waiting", "otp", "otp_wrong", "otp_right", "driving", "trip", "trip_cancel", "arrived", "pay_qr", "pay_cash", "bill", "stars", "earnings",
-	"set_controls", "set_sound", "set_graphics", "set_language", "set_memes", "goals", "garage_care", "garage_upgrades", "garage_paint", "pause", "notch", "memo", "quip"]
+	"set_controls", "set_sound", "set_graphics", "set_language", "set_memes", "goals", "garage_care", "garage_upgrades", "garage_paint", "pause", "notch", "memo", "quip", "offer_wish", "driving_wish", "driving_train", "bill_wish"]
 var manual := false  ## set by tests, which call show_screen() themselves
 var stage: Node3D
 var hud: Hud
@@ -91,13 +91,21 @@ func show_screen(id: String, lang: String) -> void:
 	rides.go_online()
 	hud.close_phone()
 	if id == "home_on":
+		var career := Career.new()
+		hud.add_child(career)
+		career.setup(rides)
+		hud.phone.home.career = career
 		hud.open_phone(hud.phone.home)
 		return
 	if id == "drive_online":
 		hud.show_toast("ui_end_missed", {})
 		return
 	rides.tick(10.0)
-	if id == "offer":
+	if id.ends_with("_wish") or id == "driving_train":
+		rides.ride.special = "train" if id == "driving_train" else "cake"
+		rides.ride.special_paise = 3500
+		hud.offer.refresh()
+	if id in ["offer", "offer_wish"]:
 		rides.tick(4.0)
 		return
 	rides.ride.payment_mode = Ride.CASH if id == "pay_cash" else Ride.CHUKAVI_QR
@@ -136,7 +144,7 @@ func show_screen(id: String, lang: String) -> void:
 	car.speed_mps = 7.2
 	car.global_position += Vector3(0, 0, -40)
 	await _settle(4)
-	if id == "driving": return
+	if id.begins_with("driving"): return
 	if id.begins_with("trip"):
 		hud.open_phone(hud.phone.trip)
 		if id == "trip_cancel": hud.phone.trip.cancel.pressed.emit()

@@ -27,6 +27,7 @@ var phone := PhonePanel.new()
 var notices := Notices.new()
 var memo_slip := MemoSlip.new()
 var bubble := SpeechBubble.new()
+var wish := WishTag.new()
 var pause_menu := PauseMenu.new()
 var pause_button: KitButton
 var camera_button: KitButton
@@ -61,7 +62,7 @@ func _ready() -> void:
 	_root.theme = UiKit.theme()
 	add_child(_root)
 	controls.settings = settings
-	for c: Control in [controls, minimap, turn_card, meter, notices, bubble, memo_slip]: _root.add_child(c)
+	for c: Control in [controls, minimap, turn_card, meter, notices, bubble, memo_slip, wish]: _root.add_child(c)
 	pause_button = KitButton.make("", "HudButton", "pause")
 	camera_button = KitButton.make("", "HudButton", "camera")
 	phone_button = KitButton.make("", "HudButton", "phone")
@@ -174,6 +175,16 @@ func show_garage(garage: Garage) -> void:
 	garage.fuel_low.connect(show_toast.bind("ui_fuel_low", {}))
 	garage.fuel_empty.connect(show_toast.bind("ui_fuel_empty", {}))
 	garage.worn.connect(show_toast.bind("ui_worn", {}))
+
+
+## Special wishes of passengers, and the driver's level.
+func show_missions(special: SpecialRides, career: Career) -> void:
+	special.done.connect(func(r: Ride) -> void: show_toast("ui_wish_done", {"sum": UiText.money(r.special_paise, false)}))
+	special.failed.connect(func(_r: Ride) -> void: show_toast("ui_wish_failed", {}))
+	phone.home.career = career
+	career.level_up.connect(func(level: int, prize: int) -> void:
+		show_toast("ui_level_up", {"n": level, "title": PhoneHome.title_of(level), "sum": UiText.money(prize, false)})
+		Haptics.play("accepted"))
 
 
 ## A pursuit by the police is announced, so that nobody wonders what the siren wants.
@@ -375,6 +386,9 @@ func _guide() -> void:
 	var place := ""
 	var stop := _rides.target_stop()
 	if not stop.is_empty(): place = tr(stop.name_key)
+	wish.ride(_rides)
+	wish.position = Vector2(turn_card.position.x, turn_card.position.y + turn_card.size.y + 8.0)
+	wish.visible = wish.visible and turn_card.visible and not phone.visible
 	turn_card.show_state(info.turn, UiText.distance(info.distance) if info.turn != "none" else "", _status_text(), place)
 
 
