@@ -85,3 +85,28 @@ Do NOT run git. The lead commits. Report honestly: what you ran, what passed, wh
 **audio/** `class_name DriverQuips extends Node`: `func bind(vehicle: Node3D, rules: TrafficRules) -> void`, `signal said(text_key: String)`. Picks a line by event (`crash_small`, `crash_big`, `crash_animal_near`, `memo`, `near_miss`, `long_jam`, `pothole`), never the same twice in a row, minimum 6 s apart, and speaks it with the phone's own voice through DisplayServer.tts_* in the chosen language (fallback: Hindi voice for Gujarati text written in Devanagari, then text only). UiSettings key `voice_jokes` (default on).
 
 **ui/** `Hud.show_memo(memo: Memo)`: a funny official-looking slip that slides in with a camera flash and leaves by itself after about 4 s without covering the road or taking controls; `Hud.driver_says(text_key: String)`: a small speech bubble by the driver.
+
+---
+# Voice and comedy audio, 29 December 2026 night (owner's request)
+
+Goal: funny, natural, never tiring. Everything is recorded beforehand with free offline tools and shipped as small OGG files: no speech engine, network or paid service at run time. Original lines only: no film dialogue, no known meme line, song, celebrity or real person's voice. No insults to any community, religion, caste, gender, body, region or profession; no swearing, politics, injury or death. Gujarati is what an Ahmedabad street sounds like, Hindi is everyday Hindi, English is Indian English.
+
+## Files (the contract between the two halves)
+- `game/audio/voice/lines.csv`, UTF-8, one row per line: `id,event,role,sex,age,mood,weight,en,gu,hi`. `role`: driver, passenger, pedestrian, traffic, shopkeeper. `sex`: m, f, any. `age`: young, adult, elder, any. `mood`: happy, laugh, surprise, angry, frustrated, calm, scared, sarcastic. Gujarati in Gujarati script, Hindi in Devanagari. The text is also the subtitle.
+- `game/audio/voice/voices.json`: `{voice_id: {role: [..], sex, age, bodies: [HumanBody ids that may use it]}}`. Each of the 12 bodies has at least one fitting voice in every language; the player's driver keeps one voice.
+- `game/assets/voice/<lang>/<line id>__<voice id>.ogg`: mono, 24 kHz, about 32 kbit/s, no silence at either end, equal loudness.
+- `game/assets/voice/clips.json`: `{line id: {lang: [{"v": voice id, "s": seconds, "m": mouth}]}}`; `mouth` is a string of digits 0 to 9, 20 per second: how far the mouth is open.
+- `game/assets/audio/comic_*.wav|ogg`: comic effects (original, synthesised).
+- Budget: all voice files together at most 14 MB, clips.json at most 300 KB.
+
+## Events
+`offer_accept greet_passenger otp_wrong otp_ok ride_start ride_chat ride_slow speeding harsh_brake harsh_turn wrong_turn pothole breaker crash_small crash_big near_miss memo_signal memo_speeding memo_wrong_side long_jam red_light_wait arrive pay_cash pay_upi tip low_rating high_rating cancel rain night horn_spam ped_dodge ped_horn ped_chat ped_greet traffic_honked traffic_cut_off traffic_jam shop_call`
+
+## Code: `game/audio/voice/`
+- `class_name VoiceBank extends RefCounted`: reads the files, `pick(event, role, voice_id_or_filter, lang) -> clip` with memory of what was played (a line does not come back before at least 60% of its pool, or 90 s, have passed), loads streams when needed and keeps a small cache.
+- `class_name VoiceDirector extends Node`: `bind(main)`; listens to the existing signals, decides who speaks. One line at a time near the player, at most two far ones; priority (crash > memo > near miss > ride > chat); quiet gaps; nobody talks over the passenger's important lines; bubble text through `Hud.driver_says` or its successor. `signal said(line_id, role)`.
+- `class_name VoiceSpeaker extends AudioStreamPlayer3D`, pooled (at most 4), follows the speaker's head, distance falloff about 3 to 28 m, small random pitch, muffled by low-pass far away.
+- Lip sync: `HumanAvatar.speak(mouth: String)` drives the blend shape `mouth_open` (0 to 0.4) and stops by itself.
+- Buses: Master, Vehicle, City, and new Voice and Comic. Settings keys `volume_voice`, `volume_comic`; ducking of City and Vehicle by about 4 dB while a voice speaks.
+- The phone's own TTS is no longer used (it sounds robotic).
+- Cost: under 0.15 ms of script per frame, no hitch above 2 ms when a clip starts.
