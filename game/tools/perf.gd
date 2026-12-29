@@ -1,5 +1,6 @@
 extends Node
 ## Drawing cost: res://tools/perf.tscn -- draw <picture prefix> <governor steps, like 0,6>. Needs a renderer and --fixed-fps 60.
+## Start without a saved ride (XDG_DATA_HOME=/tmp/empty), or the vehicle stands at the saved place and views differ.
 ## On a software renderer the milliseconds only compare two versions on one machine. They say nothing about a phone.
 ## Script cost per frame, by area, with the autopilot off. Run headless: res://tools/perf.tscn -- <auto|bike|car> <hour>
 ## Each area is stopped in turn; the drop in time is what it costs. CPU only, and only comparable with runs on the

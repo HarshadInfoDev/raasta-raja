@@ -67,7 +67,7 @@ def fabric(name, u, v, border=None):
         x, y, q = cells(u, v, .060, .066); p, h = flower(x, y, 4, .16, .35); c = mix(plain(g, u, v, .06), z, p * .85); r = .66 * o - .10 * p
         if border is not None:
             e, along = border; w = .052 if name != "dupatta_teal" else .026
-            tooth = .010 * np.abs(np.mod(along / .022, 1) - .5) * 2; b = step(w + tooth - e, .003); c = mix(c, z, b)
+            b = step(w - e, .003); c = mix(c, z, b)
             x, y, _ = cells(along, e - w * .5, .026, w * .9, False); p, h = flower(x, y, 6, .30, .35); c = mix(c, z2, p * b * .9); c = mix(c, z2, step(.0035 - np.abs(e - w * .16), .002) * b); c = mix(c, z2, step(.0035 - np.abs(e - w * .86), .002) * b); r = np.where(b > .5, .46, r)
         return c, t * 0, r
     raise KeyError(name)

@@ -21,7 +21,7 @@ UNDER = ("trousers", "jeans", "pyjama", "salwar", "leggings", "blouse")
 ## Triangles for each piece on the near level. The body is split into its visible parts.
 BUDGET = dict(head=2900, arm=520, foot=170, other=90, shirt=1750, tee=1450, kurta=1900, kameez=1900, kurti=1850, blouse=650, trousers=900, jeans=900, pyjama=900, salwar=950, leggings=650,
               saree=2300, dupatta=640, sandals=300, shoes=620, hair=1500, cap=1250, eyes=170, brows=150, lashes=170, beard=420, moustache=130)
-DENSITY = dict(head=2.1, arm=.95, foot=.8, other=.5, shoes=.75, sandals=.6, eyes=2.6, brows=1.5, lashes=1.1, hair=.95, cap=1.0, beard=1.2, moustache=1.9, saree=.50, dupatta=.45)
+DENSITY = dict(head=2.1, arm=.95, foot=.8, other=.5, shoes=.75, sandals=.6, eyes=2.6, brows=1.5, lashes=1.1, hair=.95, cap=1.0, beard=1.2, moustache=1.9, saree=.60, dupatta=.52)
 
 
 class Piece:
@@ -186,8 +186,15 @@ def build(id, rawdir, out, work):
         return o
     for p in low: L = p.lod[0]; L["uv"] = to_atlas(p, L["src"], L["isl"]); p.ppm = s * DENSITY.get(p.kind, .52)
     h = next(p for p in low if p.kind == "head"); hp = next(p for p in low if p.kind in ("hair", "cap")); ht, _ = Q.tri(hp.f); hb = BVHTree.FromPolygons([Vector(q) for q in hp.v], [tuple(map(int, q)) for q in ht]); hn = Q.normals(h.v, h.hit)
-    B.roots = np.array([1.0 if hb.ray_cast(Vector(q) - Vector(n) * .010, Vector(n), .045)[0] is not None else 0.0 for q, n in zip(h.v, hn)]) * (h.v[:, 2] > B.mouth + .015)
-    nb = [[] for _ in h.v]; [(nb[a].append(b), nb[b].append(a)) for t_ in h.hit for a, b in ((t_[0], t_[1]), (t_[1], t_[2]))]; B.roots = np.array([(B.roots[i] + np.mean(B.roots[q])) / 2 if q else B.roots[i] for i, q in enumerate(nb)])
+    ta = load(hp.tex["diffus"], 1.5) if hp.tex else None; _, _, huv = Q.tri(hp.f, hp.uv)
+    def covered(q, n):      # is there solid hair above this spot, not only the clear part of a hair card?
+        r = hb.ray_cast(Vector(q) - Vector(n) * .010, Vector(n), .045)
+        if r[0] is None: return 0.0
+        k = hp.v[ht[r[2]]]; e = np.linalg.lstsq(np.c_[k[1] - k[0], k[2] - k[0]], np.array(r[0]) - k[0], rcond=None)[0]; b = np.array([1 - e.sum(), *e])
+        return float(b @ hp.edge[ht[r[2]]]) if ta is None else float(lookup(ta, (b @ huv[r[2]])[None])[0, 3])
+    B.roots = np.array([covered(q, n) for q, n in zip(h.v, hn)]) * (h.v[:, 2] > B.mouth + .015)
+    nb = [[] for _ in h.v]; [(nb[a].append(b), nb[b].append(a)) for t_ in h.hit for a, b in ((t_[0], t_[1]), (t_[1], t_[2]))]; 
+    for _ in range(2): B.roots = np.array([(B.roots[i] + np.mean(B.roots[q])) / 2 if q else B.roots[i] for i, q in enumerate(nb)])
     normal, ao = bake(low, work, id); paint(B, P, raw, low, normal, ao, out, id)
     levels(B, low); export(B, P, low, out, id)
     for p in low: p.hisurf = p.lowsurf = None
@@ -238,9 +245,9 @@ def paint(B, P, raw, low, normal, ao, out, id):
         full |= m; pos, nrm, suv, ed, part = A[m][:, :3], A[m][:, 3:6], A[m][:, 6:8], A[m][:, 8], np.round(A[m][:, 9]); x, y, z = pos.T; o = warm[m]; col = None; al = np.zeros(m.sum()); ro = np.full(m.sum(), .85); hg = np.zeros(m.sum()); k_ao = .75
         k = p.kind; opt = p.info.get("opt", {})
         if k in ("head", "arm", "foot", "other"):
-            col, ro, hg = skin(B, P, raw, p, pos, nrm, suv, H, hc); k_ao = .55; scale = 26
+            col, ro, hg = skin(B, P, raw, p, pos, nrm, suv, H, hc); k_ao = .55; scale = 26 if P['age'] > 55 else 13
         elif k == "eyes":
-            tx = load(p.tex["diffus"], 4); col = lookup(tx, suv)[:, :3]; g = col.mean(1); white = smoothstep(.50, .75, g) * (col.std(1) < .12); col = np.where(white[:, None] > .2, col * [.90, .875, .845], col * [1.0, .84, .70]); ro[:] = .12; k_ao = .50
+            tx = load(p.tex["diffus"], 4); col = lookup(tx, suv)[:, :3]; g = col.mean(1); white = smoothstep(.50, .75, g) * (col.std(1) < .12); col = np.where(white[:, None] > .2, col * [.90, .875, .845], np.clip(col.mean(1) * 2.3, 0, 1)[:, None] ** 1.15 * [.40, .25, .15]); ro[:] = .12; k_ao = .50
         elif k in ("brows", "lashes", "hair", "beard"):
             tx = load(p.tex["diffus"], 1.5); c = lookup(tx, suv); al = c[:, 3]; g = c[:, :3].mean(1); g = g / max(np.average(g, weights=al + 1e-6), 1e-3); hcol = hc if k in ("hair",) else (F.HAIR["black"] if not P.get("grey") else F.HAIR["grey"] if k in ("brows", "beard") else F.HAIR["black"])
             col = F.srgb(F.lin(hcol) * (np.clip(g, .35, 2.4) ** (1.15 if k == "hair" else .8))[:, None]); ro[:] = .56; k_ao = .6
@@ -254,7 +261,7 @@ def paint(B, P, raw, low, normal, ao, out, id):
             if "flat" in p.name: col = np.clip(col * .55 + F.LEATHER["tan"] * .35, 0, 1)
         elif k == "sandals":
             le = F.LEATHER[opt["leather"]]; q = 1 + .10 * F.noise(x, y, .02, 7) + .06 * F.noise(x, y, .006, 8); col = le * q[:, None]; foot = (part == 2); col = np.where(foot[:, None], np.clip(le * 1.25 + .05, 0, 1) * q[:, None], col); ro[:] = .58
-        else: col, al, ro, hg = cloth(B, P, p, pos, nrm, suv, ed, part, opt, H); k_ao = .80; scale = 14; fold |= m
+        else: col, al, ro, hg = cloth(B, P, p, pos, nrm, suv, ed, part, opt, H); o = np.where((part == 1) & (k in ("saree", "dupatta")), .94, o); k_ao = .80; scale = 14; fold |= m
         col = col * (1 - k_ao * (1 - o))[:, None]; alb[m] = np.clip(col, 0, 1); alpha[m] = al; rough[m] = ro; height[m] = hg; hk[m] = locals().get("scale", 10) if k != "eyes" else 0
     ## Fine relief from the painted height.
     dy, dx = np.gradient(gaussian_filter(height, .5)); inner = distance_transform_edt(full) > 1.5; d = np.stack([-dx, dy], -1) * (hk * inner * .02)[..., None]
@@ -278,11 +285,11 @@ def skin(B, P, raw, p, pos, nrm, suv, H, hc):
     col = F.skin_tone(c, raw[key], tone); g = c.mean(1); u, w = suv.T; f1 = F.noise(u, w, .0022, 31); f2 = F.noise(u, w, .011, 32); ro = np.full(len(x), .56); hg = g * 6 + f1 * .35
     if p.kind != "head": return np.clip(col * (1 + .05 * f2[:, None]), 0, 1), ro + .06, hg
     e = p.shapes["blink"]; eye = p.v[np.linalg.norm(e, axis=1) > .3 * np.linalg.norm(e, axis=1).max()]; de = cKDTree(eye).query(pos)[0]; lin = F.lin(col)
-    lin = lin * (1 + .045 * f2 + .03 * F.noise(u, w, .03, 33))[:, None]
+    lin = lin * (1 + .020 * f2 + .025 * F.noise(u, w, .03, 33))[:, None]
     lin = lin * (1 - .16 * np.exp(-(de / .013) ** 2))[:, None]      # a little darker around the eyes
     front = y < B.at["head"][1] - .015 * H
     lip = np.exp(-((z - B.mouth) / (.0085 * H)) ** 2) * smoothstep(.030 * H, .020 * H, np.abs(x)) * front * smoothstep(0, .02, (c[:, 0] - c[:, 1]) - (raw[key][0] ** .4545 - raw[key][1] ** .4545) * .8)
-    lin = F.mix(lin, lin * ([.86, .66, .66] if P["sex"] == "m" else [1.02, .60, .62]), lip * .8); ro = ro - .10 * lip
+    lin = F.mix(lin, lin * ([.84, .72, .70] if P["sex"] == "m" else [1.02, .60, .62]), lip * .8); ro = ro - .10 * lip
     nose = np.exp(-(np.abs(x) / (.016 * H)) ** 2) * front * (z > B.mouth + .012 * H); ro = ro - .07 * nose - .03 * F.noise(u, w, .02, 34)
     ## Beard shadow: jaw, chin and upper lip, never the cheeks or lips.
     if P.get("stubble") or P.get("beard"):
@@ -296,7 +303,7 @@ def skin(B, P, raw, p, pos, nrm, suv, H, hc):
         q = bd["v"][bt[h[2]]]; A_ = np.c_[q[1] - q[0], q[2] - q[0]]; s_, t_ = np.linalg.lstsq(A_, np.array(h[0]) - q[0], rcond=None)[0]; cov[i] = lookup(tb, (buv[h[2]][0] * (1 - s_ - t_) + buv[h[2]][1] * s_ + buv[h[2]][2] * t_)[None])[0, 3]
     lin = F.mix(lin, F.lin(F.HAIR["grey"] * .85 if P.get("grey") and P["sex"] == "m" else F.HAIR["black"]) * 1.25 + lin * .04, np.clip(cov * (1.02 if P["sex"] == "m" else .92), 0, .94))
     ## Hair roots on the scalp so that no bald gap shows at the hairline.
-    r = p.hisurf(pos, B.roots)[0]; r = smoothstep(.30, .85, r + .16 * F.noise(u, w, .004, 36)); lin = F.mix(lin, F.lin(hc) * 1.2 + .004, r * (.90 if not P.get("grey") else .6))
+    r = p.hisurf(pos, B.roots)[0]; r = smoothstep(.12, .95, r + .10 * F.noise(u, w, .003, 36)) ** 1.3; lin = F.mix(lin, F.lin(hc) * 1.2 + .004, r * (.90 if not P.get("grey") else .6))
     if P.get("bindi"):
         c0 = np.array([0, z.max() * 0 + B.mouth + .083 * H]); d = np.hypot(x, z - c0[1]); lin = F.mix(lin, np.tile(F.lin(np.array(P["bindi"]) / 255.0), (len(x), 1)), smoothstep(.0052, .0040, d) * front)
     if P["hair"][0] in ("bun",) and P["age"] > 35 and P["sex"] == "f": pass
@@ -308,7 +315,7 @@ def combed(B, P, p, pos, suv, ed, part, hc, H):
     if k == "moustache":
         g = 0.0; c, h, a = F.strands(suv[:, 0] * .02, suv[:, 1] * .012, F.HAIR["white" if P["hair"][1] == "white" else "black"], .0011, .02, 41); c = F.mix(c, np.tile(np.array(P["tone"]) / 255.0 * .55, (n, 1)), .28 * (1 - ed)); al = np.clip(ed * 1.35 + (a - .5) * 2.0 - .30, 0, 1); return c, al, ro + .16, h * 2
     u, v = suv.T; cap = part == 0; cu = np.where(cap, u * .62, u * .13); cv = np.where(cap, v * .30, v); c, h, a = F.strands(cu, cv, hc, .0020, .13, 42, .5 if P["hair"][1] == "salt" else 0)
-    al = np.where(cap, np.clip(ed * 1.7 + (a - .5) * 1.5 - .25, 0, 1), 1.0)
+    al = np.where(cap, np.clip(ed * 1.9 + (a - .5) * .9 - .40, 0, 1), 1.0)
     st = P["hair"][0]
     if st == "plait":
         s = .034 * H; q = v / s; ph = np.mod(u * 2 + np.floor(q * 2) * .5, 1); weave = np.abs(ph - .5) * 2; gap = np.abs(np.mod(q * 2 + (np.mod(u * 2, 1) - .5) * .9, 1) - .5) * 2; k_ = .45 + .75 * smoothstep(0, .45, gap); c = np.where(cap[:, None], c, c * k_[:, None]); h = np.where(cap, h, h + gap * 3)

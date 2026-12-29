@@ -375,7 +375,7 @@ def climb_in(kind, sp, ground, x, z, end, head_low, floor_in, tall, T=2.2):
     y = ground + ANK
     keys = {
         "pel": [(0, [x, st, z]), (0.35, [x - 0.05, st - 0.01, z]), (0.75, [x * 0.62, st - 0.10, z - 0.02]), (1.15, [x * 0.22, sp + HIP + tall, z * 0.45]), (1.55, [0.0, sp + HIP + 0.02, 0.02])],
-        "hip": [(0, [-70, 0, 0]), (0.4, [-52, 5, 0]), (0.8, [-28, 16, 4]), (1.2, [-10, 18, 0]), (1.6, [0, 0, 0])],
+        "hip": [(0, [-70, 0, 0]), (0.4, [-60, 5, 0]), (0.8, [-52, 15, 4]), (1.2, [-26, 12, 0]), (1.7, [0, 0, 0])],
         "sp": [(0, [0, 3, 0]), (0.5, [4, 12, 0]), (0.9, [6, head_low, 0]), (1.3, [2, head_low * 0.7, 0])], "nk": [(0, [0, 2, 0]), (0.5, [8, 12, 0]), (0.95, [8, 2, 0]), (1.4, [0, 4, 0])],
         "rf": [(0, [x - 0.03, y, z + 0.10]), (0.15, [x - 0.03, y, z + 0.10]), (0.45, [x * 0.45, 0.20, z + 0.06]), (0.72, [-0.04, ANK, floor_in]), (1.45, [-0.06, ANK, floor_in])],
         "rfr": [(0, [-78, 0, 0]), (0.45, [-45, 12, 0]), (0.75, [-14, 0, 0])],
@@ -391,7 +391,7 @@ def climb_in(kind, sp, ground, x, z, end, head_low, floor_in, tall, T=2.2):
 
 
 climb_in("auto", AUTO_P, AUTO_P - 0.728, 0.80, 0.36, seat_keys(AUTO_P, -24, [0.115, ANK, 0.40], spine=6, neck=12) | on_lap(AUTO_P, 0.21), 22, 0.40, 0.17)
-climb_in("car", CAR_P, CAR_P - 0.50, 0.80, 0.30, seat_keys(CAR_P, -20, [0.115, ANK, 0.47], foot=(6, -8, 0), spine=6, neck=11) | on_lap(CAR_P, 0.23), 42, 0.45, 0.12)
+climb_in("car", CAR_P, CAR_P - 0.50, 0.80, 0.30, seat_keys(CAR_P, -20, [0.115, ANK, 0.47], foot=(6, -8, 0), spine=6, neck=11) | on_lap(CAR_P, 0.23), 34, 0.45, 0.05)
 
 G = BIKE_P - 0.832                     # the road, seen from the pillion seat
 y, st = G + ANK, STAND + G - 0.012

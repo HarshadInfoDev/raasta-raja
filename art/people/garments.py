@@ -184,7 +184,7 @@ def hem(bm, inset=.006, up=.014, skip=lambda l: False):
             prev = new
 
 
-def collar(B, bm, stand=.028, fall=.040, point=.026):
+def collar(B, bm, stand=.028, fall=.036, point=.012):
     """A shirt collar on the neck edge, open at the front. A negative fall makes a plain stand-up band."""
     L = max(loops(bm), key=lambda l: sum(q.co.z for q in l) / len(l)); c = sum((q.co for q in L), Vector()) / len(L); dl = bm.verts.layers.deform.verify()
     P = sorted(L, key=lambda q: math.atan2(q.co.x - c.x, (q.co.y - c.y))); rows = []      # starts and ends at the front (-y)

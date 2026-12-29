@@ -68,8 +68,8 @@ func _ready() -> void:
 	_row.add_child(play)
 	for kind: String in UiSettings.VEHICLES:
 		var v := KitButton.make("", "HudButton", kind)
-		v.custom_minimum_size = Vector2(150, 112)
-		v.add_theme_constant_override("icon_max_width", 104)
+		v.custom_minimum_size = Vector2(104, 112)  # three in a row, clear of the emblem
+		v.add_theme_constant_override("icon_max_width", 82)
 		v.pressed.connect(func() -> void: settings.put("vehicle", kind))
 		vehicle_buttons[kind] = v
 		_row.add_child(v)
