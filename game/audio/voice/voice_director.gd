@@ -49,10 +49,13 @@ var settings: UiSettings
 var bank: VoiceBank
 var senses: VoiceSenses
 var comic: ComicSounds
+var music: MemeAudio
+var packs: MemePacks               ## the player's own clips
 ## While somebody is hurt nobody jokes: only events of the accident itself are heard, and no comic sounds.
 var serious := false:
 	set(on):
 		serious = on
+		if music != null: music.serious = on
 		if on and comic != null:
 			silence()
 			comic.hush()
@@ -84,7 +87,7 @@ func bind(main: Node) -> void:
 	if settings == null: settings = UiSettings.shared()
 	if bank == null: bank = VoiceBank.shared()
 	for b: StringName in [SoundBank.BUS_VOICE, SoundBank.BUS_COMIC, SoundBank.BUS_CITY, SoundBank.BUS_VEHICLE]: SoundBank.bus(b)
-	_duckers = [_ducker(SoundBank.BUS_CITY), _ducker(SoundBank.BUS_VEHICLE)]
+	_duckers = [SoundBank.ducker(SoundBank.BUS_CITY), SoundBank.ducker(SoundBank.BUS_VEHICLE)]
 	for i in SPEAKERS:
 		var s := VoiceSpeaker.new()
 		add_child(s)
@@ -92,6 +95,12 @@ func bind(main: Node) -> void:
 	comic = ComicSounds.new()
 	add_child(comic)
 	comic.rng.seed = rng.seed + 1
+	if music == null: music = MemeAudio.new()
+	music.rng.seed = rng.seed + 2
+	add_child(music)
+	if packs == null: packs = MemePacks.new()
+	add_child(packs)
+	_read_settings()
 	_rides = main.get(&"rides")
 	_rides.state_changed.connect(_on_state)
 	_idle_chat = INF
@@ -110,8 +119,9 @@ func happen(event: String, person: VoicePerson = null) -> String:
 		push_error("VoiceDirector: unknown event " + event)
 		return ""
 	if not settings.value("voice_jokes") or not _allowed_now(event): return ""
+	if not settings.value("meme_audio") and not VoiceEvents.is_plain(event): return ""
 	if _clock < float(_again.get(event, -INF)): return ""
-	comic.after(event)
+	if not music.after(event): comic.after(event)
 	var again: float = VoiceEvents.fact(event, "again", 10.0)
 	if rng.randf() > float(VoiceEvents.fact(event, "chance", 1.0)):
 		_again[event] = _clock + again * 0.5
@@ -137,7 +147,7 @@ func _state() -> int:
 
 
 func _allowed_now(event: String) -> bool:
-	if serious and not (event.begins_with("acc_") or event.begins_with("police_") or event.begins_with("medic_")): return false
+	if serious and not VoiceEvents.is_grave(event): return false
 	match _state():
 		RideManager.State.OTP: return VoiceEvents.IN_OTP.has(event)
 		RideManager.State.PAYMENT: return VoiceEvents.IN_PAYMENT.has(event)
@@ -184,10 +194,13 @@ func _try_far(event: String, person: VoicePerson, p: int) -> String:
 
 
 func _prepare(event: String, person: VoicePerson, p: int) -> Talk:
-	var lang := language()
-	var clip := bank.pick(event, person.role, person.filter(bank, lang), lang, rng)
-	if clip == null: return null
-	bank.request(clip)
+	var clip := _own_clip(event) if packs.has_clip(event) else null
+	if clip == null:
+		var lang := spoken()
+		bank.shown = language()
+		clip = bank.pick(event, person.role, person.filter(bank, lang), lang, rng)
+		if clip == null: return null
+		bank.request(clip)
 	var t := Talk.new()
 	t.event = event
 	t.person = person
@@ -197,13 +210,34 @@ func _prepare(event: String, person: VoicePerson, p: int) -> Talk:
 	return t
 
 
+## One of the player's clips instead of the game's line, or null when it is the game's turn.
+func _own_clip(event: String) -> VoiceBank.Clip:
+	if not settings.value("meme_audio") or VoiceEvents.is_grave(event): return null
+	if not packs.replaces(event) and rng.randf() < 0.5: return null
+	var own := packs.pick(event, rng)
+	var c := VoiceBank.Clip.new()
+	c.custom = true
+	c.path = own.path(packs.root)
+	c.seconds = own.seconds
+	c.line = VoiceBank.Line.new()
+	c.line.id = "pack:%s/%s" % [own.pack, own.file]
+	c.line.event = event
+	packs.request(c.path)
+	return c
+
+
+func _sound_state(c: VoiceBank.Clip) -> int:
+	return packs.state(c.path) if c.custom else bank.state(c)
+
+
 func _someone_for(event: String) -> VoicePerson:
 	var roles: Dictionary = VoiceEvents.fact(event, "roles", {})
 	var able: Array[VoicePerson] = []
 	var sum := 0.0
 	for role: String in roles:
 		var who := own_person(role) if OWN.has(role) else senses.bystander(role)
-		if who == null or not bank.has_pool(event, role): continue
+		if event == "pickup_wait" and role == "passenger": who = _on_the_phone()
+		if who == null or not bank.has_pool(event, role) and not packs.has_clip(event): continue
 		able.append(who)
 		sum += roles[role]
 	var at := rng.randf() * sum
@@ -231,6 +265,16 @@ func own_person(role: String) -> VoicePerson:
 	return _passenger
 
 
+## The passenger who still waits rings the driver: heard from the vehicle.
+func _on_the_phone() -> VoicePerson:
+	var crew: Object = _main.get(&"director")
+	var rider: HumanAvatar = crew.get(&"person") if crew != null and is_instance_valid(crew.get(&"person")) else null
+	if rider == null or _rides.ride == null: return null
+	var p := VoicePerson.of_avatar("passenger", rider, _rides.ride.look_seed, PhoneScreen.first_name(_rides.ride.passenger_name))
+	p.via = _main.get(&"vehicle")
+	return p
+
+
 func _is_near(p: VoicePerson) -> bool:
 	return OWN.has(p.role) or p.head().distance_to(_ears()) <= NEAR_M
 
@@ -240,6 +284,13 @@ func _ears() -> Vector3:
 	return cam.global_position if cam != null else (_main.get(&"vehicle") as Node3D).global_position
 
 
+## The language people talk: the player's choice, or that of the menu.
+func spoken() -> String:
+	var chosen: String = settings.value("voice_language")
+	return chosen if VoiceBank.LANGUAGES.has(chosen) else language()
+
+
+## The language of the menu and of the subtitles.
 static func language() -> String:
 	var l := TranslationServer.get_locale().left(2)
 	return l if VoiceBank.LANGUAGES.has(l) else "en"
@@ -260,6 +311,8 @@ func _process(dt: float) -> void:
 			_idle_chat = _clock + VoiceEvents.between(rng, VoiceEvents.IDLE_CHAT_S)
 			happen("ride_chat")
 	_move_duck(dt)
+	music.talking = near_talk != null and near_talk.began
+	music.mood = _mood()
 
 
 ## Moves one talk on. True when it is over.
@@ -271,7 +324,7 @@ func _run(t: Talk) -> bool:
 		if t.speaker != null and t.speaker.person == t.person: t.speaker.rest()
 		return true
 	if _clock < t.start: return false
-	if bank.state(t.clip) == VoiceBank.LOADING and _clock < t.start + LATE_S: return false
+	if _sound_state(t.clip) == VoiceBank.LOADING and _clock < t.start + LATE_S: return false
 	_begin(t)
 	return false
 
@@ -283,16 +336,16 @@ func _begin(t: Talk) -> void:
 	if t.event == "ped_greet" and t.face != null and t.face.ik().gaze == null:
 		t.face.look_towards(_main.get(&"vehicle"))
 		t.looks = true
-	if bank.state(t.clip) == VoiceBank.READY:
-		var pitch := rng.randf_range(1.0 - PITCH, 1.0 + PITCH)
+	if _sound_state(t.clip) == VoiceBank.READY:
+		var pitch := rng.randf_range(1.0 - PITCH, 1.0 + PITCH) if not t.clip.custom else 1.0
 		t.end = _clock + t.clip.seconds / pitch + TAIL_S
 		t.speaker = _free_speaker()
 		var own := OWN.has(t.person.role)
 		var kind := _kind_around() if not own else ""
-		t.speaker.say(bank.stream(t.clip), t.person, (0.0 if own else STRANGER_DB) + float(OUTSIDE_DB.get(kind, 0.0)), pitch, OUTSIDE_HZ.get(kind, OPEN_AIR_HZ))
-		if t.face != null: t.face.speak(t.clip.mouth, t.clip.line.mood, pitch)
+		t.speaker.say(packs.stream(t.clip.path) if t.clip.custom else bank.stream(t.clip), t.person, (0.0 if own else STRANGER_DB) + float(OUTSIDE_DB.get(kind, 0.0)), pitch, OUTSIDE_HZ.get(kind, OPEN_AIR_HZ))
+		if t.face != null and t.clip.mouth != "": t.face.speak(t.clip.mouth, t.clip.line.mood, pitch)
 	said.emit(t.clip.line.id, t.person.role)
-	captioned.emit(t.person.role, t.person.name, t.clip.text, t.clip.seconds)
+	if t.clip.text != "": captioned.emit(t.person.role, t.person.name, t.clip.text, t.clip.seconds)
 
 
 ## The kind of vehicle the camera sits in, or "" from outside.
@@ -312,8 +365,8 @@ func _near_is_over(t: Talk) -> void:
 	_quiet_until = _clock + VoiceEvents.between(rng, VoiceEvents.GAP_S[t.priority])
 	_chat_from = _clock + VoiceEvents.between(rng, VoiceEvents.CHAT_GAP_S)
 	_idle_chat = _clock + VoiceEvents.between(rng, VoiceEvents.IDLE_CHAT_S)
-	comic.after_line(t.event)
-	if t.answer or not OWN.has(t.person.role) or rng.randf() >= float(VoiceEvents.fact(t.event, "reply", 0.0)): return
+	if not music.after_line(t.event): comic.after_line(t.event)
+	if t.answer or t.clip.custom or not OWN.has(t.person.role) or rng.randf() >= float(VoiceEvents.fact(t.event, "reply", 0.0)): return
 	if _waiting != null and int(VoiceEvents.fact(_waiting.event, "p", 0)) >= VoiceEvents.RIDE or not _allowed_now(t.event): return
 	var other := own_person("passenger" if t.person.role == "driver" else "driver")
 	if other == null: return
@@ -332,7 +385,7 @@ func _try_waiting() -> void:
 	if not _pause_is_over(VoiceEvents.fact(_waiting.event, "p", VoiceEvents.CHAT)): return
 	var w := _waiting
 	_waiting = null
-	if OWN.has(w.person.role): w.person = own_person(w.person.role)
+	if OWN.has(w.person.role) and w.person.via == null: w.person = own_person(w.person.role)
 	if w.person != null and _try(w.event, w.person) != "": _again[w.event] = _clock + float(VoiceEvents.fact(w.event, "again", 10.0))
 
 
@@ -365,28 +418,26 @@ func _on_state(state: int, _ride: Ride) -> void:
 
 
 func _on_setting(key: String) -> void:
-	if key == "voice_jokes" and not settings.value(key):
+	if key in ["voice_jokes", "meme_audio"] and not settings.value(key):
 		silence()
 		comic.hush()
+	if key in ["voice_jokes", "meme_audio", "meme_mode"]: _read_settings()
+
+
+func _read_settings() -> void:
+	music.on = bool(settings.value("meme_audio")) and bool(settings.value("voice_jokes"))
+	bank.unfiltered = settings.value("meme_mode") == "unfiltered"
+
+
+## What the background music should feel like.
+func _mood() -> String:
+	var hunt: Object = _main.get(&"chase")
+	if hunt != null and bool(hunt.get(&"active")): return "chase"
+	if _state() < RideManager.State.ONLINE or _state() == RideManager.State.OTP: return ""
+	return "jam" if senses.in_jam() else "ride"
 
 
 # --- Everything else steps back while somebody talks ---
-
-func _ducker(bus_name: StringName) -> AudioEffectAmplify:
-	var b := AudioServer.get_bus_index(bus_name)
-	for i in AudioServer.get_bus_effect_count(b):
-		var e := AudioServer.get_bus_effect(b, i)
-		if e is AudioEffectAmplify and e.resource_name == "duck": return _set_up_ducker(e)
-	var made := AudioEffectAmplify.new()
-	made.resource_name = "duck"
-	AudioServer.add_bus_effect(b, made)
-	return _set_up_ducker(made)
-
-
-static func _set_up_ducker(e: AudioEffectAmplify) -> AudioEffectAmplify:
-	e.volume_db = 0.0
-	return e
-
 
 func _move_duck(dt: float) -> void:
 	var goal := DUCK_DB if near_talk != null and near_talk.speaker != null else 0.0

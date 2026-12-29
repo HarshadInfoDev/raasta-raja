@@ -1,8 +1,8 @@
 class_name SettingsView
 extends VBoxContainer
-## Settings, used by the phone, the pause menu and the title. Four short pages, no scrolling.
+## Settings, used by the phone, the pause menu and the title. Five short pages, no scrolling.
 
-const PAGES: Array[String] = ["ui_set_controls", "ui_set_sound", "ui_graphics", "ui_language"]
+const PAGES: Array[String] = ["ui_set_controls", "ui_set_sound", "ui_graphics", "ui_language", "ui_set_memes"]
 var settings: UiSettings
 var page := 0
 var controls: Dictionary = {}  ## setting key -> the control that changes it (for tests)
@@ -17,16 +17,16 @@ func _init() -> void:
 
 func _ready() -> void:
 	if settings == null: settings = UiSettings.shared()
-	var tabs := PhoneScreen.row(8)
+	var tabs := PhoneScreen.row(5)
 	for i in PAGES.size():
 		var b := KitButton.make(PAGES[i], "QuietButton")
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 25)
+		b.add_theme_font_size_override("font_size", 21)
 		b.pressed.connect(show_page.bind(i))
 		tab_buttons.append(b)
 		tabs.add_child(b)
 		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", 10)
+		v.add_theme_constant_override("separation", 10 if i < 4 else 0)
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_pages.append(v)
 	add_child(tabs)
@@ -39,11 +39,14 @@ func _ready() -> void:
 	_pages[0].add_child(pair)
 	_toggle(pair, "ui_left_handed", "left_handed")
 	_toggle(pair, "ui_haptics", "haptics")
-	_slider(_pages[1], "ui_volume_master", "volume_master", 0.0, 1.0)
-	var talk := PhoneScreen.row(24)  # two side by side, five rows would not fit
+	var all := PhoneScreen.row(24)  # two side by side, six rows would not fit
+	var talk := PhoneScreen.row(24)
 	var street := PhoneScreen.row(24)
+	_pages[1].add_child(all)
 	_pages[1].add_child(talk)
 	_pages[1].add_child(street)
+	_slider(all, "ui_volume_master", "volume_master", 0.0, 1.0, true)
+	_slider(all, "ui_volume_music", "volume_music", 0.0, 1.0, true)
 	_slider(talk, "ui_volume_voice", "volume_voice", 0.0, 1.0, true)
 	_slider(talk, "ui_volume_comic", "volume_comic", 0.0, 1.0, true)
 	_slider(street, "ui_volume_vehicle", "volume_vehicle", 0.0, 1.0, true)
@@ -57,7 +60,21 @@ func _ready() -> void:
 	_toggle(looks, "ui_motion_blur", "motion_blur")
 	_toggle(looks, "ui_camera_shake", "camera_shake")
 	_choice(_pages[3], "ui_language", "language", langs, false)
-	_toggle(_pages[3], "ui_voice_jokes", "voice_jokes")  # spoken in the language above; the sound page is full
+	_toggle(_pages[3], "ui_voice_jokes", "voice_jokes")
+	var fun := PhoneScreen.row(10)
+	_pages[4].add_child(fun)
+	_toggle(fun, "ui_meme_audio", "meme_audio")
+	var own := KitButton.make("ui_my_sounds", "QuietButton", "horn")
+	own.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	own.add_theme_font_size_override("font_size", 26)
+	own.add_theme_constant_override("icon_max_width", 34)
+	own.pressed.connect(func() -> void: add_child(PackScreen.new()))
+	controls["my_sounds"] = own
+	fun.add_child(own)
+	_choice(_pages[4], "ui_meme_mode", "meme_mode", [["ui_meme_clean", "clean"], ["ui_meme_unfiltered", "unfiltered"]])
+	var spoken: Array = [["ui_as_menu", "auto"]]
+	for code: String in UiText.LANGUAGES: spoken.append([UiText.LANGUAGES[code], code])
+	_choice(_pages[4], "ui_voice_language", "voice_language", spoken, true, 23)
 	settings.changed.connect(_on_changed)
 	show_page(0)
 
@@ -68,10 +85,10 @@ func show_page(i: int) -> void:
 		_pages[k].visible = k == i
 		var look := "PickedButton" if k == i else "QuietButton"
 		tab_buttons[k].theme_type_variation = look
-		for n in ["normal", "hover", "pressed"]:  # four tabs share the width, so their sides are tighter
+		for n in ["normal", "hover", "pressed"]:  # five tabs share the width, so their sides are tighter
 			var s := UiKit.theme().get_stylebox(n, look).duplicate() as StyleBoxFlat
-			s.content_margin_left = 6.0
-			s.content_margin_right = 6.0
+			s.content_margin_left = 2.0
+			s.content_margin_right = 2.0
 			tab_buttons[k].add_theme_stylebox_override(n, s)
 
 
@@ -83,11 +100,12 @@ func _on_changed(key: String) -> void:
 	elif c is KitButton: _mark_toggle(c, settings.value(key))
 
 
-func _choice(to: VBoxContainer, title: String, key: String, options: Array, translate: bool = true) -> void:
+func _choice(to: VBoxContainer, title: String, key: String, options: Array, translate: bool = true, font: int = 29) -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(UiKit.label(title, "StrongLabel"))
+	if to == _pages[4]: v.add_theme_constant_override("separation", -2)
 	var h := PhoneScreen.row(10)
 	var made: Array = []
 	for o: Array in options:
@@ -95,7 +113,8 @@ func _choice(to: VBoxContainer, title: String, key: String, options: Array, tran
 		if not translate: b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		b.set_meta("value", o[1])
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 29)
+		b.add_theme_font_size_override("font_size", font)
+		b.set_meta("tight", font < 29)
 		b.pressed.connect(func() -> void: settings.put(key, o[1]))
 		_mark(b, settings.value(key) == o[1])
 		made.append(b)
@@ -107,6 +126,7 @@ func _choice(to: VBoxContainer, title: String, key: String, options: Array, tran
 
 func _mark(b: KitButton, on: bool) -> void:
 	b.theme_type_variation = "PickedButton" if on else "QuietButton"
+	if b.get_meta("tight", false): UiKit.tight(b)
 
 
 func _toggle(to: Container, title: String, key: String) -> void:
@@ -146,7 +166,7 @@ func _slider(to: Container, title: String, key: String, low: float, high: float,
 	s.focus_mode = Control.FOCUS_NONE
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s.size_flags_vertical = Control.SIZE_FILL
-	if half: s.custom_minimum_size.y = UiKit.TOUCH_MIN - 8.0  # as tall as the page allows
+	if half: s.custom_minimum_size.y = UiKit.TOUCH_MIN - 10.0  # as tall as the page allows
 	s.value_changed.connect(func(v: float) -> void: settings.put(key, snappedf(v, 0.01)))
 	controls[key] = s
 	h.add_child(s)

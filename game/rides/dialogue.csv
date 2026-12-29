@@ -69,3 +69,11 @@ INCIDENT_AMBULANCE_COMING,An ambulance is on its way.,એમ્બ્યુલ�
 INCIDENT_WARNING,The police leave you with a warning.,પોલીસે આ વખતે ચેતવણી આપી.,पुलिस ने इस बार चेतावनी दी।
 INCIDENT_REPAIR,Quick repair on the spot. {s} s,અહીં જ રિપેર ચાલુ છે. {s} સેકન્ડ,यहीं मरम्मत हो रही है। {s} सेकंड
 INCIDENT_OVER,The road is clear again.,રસ્તો ફરી ખુલ્લો થઈ ગયો.,रास्ता फिर साफ़ है।
+MEMO_CHASE_TITLE,Police had to follow,પોલીસને પાછળ આવવું પડ્યું,पुलिस को पीछे आना पड़ा
+MEMO_CHASE_JOKE_1,"The siren was for you, not for the wedding.","સાયરન તમારા માટે હતી, વરઘોડા માટે નહીં.","सायरन आपके लिए था, बारात के लिए नहीं।"
+MEMO_CHASE_JOKE_2,Thank you for stopping. The engine needed rest too.,ઊભા રહ્યા એ સારું. એન્જિનને પણ આરામ મળ્યો.,"रुके, अच्छा किया। इंजन को भी आराम मिला।"
+MEMO_CHASE_JOKE_3,Next time look in the mirror a little earlier.,હવે અરીસામાં જરા વહેલું જોજો.,अगली बार शीशे में ज़रा जल्दी देखना।
+MEMO_ESCAPED_TITLE,Ran from the police,પોલીસથી ભાગ્યા,पुलिस से भागे
+MEMO_ESCAPED_JOKE_1,You were fast. The post was faster.,તમે ઝડપી હતા. ટપાલ વધારે ઝડપી નીકળી.,आप तेज़ थे। डाक ज़्यादा तेज़ निकली।
+MEMO_ESCAPED_JOKE_2,The number plate stayed behind in our notebook.,નંબર પ્લેટ અમારી ડાયરીમાં રહી ગઈ.,नंबर प्लेट हमारी डायरी में रह गई।
+MEMO_ESCAPED_JOKE_3,"Good race, but this is not a race track.",રેસ સારી હતી પણ આ રેસનું મેદાન નથી.,"रेस अच्छी थी, पर यह रेस का मैदान नहीं है।"

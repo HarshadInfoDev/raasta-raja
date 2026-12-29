@@ -414,7 +414,7 @@ func river_garden() -> void:
 		var prev: Array = []; var n := maxi(1, int(e.length / 6.0)); var last_tree := Vector2.INF
 		for i in n + 1:
 			var s := e.length * i / n; var p := e.off(s, side * (e.half + e.pavement + 0.05)); var q := _bank_at(bank, wd, p)
-			if q == Vector2.INF or p.distance_to(q) < 34.0 or lay.clearance(p + wd * 6.0, 12.0)[0] < 0.4: prev = []; continue
+			if _under_bridge(p) or q == Vector2.INF or p.distance_to(q) < 34.0 or lay.clearance(p + wd * 6.0, 12.0)[0] < 0.4: prev = []; continue
 			var w := q - (q - p).normalized() * WALK_W
 			if not prev.is_empty():
 				var m := (p + w) * 0.5; var path := i % 11 == 0
@@ -439,6 +439,67 @@ func river_garden() -> void:
 					var t := Transform3D(face, Vector3(walk.x, y + 0.03, walk.y)); ch.nr3(t.origin).city.add(bench, t); ch.blocks.append([t * Transform3D(Basis.IDENTITY, Vector3(0, 0.4, 0)), Vector3(1.8, 0.9, 0.5)])
 			prev = [p, w, q]
 	rng = own
+
+# ---- bridges over the river, seen from the bank ----
+
+## pack.river.bridges: [{at: Vector2 on the riverside road, style: "arch" or "flat"}]. Scenery for now: the traffic
+## network has one level, so barriers stand at the head of each bridge.
+func bridges() -> void:
+	for d: Dictionary in pack.river.get("bridges", []):
+		var wd := (pack.river.water_dir as Vector2).normalized(); var at: Vector2 = d.at; var bank := _bank_at(pack.river.bank, wd, at)
+		if bank == Vector2.INF: push_error("Bridge without a bank at %s" % at); continue
+		var edge := 9.0
+		while lay.clearance(at + wd * edge, 30.0)[0] < 0.3 and edge < 40.0: edge += 0.5
+		var near := at + wd * (edge + 1.0); var over := near.distance_to(bank) + 215.0
+		var x := Vector3(wd.x, 0, wd.y); var z := Vector3(-wd.y, 0, wd.x); var o := Vector3(near.x, 0, near.y)
+		var up := func(l: float) -> float: return 0.12 + 2.1 * smoothstep(0.0, 34.0, l)
+		var steel := Color(0.50, 0.52, 0.53) if d.style == "arch" else Color(1.0, 0.96, 0.90); var half := 5.2; var span := 48.0
+		var deck := MeshBuf.lay(Color(0.62, 0.61, 0.60), MeshBuf.CONCRETE); var stone := MeshBuf.lay(Color(0.95, 0.92, 0.86), MeshBuf.STONE)
+		var l := 0.0
+		while l < over:
+			var m := minf(l + 8.0, over); var y0: float = up.call(l); var y1: float = up.call(m); var a := o + x * l; var b := o + x * m
+			for buf: MeshBuf in [ch.f3((a + b) * 0.5).city, ch.f3((a + b) * 0.5).masses]:
+				buf.quad_to(Vector3.UP, a - z * half + Vector3.UP * y0, b - z * half + Vector3.UP * y1, b + z * half + Vector3.UP * y1, a + z * half + Vector3.UP * y0, Vector2(l, 0) / 3.0, Vector2(m, 0) / 3.0, Vector2(m, half * 2.0) / 3.0, Vector2(l, half * 2.0) / 3.0, deck, deck)
+				for side: float in [-1.0, 1.0]:
+					var p := a + z * half * side; var q := b + z * half * side; var low := -3.4 if l < near.distance_to(bank) else -0.9
+					buf.quad_to(z * side, p + Vector3.UP * minf(y0 + low, y0 - 0.9), q + Vector3.UP * minf(y1 + low, y1 - 0.9), q + Vector3.UP * (y1 + 1.0), p + Vector3.UP * (y0 + 1.0), Vector2(l, 1.6) / 2.4, Vector2(m, 1.6) / 2.4, Vector2(m, 0) / 2.4, Vector2(l, 0) / 2.4, stone, stone)
+					buf.quad_to(-z * side, p + Vector3.UP * y0, q + Vector3.UP * y1, q + Vector3.UP * (y1 + 1.0), p + Vector3.UP * (y0 + 1.0), Vector2(l, 1) / 2.4, Vector2(m, 1) / 2.4, Vector2(m, 0) / 2.4, Vector2(l, 0) / 2.4, stone, stone)
+			l = m
+		## Piers in the water, and over each span two bowed steel ribs with hangers and cross bracing.
+		var first := 9.0 if d.style == "arch" else maxf(near.distance_to(bank) - 4.0, 20.0); l = first
+		while l < over - 6.0:
+			var e := minf(l + span, over); var a := o + x * l; var top: float = up.call(l); var c := ch.f3(a).city
+			for side: float in [-1.0, 1.0]:
+				c.tube(a + z * side * 3.6 + Vector3(0, float(pack.river.water_y) - 1.0, 0), a + z * side * 3.6 + Vector3.UP * (top - 0.6), 0.9, 0.75, 8, Color(0.92, 0.89, 0.84), MeshBuf.STONE)
+				ch.f3(a).masses.tube(a + z * side * 3.6 + Vector3(0, float(pack.river.water_y) - 1.0, 0), a + z * side * 3.6 + Vector3.UP * (top - 0.6), 0.9, 0.75, 4, Color(0.92, 0.89, 0.84), MeshBuf.STONE)
+			if d.style == "arch":
+				var n := 12
+				for i in n:
+					var u := float(i) / n; var v := float(i + 1) / n; var hu := 1.0 + 10.5 * 4.0 * u * (1.0 - u); var hv := 1.0 + 10.5 * 4.0 * v * (1.0 - v)
+					var pu := o + x * lerpf(l, e, u); var pv := o + x * lerpf(l, e, v); var buf := ch.f3(pu).city; var plain := ch.f3(pu).masses
+					for side: float in [-1.0, 1.0]:
+						var w := z * side * (half - 0.15); var p0 := pu + w + Vector3.UP * (top + hu); var p1 := pv + w + Vector3.UP * (top + hv)
+						buf.tube(p0, p1, 0.36, 0.36, 4, steel, MeshBuf.PLAIN); plain.tube(p0, p1, 0.28, 0.28, 3, steel, MeshBuf.PLAIN)
+						if i > 0: buf.tube(pu + w + Vector3.UP * top, p0, 0.07, 0.07, 3, steel, MeshBuf.PLAIN)
+						if i > 0: buf.tube(pu + w + Vector3.UP * (top + 0.9), p1, 0.05, 0.05, 3, steel, MeshBuf.PLAIN)
+					if i > 2 and i < n - 1: buf.tube(pu - z * half + Vector3.UP * (top + hu), pu + z * half + Vector3.UP * (top + hu), 0.12, 0.12, 4, steel, MeshBuf.PLAIN)
+			l = e
+		## Closed to traffic: painted concrete blocks across the head.
+		for i in 6:
+			var t := Transform3D(Basis(z, Vector3.UP, -x), o + x * 1.4 + z * (i - 2.5) * 1.7 + Vector3.UP * 0.12); var b := MeshBuf.new()
+			b.box(Vector3(-0.78, 0, -0.28), Vector3(0.78, 0.9, 0.28), Color(0.95, 0.72, 0.12) if i % 2 == 0 else Color(0.25, 0.25, 0.25), MeshBuf.CONCRETE)
+			ch.f3(t.origin).city.add(b, t)
+		ch.blocks.append([Transform3D(Basis(z, Vector3.UP, -x), o + x * 1.4 + Vector3.UP * 0.6), Vector3(half * 2.0, 1.1, 0.7)])
+		for side: float in [-1.0, 1.0]:
+			for k in 4:
+				var t := Transform3D(Basis(Vector3.UP, 0.0), o + x * (18.0 + k * 46.0) + z * side * (half + 0.1) + Vector3.UP * (float(up.call(18.0 + k * 46.0)) + 1.0)); var rl := props.river_lamp()
+				ch.f3(t.origin).city.add(rl, t); lamps.append([t * Vector3(0, 4.0, 0), Color(1.0, 0.80, 0.50), 1.0])
+
+func _under_bridge(p: Vector2) -> bool:
+	for d: Dictionary in pack.river.get("bridges", []):
+		var wd := (pack.river.water_dir as Vector2).normalized()
+		if absf((p - (d.at as Vector2)).dot(Vector2(-wd.y, wd.x))) < 15.0: return true
+	return false
 
 func _bank_at(bank: PackedVector2Array, wd: Vector2, p: Vector2) -> Vector2:
 	for i in bank.size() - 1:

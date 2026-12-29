@@ -114,7 +114,7 @@ func _signature() -> String:
 	var p := hud.phone
 	var cam := get_viewport().get_camera_3d()
 	return str([stage.rides.state, p.visible, p.current.get_index() if p.current != null else -1, stage.cfg._values, get_tree().paused,
-		p.otp.typed, p.rating.given, p.rating.bill.visible, p.settings_view.page, hud.pause_menu.settings_view.page, p.trip.keep.visible,
+		p.otp.typed, p.rating.given, p.rating.bill.visible, p.settings_view.page, p.settings_view.get_child_count(), hud.pause_menu.settings_view.page, p.trip.keep.visible,
 		p.home._stop_after, cam.get("mode"), hud.driver_input.indicator, _left])
 
 var _left := 0
@@ -214,7 +214,7 @@ func test_bus_toast() -> void:
 ## Nothing may stick out of the phone or run over the tab bar, in any language.
 func test_pages_fit_in_every_language() -> void:
 	for lang: String in UiText.LANGUAGES:
-		for id in ["home_off", "home_on", "trip", "trip_cancel", "otp", "pay_qr", "pay_cash", "bill", "stars", "earnings", "set_controls", "set_sound", "set_graphics", "set_language"]:
+		for id in ["home_off", "home_on", "trip", "trip_cancel", "otp", "pay_qr", "pay_cash", "bill", "stars", "earnings", "goals", "set_controls", "set_sound", "set_graphics", "set_language", "set_memes"]:
 			await open(id, lang)
 			var p := stage.hud.phone
 			var limit := (p.tabs.get_global_rect().position.y if p.tabs.visible else p.get_global_rect().end.y - 8.0) + 0.5

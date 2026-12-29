@@ -19,6 +19,7 @@ const BUS_CITY: StringName = &"City"
 const BUS_UI: StringName = &"UI"
 const BUS_VOICE: StringName = &"Voice"
 const BUS_COMIC: StringName = &"Comic"
+const BUS_MUSIC: StringName = &"Music"
 const SILENT_DB: float = -80.0
 
 
@@ -53,3 +54,17 @@ static func bus(bus_name: StringName) -> StringName:
 
 static func to_db(linear: float) -> float:
 	return linear_to_db(linear) if linear > 0.0001 else SILENT_DB
+
+
+## The effect that makes a bus step back while somebody talks. One per bus, however often a game starts.
+static func ducker(bus_name: StringName) -> AudioEffectAmplify:
+	var b := AudioServer.get_bus_index(bus_name)
+	for i in AudioServer.get_bus_effect_count(b):
+		var e := AudioServer.get_bus_effect(b, i)
+		if e is AudioEffectAmplify and e.resource_name == "duck":
+			(e as AudioEffectAmplify).volume_db = 0.0
+			return e
+	var made := AudioEffectAmplify.new()
+	made.resource_name = "duck"
+	AudioServer.add_bus_effect(b, made)
+	return made

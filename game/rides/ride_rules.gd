@@ -81,6 +81,8 @@ extends Resource
 @export var fine_speeding_paise: int = 5000
 @export var fine_accident_paise: int = 12000
 @export var fine_left_scene_paise: int = 20000
+@export var fine_chase_paise: int = 10000
+@export var fine_escaped_paise: int = 25000
 ## The nose may stand this far over the stop line on red without a memo.
 @export var signal_over_m: float = 2.0
 ## One crossing is over once the player is this far from that stop line.

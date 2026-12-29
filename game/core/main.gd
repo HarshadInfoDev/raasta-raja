@@ -14,6 +14,8 @@ var hud: Hud
 var traffic_rules: TrafficRules
 var voices: VoiceDirector
 var incidents: IncidentDirector
+var chase: PoliceChase
+var goals: DailyGoals
 var camera: ChaseCamera
 var director: PassengerDirector
 var driver: HumanAvatar
@@ -109,6 +111,10 @@ func start(kind: String) -> void:
 	traffic_rules.setup(vehicle, world, rides.wallet)
 	traffic_rules.memo_issued.connect(func(_m: Memo) -> void: rides.save_now())
 	traffic_rules.memo_issued.connect(hud.show_memo)
+	goals = DailyGoals.new()
+	add_child(goals)
+	goals.setup(rides, vehicle, traffic_rules)
+	hud.show_goals(goals)
 	voices = VoiceDirector.new()
 	voices.rng.seed = _rng.seed  # its own generator, so the weather and the rides stay as they were
 	add_child(voices)
@@ -117,6 +123,11 @@ func start(kind: String) -> void:
 	incidents.rng.seed = _rng.seed + 1
 	add_child(incidents)
 	incidents.bind(self)
+	chase = PoliceChase.new()
+	chase.rng.seed = _rng.seed + 3
+	add_child(chase)
+	chase.bind(self)
+	hud.show_chase(chase)
 
 	var sound := VehicleAudio.new()
 	vehicle.add_child(sound)
@@ -168,6 +179,7 @@ func _physics_process(dt: float) -> void:
 	if rides == null: return
 	rides.tick(dt)
 	if traffic_rules != null: traffic_rules.tick(dt)
+	if goals != null: goals.tick(dt)
 	_rescue(dt)
 
 func _process(dt: float) -> void:

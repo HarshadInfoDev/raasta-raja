@@ -27,6 +27,11 @@ class FakeCrew extends Node:
 class FakeCamera extends Camera3D:
 	var mode := ChaseCamera.CHASE
 
+const INDEX := {"dhol.ogg": {"events": ["mission_done", "day_record"], "kind": "sting", "s": 3.0}, "brass.ogg": {"events": ["mission_done", "mission_failed", "crash_big"], "kind": "sting", "s": 3.0},
+	"sad.ogg": {"events": ["mission_failed"], "kind": "sting", "s": 3.0}, "chase.ogg": {"events": ["police_chase"], "kind": "loop", "s": 30.0},
+	"raga.ogg": {"events": ["long_jam"], "kind": "loop", "s": 30.0}, "kite.ogg": {"events": ["ride_start"], "kind": "loop", "s": 30.0}}
+
+var pack_root := "user://test_no_packs/"
 var vehicle := FakeVehicle.new()
 var rides := RideManager.new()
 var traffic_rules := FakeRules.new()
@@ -41,6 +46,12 @@ var voices := VoiceDirector.new()
 
 ## `bank` null: made-up lines with tones as recordings.
 func open(p_bank: VoiceBank = null, seed := 5) -> void:
+	voices.packs = MemePacks.new()
+	voices.packs.root = pack_root
+	voices.music = MemeAudio.new()
+	voices.music.index = INDEX
+	var sound := tone(0.5)
+	voices.music.loader = func(_p: String) -> AudioStream: return sound
 	for n: Node in [vehicle, rides, traffic_rules, world, hud, director, camera, driver]: add_child(n)
 	rides.vehicle_kind = "auto"
 	driver.setup(1, "driver")
@@ -55,6 +66,7 @@ func open(p_bank: VoiceBank = null, seed := 5) -> void:
 	voices.set_process(false)
 	voices.senses.set_physics_process(false)
 	voices.comic.set_process(false)
+	voices.music.set_process(false)
 
 
 ## Puts somebody on the back seat and the ride into a state, telling everybody.
@@ -78,6 +90,7 @@ func pass_time(seconds: float, step := 0.05) -> void:
 	for i in ceili(seconds / step):
 		voices._process(step)
 		voices.comic._process(step)
+		voices.music._process(step)
 
 
 static func tone(seconds := 0.3) -> AudioStreamWAV:
@@ -100,7 +113,7 @@ static func made_up_bank() -> VoiceBank:
 		for role: String in VoiceEvents.TABLE[event].roles:
 			for i in 8:
 				var id := "%s_%s_%d" % [event, role, i]
-				csv.append("%s,%s,%s,any,any,%s,1,\"Line %s, said\",ગુજ %s,हिन %s" % [id, event, role, ["happy", "angry"][i % 2], id, id, id])
+				csv.append("%s,%s,%s,any,any,%s,1,\"Line %s, said\",ગુજ %s,हिन %s," % [id, event, role, ["happy", "angry"][i % 2], id, id, id])
 				clips[id] = {}
 				for lang in VoiceBank.LANGUAGES:
 					clips[id][lang] = []

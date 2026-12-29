@@ -7,7 +7,9 @@ const WRONG_SIDE := "wrong_side"
 const SPEEDING := "speeding"
 const ACCIDENT := "accident"        ## written by the police at the scene
 const LEFT_SCENE := "left_scene"    ## drove away from a crash
-const KINDS: PackedStringArray = [SIGNAL_JUMP, WRONG_SIDE, SPEEDING, ACCIDENT, LEFT_SCENE]
+const CHASE := "chase"              ## stopped for the police after a pursuit, or the pursuit was called off
+const ESCAPED := "escaped"          ## got away from it; the fine arrives all the same
+const KINDS: PackedStringArray = [SIGNAL_JUMP, WRONG_SIDE, SPEEDING, ACCIDENT, LEFT_SCENE, CHASE, ESCAPED]
 const JOKES: int = 3  ## per kind
 
 var kind: String

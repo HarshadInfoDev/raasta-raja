@@ -1,370 +1,524 @@
-id,event,role,sex,age,mood,weight,en,gu,hi
-offer_accept_01,offer_accept,driver,m,adult,happy,1,"Ride accepted! Tea, please wait for me.","રાઇડ મળી ગઈ! ચા, તું ઊભી રહેજે, હું આવ્યો!","सवारी मिल गई! चाय, तू यहीं रुक, मैं आया!"
-offer_accept_02,offer_accept,driver,m,adult,surprise,1,Somebody finally chose me today!,"ચાલો, આજે કોઈએ તો મને પસંદ કર્યો!","चलो, आज किसी ने तो मुझे पसंद किया!"
-offer_accept_03,offer_accept,driver,m,adult,laugh,1,"The phone rang, and it's not the loan people!","ફોન વાગ્યો, ને લોનવાળા નહોતા!","फ़ोन बजा, और लोन वाले नहीं निकले!"
-offer_accept_04,offer_accept,driver,m,adult,happy,1,"Coming, coming! The seat is already warm.","આવ્યો, આવ્યો! સીટ ગરમ જ છે!","आया, आया! सीट पहले से गरम है!"
-offer_accept_05,offer_accept,driver,m,adult,sarcastic,1,"Two kilometres to pick up, one to drop. Great business!","લેવા જવાનું બે કિલોમીટર, મૂકવાનું એક. વાહ રે ધંધો!","लेने जाना दो किलोमीटर, छोड़ना एक। वाह रे धंधा!"
-greet_passenger_01,greet_passenger,driver,m,adult,happy,1,"Welcome! The seat is small, the heart is big.","આવો આવો! સીટ નાની છે, દિલ મોટું છે!","आइए आइए! सीट छोटी है, दिल बड़ा है!"
-greet_passenger_02,greet_passenger,driver,m,adult,calm,1,"Namaste! Sit comfortably, I'll do the worrying.","નમસ્તે! તમે નિરાંતે બેસો, ચિંતા હું કરીશ.","नमस्ते! आप आराम से बैठिए, चिंता मैं करूँगा।"
-greet_passenger_03,greet_passenger,driver,m,adult,laugh,1,You've just eaten? Then I'll drive gently!,જમીને આવ્યા છો? તો ધીમે ચલાવીશ!,खाना खाकर आए हैं? तो धीरे चलाऊँगा!
-greet_passenger_04,greet_passenger,driver,m,adult,happy,1,"Luggage inside, tension outside!","સામાન અંદર મૂકો, ટેન્શન બહાર મૂકો!","सामान अंदर रखिए, टेंशन बाहर छोड़िए!"
-greet_passenger_05,greet_passenger,passenger,any,any,laugh,1,You came! On the map you were going round and round!,આવી ગયા ખરા! મૅપમાં તો ગરબા રમતા હતા!,आप आ ही गए! मैप पर तो गोल-गोल घूम रहे थे!
-greet_passenger_06,greet_passenger,passenger,any,adult,sarcastic,1,You said two minutes. Whose two minutes?,"બે મિનિટ કહેલું, કોની ઘડિયાળની?","दो मिनट बोला था, किसकी घड़ी के?"
-greet_passenger_07,greet_passenger,passenger,any,young,happy,1,Finally! I was about to grow roots here.,"હાશ, આવ્યા! હું તો અહીં ઝાડ થઈ જાત!","चलो, आप आए! मेरी तो यहीं जड़ें निकल आतीं!"
-greet_passenger_08,greet_passenger,passenger,any,elder,calm,1,"Come, son. I even finished my tea waiting.","આવ બેટા, રાહ જોવામાં બે ચા પીવાઈ ગઈ!","आओ बेटा, इंतज़ार में दो चाय हो गईं!"
-otp_wrong_01,otp_wrong,passenger,any,any,laugh,1,"That's not my OTP, that's the vegetable bill!","આ ઓટીપી નથી, આ તો શાકનો હિસાબ છે!","ये ओटीपी नहीं, सब्ज़ी का हिसाब है!"
-otp_wrong_02,otp_wrong,driver,m,adult,surprise,1,Wrong? My thumb needs spectacles.,ખોટો? અંગૂઠાને હવે ચશ્માં આવ્યાં લાગે છે!,ग़लत? लगता है अंगूठे को चश्मा लगेगा!
-otp_wrong_03,otp_wrong,driver,m,adult,frustrated,1,The phone says no. Even my phone doesn't trust me.,ફોનેય ના પાડે છે! એનેય મારો ભરોસો નથી!,फ़ोन भी मना कर रहा है! इसे भी मुझ पर भरोसा नहीं!
-otp_wrong_04,otp_wrong,passenger,any,any,sarcastic,1,"Only four digits, not the electricity bill!","ચાર જ આંકડા છે, લાઇટ બિલ નથી!","चार ही अंक हैं, बिजली का बिल नहीं!"
-otp_wrong_05,otp_wrong,passenger,any,elder,calm,1,"Slowly, son. Even I read it with two spectacles.","નિરાંતે બેટા, હુંય બે ચશ્માં પહેરીને વાંચું છું!","आराम से बेटा, हम भी दो चश्मे लगाकर पढ़ते हैं!"
-otp_ok_01,otp_ok,driver,m,adult,happy,1,OTP matched! Better than any horoscope.,ઓટીપી મળી ગયો! કુંડળીય આટલી ન મળે!,ओटीपी मिल गया! कुंडली भी इतनी नहीं मिलती!
-otp_ok_02,otp_ok,driver,m,adult,happy,1,"It matched! Exam passed, let's go!","સાચો પડ્યો! પરીક્ષા પાસ, ચાલો!","सही निकला! परीक्षा पास, चलिए!"
-otp_ok_03,otp_ok,passenger,any,any,laugh,1,Good! That's the only number I remember.,"બસ, આ એક જ નંબર મને યાદ રહે છે!","बस, यही एक नंबर मुझे याद रहता है!"
-otp_ok_04,otp_ok,driver,m,adult,calm,1,Done! Now you are my responsibility.,થઈ ગયું! હવે તમે મારી જવાબદારી!,हो गया! अब आप मेरी ज़िम्मेदारी!
-ride_start_01,ride_start,driver,m,adult,happy,1,"Hold tight, the city is about to test us!","પકડીને બેસજો, હવે શહેર પરીક્ષા લેશે!","पकड़कर बैठिए, अब शहर इम्तिहान लेगा!"
-ride_start_02,ride_start,driver,m,adult,sarcastic,1,"Short road or long road, both have potholes!","રસ્તો ટૂંકો હોય કે લાંબો, ખાડા બેયમાં છે!","रास्ता छोटा हो या लंबा, गड्ढे दोनों में हैं!"
-ride_start_03,ride_start,passenger,any,any,happy,1,"Drive fast, but slowly, okay?","જલદી ચલાવજો, પણ ધીમે હોં!","जल्दी चलाइए, लेकिन धीरे!"
-ride_start_04,ride_start,passenger,any,adult,frustrated,1,I told them I've almost reached. Please hurry!,"ઘરે કહ્યું છે કે પહોંચવા આવ્યા, હવે ભગાવો!","घर पे बोल दिया है, बस पहुँच गए। अब चलिए!"
-ride_start_05,ride_start,driver,m,adult,happy,1,"Hands, bags and hopes, keep everything inside!","હાથ, થેલી ને આશા, બધું અંદર રાખજો!","हाथ, थैला और उम्मीद, सब अंदर रखिए!"
-ride_start_06,ride_start,passenger,any,elder,calm,1,"Slowly, son. Hurry only makes the tea boil over.","ધીમે ચલાવજે બેટા, ઉતાવળે તો ચાય ઊભરાય!","धीरे चलाना बेटा, जल्दी में तो चाय भी उबल जाती है!"
-ride_chat_01,ride_chat,passenger,any,young,laugh,1,"My exam is tomorrow, so today I cleaned the whole room!","કાલે પરીક્ષા છે, એટલે આજે આખો રૂમ સાફ કર્યો!","कल परीक्षा है, इसलिए आज पूरा कमरा साफ़ किया!"
-ride_chat_02,ride_chat,passenger,any,adult,laugh,1,I told the office five minutes. I hadn't even bathed!,"ઑફિસમાં કહ્યું પાંચ મિનિટ, ત્યારે નહાવાનું બાકી હતું!","ऑफ़िस में बोला पाँच मिनट, तब नहाना बाक़ी था!"
-ride_chat_03,ride_chat,passenger,any,young,frustrated,1,"Seven calls from mummy, and I left ten minutes ago!","મમ્મીના સાત ફોન આવ્યા, નીકળ્યે દસ મિનિટ થઈ છે!","मम्मी के सात फ़ोन आ गए, निकले दस मिनट हुए हैं!"
-ride_chat_04,ride_chat,passenger,any,adult,laugh,1,We went out for coriander and came back with a sofa!,"કોથમીર લેવા નીકળેલા, સોફા લઈને આવ્યા!","धनिया लेने निकले थे, सोफ़ा लेकर लौटे!"
-ride_chat_05,ride_chat,passenger,any,any,sarcastic,1,"One wedding, four functions, and paneer every time!","લગન એક, પ્રસંગ ચાર, ને શાક બધે પનીરનું!","शादी एक, फ़ंक्शन चार, और सब्ज़ी हर बार पनीर!"
-ride_chat_06,ride_chat,passenger,any,adult,frustrated,1,"Neighbours ask where I'm going, then give me three errands!","પાડોશી પૂછે ક્યાં ચાલ્યા, ને પછી ત્રણ કામ સોંપે!","पड़ोसी पूछते हैं कहाँ चले, फिर तीन काम पकड़ाते हैं!"
-ride_chat_07,ride_chat,passenger,any,elder,calm,1,In our time there were only bicycles here. And peace.,"અમારા વખતમાં અહીં ખાલી સાઇકલો હતી, ને શાંતિ!","हमारे ज़माने में यहाँ बस साइकिलें थीं, और शांति!"
-ride_chat_08,ride_chat,passenger,any,elder,laugh,1,My grandson taught me video calls. Now I see his ceiling fan!,"પૌત્રે વીડિયો કૉલ શીખવાડ્યો, હવે રોજ એનો પંખો દેખાય છે!","पोते ने वीडियो कॉल सिखाया, अब रोज़ उसका पंखा दिखता है!"
-ride_chat_09,ride_chat,passenger,any,adult,sarcastic,1,I paid the gym. Now I only have to find it.,"જિમમાં પૈસા ભર્યા છે, હજી સરનામું શોધું છું!","जिम के पैसे भर दिए, बस पता ढूँढना बाक़ी है!"
-ride_chat_10,ride_chat,passenger,any,young,frustrated,1,My phone is at two percent. I'm at one.,"ફોનમાં બે ટકા બૅટરી છે, ને મારામાં એક!","फ़ोन में दो परसेंट बैटरी है, और मुझमें एक!"
-ride_chat_11,ride_chat,passenger,any,adult,sarcastic,1,"One hour of meeting, two minutes of work talk!","મિટિંગ એક કલાકની, કામની વાત બે મિનિટની!","मीटिंग एक घंटे की, काम की बात दो मिनट की!"
-ride_chat_12,ride_chat,passenger,any,any,happy,1,"If you see hot fafda, stop. My hurry is cancelled!","ગરમ ફાફડા દેખાય તો ઊભી રાખજો, ઉતાવળ કૅન્સલ!","गरम फाफड़े दिखें तो रोक देना, जल्दी कैंसल!"
-ride_chat_13,ride_chat,passenger,any,any,laugh,1,"The kite festival is over, the thread is still on our roof!","ઉત્તરાયણ ગઈ, પણ દોરી હજી ધાબે લટકે છે!","उत्तरायण गई, पर डोर अब भी छत पर लटकी है!"
-ride_chat_14,ride_chat,passenger,any,adult,sarcastic,1,My parcel has been travelling since Monday. It sees more than me!,"પાર્સલ સોમવારથી રસ્તામાં છે, મારા કરતાંય વધારે ફરે છે!","पार्सल सोमवार से रास्ते में है, मुझसे ज़्यादा घूम रहा है!"
-ride_chat_15,ride_chat,passenger,any,young,happy,1,The map says left. My heart says ice cream!,"મૅપ કહે છે ડાબે, મન કહે છે ગોલા ખાવા!","मैप कहता है बाएँ, मन कहता है कुल्फ़ी!"
-ride_chat_16,ride_chat,passenger,any,adult,laugh,1,"I put my phone on silent, and then I lost it!","ફોન સાઇલન્ટ પર મૂક્યો, ને પછી ફોન જ ખોવાયો!","फ़ोन साइलेंट पर रखा, फिर फ़ोन ही खो गया!"
-ride_chat_17,ride_chat,passenger,any,any,sarcastic,1,"My diet starts on Monday. Which Monday, that's a secret.","ડાયેટ સોમવારથી, કયો સોમવાર એ ખાનગી છે!","डाइट सोमवार से, कौन सा सोमवार, ये राज़ है!"
-ride_chat_18,ride_chat,passenger,any,any,calm,1,You drive well! My tea is still in my stomach.,સરસ ચલાવો છો! પેટની ચા હજી પેટમાં જ છે.,बढ़िया चलाते हो! पेट की चाय अभी पेट में ही है।
-ride_chat_19,ride_chat,passenger,any,adult,happy,1,How's business? And what does your cousin do?,ધંધો કેવો ચાલે છે? ને મામાનો દીકરો શું કરે છે?,धंधा कैसा है? और मामा का लड़का क्या करता है?
-ride_chat_20,ride_chat,passenger,any,adult,laugh,1,"The guests came for five minutes, and stayed for dinner!","મહેમાન પાંચ મિનિટ બેસવા આવેલા, જમીને ગયા!","मेहमान पाँच मिनट बैठने आए थे, खाकर गए!"
-ride_chat_21,ride_chat,passenger,any,elder,laugh,1,I went out for a walk. My knees booked this ride!,"ચાલવા નીકળેલા, ઘૂંટણે રાઇડ બુક કરી દીધી!","टहलने निकले थे, घुटनों ने सवारी बुक कर दी!"
-ride_chat_22,ride_chat,passenger,any,young,laugh,1,I have an interview. I ironed only the front of my shirt!,"ઇન્ટરવ્યૂ છે, શર્ટને ઇસ્ત્રી ખાલી આગળ જ કરી છે!","इंटरव्यू है, शर्ट पर इस्त्री बस आगे से की है!"
-ride_chat_23,ride_chat,passenger,any,any,laugh,1,"Ha ha ha! Sorry, I was reading a message!","હા હા હા! સૉરી, મૅસેજ વાંચું છું!","हा हा हा! सॉरी, मैसेज पढ़ लिया!"
-ride_chat_24,ride_chat,driver,m,adult,laugh,1,I know all the shortcuts. Two of them even work!,"મને બધા શૉર્ટકટ આવડે, બે તો સાચા પણ પડે છે!","मुझे सारे शॉर्टकट आते हैं, दो तो सही भी निकलते हैं!"
-ride_chat_25,ride_chat,driver,m,adult,calm,1,This seat has heard more secrets than any neighbour.,"આ સીટે જેટલી વાતો સાંભળી છે, એટલી પાડોશીએય નથી સાંભળી!","इस सीट ने जितनी बातें सुनी हैं, उतनी पड़ोसी ने नहीं!"
-ride_chat_26,ride_chat,driver,m,adult,laugh,1,"By evening, my horn and I are both tired!","સાંજ સુધીમાં હું ને ભોંપુ, બેય થાકી જઈએ!","शाम तक मैं और भोंपू, दोनों थक जाते हैं!"
-ride_chat_27,ride_chat,driver,m,adult,sarcastic,1,My holiday is called a red signal.,મારી રજા એટલે લાલ સિગ્નલ!,मेरी छुट्टी मतलब लाल बत्ती!
-ride_slow_01,ride_slow,passenger,any,any,sarcastic,1,"That bicycle overtook us, and smiled!",પેલી સાઇકલ આપણને ઓવરટેક કરીને હસી!,वो साइकिल हमें ओवरटेक करके हँसी!
-ride_slow_02,ride_slow,passenger,any,any,frustrated,1,"At this speed, my milk will become curd!",આ સ્પીડે તો મારું દૂધ દહીં થઈ જશે!,इस रफ़्तार से तो दूध का दही बन जाएगा!
-ride_slow_03,ride_slow,passenger,any,adult,sarcastic,1,"Are we driving, or posing for a photo?",ચલાવો છો કે ફોટો પડાવો છો?,चला रहे हैं या फ़ोटो खिंचवा रहे हैं?
-ride_slow_04,ride_slow,passenger,any,elder,sarcastic,1,"Son, my evening walk is faster than this!","બેટા, મારી સાંજની લટાર આનાથી ઝડપી છે!","बेटा, मेरी शाम की सैर इससे तेज़ है!"
-ride_slow_05,ride_slow,passenger,any,any,laugh,1,Shall I get down and push a little?,ઊતરીને જરા ધક્કો મારું?,उतरकर थोड़ा धक्का लगाऊँ?
-ride_slow_06,ride_slow,passenger,any,young,frustrated,1,I'll reach there as a senior citizen!,પહોંચીશું ત્યારે મારા વાળ ધોળા થઈ ગયા હશે!,पहुँचते-पहुँचते मेरे बाल सफ़ेद हो जाएँगे!
-speeding_01,speeding,passenger,any,any,scared,1,Slow down! My heart is still at the last signal!,ધીમે! મારો જીવ હજી પાછલા સિગ્નલે છે!,धीरे! मेरी जान अभी पिछले सिग्नल पर है!
-speeding_02,speeding,passenger,any,any,scared,1,"Brother, this is a road, not a rocket launch!","ભાઈ, આ રોડ છે, રૉકેટ ઉડાડવાનું નથી!","भैया, ये सड़क है, रॉकेट नहीं उड़ाना!"
-speeding_03,speeding,passenger,any,adult,angry,1,"I want to reach today, not yesterday!","મારે આજે પહોંચવું છે, ગઈ કાલે નહીં!","मुझे आज पहुँचना है, बीते हुए कल में नहीं!"
-speeding_04,speeding,passenger,any,elder,scared,1,"Slowly, son! My spectacles flew to the back!",ધીમે બેટા! ચશ્માં ઊડીને પાછળ ગયાં!,धीरे बेटा! चश्मा उड़कर पीछे चला गया!
-speeding_05,speeding,passenger,any,any,frustrated,1,"Arre, slowly! I just set my hair!",અરે ધીમે! હમણાં તો વાળ સેટ કર્યા છે!,अरे धीरे! अभी-अभी बाल बनाए हैं!
-speeding_06,speeding,passenger,any,any,angry,1,What's the hurry? Is the milk boiling at home?,શું ઉતાવળ છે? ઘરે દૂધ ઊભરાય છે?,इतनी जल्दी क्या है? घर पे दूध उबल रहा है?
-speeding_07,speeding,passenger,any,adult,sarcastic,1,Wonderful! The speed camera will be so happy!,વાહ! કેમેરાવાળા તો રાજી રાજી થઈ જશે!,वाह! कैमरे वाले तो ख़ुश हो जाएँगे!
-speeding_08,speeding,passenger,any,young,surprise,1,"Wow, what fun! I mean... please slow down!","વાહ, મજા આવી! એટલે કે... ધીમે ચલાવો!","वाह, मज़ा आया! मतलब... धीरे चलाइए!"
-speeding_09,speeding,passenger,any,any,scared,1,I'm remembering every good deed I ever did!,મને મારાં બધાં સારાં કામ યાદ આવવા માંડ્યાં!,मुझे अपने सारे अच्छे काम याद आ रहे हैं!
-speeding_10,speeding,passenger,any,adult,angry,1,"I'm paying for kilometres, not for heartbeats!","કિલોમીટરના પૈસા છે, ધબકારાના નહીં!","पैसे किलोमीटर के हैं, धड़कन के नहीं!"
-speeding_11,speeding,passenger,any,any,scared,0.6,Arre arre arre! Slowly!,અરે અરે અરે! ધીમે!,अरे अरे अरे! धीरे!
-harsh_brake_01,harsh_brake,passenger,any,any,surprise,1,Oh ho! My tea came back up to say hello!,ઓહો! ચા પેટમાંથી પાછી મળવા આવી!,ओहो! पेट की चाय वापस मिलने आ गई!
-harsh_brake_02,harsh_brake,passenger,any,any,surprise,1,Arre! Was that a brake or a wall?,અરે! બ્રેક મારી કે દીવાલ આવી?,अरे! ब्रेक था या दीवार?
-harsh_brake_03,harsh_brake,passenger,any,adult,sarcastic,1,My nose and your seat are good friends now.,"મારું નાક ને તમારી સીટ, હવે ઓળખાણ થઈ ગઈ!","मेरी नाक और आपकी सीट, अब जान-पहचान हो गई!"
-harsh_brake_04,harsh_brake,passenger,any,any,angry,1,"Gently! I'm a passenger, not a parcel!","જરા ધીમે! હું સવારી છું, પાર્સલ નહીં!","ज़रा आराम से! सवारी हूँ, पार्सल नहीं!"
-harsh_brake_05,harsh_brake,passenger,any,young,laugh,1,My phone reached before us!,"ફોન તો આગળ પહોંચી ગયો, આપણે ક્યારે?","फ़ोन तो आगे पहुँच गया, हम कब पहुँचेंगे?"
-harsh_brake_06,harsh_brake,passenger,any,elder,angry,1,"Son, press the brake, don't punish it!","બેટા, બ્રેક દબાવવાની હોય, કચડવાની નહીં!","बेटा, ब्रेक दबाते हैं, कुचलते नहीं!"
-harsh_brake_07,harsh_brake,passenger,any,any,laugh,1,Ha ha! I did a dance step while sitting!,હા હા! બેઠાં બેઠાં ગરબાનું સ્ટેપ થઈ ગયું!,हा हा! बैठे-बैठे डांस का स्टेप हो गया!
-harsh_brake_08,harsh_brake,passenger,any,any,frustrated,1,Oh no! The curry has left my tiffin!,અરે રે! ટિફિનની કઢી ખોળામાં આવી!,अरे रे! टिफ़िन की कढ़ी गोद में आ गई!
-harsh_brake_09,harsh_brake,driver,m,adult,sarcastic,1,Sorry! It was the squirrel's turn to cross.,સૉરી હોં! ખિસકોલીનો વારો હતો!,सॉरी! गिलहरी की बारी थी!
-harsh_brake_10,harsh_brake,passenger,any,adult,sarcastic,1,"The brakes are good, I'm convinced. Now stop testing!","બ્રેક સરસ છે, ખબર પડી ગઈ, હવે રહેવા દો!","ब्रेक अच्छे हैं, पता चल गया, अब रहने दीजिए!"
-harsh_brake_11,harsh_brake,passenger,any,any,scared,0.6,"Oh, oh, oh! Careful!",ઓય ઓય ઓય! સાચવીને!,अरे अरे अरे! संभलकर!
-harsh_turn_01,harsh_turn,passenger,any,any,surprise,1,I was sitting on the left. Now I'm on the right!,"ડાબે બેઠેલા, જમણે પહોંચી ગયા!","बाएँ बैठे थे, दाएँ पहुँच गए!"
-harsh_turn_02,harsh_turn,passenger,any,any,scared,1,"Arre! Are you turning, or churning butter?",અરે! વળાંક લો છો કે છાશ વલોવો છો?,अरे! मोड़ ले रहे हैं या लस्सी बना रहे हैं?
-harsh_turn_03,harsh_turn,passenger,any,any,laugh,1,Ha ha! Better than the giant wheel at the fair!,હા હા! મેળાના ચકડોળમાંય આટલી મજા નહોતી!,हा हा! मेले के झूले में भी इतना मज़ा नहीं था!
-harsh_turn_04,harsh_turn,passenger,any,adult,frustrated,1,We turned. My bag went straight!,"આપણે વળ્યા, મારી થેલી સીધી ગઈ!","हम मुड़ गए, मेरा थैला सीधा गया!"
-harsh_turn_05,harsh_turn,passenger,any,elder,angry,1,"Son, the road is bending, don't bend us also!","બેટા, રસ્તો વળે છે, અમને શું કામ વાળે છે!","बेटा, सड़क मुड़ती है, हमें क्यों मोड़ते हो!"
-wrong_turn_01,wrong_turn,passenger,any,adult,surprise,1,My home is that way! This way are my in-laws!,ઘર પેલી બાજુ! આ બાજુ તો સાસરું છે!,घर उधर है! इधर तो ससुराल है!
-wrong_turn_02,wrong_turn,passenger,any,any,sarcastic,1,Nice city tour! When does the guide join us?,સરસ ફેરવો છો! ગાઇડ ક્યારે ચડશે?,अच्छा घुमा रहे हैं! गाइड कब चढ़ेगा?
-wrong_turn_03,wrong_turn,driver,m,adult,laugh,1,I'm not lost. I'm showing you the city!,"ભૂલો નથી પડ્યો, શહેર બતાવું છું!","भटका नहीं हूँ, शहर दिखा रहा हूँ!"
-wrong_turn_04,wrong_turn,driver,m,adult,frustrated,1,"The map said left, I said left. The road didn't agree!","મૅપ ડાબે કહે, હું ડાબે કહું, રસ્તો જ ન માન્યો!","मैप बोला बाएँ, मैं बोला बाएँ, सड़क ही नहीं मानी!"
-wrong_turn_05,wrong_turn,passenger,any,young,frustrated,1,Even the map lady is tired. Where are we going?,"મૅપવાળાં બહેનેય થાકી ગયાં, ક્યાં જાઓ છો?","मैप वाली दीदी भी थक गई, कहाँ जा रहे हैं?"
-wrong_turn_06,wrong_turn,passenger,any,elder,calm,1,"No problem, son. The wrong road also has tea!","વાંધો નહીં બેટા, ખોટા રસ્તેય ચા તો મળશે!","कोई बात नहीं बेटा, ग़लत रास्ते पर भी चाय मिलती है!"
-pothole_01,pothole,passenger,any,any,surprise,1,Oh! Was that a pothole or a swimming pool?,ઓય! આ ખાડો હતો કે સ્વિમિંગ પૂલ?,अरे! गड्ढा था या स्विमिंग पूल?
-pothole_02,pothole,passenger,any,adult,laugh,1,I was carrying curd. Now it's buttermilk!,"દહીં લઈને બેઠેલા, છાશ થઈ ગઈ!","दही लेकर बैठे थे, लस्सी बन गई!"
-pothole_03,pothole,driver,m,adult,sarcastic,1,The road isn't broken. It's well ventilated!,"રસ્તો તૂટેલો નથી, હવાઉજાસવાળો છે!","सड़क टूटी नहीं है, हवादार है!"
-pothole_04,pothole,passenger,any,young,laugh,1,"Ha ha! We flew for half a second, no ticket!",હા હા! અડધી સેકન્ડ વિમાનમાં બેઠા!,हा हा! आधे सेकंड की हवाई यात्रा!
-pothole_05,pothole,passenger,any,elder,frustrated,1,"Son, the good road was right next to it!","બેટા, સારો રસ્તો બાજુમાં હતો, ત્યાંથી લેવાય ને!","बेटा, अच्छी सड़क बगल में थी, वहाँ से निकलते!"
-pothole_06,pothole,driver,m,adult,surprise,1,"This pothole wasn't here yesterday, I promise!",કાલે તો આ ખાડો અહીં નહોતો!,कल तक ये गड्ढा यहाँ नहीं था!
-pothole_07,pothole,passenger,any,any,frustrated,1,Are we counting kilometres or potholes?,કિલોમીટર ગણવાના કે ખાડા?,किलोमीटर गिनें या गड्ढे?
-breaker_01,breaker,passenger,any,any,surprise,1,My lunch just went up one floor!,જમેલું બધું એક માળ ઉપર ગયું!,खाना एक मंज़िल ऊपर चला गया!
-breaker_02,breaker,driver,m,adult,sarcastic,1,That speed breaker was hiding like my savings!,"બમ્પ એવો સંતાયો હતો, મારી બચતની જેમ!","ब्रेकर ऐसे छुपा था, जैसे मेरी बचत!"
-breaker_03,breaker,passenger,any,adult,angry,1,"It's a speed breaker, not a long jump!","આ બમ્પ છે ભાઈ, લાંબી કૂદ નથી!","ये ब्रेकर है भैया, लंबी कूद नहीं!"
-breaker_04,breaker,passenger,any,young,laugh,1,"Ha ha, once more! No no, please don't!","હા હા, ફરી! ના ના, રહેવા દો!","हा हा, एक बार और! नहीं नहीं, रहने दो!"
-breaker_05,breaker,passenger,any,elder,frustrated,1,"Slowly, son. My bones have no springs!","ધીમે બેટા, મારાં હાડકાંમાં સ્પ્રિંગ નથી!","धीरे बेटा, मेरी हड्डियों में स्प्रिंग नहीं है!"
-crash_small_01,crash_small,driver,m,adult,sarcastic,1,First touch of the day. Congratulations to me!,"લે, આ તો પ્રેમથી અડી ગયું!","ठोका नहीं है, बस हालचाल पूछा है!"
-crash_small_02,crash_small,driver,m,adult,laugh,1,The bumper wanted a hug. Who am I to refuse?,"ઘરે ન કહેતા હોં, કહીશું પાર્કિંગમાં થયું!","गाड़ी चलाना आता है, रोकना सीख रहा हूँ!"
-crash_small_03,crash_small,driver,m,adult,sarcastic,1,"It's not a scratch, it's a memory.","રંગ ગયો તો ગયો, અનુભવ તો મળ્યો!","पेंट वैसे भी पुराना था, कल ही करवाया था!"
-crash_small_04,crash_small,driver,m,adult,frustrated,1,I only came to say hello. A little loudly.,"બ્રેક તો મારી હતી, પણ મનમાં!","मैं तो रुक गया था, गाड़ी को बाद में पता चला!"
-crash_small_05,crash_small,driver,m,adult,surprise,1,Arre! Who put this here?,અરે! આ અહીં કોણે મૂક્યું?,अरे! ये यहाँ किसने रखा?
-crash_small_06,crash_small,passenger,any,any,surprise,1,Arre baap re! Have we arrived?,અરે બાપ રે! પહોંચી ગયા?,अरे बाप रे! पहुँच गए क्या?
-crash_small_07,crash_small,passenger,any,adult,sarcastic,1,Very good! Shall we meet the next car also?,સરસ! હવે બાજુવાળાનેય મળી લઈએ?,बहुत अच्छे! अब बगल वाले से भी मिल लें?
-crash_small_08,crash_small,passenger,any,any,laugh,1,Ha ha! The cars just did a high five!,હા હા! ગાડીએ ગાડીને તાળી આપી!,हा हा! गाड़ी ने गाड़ी को ताली दी!
-crash_small_09,crash_small,passenger,any,elder,frustrated,1,"Son, parking comes after we stop!","બેટા, પહેલાં ઊભા રહેવાનું, પછી અડવાનું!","बेटा, पहले रुकते हैं, फिर मिलते हैं!"
-crash_small_10,crash_small,passenger,any,any,surprise,0.6,Arre re re re!,અરે રે રે રે!,अरे रे रे रे!
-crash_small_11,crash_small,traffic,any,any,angry,1,Hey! I washed it only this morning!,ઓ ભાઈ! આજે સવારે જ ધોઈ હતી!,ओ भैया! आज सुबह ही धोई थी!
-crash_small_12,crash_small,traffic,any,any,angry,1,The whole road is empty! You found only my bumper?,"આખો રોડ ખાલી છે, મારું જ બમ્પર મળ્યું?","पूरी सड़क ख़ाली है, मेरा ही बम्पर मिला?"
-crash_small_13,crash_small,traffic,any,adult,frustrated,1,There are still eight instalments left on this!,"અરે ભાઈ, હજી આઠ હપ્તા બાકી છે!","अरे भाई, अभी आठ किस्तें बाक़ी हैं!"
-crash_small_14,crash_small,traffic,any,any,frustrated,1,Now you come and explain this at my home!,હવે ઘરે જવાબ તમે આપજો!,अब घर पे जवाब आप दीजिएगा!
-crash_small_15,crash_small,pedestrian,any,any,sarcastic,1,Ten out of ten for sound! Zero for driving!,"અવાજના દસમાંથી દસ, ડ્રાઇવિંગનું મીંડું!","आवाज़ के दस में दस, ड्राइविंग का ज़ीरो!"
-crash_big_01,crash_big,driver,m,adult,surprise,1,Breaking news! My braking was late.,બમ્પર ક્યાં ગયું? હમણાં તો અહીં જ હતું!,इतने पुर्ज़े थे इसमें? आज पहली बार देखे!
-crash_big_02,crash_big,driver,m,adult,frustrated,1,This repair bill will need its own loan.,"ગાડી હપ્તે લીધી, હવે છૂટીય હપ્તે પડે છે!","महीने का बजट यहीं तक था, दोस्तो!"
-crash_big_03,crash_big,driver,m,adult,sarcastic,1,That sound was my savings account.,આજનો નફો સીધો ગેરેજના ગલ્લામાં!,आवाज़ सुनी? वो मेरी अगली तनख़्वाह थी!
-crash_big_04,crash_big,driver,m,adult,sarcastic,1,"Somewhere, a spare parts shop is smiling.",ગેરેજવાળા કાકા હવે મને જમાઈની જેમ સાચવશે!,"गाड़ी इतनी बदल गई, घर का गेट पहचानेगा नहीं!"
-crash_big_05,crash_big,passenger,any,any,scared,1,"Oh no! Forget the car, check my tiffin!","હાય હાય! ગાડીનું છોડો, મારું ટિફિન જુઓ!","हाय हाय! गाड़ी छोड़ो, मेरा टिफ़िन देखो!"
-crash_big_06,crash_big,passenger,any,any,angry,1,"I booked a ride, not a circus!","મેં રાઇડ બુક કરેલી, સરકસ નહીં!","मैंने सवारी बुक की थी, सर्कस नहीं!"
-crash_big_07,crash_big,passenger,any,any,frustrated,1,I'll walk from here. Tomorrow also!,"હવે ચાલી નાખીશું, આજેય ને કાલેય!","अब पैदल चलेंगे, आज भी और कल भी!"
-crash_big_08,crash_big,passenger,any,elder,surprise,1,"Son, is everybody fine? Then somebody bring tea!","બેટા, બધા સાજા છે ને? તો કોઈ ચા મંગાવો!","बेटा, सब ठीक हैं ना? तो कोई चाय मँगाओ!"
-crash_big_09,crash_big,traffic,any,any,angry,1,Hey! Did you learn driving in a video game?,ઓ ભાઈ! ડ્રાઇવિંગ ગેમમાં શીખ્યા છો?,ओ भैया! गाड़ी चलाना गेम में सीखा है?
-crash_big_10,crash_big,traffic,any,any,surprise,1,Where is my car boot? It was here just now!,મારી ડેકી ક્યાં ગઈ? હમણાં તો હતી!,मेरी डिक्की कहाँ गई? अभी तो यहीं थी!
-crash_big_11,crash_big,pedestrian,any,any,surprise,1,"Oh ho ho! Order tea, this will take time!","ઓહોહો! ચા મંગાવો, આ તો લાંબું ચાલશે!","ओहोहो! चाय मँगाओ, ये लंबा चलेगा!"
-near_miss_01,near_miss,driver,m,adult,surprise,1,That gap was exactly one biscuit wide!,"એક રોટલી જેટલી જગ્યા હતી, નીકળી ગયા!",बीच में बस एक पापड़ की जगह बची थी!
-near_miss_02,near_miss,driver,m,adult,scared,1,My heart just overtook me from the left!,શ્વાસ પાછો આવે એટલે વાત કરું!,"दिल मुँह तक आया था, अभी वापस भेजा है!"
-near_miss_03,near_miss,driver,m,adult,laugh,1,"One more coat of paint, and we'd have touched!","બચી ગયા! આવડત થોડી, નસીબ ઝાઝું!","ये हुनर नहीं था, क़िस्मत ड्यूटी पर थी!"
-near_miss_04,near_miss,driver,m,adult,sarcastic,1,Perfect driving. Please don't ask me to repeat it.,"પેટ અંદર ખેંચ્યું, એટલે ગાડી નીકળી!","साँस अंदर खींची, तब गाड़ी निकली!"
-near_miss_05,near_miss,passenger,any,any,scared,1,Baap re! I saw my whole photo album!,બાપ રે! આખી જિંદગીનું આલ્બમ દેખાઈ ગયું!,बाप रे! पूरी ज़िंदगी का एल्बम दिख गया!
-near_miss_06,near_miss,passenger,any,any,surprise,1,So close! I could read the time on their watch!,એટલા નજીક! એની ઘડિયાળમાં ટાઇમ દેખાયો!,इतने पास! उसकी घड़ी में टाइम दिख गया!
-near_miss_07,near_miss,passenger,any,any,laugh,1,"Ha ha! We're safe! But never again, okay?",હા હા! બચી ગયા! હવે ફરી નહીં હોં!,हा हा! बच गए! अब दोबारा नहीं!
-near_miss_08,near_miss,passenger,any,elder,scared,1,"Son, I still have to dance at my grandson's wedding!","બેટા, હજી પૌત્રનાં લગનમાં નાચવાનું છે!","बेटा, अभी पोते की शादी में नाचना है!"
-near_miss_09,near_miss,passenger,any,adult,angry,1,Keep some distance! It's free of cost!,"થોડું અંતર રાખો, મફત છે!","थोड़ी दूरी रखिए, मुफ़्त है!"
-near_miss_10,near_miss,passenger,any,any,scared,1,I closed my eyes. Please say you didn't!,"મેં આંખો મીંચી દીધેલી, તમે તો નહોતી મીંચી ને?","मैंने आँखें बंद कर ली थीं, आपने तो नहीं ना?"
-near_miss_11,near_miss,traffic,any,any,angry,1,"Hey! Mirrors are for looking, not for touching!","ઓ ભાઈ! અરીસો જોવાનો હોય, અડવાનો નહીં!","ओ भैया! शीशा देखने का है, छूने का नहीं!"
-near_miss_12,near_miss,traffic,any,any,surprise,1,"Arre! One more inch, and we'd be relatives!",અરે! એક ઇંચ વધારે હોત તો સગાં થઈ જાત!,"अरे! एक इंच और, तो रिश्तेदार बन जाते!"
-near_miss_13,near_miss,pedestrian,any,any,surprise,1,Did you see that? One hair's gap!,જોયું? વાળ જેટલું જ છેટું હતું!,देखा? बाल भर का ही फ़ासला था!
-memo_signal_01,memo_signal,driver,m,adult,sarcastic,1,The signal was red. Now my wallet is too.,"સિગ્નલ લાલ હતું, હવે પાકીટ પણ લાલ છે!","सिग्नल लाल था, अब मेरा बटुआ भी लाल है!"
-memo_signal_02,memo_signal,driver,m,adult,frustrated,1,"I saved ten seconds, and lost ten days of tea!","દસ સેકન્ડ બચાવી, દસ દિવસની ચા ગઈ!","दस सेकंड बचाए, दस दिन की चाय गँवाई!"
-memo_signal_03,memo_signal,driver,m,adult,sarcastic,1,The photo is good. The price is not.,"ફોટો સરસ આવ્યો, ભાવ જરા વધારે લીધો!","फ़ोटो अच्छी आई, दाम ज़्यादा लग गया!"
-memo_signal_04,memo_signal,passenger,any,any,sarcastic,1,Red means stop. They teach it in first standard!,"લાલ એટલે ઊભા રહેવાનું, પહેલા ધોરણમાં આવે છે!","लाल मतलब रुकना, पहली क्लास में पढ़ाते हैं!"
-memo_signal_05,memo_signal,passenger,any,any,surprise,1,A flash! Did somebody take our photo?,ફ્લૅશ થઈ! આપણો ફોટો પાડ્યો કોઈએ?,फ़्लैश हुआ! हमारी फ़ोटो खींची किसी ने?
-memo_speeding_01,memo_speeding,driver,m,adult,frustrated,1,That's the most expensive selfie I own!,લગનના ફોટોગ્રાફરેય આટલા નહોતા લીધા!,"फ़ोटो भी बिना पूछे, पैसे भी बिना पूछे!"
-memo_speeding_02,memo_speeding,driver,m,adult,sarcastic,1,At least somebody in this city notices me.,"ઉતાવળ બે મિનિટની, ખર્ચો બે દિવસનો!",कैमरे को मेरी नंबर प्लेट कुछ ज़्यादा ही पसंद है!
-memo_speeding_03,memo_speeding,driver,m,adult,laugh,1,My wallet has gone into silent mode!,"પાકીટ પાતળું થયું, ચાલો ડાયેટિંગ ચાલુ!",जेब इतनी हल्की हुई कि अब माइलेज बढ़ेगा!
-memo_speeding_04,memo_speeding,passenger,any,any,sarcastic,1,You were fast. The camera was faster!,"તમે ઝડપી હતા, કેમેરો વધારે ઝડપી નીકળ્યો!","आप तेज़ थे, कैमरा ज़्यादा तेज़ निकला!"
-memo_wrong_side_01,memo_wrong_side,driver,m,adult,laugh,1,Everyone was coming towards me. I felt famous!,"બધા સામેથી આવતા હતા, મને થયું સ્વાગત છે!","सब सामने से आ रहे थे, लगा स्वागत हो रहा है!"
-memo_wrong_side_02,memo_wrong_side,driver,m,adult,frustrated,1,The road was short. The memo is long.,"રસ્તો ટૂંકો પડ્યો, મેમો લાંબો પડ્યો!","रास्ता छोटा था, मेमो लंबा निकला!"
-memo_wrong_side_03,memo_wrong_side,passenger,any,any,sarcastic,1,"Are all of them wrong, or only us?",આ બધા ખોટા છે કે આપણે એકલા?,"ये सब ग़लत हैं, या सिर्फ़ हम?"
-memo_wrong_side_04,memo_wrong_side,traffic,any,any,angry,1,"Hello sir! Where are you going, backwards?",ઓ સાહેબ! ઊંધા ક્યાં ચાલ્યા?,ओ साहब! उल्टे कहाँ चले?
-long_jam_01,long_jam,driver,m,adult,sarcastic,1,My meter is running. Nothing else is!,ગોકળગાય હમણાં હોર્ન મારીને આગળ ગઈ!,"गाड़ी पहले गियर में, सब्र आख़िरी गियर में!"
-long_jam_02,long_jam,driver,m,adult,laugh,1,I've grown older here. Please update my photo!,"અહીંનું સરનામું લખાવી દઉં, ટપાલ તો આવે!","यहीं चाय की दुकान खोल लूँ, चल जाएगी!"
-long_jam_03,long_jam,driver,m,adult,frustrated,1,Even my thoughts are overtaking me!,આટલી વારમાં તો ઊંધિયું ચડી જાય!,आगे वाली गाड़ी का नंबर अब ज़ुबानी याद है!
-long_jam_04,long_jam,passenger,any,any,frustrated,1,Please wake me up when it's Diwali!,દિવાળી આવે ત્યારે ઉઠાડજો!,दिवाली आए तो जगा देना!
-long_jam_05,long_jam,passenger,any,any,sarcastic,1,Is this a road or a parking lot?,આ રોડ છે કે પાર્કિંગ?,ये सड़क है या पार्किंग?
-long_jam_06,long_jam,passenger,any,adult,laugh,1,The next car has invited us for lunch!,બાજુની ગાડીવાળાએ જમવાનું આમંત્રણ આપ્યું!,बगल की गाड़ी वालों ने खाने पर बुला लिया!
-long_jam_07,long_jam,passenger,any,elder,calm,1,"Patience, son. Even khichdi needs time.","ધીરજ રાખ બેટા, ખીચડીનેય વાર લાગે!","धीरज रखो बेटा, खिचड़ी को भी टाइम लगता है!"
-long_jam_08,long_jam,passenger,any,young,frustrated,1,I've finished all the reels. Now what?,"બધી રીલ પતી ગઈ, હવે શું જોઉં?","सारी रील ख़त्म, अब क्या देखूँ?"
-long_jam_09,long_jam,passenger,any,any,frustrated,0.6,Uff! How long?,ઉફ્ફ! હજી કેટલી વાર?,उफ़्फ़! और कितनी देर?
-red_light_wait_01,red_light_wait,driver,m,adult,sarcastic,1,This red light and I have an old relationship.,આ લાલ લાઇટ સાથે જૂનો સંબંધ છે મારો!,इस लाल बत्ती से मेरा पुराना रिश्ता है!
-red_light_wait_02,red_light_wait,passenger,any,any,sarcastic,1,Ninety seconds? We could finish a tea!,નેવું સેકન્ડ? આટલામાં તો ચા પીવાઈ જાય!,नब्बे सेकंड? इतने में तो चाय पी लें!
-red_light_wait_03,red_light_wait,passenger,any,any,happy,1,"Wow, you stopped! Someone take a photo!","વાહ, ઊભા રહ્યા! આનો ફોટો પાડવો જોઈએ!","वाह, रुक गए! इसकी फ़ोटो खींचनी चाहिए!"
-red_light_wait_04,red_light_wait,traffic,any,any,frustrated,1,"It's red, brother! Shall I paint it green?",લાલ છે ભાઈ! લીલો રંગ મારી આપું?,लाल है भाई! हरा पेंट कर दूँ क्या?
-red_light_wait_05,red_light_wait,driver,m,adult,calm,1,"A little rest for the engine, a little for me.","થોડો એન્જિનનેય આરામ, થોડો મનેય!","थोड़ा इंजन को आराम, थोड़ा मुझे भी!"
-arrive_01,arrive,driver,m,adult,happy,1,"We've arrived! You're in one piece, the car also!","આવી ગયું! તમેય આખા, ગાડીય આખી!","आ गए! आप भी साबुत, गाड़ी भी साबुत!"
-arrive_02,arrive,driver,m,adult,calm,1,"Here we are! Phone, bag, umbrella, check everything.","આવી ગયું! ફોન, થેલી, છત્રી, બધું જોઈ લેજો!","आ गए! फ़ोन, थैला, छाता, सब देख लीजिए!"
-arrive_03,arrive,passenger,any,any,happy,1,We reached? I was just falling asleep!,આવી ગયું? હમણાં તો ઊંઘ આવવા માંડી હતી!,आ गया? अभी तो नींद आने लगी थी!
-arrive_04,arrive,passenger,any,adult,surprise,1,On time? Now what excuse will I give at office?,ટાઇમસર? હવે ઑફિસમાં બહાનું શું કાઢવું?,टाइम पर? अब ऑफ़िस में बहाना क्या बनाएँ?
-arrive_05,arrive,passenger,any,elder,happy,1,"Stay happy, son. Come, have some tea!","સુખી રહે બેટા, આવ, ચા પીતો જા!","ख़ुश रहो बेटा, आओ, चाय पीकर जाओ!"
-arrive_06,arrive,passenger,any,any,laugh,1,My legs still think we're moving!,"ઊતર્યા, પણ પગ હજી ગાડીમાં જ છે!","उतर गए, पर पैर अभी गाड़ी में ही हैं!"
-pay_cash_01,pay_cash,passenger,any,any,calm,1,I only have a five hundred note. Any change?,"પાંચસોની જ નોટ છે, છુટ્ટા હશે?","पाँच सौ का ही नोट है, छुट्टे होंगे?"
-pay_cash_02,pay_cash,driver,m,adult,laugh,1,Change? I was going to ask you!,છુટ્ટા? એ તો હું તમારી પાસે માગવાનો હતો!,छुट्टे? वो तो मैं आपसे माँगने वाला था!
-pay_cash_03,pay_cash,passenger,any,any,laugh,1,Please count it. My maths is weak since school!,"ગણી લેજો, મારું ગણિત નિશાળથી જ કાચું છે!","गिन लीजिए, मेरा गणित स्कूल से कच्चा है!"
-pay_cash_04,pay_cash,driver,m,adult,happy,1,"Cash! Aha, even my pocket feels warm!","રોકડા! આહા, ખિસ્સુંય ગરમ થઈ ગયું!","नक़द! वाह, जेब भी गरम हो गई!"
-pay_upi_01,pay_upi,passenger,any,any,frustrated,1,"Payment done! No, wait, it's still going round.","થઈ ગયું! ના ના, હજી ગોળ ગોળ ફરે છે!","हो गया! नहीं नहीं, अभी घूम रहा है!"
-pay_upi_02,pay_upi,passenger,any,any,frustrated,1,"One minute, let me raise my hand for network!","એક મિનિટ, નેટવર્ક માટે હાથ ઊંચો કરું!","एक मिनट, नेटवर्क के लिए हाथ ऊपर करना पड़ेगा!"
-pay_upi_03,pay_upi,driver,m,adult,happy,1,"The money came! My phone is happy, I'm happy!","આવી ગયા! ફોનેય ખુશ, હુંય ખુશ!","आ गए! फ़ोन भी ख़ुश, मैं भी ख़ुश!"
-pay_upi_04,pay_upi,passenger,any,any,laugh,1,Sent! But don't ask about my balance!,મોકલી દીધા! બૅલેન્સ ન પૂછતા હોં!,भेज दिए! बैलेंस मत पूछना!
-pay_upi_05,pay_upi,driver,m,adult,calm,1,"No problem, the server must be on a tea break.","વાંધો નહીં, સર્વરેય ચા પીવા ગયું હશે!","कोई बात नहीं, सर्वर भी चाय पीने गया होगा!"
-tip_01,tip,passenger,any,any,happy,1,Keep the change. Have a cutting chai!,"છુટ્ટા રાખો, એક કટિંગ ચા પી લેજો!","छुट्टे रखिए, एक कटिंग चाय पी लेना!"
-tip_02,tip,driver,m,adult,surprise,1,"A tip? For me? Wait, let me sit down!","ટિપ? મને? ઊભા રહો, જરા બેસી લઉં!","टिप? मुझे? रुकिए, ज़रा बैठ जाऊँ!"
-tip_03,tip,driver,m,adult,happy,1,"Today it's tea, and bhajiya also!",આજે તો ચા સાથે ભજિયાંય પાકાં!,आज तो चाय के साथ पकौड़े भी पक्के!
-tip_04,tip,passenger,any,elder,calm,1,"Keep it, son. Don't tell my savings diary!","રાખ બેટા, મારી બચતની ડાયરીને ન કહેતો!","रख लो बेटा, मेरी बचत की डायरी को मत बताना!"
-low_rating_01,low_rating,passenger,any,any,angry,1,One star! And that one is for the seat.,"એક સ્ટાર, એય સીટને આપ્યો છે!","एक स्टार, वो भी सीट को दिया है!"
-low_rating_02,low_rating,driver,m,adult,sarcastic,1,One star? Even the night sky starts with one.,એક સ્ટાર? આકાશમાંય પહેલો એક જ ઊગે!,एक स्टार? आसमान में भी पहला एक ही निकलता है!
-low_rating_03,low_rating,driver,m,adult,frustrated,1,Low marks again. School days are back!,"માર્ક પાછા ઓછા આવ્યા, નિશાળ યાદ આવી ગઈ!","फिर कम नंबर, स्कूल याद आ गया!"
-low_rating_04,low_rating,passenger,any,any,sarcastic,1,I wanted to give half a star. The app refused!,"અડધો સ્ટાર આપવો હતો, ઍપે ના પાડી!","आधा स्टार देना था, ऐप ने मना कर दिया!"
-high_rating_01,high_rating,passenger,any,any,happy,1,"Five stars! I'd give a sixth, but there isn't one!",પાંચ સ્ટાર! છઠ્ઠો હોત તો એય આપત!,पाँच स्टार! छठा होता तो वो भी देते!
-high_rating_02,high_rating,driver,m,adult,happy,1,Five stars! I'm calling my mother right now!,પાંચ સ્ટાર! મમ્મીને હમણાં જ ફોન કરું!,पाँच स्टार! अभी मम्मी को फ़ोन करता हूँ!
-high_rating_03,high_rating,driver,m,adult,laugh,1,Full marks! My old teacher won't believe it!,પૂરા માર્ક! મારા સાહેબ માનશે જ નહીં!,पूरे नंबर! मेरे मास्टरजी मानेंगे ही नहीं!
-high_rating_04,high_rating,passenger,any,any,happy,1,Smooth as butter! Take all five!,"માખણ જેવી રાઇડ! લો, પાંચેપાંચ!","मक्खन जैसी सवारी! लो, पूरे पाँच!"
-cancel_01,cancel,driver,m,adult,frustrated,1,Cancelled? I had even combed my hair!,કૅન્સલ? મેં તો વાળેય ઓળી લીધા હતા!,कैंसल? मैंने तो बाल भी बना लिए थे!
-cancel_02,cancel,driver,m,adult,sarcastic,1,Gone! Just like my salary.,ગઈ! મહિનાના પગારની જેમ ગઈ!,गई! महीने की तनख़्वाह की तरह गई!
-cancel_03,cancel,driver,m,adult,calm,1,No problem. At least the petrol went for a walk.,"વાંધો નહીં, પેટ્રોલને ફરવા તો મળ્યું!","कोई बात नहीं, पेट्रोल घूम तो लिया!"
-cancel_04,cancel,passenger,any,any,calm,1,"Sorry, brother! The guests didn't come, so cancel!","સૉરી ભાઈ! મહેમાન જ ન આવ્યા, એટલે કૅન્સલ!","सॉरी भैया! मेहमान ही नहीं आए, इसलिए कैंसल!"
-rain_01,rain,driver,m,adult,happy,1,Rain! The free car wash has started!,વરસાદ! ગાડી ધોવાના પૈસા બચ્યા!,बारिश! गाड़ी धोने के पैसे बच गए!
-rain_02,rain,passenger,any,any,happy,1,Rain means bhajiya! Change the route!,વરસાદ એટલે ભજિયાં! રસ્તો બદલો!,बारिश मतलब पकौड़े! रास्ता बदलो!
-rain_03,rain,pedestrian,any,any,frustrated,1,Oh no! The clothes are still on the terrace!,હાય હાય! કપડાં ધાબે રહી ગયાં!,हाय हाय! कपड़े छत पर रह गए!
-rain_04,rain,passenger,any,any,sarcastic,1,"Two drops of rain, and the whole city is slow!","બે ટીપાં પડ્યાં, ને આખું શહેર ધીમું!","दो बूँद गिरी, और पूरा शहर धीमा!"
-rain_05,rain,pedestrian,any,any,sarcastic,1,My umbrella is completely dry. It's at home!,"છત્રી એકદમ કોરી છે, ઘરે પડી છે!","छाता बिल्कुल सूखा है, घर पर रखा है!"
-night_01,night,driver,m,adult,calm,1,"Night shift! Me, the dogs, and the tea stall.","રાતની પાળી! હું, કૂતરાં ને ચાની કીટલી!","रात की पाली! मैं, कुत्ते और चाय की टपरी!"
-night_02,night,passenger,any,young,scared,1,I told mummy five minutes. Please save me!,"મમ્મીને કહ્યું છે પાંચ મિનિટ, હવે બચાવી લો!","मम्मी को बोला है पाँच मिनट, अब बचा लो!"
-night_03,night,passenger,any,any,surprise,1,An empty road? Is this really our city?,રોડ ખાલી? આ આપણું જ શહેર છે ને?,सड़क ख़ाली? ये अपना ही शहर है ना?
-night_04,night,driver,m,adult,laugh,1,"Sleep, don't come now! I'm on duty!","ઊંઘ, તું હમણાં ન આવતી, ડ્યૂટી ચાલુ છે!","नींद, तू अभी मत आ, ड्यूटी चालू है!"
-horn_spam_01,horn_spam,passenger,any,any,frustrated,1,The horn works! The whole city knows it now!,"હોર્ન ચાલે છે, આખા ગામને ખબર પડી ગઈ!","हॉर्न चलता है, पूरे शहर को पता चल गया!"
-horn_spam_02,horn_spam,pedestrian,any,any,angry,1,"Brother, is that a horn or a wedding band?","ભાઈ, હોર્ન છે કે વરઘોડો?","भैया, हॉर्न है या बारात?"
-horn_spam_03,horn_spam,pedestrian,any,elder,sarcastic,1,"Nicely played, son! What's the next song?","સરસ વગાડ્યું બેટા, હવે બીજું ગીત?","अच्छा बजाया बेटा, अब दूसरा गाना?"
-horn_spam_04,horn_spam,traffic,any,any,angry,1,"What have my ears done to you, brother?","મારા કાને શું ગુનો કર્યો છે, ભાઈ?","मेरे कानों ने क्या बिगाड़ा है, भाई?"
-horn_spam_05,horn_spam,passenger,any,any,sarcastic,1,"The car runs on gears, not on the horn!","ગાડી ગિયરથી ચાલે, હોર્નથી નહીં!","गाड़ी गियर से चलती है, हॉर्न से नहीं!"
-horn_spam_06,horn_spam,shopkeeper,any,any,frustrated,1,"The customer says ten, and I'm hearing twenty!",ધીમે! ગ્રાહક દસ કહે ને મને વીસ સંભળાય છે!,"धीरे! ग्राहक दस बोले, मुझे बीस सुनाई दे रहा है!"
-ped_dodge_01,ped_dodge,pedestrian,any,any,scared,1,"Hey! We came for a walk, not to play kho kho!","ઓય! ચાલવા નીકળ્યા છીએ, ખો ખો રમવા નહીં!","अरे! पैदल चल रहे हैं, खो-खो नहीं खेल रहे!"
-ped_dodge_02,ped_dodge,pedestrian,any,any,angry,1,Hey! Do you get rides on the footpath also?,અરે! ફૂટપાથ પર પણ રાઇડ મળે છે?,अरे! फ़ुटपाथ पर भी सवारी मिलती है क्या?
-ped_dodge_03,ped_dodge,pedestrian,any,any,surprise,1,Baap re! My slippers ran before me!,બાપ રે! મારા પહેલાં મારાં ચંપલ ભાગ્યાં!,बाप रे! मुझसे पहले मेरी चप्पल भागी!
-ped_dodge_04,ped_dodge,pedestrian,any,adult,scared,1,Careful! There are tomatoes in this bag!,અરે જોજો! થેલીમાં ટામેટાં છે!,अरे संभलकर! थैले में टमाटर हैं!
-ped_dodge_05,ped_dodge,pedestrian,any,elder,angry,1,Son! I jumped like this after forty years!,બેટા! ચાલીસ વરસ પછી આવો કૂદકો માર્યો!,बेटा! चालीस साल बाद ऐसी छलाँग लगाई है!
-ped_dodge_06,ped_dodge,pedestrian,any,young,laugh,1,"Ha ha! Safe! Slowly, brother, slowly!","હા હા! બચી ગયા! ધીમે ભાઈ, ધીમે!","हा हा! बच गए! धीरे भैया, धीरे!"
-ped_dodge_07,ped_dodge,pedestrian,any,any,sarcastic,1,"There, today's exercise is done!","લો, આજની કસરત થઈ ગઈ!","लो, आज की कसरत हो गई!"
-ped_dodge_08,ped_dodge,pedestrian,any,adult,angry,1,Look in front! The road is that side!,"સામે જુઓ ભાઈ, રોડ એ બાજુ છે!","सामने देखो भैया, सड़क उधर है!"
-ped_dodge_09,ped_dodge,pedestrian,any,young,scared,1,"Arre, my phone! My reel!",અરે મારો ફોન! મારી રીલ!,अरे मेरा फ़ोन! मेरी रील!
-ped_dodge_10,ped_dodge,pedestrian,any,any,scared,0.6,Arre arre arre!,અરે અરે અરે!,अरे अरे अरे!
-ped_horn_01,ped_horn,pedestrian,any,any,angry,1,"I heard it, I heard it! I have ears!","સંભળાયું, સંભળાયું! કાન છે મારે!","सुन लिया, सुन लिया! कान हैं मेरे!"
-ped_horn_02,ped_horn,pedestrian,any,any,surprise,1,Oh my! My heart jumped out for fresh air!,ઓય મા! હૈયું બહાર આવી ગયું!,अरे बाप रे! दिल बाहर आ गया!
-ped_horn_03,ped_horn,pedestrian,any,any,sarcastic,1,"Yes, yes! Should I fly now?","હા હા, હવે ઊડીને જાઉં?","हाँ हाँ, अब उड़कर जाऊँ?"
-ped_horn_04,ped_horn,pedestrian,any,elder,angry,1,"Son, I walk with my legs, not with your horn!","બેટા, હું પગથી ચાલું છું, હોર્નથી નહીં!","बेटा, पैरों से चलते हैं, हॉर्न से नहीं!"
-ped_horn_05,ped_horn,pedestrian,any,any,laugh,1,Ha ha! I thought a wedding procession was coming!,હા હા! મને થયું કોઈની જાન આવી!,हा हा! लगा किसी की बारात आ गई!
-ped_horn_06,ped_horn,pedestrian,any,adult,frustrated,1,"One minute! First decide, you or me?","એક મિનિટ! પહેલાં નક્કી કરો, તમે કે હું?","एक मिनट! पहले तय करो, आप या मैं?"
-ped_chat_01,ped_chat,pedestrian,any,adult,laugh,1,He says he has reached. I can hear his bathroom tap!,"એ કહે પહોંચી ગયો, ને પાછળ નળ ચાલુ છે!","बोला पहुँच गया, और पीछे नल चल रहा है!"
-ped_chat_02,ped_chat,pedestrian,any,young,frustrated,1,I studied all night. The wrong subject!,"આખી રાત વાંચ્યું, ને પેપર બીજા વિષયનું!","पूरी रात पढ़ा, और पेपर दूसरे विषय का!"
-ped_chat_03,ped_chat,pedestrian,any,adult,surprise,1,Tomatoes now cost as much as gold!,ટામેટાંના ભાવ તો સોના જેવા થઈ ગયા!,टमाटर के दाम तो सोने जैसे हो गए!
-ped_chat_04,ped_chat,pedestrian,any,any,happy,1,"Come home sometime! Not today, but come!","ઘરે આવજો! આજે નહીં, પણ આવજો!","घर आइए! आज नहीं, पर आइए!"
-ped_chat_05,ped_chat,pedestrian,any,any,sarcastic,1,"The lift is closed, so my gym is open!","લિફ્ટ બંધ છે, એટલે મારું જિમ ચાલુ છે!","लिफ़्ट बंद है, इसलिए मेरा जिम चालू है!"
-ped_chat_06,ped_chat,pedestrian,any,adult,frustrated,1,Found parking! The office is now three kilometres back!,પાર્કિંગ મળ્યું! હવે ઑફિસ ત્રણ કિલોમીટર પાછળ!,पार्किंग मिल गई! अब ऑफ़िस तीन किलोमीटर पीछे है!
-ped_chat_07,ped_chat,pedestrian,any,elder,happy,1,"Ten minutes of walking, one hour of talking. Exercise done!","દસ મિનિટ ચાલવાનું, કલાક વાતો, થઈ ગઈ કસરત!","दस मिनट टहलना, एक घंटा बातें, हो गई कसरत!"
-ped_chat_08,ped_chat,pedestrian,any,young,sarcastic,1,"Five people in the group, and only the WiFi works!","ગ્રૂપમાં પાંચ જણ, કામ કરે છે ખાલી વાઇફાઇ!","ग्रुप में पाँच लोग, काम करता है सिर्फ़ वाईफ़ाई!"
-ped_chat_09,ped_chat,pedestrian,any,any,happy,1,"Just one tea! Okay, two. Okay, call everybody!","એક જ ચા! સારું, બે. ચાલો, બધાને બોલાવો!","बस एक चाय! अच्छा, दो। चलो, सबको बुला लो!"
-ped_chat_10,ped_chat,pedestrian,any,elder,frustrated,1,The phone got updated. Now I understand nothing!,"ફોન અપડેટ થયો, હવે મને કંઈ સમજાતું નથી!","फ़ोन अपडेट हुआ, अब मुझे कुछ समझ नहीं आता!"
-ped_chat_11,ped_chat,pedestrian,f,any,frustrated,1,"The wedding is on Sunday, my blouse comes on Tuesday!","લગન રવિવારે, ને બ્લાઉઝ મળશે મંગળવારે!","शादी रविवार को, और ब्लाउज़ मिलेगा मंगलवार को!"
-ped_chat_12,ped_chat,pedestrian,any,adult,laugh,1,I told the boss there's no network. On the landline!,"સાહેબને કહ્યું નેટવર્ક નથી, એય લૅન્ડલાઇન પર!","बॉस को कहा नेटवर्क नहीं है, वो भी लैंडलाइन पर!"
-ped_chat_13,ped_chat,pedestrian,m,any,angry,1,"The wind cut my kite, not him, understood?","પતંગ પવનથી કપાયો, એણે નથી કાપ્યો, સમજ્યા?","पतंग हवा से कटी है, उसने नहीं काटी, समझे?"
-ped_greet_01,ped_greet,pedestrian,any,any,happy,1,"Hello, brother! All good?",કેમ છો ભાઈ! મજામાં ને?,और भैया! सब बढ़िया?
-ped_greet_02,ped_greet,pedestrian,any,elder,calm,1,"Go carefully, son. The tea will wait.","સાચવીને જજે બેટા, ચા રાહ જોશે!","संभलकर जाना बेटा, चाय इंतज़ार कर लेगी!"
-ped_greet_03,ped_greet,pedestrian,any,young,happy,1,Nice ride! One round for free?,મસ્ત ગાડી છે! એક આંટો મફત?,मस्त गाड़ी है! एक चक्कर मुफ़्त?
-ped_greet_04,ped_greet,pedestrian,any,adult,laugh,1,"Oh, it's you! I forgot the name, but I know the face!","ઓહો, તમે! નામ યાદ નથી, પણ ઓળખું છું!","ओहो, आप! नाम याद नहीं, पर पहचानते हैं!"
-traffic_honked_01,traffic_honked,traffic,any,any,angry,1,What? Should I climb over the car in front?,તો શું આગળવાળાની ઉપર ચડી જાઉં?,तो क्या आगे वाले के ऊपर चढ़ जाऊँ?
-traffic_honked_02,traffic_honked,traffic,any,any,sarcastic,1,Honk more! Maybe my car will grow wings!,"હજી વગાડો, કદાચ મારી ગાડીને પાંખો આવે!","और बजाओ, शायद मेरी गाड़ी के पंख निकल आएँ!"
-traffic_honked_03,traffic_honked,traffic,any,any,frustrated,1,"Going, going! Have some peace, brother!","જાઉં છું, જાઉં છું! શાંતિ રાખો ને!","जा रहे हैं, जा रहे हैं! शांति रखो ना!"
-traffic_honked_04,traffic_honked,traffic,any,young,sarcastic,1,Nice horn! Which wedding is it from?,"સરસ હોર્ન છે, કયા વરઘોડામાંથી લાવ્યા?","बढ़िया हॉर्न है, किस बारात से लाए?"
-traffic_honked_05,traffic_honked,traffic,any,elder,calm,1,"Peace, son. We'll all meet at the same signal.","શાંતિ બેટા, બધા એક જ સિગ્નલે ભેગા થવાના!","शांति बेटा, सब एक ही सिग्नल पर मिलेंगे!"
-traffic_honked_06,traffic_honked,traffic,any,any,angry,1,"Is the horn stuck, or your hand?",હોર્ન ચોંટી ગયું છે કે હાથ?,हॉर्न अटक गया है या हाथ?
-traffic_honked_07,traffic_honked,traffic,any,adult,sarcastic,1,"Welcome, sir! Shall I bring a garland?",પધારો સાહેબ! હાર લઈ આવું?,पधारिए साहब! हार ले आऊँ?
-traffic_cut_off_01,traffic_cut_off,traffic,any,any,angry,1,Hey! Indicators are not for decoration!,ઓ ભાઈ! ઇન્ડિકેટર શોભા માટે નથી!,ओ भैया! इंडिकेटर सजावट के लिए नहीं है!
-traffic_cut_off_02,traffic_cut_off,traffic,any,any,surprise,1,Arre! Did you drop from the sky?,અરે! આકાશમાંથી ટપક્યા?,अरे! आसमान से टपके क्या?
-traffic_cut_off_03,traffic_cut_off,traffic,any,any,sarcastic,1,You took my lane. Take my seat also!,"લેન લઈ લીધી, હવે સીટ પણ લઈ લો!","लेन ले ली, अब सीट भी ले लो!"
-traffic_cut_off_04,traffic_cut_off,traffic,any,any,angry,1,Is your mirror only for combing hair?,અરીસો ખાલી વાળ ઓળવા રાખ્યો છે?,शीशा सिर्फ़ बाल बनाने के लिए रखा है?
-traffic_cut_off_05,traffic_cut_off,traffic,any,adult,frustrated,1,Will you pay for my brakes?,મારી બ્રેકના પૈસા તમે આપશો?,मेरे ब्रेक के पैसे आप देंगे?
-traffic_cut_off_06,traffic_cut_off,traffic,any,elder,angry,1,"Slowly, son! Whose jalebi is getting cold?",ધીમે બેટા! ક્યાં ફાફડા ઠંડા થાય છે?,धीरे बेटा! कहाँ जलेबी ठंडी हो रही है?
-traffic_cut_off_07,traffic_cut_off,traffic,any,young,surprise,1,Whoa! Was that a cut or a haircut?,ઓહો! આ કટ માર્યો કે હેરકટ?,ओहो! कट मारा या हेयरकट?
-traffic_jam_01,traffic_jam,traffic,any,any,frustrated,1,"Nobody is moving, but everybody is honking!","ચાલતું કોઈ નથી, હોર્ન બધાં વગાડે છે!","चल कोई नहीं रहा, हॉर्न सब बजा रहे हैं!"
-traffic_jam_02,traffic_jam,traffic,any,any,sarcastic,1,"Peanut seller, come here! We're staying long!","સિંગચણાવાળા! આ બાજુ આવો, રોકાણ લાંબું છે!","मूँगफली वाले! इधर आओ, लंबा रुकना है!"
-traffic_jam_03,traffic_jam,traffic,any,any,calm,1,"Switch off the engine. Come, let's chat!","બંધ કરી દો ગાડી, આવો વાતો કરીએ!","बंद कर दो गाड़ी, आओ बातें करते हैं!"
-traffic_jam_04,traffic_jam,traffic,any,adult,frustrated,1,My meeting has started. My car hasn't!,"મિટિંગ ચાલુ થઈ ગઈ, ગાડી ચાલતી નથી!","मीटिंग चल पड़ी, गाड़ी नहीं चल रही!"
-traffic_jam_05,traffic_jam,traffic,any,any,laugh,1,We live here now. Please send our tiffin!,"હવે અહીં જ રહીશું, ટિફિન મોકલાવજો!","हम तो यहीं रहेंगे, टिफ़िन भिजवा देना!"
-traffic_jam_06,traffic_jam,traffic,any,any,sarcastic,1,"Two lanes, five lines. Wonderful!","લેન બે છે, લાઇન પાંચ છે, વાહ!","लेन दो हैं, लाइनें पाँच, वाह!"
-shop_call_01,shop_call,shopkeeper,any,any,happy,1,"Hot, hot tea! Your sleep will run away!",ગરમ ગરમ ચા! ઊંઘ ભાગી જશે!,गरम गरम चाय! नींद भाग जाएगी!
-shop_call_02,shop_call,shopkeeper,any,any,happy,1,Hot fafda! Start the diet tomorrow!,ગરમ ફાફડા! ડાયેટ કાલથી કરજો!,गरम जलेबी! डाइट कल से करना!
-shop_call_03,shop_call,shopkeeper,any,any,happy,1,Looking is free! Buying is almost free!,જોવાના પૈસા નથી! લેવાનાય ઓછા છે!,देखने के पैसे नहीं! लेने के भी कम हैं!
-shop_call_04,shop_call,shopkeeper,any,any,sarcastic,1,"Fixed price! Okay, tell me, how much will you give?","એક જ ભાવ! સારું, તમે બોલો, કેટલા આપશો?","एक दाम! अच्छा, आप बताओ, कितना दोगे?"
-shop_call_05,shop_call,shopkeeper,any,any,laugh,1,"The colour won't go, sister. The stock will!","રંગ નહીં જાય બહેન, માલ જતો રહેશે!","रंग नहीं जाएगा बहनजी, माल चला जाएगा!"
-shop_call_06,shop_call,shopkeeper,any,any,happy,1,Cold buttermilk! An AC for your stomach!,ઠંડી છાશ! પેટનું એસી!,ठंडी छाछ! पेट का एसी!
-shop_call_07,shop_call,shopkeeper,any,any,sarcastic,1,Less sugar? Then the tea will be upset!,ખાંડ ઓછી? તો ચા નારાજ થઈ જશે!,शक्कर कम? तो चाय नाराज़ हो जाएगी!
-acc_gasp_01,acc_gasp,pedestrian,any,any,scared,1,Oh no!,અરે બાપ રે!,अरे बाप रे!
-acc_gasp_02,acc_gasp,pedestrian,any,any,scared,1,Oh! What happened there?,અરે! શું થયું ત્યાં?,अरे! क्या हुआ वहाँ?
-acc_gasp_03,acc_gasp,pedestrian,any,any,surprise,1,Did you hear that sound?,અવાજ સાંભળ્યો?,आवाज़ सुनी?
-acc_gasp_04,acc_gasp,pedestrian,any,elder,scared,1,"Oh God, let everyone be safe!","હે ભગવાન, બધા સાજા હોય!","हे भगवान, सब ठीक हों!"
-acc_gasp_05,acc_gasp,pedestrian,any,any,scared,1,"Careful, careful!","સાચવીને, સાચવીને!","संभलकर, संभलकर!"
-acc_shout_01,acc_shout,pedestrian,any,any,scared,1,Stop! Stop the vehicle!,ઊભા રહો! ગાડી રોકો!,रुको! गाड़ी रोको!
-acc_shout_02,acc_shout,pedestrian,any,any,angry,1,Everybody stop! Someone has fallen!,બધા ઊભા રહો! કોઈ પડી ગયું છે!,सब रुक जाओ! कोई गिर गया है!
-acc_shout_03,acc_shout,pedestrian,any,adult,scared,1,"Come quickly, over here!","જલદી આવો, આ બાજુ!","जल्दी आओ, इधर!"
-acc_shout_04,acc_shout,traffic,any,any,scared,1,Brake! Brake! Stop there!,બ્રેક મારો! ત્યાં જ ઊભા રહો!,ब्रेक मारो! वहीं रुक जाओ!
-acc_shout_05,acc_shout,pedestrian,any,any,angry,1,Stop the traffic from that side!,પેલી બાજુથી ગાડીઓ રોકો!,उस तरफ़ से गाड़ियाँ रोको!
-acc_help_01,acc_help,pedestrian,any,any,calm,1,"Don't be scared, we are here with you.","ગભરાશો નહીં, અમે છીએ ને!","घबराइए मत, हम हैं ना!"
-acc_help_02,acc_help,pedestrian,any,any,calm,1,"Somebody bring some water, please!",કોઈ જરા પાણી લાવો!,कोई ज़रा पानी लाओ!
-acc_help_03,acc_help,pedestrian,any,adult,calm,1,Sit slowly. Hold my hand.,"ધીમેથી બેસો, મારો હાથ પકડો.","धीरे से बैठिए, मेरा हाथ पकड़िए।"
-acc_help_04,acc_help,pedestrian,any,elder,calm,1,"Easy, child. Breathe slowly.","શાંતિ રાખ બેટા, ધીમે ધીમે શ્વાસ લે.","शांति रखो बेटा, धीरे-धीरे साँस लो।"
-acc_help_05,acc_help,pedestrian,any,any,calm,1,"Move back a little, let the air come!","જરા પાછળ ખસો, હવા આવવા દો!","ज़रा पीछे हटो, हवा आने दो!"
-acc_help_06,acc_help,shopkeeper,any,any,calm,1,"Bring them to my shop, there's a fan here.","મારી દુકાને બેસાડો, અહીં પંખો છે.","मेरी दुकान पर बिठाओ, यहाँ पंखा है।"
-acc_call_01,acc_call,pedestrian,any,any,scared,1,"Hello, ambulance? Please come quickly!","હલો, એમ્બ્યુલન્સ? જલદી આવો ને!","हैलो, एम्बुलेंस? जल्दी आइए!"
-acc_call_02,acc_call,pedestrian,any,adult,calm,1,"Hello, police? There's been an accident here.","હલો, પોલીસ? અહીં અકસ્માત થયો છે.","हैलो, पुलिस? यहाँ एक्सीडेंट हुआ है।"
-acc_call_03,acc_call,pedestrian,any,any,calm,1,"Yes, near the crossing. We are waiting.","હા, ચાર રસ્તા પાસે. અમે અહીં જ છીએ.","हाँ, चौराहे के पास। हम यहीं हैं।"
-acc_call_04,acc_call,pedestrian,any,young,scared,1,I'm sending the location right now!,હમણાં જ લોકેશન મોકલું છું!,अभी लोकेशन भेजते हैं!
-acc_call_05,acc_call,pedestrian,any,any,calm,1,They are on the way! Five minutes!,નીકળી ગયા છે! પાંચ મિનિટમાં આવે છે!,निकल गए हैं! पाँच मिनट में आ रहे हैं!
-acc_crowd_01,acc_crowd,pedestrian,any,any,surprise,1,What happened? Did anyone see it?,શું થયું? કોઈએ જોયું?,क्या हुआ? किसी ने देखा?
-acc_crowd_02,acc_crowd,pedestrian,any,adult,frustrated,1,"Put the phone down, and help first!","ફોન મૂકો, પહેલાં મદદ કરો!","फ़ोन रखो, पहले मदद करो!"
-acc_crowd_03,acc_crowd,pedestrian,any,any,calm,1,Make some space. Make some space!,"જગ્યા કરો, જરા જગ્યા કરો!","जगह दो, ज़रा जगह दो!"
-acc_crowd_04,acc_crowd,pedestrian,any,elder,frustrated,1,Everybody is always in such a hurry!,બધાને બહુ ઉતાવળ હોય છે!,सबको बहुत जल्दी रहती है!
-acc_crowd_05,acc_crowd,pedestrian,any,any,calm,1,Leave the road open for the ambulance!,એમ્બ્યુલન્સ માટે રસ્તો ખુલ્લો રાખો!,एम्बुलेंस के लिए रास्ता छोड़ो!
-acc_blame_01,acc_blame,traffic,any,any,angry,1,"Where were you looking, brother?","ધ્યાન ક્યાં હતું, ભાઈ?","ध्यान कहाँ था, भाई?"
-acc_blame_02,acc_blame,traffic,any,adult,angry,1,I was on my own side of the road!,મારી ગાડી તો મારી સાઇડમાં જ હતી!,मेरी गाड़ी तो अपनी साइड में थी!
-acc_blame_03,acc_blame,traffic,any,any,frustrated,1,My indicator was on! Even the tea seller saw it!,મારું ઇન્ડિકેટર ચાલુ હતું! ચાવાળાએય જોયું છે!,मेरा इंडिकेटर चालू था! चाय वाले ने भी देखा है!
-acc_blame_04,acc_blame,traffic,any,any,sarcastic,1,"The road is this wide, and you chose this spot?","આવડો મોટો રોડ, ને તમને આ જ જગ્યા મળી?","इतनी चौड़ी सड़क, और आपको यही जगह मिली?"
-acc_blame_05,acc_blame,pedestrian,any,any,sarcastic,1,"Five witnesses here, and six different stories!","અહીં સાક્ષી પાંચ છે, ને વાર્તા છ!","यहाँ गवाह पाँच हैं, और कहानियाँ छह!"
-acc_blame_06,acc_blame,pedestrian,any,elder,calm,1,Argue later. First see that everyone is fine.,"ઝઘડો પછી કરજો, પહેલાં બધાને જુઓ!","झगड़ा बाद में, पहले सबको देखो!"
-acc_victim_ok_01,acc_victim_ok,pedestrian,any,any,calm,1,"I'm fine, I'm fine. Just got scared.","હું ઠીક છું. બસ, જરા ગભરામણ થઈ ગઈ.","मैं ठीक हूँ। बस, थोड़ी घबराहट हुई।"
-acc_victim_ok_02,acc_victim_ok,pedestrian,any,any,calm,1,"Nothing happened to me. Thank you, everyone.",મને કંઈ નથી થયું. આભાર બધાનો!,मुझे कुछ नहीं हुआ। शुक्रिया सबका!
-acc_victim_ok_03,acc_victim_ok,pedestrian,any,young,calm,1,I'm okay! Please don't tell my mother!,હું ઠીક છું! મમ્મીને ન કહેતા!,मैं ठीक हूँ! मम्मी को मत बताना!
-acc_victim_ok_04,acc_victim_ok,pedestrian,any,adult,frustrated,1,I'm all right. But please drive carefully!,મને વાંધો નથી. પણ ધ્યાનથી ચલાવો ને!,मैं ठीक हूँ। पर ध्यान से चलाइए ना!
-acc_victim_ok_05,acc_victim_ok,pedestrian,any,elder,calm,1,"I'm fine, child. Give me a minute to sit.","ઠીક છું બેટા, એક મિનિટ બેસવા દે.","ठीक हूँ बेटा, एक मिनट बैठने दो।"
-acc_victim_hurt_01,acc_victim_hurt,pedestrian,any,any,frustrated,1,Ah... my knee is hurting.,"આહ, ઘૂંટણમાં દુખે છે!","आह, घुटने में दर्द है!"
-acc_victim_hurt_02,acc_victim_hurt,pedestrian,any,any,scared,1,Please call my family.,મારા ઘરે ફોન કરી દો ને.,मेरे घर पर फ़ोन कर दीजिए।
-acc_victim_hurt_03,acc_victim_hurt,pedestrian,any,any,calm,1,"Help me sit up, please.",જરા બેસવામાં મદદ કરશો?,ज़रा बैठने में मदद करेंगे?
-acc_victim_hurt_04,acc_victim_hurt,pedestrian,any,any,frustrated,1,I can't put my foot down.,પગ નીચે મુકાતો નથી.,पैर नीचे नहीं रखा जाता।
-acc_victim_hurt_05,acc_victim_hurt,pedestrian,any,elder,calm,1,"Stay with me for a little while, child.",થોડી વાર મારી પાસે રહેજે બેટા.,थोड़ी देर मेरे पास रहो बेटा।
-acc_driver_sorry_01,acc_driver_sorry,driver,m,adult,scared,1,I'm so sorry! Are you all right?,માફ કરજો! તમને વાગ્યું તો નથી ને?,माफ़ कीजिए! आपको चोट तो नहीं लगी?
-acc_driver_sorry_02,acc_driver_sorry,driver,m,adult,scared,1,It was my mistake. I'm staying right here.,ભૂલ મારી છે. હું અહીં જ છું.,ग़लती मेरी है। मैं यहीं हूँ।
-acc_driver_sorry_03,acc_driver_sorry,driver,m,adult,calm,1,Please don't get up. Help is coming.,"ઊભા ન થતા, મદદ આવે છે.","उठिए मत, मदद आ रही है।"
-acc_driver_sorry_04,acc_driver_sorry,driver,m,adult,frustrated,1,I should have braked earlier. Sorry!,મારે વહેલી બ્રેક મારવાની હતી. સૉરી!,मुझे पहले ब्रेक लगाना था। सॉरी!
-acc_driver_sorry_05,acc_driver_sorry,driver,m,adult,calm,1,I'll come with you. Don't worry.,"હું તમારી સાથે આવું છું, ચિંતા ન કરો.","मैं आपके साथ चलता हूँ, चिंता मत कीजिए।"
-police_arrive_01,police_arrive,police,any,any,calm,1,Everybody calm down. Police is here.,"બધા શાંતિ રાખો, પોલીસ આવી ગઈ છે.","सब शांत रहिए, पुलिस आ गई है।"
-police_arrive_02,police_arrive,police,any,any,calm,1,"What happened here? One by one, please.",શું થયું અહીં? એક પછી એક બોલો.,क्या हुआ यहाँ? एक-एक करके बोलिए।
-police_arrive_03,police_arrive,police,any,any,angry,1,Whose vehicle is this?,આ ગાડી કોની છે?,ये गाड़ी किसकी है?
-police_arrive_04,police_arrive,police,any,any,calm,1,"First tell me, is anyone hurt?","પહેલાં એ કહો, કોઈને વાગ્યું છે?","पहले ये बताइए, किसी को चोट लगी है?"
-police_ask_01,police_ask,police,any,any,calm,1,Show me your licence and papers.,લાઇસન્સ ને કાગળિયાં બતાવો.,लाइसेंस और काग़ज़ दिखाइए।
-police_ask_02,police_ask,police,any,any,calm,1,Tell me slowly. What speed were you doing?,"શાંતિથી કહો, સ્પીડ કેટલી હતી?","आराम से बताइए, स्पीड कितनी थी?"
-police_ask_03,police_ask,police,any,any,sarcastic,1,"Was the signal red, or was it a little red?","સિગ્નલ લાલ હતું, કે થોડું થોડું લાલ?","सिग्नल लाल था, या थोड़ा-थोड़ा लाल?"
-police_ask_04,police_ask,police,any,any,calm,1,Who saw it? Please come this side.,કોણે જોયું? આ બાજુ આવો.,किसने देखा? इधर आइए।
-police_ask_05,police_ask,police,any,any,calm,1,Were you on the phone while driving?,ચલાવતી વખતે ફોન ચાલુ હતો?,गाड़ी चलाते समय फ़ोन चालू था?
-police_warn_01,police_warn,police,any,any,sarcastic,1,The brake is not there for decoration!,બ્રેક ગાડીમાં શોભા માટે નથી આપી!,ब्रेक गाड़ी में सजावट के लिए नहीं है!
-police_warn_02,police_warn,police,any,any,calm,1,Only a warning today. Drive slowly.,આજે ખાલી ચેતવણી આપું છું. ધીમે ચલાવજો.,आज सिर्फ़ चेतावनी है। धीरे चलाइए।
-police_warn_03,police_warn,police,any,any,sarcastic,1,You'll reach two minutes late. But you'll reach!,"બે મિનિટ મોડા પહોંચશો, પણ પહોંચશો!","दो मिनट देर से पहुँचेंगे, पर पहुँचेंगे!"
-police_warn_04,police_warn,police,any,any,sarcastic,1,I don't want to know your name so well!,"તમારું નામ મને મોઢે થાય, એવું ન કરતા!","आपका नाम मुझे याद हो जाए, ऐसा मत कीजिए!"
-police_warn_05,police_warn,police,any,any,angry,1,Next time there won't be a warning!,બીજી વાર ચેતવણી નહીં મળે!,अगली बार चेतावनी नहीं मिलेगी!
-police_fine_01,police_fine,police,any,any,calm,1,There will be a fine for this. Sign here.,આનો દંડ થશે. અહીં સહી કરો.,इसका जुर्माना लगेगा। यहाँ साइन कीजिए।
-police_fine_02,police_fine,police,any,any,calm,1,Here's the memo. Keep it safely.,"આ લો મેમો, સાચવીને રાખજો.","ये लीजिए मेमो, संभालकर रखिए।"
-police_fine_03,police_fine,police,any,any,sarcastic,1,No discount. This is not a vegetable market!,"ભાવતાલ નહીં થાય, આ શાકમાર્કેટ નથી!","मोल-भाव नहीं होगा, ये सब्ज़ी मंडी नहीं है!"
-police_fine_04,police_fine,police,any,any,calm,1,Rules are the same for everyone.,નિયમ બધા માટે સરખા છે.,नियम सबके लिए एक हैं।
-police_move_01,police_move,police,any,any,angry,1,"Move along, move along! Nothing to see here!","ચાલો ચાલો, આગળ વધો! અહીં મેળો નથી!","चलो चलो, आगे बढ़ो! यहाँ मेला नहीं है!"
-police_move_02,police_move,police,any,any,calm,1,"Slowly, one line only.","ધીમે ધીમે, એક જ લાઇનમાં.","धीरे-धीरे, एक ही लाइन में।"
-police_move_03,police_move,police,any,any,angry,1,Make way for the ambulance!,એમ્બ્યુલન્સને રસ્તો આપો!,एम्बुलेंस को रास्ता दो!
-police_move_04,police_move,police,any,any,calm,1,Take the vehicle to the side.,ગાડી સાઇડમાં લઈ લો.,गाड़ी साइड में ले लीजिए।
-police_move_05,police_move,police,any,any,frustrated,1,Stop honking! The road will open!,હોર્ન બંધ કરો! રસ્તો ખૂલે છે!,हॉर्न बंद करो! रास्ता खुल रहा है!
-medic_arrive_01,medic_arrive,medic,any,any,calm,1,Please give us some space.,"જરા જગ્યા આપો, અમે આવી ગયા છીએ.","ज़रा जगह दीजिए, हम आ गए हैं।"
-medic_arrive_02,medic_arrive,medic,any,any,calm,1,Where is the patient? Let us through.,દર્દી ક્યાં છે? અમને જવા દો.,मरीज़ कहाँ है? हमें जाने दीजिए।
-medic_arrive_03,medic_arrive,medic,any,any,calm,1,"Don't move them, we'll do it.","એમને હલાવશો નહીં, અમે જોઈએ છીએ.","इन्हें हिलाइए मत, हम देखते हैं।"
-medic_arrive_04,medic_arrive,medic,any,any,calm,1,Bring the stretcher this side.,સ્ટ્રેચર આ બાજુ લાવો.,स्ट्रेचर इधर लाओ।
-medic_ask_01,medic_ask,medic,any,any,calm,1,Can you hear me? What's your name?,મારો અવાજ સંભળાય છે? તમારું નામ શું?,मेरी आवाज़ सुनाई दे रही है? आपका नाम क्या है?
-medic_ask_02,medic_ask,medic,any,any,calm,1,Where does it hurt? Show me.,ક્યાં દુખે છે? મને બતાવો.,कहाँ दर्द है? मुझे दिखाइए।
-medic_ask_03,medic_ask,medic,any,any,calm,1,Can you move your fingers? Very good.,આંગળીઓ હલાવી શકો છો? બહુ સરસ.,उँगलियाँ हिला सकते हैं? बहुत अच्छे।
-medic_ask_04,medic_ask,medic,any,any,calm,1,Who is with you? Shall we call home?,તમારી સાથે કોણ છે? ઘરે ફોન કરીએ?,आपके साथ कौन है? घर पर फ़ोन करें?
-medic_calm_01,medic_calm,medic,any,any,calm,1,You're doing very well. Breathe slowly.,બહુ સરસ. ધીમે ધીમે શ્વાસ લો.,बहुत अच्छे। धीरे-धीरे साँस लीजिए।
-medic_calm_02,medic_calm,medic,any,any,calm,1,"Don't worry, you'll be fine soon.","ચિંતા ન કરો, જલદી સારું થઈ જશે.","चिंता मत कीजिए, जल्दी ठीक हो जाएँगे।"
-medic_calm_03,medic_calm,medic,any,any,calm,1,It's not serious. A little rest is enough.,"ગંભીર નથી, થોડો આરામ કરશો એટલે સારું.","गंभीर नहीं है, थोड़ा आराम काफ़ी है।"
-medic_calm_04,medic_calm,medic,any,any,calm,1,We're with you. Everything is under control.,"અમે સાથે છીએ, બધું બરાબર છે.","हम साथ हैं, सब ठीक है।"
-medic_go_01,medic_go,medic,any,any,calm,1,"Ready? Lift together, slowly.","તૈયાર? સાથે ઉપાડો, ધીમેથી.","तैयार? साथ में उठाओ, धीरे से।"
-medic_go_02,medic_go,medic,any,any,calm,1,"Let's go, straight to the hospital.","ચાલો, સીધા હૉસ્પિટલ.","चलो, सीधे अस्पताल।"
-medic_go_03,medic_go,medic,any,any,calm,1,Close the doors. We're leaving.,"દરવાજા બંધ કરો, નીકળીએ છીએ.","दरवाज़े बंद करो, निकलते हैं।"
-medic_go_04,medic_go,medic,any,any,calm,1,One family member can come with us.,ઘરના એક જણ સાથે આવી શકે છે.,घर का एक सदस्य साथ आ सकता है।
-acc_over_01,acc_over,pedestrian,any,any,calm,1,"Thank God, everyone is fine.","હાશ, બધા સાજા છે!","चलो, सब ठीक हैं!"
-acc_over_02,acc_over,pedestrian,any,any,calm,1,Good that people stopped to help.,"સારું થયું, બધા મદદે ઊભા રહ્યા!","अच्छा हुआ, सब मदद के लिए रुके!"
-acc_over_03,acc_over,driver,m,adult,calm,1,"From now on, slowly. Very slowly.",હવેથી ધીમે. એકદમ ધીમે!,अब से धीरे। बिल्कुल धीरे!
-acc_over_04,acc_over,pedestrian,any,any,sarcastic,1,"Come, the tea has gone cold. Make fresh ones!","ચાલો, ચા ઠંડી થઈ ગઈ, નવી મૂકો!","चलो, चाय ठंडी हो गई, नई बनाओ!"
-acc_over_05,acc_over,traffic,any,any,sarcastic,1,The road is open. Now everyone will hurry again!,"રસ્તો ખૂલ્યો, હવે પાછી બધાને ઉતાવળ!","रास्ता खुल गया, अब फिर सबको जल्दी!"
+id,event,role,sex,age,mood,weight,en,gu,hi,tone
+offer_accept_01,offer_accept,driver,m,adult,happy,1,"Ride accepted! Tea, please wait for me.","રાઇડ મળી ગઈ! ચા, તું ઊભી રહેજે, હું આવ્યો!","सवारी मिल गई! चाय, तू यहीं रुक, मैं आया!",
+offer_accept_02,offer_accept,driver,m,adult,surprise,1,Somebody finally chose me today!,"ચાલો, આજે કોઈએ તો મને પસંદ કર્યો!","चलो, आज किसी ने तो मुझे पसंद किया!",
+offer_accept_03,offer_accept,driver,m,adult,laugh,1,"The phone rang, and it's not the loan people!","ફોન વાગ્યો, ને લોનવાળા નહોતા!","फ़ोन बजा, और लोन वाले नहीं निकले!",
+offer_accept_04,offer_accept,driver,m,adult,happy,1,"Coming, coming! The seat is already warm.","આવ્યો, આવ્યો! સીટ ગરમ જ છે!","आया, आया! सीट पहले से गरम है!",
+offer_accept_05,offer_accept,driver,m,adult,sarcastic,1,"Two kilometres to pick up, one to drop. Great business!","લેવા જવાનું બે કિલોમીટર, મૂકવાનું એક. વાહ રે ધંધો!","लेने जाना दो किलोमीटर, छोड़ना एक। वाह रे धंधा!",
+greet_passenger_01,greet_passenger,driver,m,adult,happy,1,"Welcome! The seat is small, the heart is big.","આવો આવો! સીટ નાની છે, દિલ મોટું છે!","आइए आइए! सीट छोटी है, दिल बड़ा है!",
+greet_passenger_02,greet_passenger,driver,m,adult,calm,1,"Namaste! Sit comfortably, I'll do the worrying.","નમસ્તે! તમે નિરાંતે બેસો, ચિંતા હું કરીશ.","नमस्ते! आप आराम से बैठिए, चिंता मैं करूँगा।",
+greet_passenger_03,greet_passenger,driver,m,adult,laugh,1,You've just eaten? Then I'll drive gently!,જમીને આવ્યા છો? તો ધીમે ચલાવીશ!,खाना खाकर आए हैं? तो धीरे चलाऊँगा!,
+greet_passenger_04,greet_passenger,driver,m,adult,happy,1,"Luggage inside, tension outside!","સામાન અંદર મૂકો, ટેન્શન બહાર મૂકો!","सामान अंदर रखिए, टेंशन बाहर छोड़िए!",
+greet_passenger_05,greet_passenger,passenger,any,any,laugh,1,You came! On the map you were going round and round!,આવી ગયા ખરા! મૅપમાં તો ગરબા રમતા હતા!,आप आ ही गए! मैप पर तो गोल-गोल घूम रहे थे!,
+greet_passenger_06,greet_passenger,passenger,any,adult,sarcastic,1,You said two minutes. Whose two minutes?,"બે મિનિટ કહેલું, કોની ઘડિયાળની?","दो मिनट बोला था, किसकी घड़ी के?",
+greet_passenger_07,greet_passenger,passenger,any,young,happy,1,Finally! I was about to grow roots here.,"હાશ, આવ્યા! હું તો અહીં ઝાડ થઈ જાત!","चलो, आप आए! मेरी तो यहीं जड़ें निकल आतीं!",
+greet_passenger_08,greet_passenger,passenger,any,elder,calm,1,"Come, son. I even finished my tea waiting.","આવ બેટા, રાહ જોવામાં બે ચા પીવાઈ ગઈ!","आओ बेटा, इंतज़ार में दो चाय हो गईं!",
+otp_wrong_01,otp_wrong,passenger,any,any,laugh,1,"That's not my OTP, that's the vegetable bill!","આ ઓટીપી નથી, આ તો શાકનો હિસાબ છે!","ये ओटीपी नहीं, सब्ज़ी का हिसाब है!",
+otp_wrong_02,otp_wrong,driver,m,adult,surprise,1,Wrong? My thumb needs spectacles.,ખોટો? અંગૂઠાને હવે ચશ્માં આવ્યાં લાગે છે!,ग़लत? लगता है अंगूठे को चश्मा लगेगा!,
+otp_wrong_03,otp_wrong,driver,m,adult,frustrated,1,The phone says no. Even my phone doesn't trust me.,ફોનેય ના પાડે છે! એનેય મારો ભરોસો નથી!,फ़ोन भी मना कर रहा है! इसे भी मुझ पर भरोसा नहीं!,
+otp_wrong_04,otp_wrong,passenger,any,any,sarcastic,1,"Only four digits, not the electricity bill!","ચાર જ આંકડા છે, લાઇટ બિલ નથી!","चार ही अंक हैं, बिजली का बिल नहीं!",
+otp_wrong_05,otp_wrong,passenger,any,elder,calm,1,"Slowly, son. Even I read it with two spectacles.","નિરાંતે બેટા, હુંય બે ચશ્માં પહેરીને વાંચું છું!","आराम से बेटा, हम भी दो चश्मे लगाकर पढ़ते हैं!",
+otp_ok_01,otp_ok,driver,m,adult,happy,1,OTP matched! Better than any horoscope.,ઓટીપી મળી ગયો! કુંડળીય આટલી ન મળે!,ओटीपी मिल गया! कुंडली भी इतनी नहीं मिलती!,
+otp_ok_02,otp_ok,driver,m,adult,happy,1,"It matched! Exam passed, let's go!","સાચો પડ્યો! પરીક્ષા પાસ, ચાલો!","सही निकला! परीक्षा पास, चलिए!",
+otp_ok_03,otp_ok,passenger,any,any,laugh,1,Good! That's the only number I remember.,"બસ, આ એક જ નંબર મને યાદ રહે છે!","बस, यही एक नंबर मुझे याद रहता है!",
+otp_ok_04,otp_ok,driver,m,adult,calm,1,Done! Now you are my responsibility.,થઈ ગયું! હવે તમે મારી જવાબદારી!,हो गया! अब आप मेरी ज़िम्मेदारी!,
+ride_start_01,ride_start,driver,m,adult,happy,1,"Hold tight, the city is about to test us!","પકડીને બેસજો, હવે શહેર પરીક્ષા લેશે!","पकड़कर बैठिए, अब शहर इम्तिहान लेगा!",
+ride_start_02,ride_start,driver,m,adult,sarcastic,1,"Short road or long road, both have potholes!","રસ્તો ટૂંકો હોય કે લાંબો, ખાડા બેયમાં છે!","रास्ता छोटा हो या लंबा, गड्ढे दोनों में हैं!",
+ride_start_03,ride_start,passenger,any,any,happy,1,"Drive fast, but slowly, okay?","જલદી ચલાવજો, પણ ધીમે હોં!","जल्दी चलाइए, लेकिन धीरे!",
+ride_start_04,ride_start,passenger,any,adult,frustrated,1,I told them I've almost reached. Please hurry!,"ઘરે કહ્યું છે કે પહોંચવા આવ્યા, હવે ભગાવો!","घर पे बोल दिया है, बस पहुँच गए। अब चलिए!",
+ride_start_05,ride_start,driver,m,adult,happy,1,"Hands, bags and hopes, keep everything inside!","હાથ, થેલી ને આશા, બધું અંદર રાખજો!","हाथ, थैला और उम्मीद, सब अंदर रखिए!",
+ride_start_06,ride_start,passenger,any,elder,calm,1,"Slowly, son. Hurry only makes the tea boil over.","ધીમે ચલાવજે બેટા, ઉતાવળે તો ચાય ઊભરાય!","धीरे चलाना बेटा, जल्दी में तो चाय भी उबल जाती है!",
+ride_chat_01,ride_chat,passenger,any,young,laugh,1,"My exam is tomorrow, so today I cleaned the whole room!","કાલે પરીક્ષા છે, એટલે આજે આખો રૂમ સાફ કર્યો!","कल परीक्षा है, इसलिए आज पूरा कमरा साफ़ किया!",
+ride_chat_02,ride_chat,passenger,any,adult,laugh,1,I told the office five minutes. I hadn't even bathed!,"ઑફિસમાં કહ્યું પાંચ મિનિટ, ત્યારે નહાવાનું બાકી હતું!","ऑफ़िस में बोला पाँच मिनट, तब नहाना बाक़ी था!",
+ride_chat_03,ride_chat,passenger,any,young,frustrated,1,"Seven calls from mummy, and I left ten minutes ago!","મમ્મીના સાત ફોન આવ્યા, નીકળ્યે દસ મિનિટ થઈ છે!","मम्मी के सात फ़ोन आ गए, निकले दस मिनट हुए हैं!",
+ride_chat_04,ride_chat,passenger,any,adult,laugh,1,We went out for coriander and came back with a sofa!,"કોથમીર લેવા નીકળેલા, સોફા લઈને આવ્યા!","धनिया लेने निकले थे, सोफ़ा लेकर लौटे!",
+ride_chat_05,ride_chat,passenger,any,any,sarcastic,1,"One wedding, four functions, and paneer every time!","લગન એક, પ્રસંગ ચાર, ને શાક બધે પનીરનું!","शादी एक, फ़ंक्शन चार, और सब्ज़ी हर बार पनीर!",
+ride_chat_06,ride_chat,passenger,any,adult,frustrated,1,"Neighbours ask where I'm going, then give me three errands!","પાડોશી પૂછે ક્યાં ચાલ્યા, ને પછી ત્રણ કામ સોંપે!","पड़ोसी पूछते हैं कहाँ चले, फिर तीन काम पकड़ाते हैं!",
+ride_chat_07,ride_chat,passenger,any,elder,calm,1,In our time there were only bicycles here. And peace.,"અમારા વખતમાં અહીં ખાલી સાઇકલો હતી, ને શાંતિ!","हमारे ज़माने में यहाँ बस साइकिलें थीं, और शांति!",
+ride_chat_08,ride_chat,passenger,any,elder,laugh,1,My grandson taught me video calls. Now I see his ceiling fan!,"પૌત્રે વીડિયો કૉલ શીખવાડ્યો, હવે રોજ એનો પંખો દેખાય છે!","पोते ने वीडियो कॉल सिखाया, अब रोज़ उसका पंखा दिखता है!",
+ride_chat_09,ride_chat,passenger,any,adult,sarcastic,1,I paid the gym. Now I only have to find it.,"જિમમાં પૈસા ભર્યા છે, હજી સરનામું શોધું છું!","जिम के पैसे भर दिए, बस पता ढूँढना बाक़ी है!",
+ride_chat_10,ride_chat,passenger,any,young,frustrated,1,My phone is at two percent. I'm at one.,"ફોનમાં બે ટકા બૅટરી છે, ને મારામાં એક!","फ़ोन में दो परसेंट बैटरी है, और मुझमें एक!",
+ride_chat_11,ride_chat,passenger,any,adult,sarcastic,1,"One hour of meeting, two minutes of work talk!","મિટિંગ એક કલાકની, કામની વાત બે મિનિટની!","मीटिंग एक घंटे की, काम की बात दो मिनट की!",
+ride_chat_12,ride_chat,passenger,any,any,happy,1,"If you see hot fafda, stop. My hurry is cancelled!","ગરમ ફાફડા દેખાય તો ઊભી રાખજો, ઉતાવળ કૅન્સલ!","गरम फाफड़े दिखें तो रोक देना, जल्दी कैंसल!",
+ride_chat_13,ride_chat,passenger,any,any,laugh,1,"The kite festival is over, the thread is still on our roof!","ઉત્તરાયણ ગઈ, પણ દોરી હજી ધાબે લટકે છે!","उत्तरायण गई, पर डोर अब भी छत पर लटकी है!",
+ride_chat_14,ride_chat,passenger,any,adult,sarcastic,1,My parcel has been travelling since Monday. It sees more than me!,"પાર્સલ સોમવારથી રસ્તામાં છે, મારા કરતાંય વધારે ફરે છે!","पार्सल सोमवार से रास्ते में है, मुझसे ज़्यादा घूम रहा है!",
+ride_chat_15,ride_chat,passenger,any,young,happy,1,The map says left. My heart says ice cream!,"મૅપ કહે છે ડાબે, મન કહે છે ગોલા ખાવા!","मैप कहता है बाएँ, मन कहता है कुल्फ़ी!",
+ride_chat_16,ride_chat,passenger,any,adult,laugh,1,"I put my phone on silent, and then I lost it!","ફોન સાઇલન્ટ પર મૂક્યો, ને પછી ફોન જ ખોવાયો!","फ़ोन साइलेंट पर रखा, फिर फ़ोन ही खो गया!",
+ride_chat_17,ride_chat,passenger,any,any,sarcastic,1,"My diet starts on Monday. Which Monday, that's a secret.","ડાયેટ સોમવારથી, કયો સોમવાર એ ખાનગી છે!","डाइट सोमवार से, कौन सा सोमवार, ये राज़ है!",
+ride_chat_18,ride_chat,passenger,any,any,calm,1,You drive well! My tea is still in my stomach.,સરસ ચલાવો છો! પેટની ચા હજી પેટમાં જ છે.,बढ़िया चलाते हो! पेट की चाय अभी पेट में ही है।,
+ride_chat_19,ride_chat,passenger,any,adult,happy,1,How's business? And what does your cousin do?,ધંધો કેવો ચાલે છે? ને મામાનો દીકરો શું કરે છે?,धंधा कैसा है? और मामा का लड़का क्या करता है?,
+ride_chat_20,ride_chat,passenger,any,adult,laugh,1,"The guests came for five minutes, and stayed for dinner!","મહેમાન પાંચ મિનિટ બેસવા આવેલા, જમીને ગયા!","मेहमान पाँच मिनट बैठने आए थे, खाकर गए!",
+ride_chat_21,ride_chat,passenger,any,elder,laugh,1,I went out for a walk. My knees booked this ride!,"ચાલવા નીકળેલા, ઘૂંટણે રાઇડ બુક કરી દીધી!","टहलने निकले थे, घुटनों ने सवारी बुक कर दी!",
+ride_chat_22,ride_chat,passenger,any,young,laugh,1,I have an interview. I ironed only the front of my shirt!,"ઇન્ટરવ્યૂ છે, શર્ટને ઇસ્ત્રી ખાલી આગળ જ કરી છે!","इंटरव्यू है, शर्ट पर इस्त्री बस आगे से की है!",
+ride_chat_23,ride_chat,passenger,any,any,laugh,1,"Ha ha ha! Sorry, I was reading a message!","હા હા હા! સૉરી, મૅસેજ વાંચું છું!","हा हा हा! सॉरी, मैसेज पढ़ लिया!",
+ride_chat_24,ride_chat,driver,m,adult,laugh,1,I know all the shortcuts. Two of them even work!,"મને બધા શૉર્ટકટ આવડે, બે તો સાચા પણ પડે છે!","मुझे सारे शॉर्टकट आते हैं, दो तो सही भी निकलते हैं!",
+ride_chat_25,ride_chat,driver,m,adult,calm,1,This seat has heard more secrets than any neighbour.,"આ સીટે જેટલી વાતો સાંભળી છે, એટલી પાડોશીએય નથી સાંભળી!","इस सीट ने जितनी बातें सुनी हैं, उतनी पड़ोसी ने नहीं!",
+ride_chat_26,ride_chat,driver,m,adult,laugh,1,"By evening, my horn and I are both tired!","સાંજ સુધીમાં હું ને ભોંપુ, બેય થાકી જઈએ!","शाम तक मैं और भोंपू, दोनों थक जाते हैं!",
+ride_chat_27,ride_chat,driver,m,adult,sarcastic,1,My holiday is called a red signal.,મારી રજા એટલે લાલ સિગ્નલ!,मेरी छुट्टी मतलब लाल बत्ती!,
+ride_slow_01,ride_slow,passenger,any,any,sarcastic,1,"That bicycle overtook us, and smiled!",પેલી સાઇકલ આપણને ઓવરટેક કરીને હસી!,वो साइकिल हमें ओवरटेक करके हँसी!,
+ride_slow_02,ride_slow,passenger,any,any,frustrated,1,"At this speed, my milk will become curd!",આ સ્પીડે તો મારું દૂધ દહીં થઈ જશે!,इस रफ़्तार से तो दूध का दही बन जाएगा!,
+ride_slow_03,ride_slow,passenger,any,adult,sarcastic,1,"Are we driving, or posing for a photo?",ચલાવો છો કે ફોટો પડાવો છો?,चला रहे हैं या फ़ोटो खिंचवा रहे हैं?,
+ride_slow_04,ride_slow,passenger,any,elder,sarcastic,1,"Son, my evening walk is faster than this!","બેટા, મારી સાંજની લટાર આનાથી ઝડપી છે!","बेटा, मेरी शाम की सैर इससे तेज़ है!",
+ride_slow_05,ride_slow,passenger,any,any,laugh,1,Shall I get down and push a little?,ઊતરીને જરા ધક્કો મારું?,उतरकर थोड़ा धक्का लगाऊँ?,
+ride_slow_06,ride_slow,passenger,any,young,frustrated,1,I'll reach there as a senior citizen!,પહોંચીશું ત્યારે મારા વાળ ધોળા થઈ ગયા હશે!,पहुँचते-पहुँचते मेरे बाल सफ़ेद हो जाएँगे!,
+speeding_01,speeding,passenger,any,any,scared,1,Slow down! My heart is still at the last signal!,ધીમે! મારો જીવ હજી પાછલા સિગ્નલે છે!,धीरे! मेरी जान अभी पिछले सिग्नल पर है!,
+speeding_02,speeding,passenger,any,any,scared,1,"Brother, this is a road, not a rocket launch!","ભાઈ, આ રોડ છે, રૉકેટ ઉડાડવાનું નથી!","भैया, ये सड़क है, रॉकेट नहीं उड़ाना!",
+speeding_03,speeding,passenger,any,adult,angry,1,"I want to reach today, not yesterday!","મારે આજે પહોંચવું છે, ગઈ કાલે નહીં!","मुझे आज पहुँचना है, बीते हुए कल में नहीं!",
+speeding_04,speeding,passenger,any,elder,scared,1,"Slowly, son! My spectacles flew to the back!",ધીમે બેટા! ચશ્માં ઊડીને પાછળ ગયાં!,धीरे बेटा! चश्मा उड़कर पीछे चला गया!,
+speeding_05,speeding,passenger,any,any,frustrated,1,"Arre, slowly! I just set my hair!",અરે ધીમે! હમણાં તો વાળ સેટ કર્યા છે!,अरे धीरे! अभी-अभी बाल बनाए हैं!,
+speeding_06,speeding,passenger,any,any,angry,1,What's the hurry? Is the milk boiling at home?,શું ઉતાવળ છે? ઘરે દૂધ ઊભરાય છે?,इतनी जल्दी क्या है? घर पे दूध उबल रहा है?,
+speeding_07,speeding,passenger,any,adult,sarcastic,1,Wonderful! The speed camera will be so happy!,વાહ! કેમેરાવાળા તો રાજી રાજી થઈ જશે!,वाह! कैमरे वाले तो ख़ुश हो जाएँगे!,
+speeding_08,speeding,passenger,any,young,surprise,1,"Wow, what fun! I mean... please slow down!","વાહ, મજા આવી! એટલે કે... ધીમે ચલાવો!","वाह, मज़ा आया! मतलब... धीरे चलाइए!",
+speeding_09,speeding,passenger,any,any,scared,1,I'm remembering every good deed I ever did!,મને મારાં બધાં સારાં કામ યાદ આવવા માંડ્યાં!,मुझे अपने सारे अच्छे काम याद आ रहे हैं!,
+speeding_10,speeding,passenger,any,adult,angry,1,"I'm paying for kilometres, not for heartbeats!","કિલોમીટરના પૈસા છે, ધબકારાના નહીં!","पैसे किलोमीटर के हैं, धड़कन के नहीं!",
+speeding_11,speeding,passenger,any,any,scared,0.6,Arre arre arre! Slowly!,અરે અરે અરે! ધીમે!,अरे अरे अरे! धीरे!,
+harsh_brake_01,harsh_brake,passenger,any,any,surprise,1,Oh ho! My tea came back up to say hello!,ઓહો! ચા પેટમાંથી પાછી મળવા આવી!,ओहो! पेट की चाय वापस मिलने आ गई!,
+harsh_brake_02,harsh_brake,passenger,any,any,surprise,1,Arre! Was that a brake or a wall?,અરે! બ્રેક મારી કે દીવાલ આવી?,अरे! ब्रेक था या दीवार?,
+harsh_brake_03,harsh_brake,passenger,any,adult,sarcastic,1,My nose and your seat are good friends now.,"મારું નાક ને તમારી સીટ, હવે ઓળખાણ થઈ ગઈ!","मेरी नाक और आपकी सीट, अब जान-पहचान हो गई!",
+harsh_brake_04,harsh_brake,passenger,any,any,angry,1,"Gently! I'm a passenger, not a parcel!","જરા ધીમે! હું સવારી છું, પાર્સલ નહીં!","ज़रा आराम से! सवारी हूँ, पार्सल नहीं!",
+harsh_brake_05,harsh_brake,passenger,any,young,laugh,1,My phone reached before us!,"ફોન તો આગળ પહોંચી ગયો, આપણે ક્યારે?","फ़ोन तो आगे पहुँच गया, हम कब पहुँचेंगे?",
+harsh_brake_06,harsh_brake,passenger,any,elder,angry,1,"Son, press the brake, don't punish it!","બેટા, બ્રેક દબાવવાની હોય, કચડવાની નહીં!","बेटा, ब्रेक दबाते हैं, कुचलते नहीं!",
+harsh_brake_07,harsh_brake,passenger,any,any,laugh,1,Ha ha! I did a dance step while sitting!,હા હા! બેઠાં બેઠાં ગરબાનું સ્ટેપ થઈ ગયું!,हा हा! बैठे-बैठे डांस का स्टेप हो गया!,
+harsh_brake_08,harsh_brake,passenger,any,any,frustrated,1,Oh no! The curry has left my tiffin!,અરે રે! ટિફિનની કઢી ખોળામાં આવી!,अरे रे! टिफ़िन की कढ़ी गोद में आ गई!,
+harsh_brake_09,harsh_brake,driver,m,adult,sarcastic,1,Sorry! It was the squirrel's turn to cross.,સૉરી હોં! ખિસકોલીનો વારો હતો!,सॉरी! गिलहरी की बारी थी!,
+harsh_brake_10,harsh_brake,passenger,any,adult,sarcastic,1,"The brakes are good, I'm convinced. Now stop testing!","બ્રેક સરસ છે, ખબર પડી ગઈ, હવે રહેવા દો!","ब्रेक अच्छे हैं, पता चल गया, अब रहने दीजिए!",
+harsh_brake_11,harsh_brake,passenger,any,any,scared,0.6,"Oh, oh, oh! Careful!",ઓય ઓય ઓય! સાચવીને!,अरे अरे अरे! संभलकर!,
+harsh_turn_01,harsh_turn,passenger,any,any,surprise,1,I was sitting on the left. Now I'm on the right!,"ડાબે બેઠેલા, જમણે પહોંચી ગયા!","बाएँ बैठे थे, दाएँ पहुँच गए!",
+harsh_turn_02,harsh_turn,passenger,any,any,scared,1,"Arre! Are you turning, or churning butter?",અરે! વળાંક લો છો કે છાશ વલોવો છો?,अरे! मोड़ ले रहे हैं या लस्सी बना रहे हैं?,
+harsh_turn_03,harsh_turn,passenger,any,any,laugh,1,Ha ha! Better than the giant wheel at the fair!,હા હા! મેળાના ચકડોળમાંય આટલી મજા નહોતી!,हा हा! मेले के झूले में भी इतना मज़ा नहीं था!,
+harsh_turn_04,harsh_turn,passenger,any,adult,frustrated,1,We turned. My bag went straight!,"આપણે વળ્યા, મારી થેલી સીધી ગઈ!","हम मुड़ गए, मेरा थैला सीधा गया!",
+harsh_turn_05,harsh_turn,passenger,any,elder,angry,1,"Son, the road is bending, don't bend us also!","બેટા, રસ્તો વળે છે, અમને શું કામ વાળે છે!","बेटा, सड़क मुड़ती है, हमें क्यों मोड़ते हो!",
+wrong_turn_01,wrong_turn,passenger,any,adult,surprise,1,My home is that way! This way are my in-laws!,ઘર પેલી બાજુ! આ બાજુ તો સાસરું છે!,घर उधर है! इधर तो ससुराल है!,
+wrong_turn_02,wrong_turn,passenger,any,any,sarcastic,1,Nice city tour! When does the guide join us?,સરસ ફેરવો છો! ગાઇડ ક્યારે ચડશે?,अच्छा घुमा रहे हैं! गाइड कब चढ़ेगा?,
+wrong_turn_03,wrong_turn,driver,m,adult,laugh,1,I'm not lost. I'm showing you the city!,"ભૂલો નથી પડ્યો, શહેર બતાવું છું!","भटका नहीं हूँ, शहर दिखा रहा हूँ!",
+wrong_turn_04,wrong_turn,driver,m,adult,frustrated,1,"The map said left, I said left. The road didn't agree!","મૅપ ડાબે કહે, હું ડાબે કહું, રસ્તો જ ન માન્યો!","मैप बोला बाएँ, मैं बोला बाएँ, सड़क ही नहीं मानी!",
+wrong_turn_05,wrong_turn,passenger,any,young,frustrated,1,Even the map lady is tired. Where are we going?,"મૅપવાળાં બહેનેય થાકી ગયાં, ક્યાં જાઓ છો?","मैप वाली दीदी भी थक गई, कहाँ जा रहे हैं?",
+wrong_turn_06,wrong_turn,passenger,any,elder,calm,1,"No problem, son. The wrong road also has tea!","વાંધો નહીં બેટા, ખોટા રસ્તેય ચા તો મળશે!","कोई बात नहीं बेटा, ग़लत रास्ते पर भी चाय मिलती है!",
+pothole_01,pothole,passenger,any,any,surprise,1,Oh! Was that a pothole or a swimming pool?,ઓય! આ ખાડો હતો કે સ્વિમિંગ પૂલ?,अरे! गड्ढा था या स्विमिंग पूल?,
+pothole_02,pothole,passenger,any,adult,laugh,1,I was carrying curd. Now it's buttermilk!,"દહીં લઈને બેઠેલા, છાશ થઈ ગઈ!","दही लेकर बैठे थे, लस्सी बन गई!",
+pothole_03,pothole,driver,m,adult,sarcastic,1,The road isn't broken. It's well ventilated!,"રસ્તો તૂટેલો નથી, હવાઉજાસવાળો છે!","सड़क टूटी नहीं है, हवादार है!",
+pothole_04,pothole,passenger,any,young,laugh,1,"Ha ha! We flew for half a second, no ticket!",હા હા! અડધી સેકન્ડ વિમાનમાં બેઠા!,हा हा! आधे सेकंड की हवाई यात्रा!,
+pothole_05,pothole,passenger,any,elder,frustrated,1,"Son, the good road was right next to it!","બેટા, સારો રસ્તો બાજુમાં હતો, ત્યાંથી લેવાય ને!","बेटा, अच्छी सड़क बगल में थी, वहाँ से निकलते!",
+pothole_06,pothole,driver,m,adult,surprise,1,"This pothole wasn't here yesterday, I promise!",કાલે તો આ ખાડો અહીં નહોતો!,कल तक ये गड्ढा यहाँ नहीं था!,
+pothole_07,pothole,passenger,any,any,frustrated,1,Are we counting kilometres or potholes?,કિલોમીટર ગણવાના કે ખાડા?,किलोमीटर गिनें या गड्ढे?,
+breaker_01,breaker,passenger,any,any,surprise,1,My lunch just went up one floor!,જમેલું બધું એક માળ ઉપર ગયું!,खाना एक मंज़िल ऊपर चला गया!,
+breaker_02,breaker,driver,m,adult,sarcastic,1,That speed breaker was hiding like my savings!,"બમ્પ એવો સંતાયો હતો, મારી બચતની જેમ!","ब्रेकर ऐसे छुपा था, जैसे मेरी बचत!",
+breaker_03,breaker,passenger,any,adult,angry,1,"It's a speed breaker, not a long jump!","આ બમ્પ છે ભાઈ, લાંબી કૂદ નથી!","ये ब्रेकर है भैया, लंबी कूद नहीं!",
+breaker_04,breaker,passenger,any,young,laugh,1,"Ha ha, once more! No no, please don't!","હા હા, ફરી! ના ના, રહેવા દો!","हा हा, एक बार और! नहीं नहीं, रहने दो!",
+breaker_05,breaker,passenger,any,elder,frustrated,1,"Slowly, son. My bones have no springs!","ધીમે બેટા, મારાં હાડકાંમાં સ્પ્રિંગ નથી!","धीरे बेटा, मेरी हड्डियों में स्प्रिंग नहीं है!",
+crash_small_01,crash_small,driver,m,adult,sarcastic,1,First touch of the day. Congratulations to me!,"લે, આ તો પ્રેમથી અડી ગયું!","ठोका नहीं है, बस हालचाल पूछा है!",
+crash_small_02,crash_small,driver,m,adult,laugh,1,The bumper wanted a hug. Who am I to refuse?,"ઘરે ન કહેતા હોં, કહીશું પાર્કિંગમાં થયું!","गाड़ी चलाना आता है, रोकना सीख रहा हूँ!",
+crash_small_03,crash_small,driver,m,adult,sarcastic,1,"It's not a scratch, it's a memory.","રંગ ગયો તો ગયો, અનુભવ તો મળ્યો!","पेंट वैसे भी पुराना था, कल ही करवाया था!",
+crash_small_04,crash_small,driver,m,adult,frustrated,1,I only came to say hello. A little loudly.,"બ્રેક તો મારી હતી, પણ મનમાં!","मैं तो रुक गया था, गाड़ी को बाद में पता चला!",
+crash_small_05,crash_small,driver,m,adult,surprise,1,Arre! Who put this here?,અરે! આ અહીં કોણે મૂક્યું?,अरे! ये यहाँ किसने रखा?,
+crash_small_06,crash_small,passenger,any,any,surprise,1,Arre baap re! Have we arrived?,અરે બાપ રે! પહોંચી ગયા?,अरे बाप रे! पहुँच गए क्या?,
+crash_small_07,crash_small,passenger,any,adult,sarcastic,1,Very good! Shall we meet the next car also?,સરસ! હવે બાજુવાળાનેય મળી લઈએ?,बहुत अच्छे! अब बगल वाले से भी मिल लें?,
+crash_small_08,crash_small,passenger,any,any,laugh,1,Ha ha! The cars just did a high five!,હા હા! ગાડીએ ગાડીને તાળી આપી!,हा हा! गाड़ी ने गाड़ी को ताली दी!,
+crash_small_09,crash_small,passenger,any,elder,frustrated,1,"Son, parking comes after we stop!","બેટા, પહેલાં ઊભા રહેવાનું, પછી અડવાનું!","बेटा, पहले रुकते हैं, फिर मिलते हैं!",
+crash_small_10,crash_small,passenger,any,any,surprise,0.6,Arre re re re!,અરે રે રે રે!,अरे रे रे रे!,
+crash_small_11,crash_small,traffic,any,any,angry,1,Hey! I washed it only this morning!,ઓ ભાઈ! આજે સવારે જ ધોઈ હતી!,ओ भैया! आज सुबह ही धोई थी!,
+crash_small_12,crash_small,traffic,any,any,angry,1,The whole road is empty! You found only my bumper?,"આખો રોડ ખાલી છે, મારું જ બમ્પર મળ્યું?","पूरी सड़क ख़ाली है, मेरा ही बम्पर मिला?",
+crash_small_13,crash_small,traffic,any,adult,frustrated,1,There are still eight instalments left on this!,"અરે ભાઈ, હજી આઠ હપ્તા બાકી છે!","अरे भाई, अभी आठ किस्तें बाक़ी हैं!",
+crash_small_14,crash_small,traffic,any,any,frustrated,1,Now you come and explain this at my home!,હવે ઘરે જવાબ તમે આપજો!,अब घर पे जवाब आप दीजिएगा!,
+crash_small_15,crash_small,pedestrian,any,any,sarcastic,1,Ten out of ten for sound! Zero for driving!,"અવાજના દસમાંથી દસ, ડ્રાઇવિંગનું મીંડું!","आवाज़ के दस में दस, ड्राइविंग का ज़ीरो!",
+crash_big_01,crash_big,driver,m,adult,surprise,1,Breaking news! My braking was late.,બમ્પર ક્યાં ગયું? હમણાં તો અહીં જ હતું!,इतने पुर्ज़े थे इसमें? आज पहली बार देखे!,
+crash_big_02,crash_big,driver,m,adult,frustrated,1,This repair bill will need its own loan.,"ગાડી હપ્તે લીધી, હવે છૂટીય હપ્તે પડે છે!","महीने का बजट यहीं तक था, दोस्तो!",
+crash_big_03,crash_big,driver,m,adult,sarcastic,1,That sound was my savings account.,આજનો નફો સીધો ગેરેજના ગલ્લામાં!,आवाज़ सुनी? वो मेरी अगली तनख़्वाह थी!,
+crash_big_04,crash_big,driver,m,adult,sarcastic,1,"Somewhere, a spare parts shop is smiling.",ગેરેજવાળા કાકા હવે મને જમાઈની જેમ સાચવશે!,"गाड़ी इतनी बदल गई, घर का गेट पहचानेगा नहीं!",
+crash_big_05,crash_big,passenger,any,any,scared,1,"Oh no! Forget the car, check my tiffin!","હાય હાય! ગાડીનું છોડો, મારું ટિફિન જુઓ!","हाय हाय! गाड़ी छोड़ो, मेरा टिफ़िन देखो!",
+crash_big_06,crash_big,passenger,any,any,angry,1,"I booked a ride, not a circus!","મેં રાઇડ બુક કરેલી, સરકસ નહીં!","मैंने सवारी बुक की थी, सर्कस नहीं!",
+crash_big_07,crash_big,passenger,any,any,frustrated,1,I'll walk from here. Tomorrow also!,"હવે ચાલી નાખીશું, આજેય ને કાલેય!","अब पैदल चलेंगे, आज भी और कल भी!",
+crash_big_08,crash_big,passenger,any,elder,surprise,1,"Son, is everybody fine? Then somebody bring tea!","બેટા, બધા સાજા છે ને? તો કોઈ ચા મંગાવો!","बेटा, सब ठीक हैं ना? तो कोई चाय मँगाओ!",
+crash_big_09,crash_big,traffic,any,any,angry,1,Hey! Did you learn driving in a video game?,ઓ ભાઈ! ડ્રાઇવિંગ ગેમમાં શીખ્યા છો?,ओ भैया! गाड़ी चलाना गेम में सीखा है?,
+crash_big_10,crash_big,traffic,any,any,surprise,1,Where is my car boot? It was here just now!,મારી ડેકી ક્યાં ગઈ? હમણાં તો હતી!,मेरी डिक्की कहाँ गई? अभी तो यहीं थी!,
+crash_big_11,crash_big,pedestrian,any,any,surprise,1,"Oh ho ho! Order tea, this will take time!","ઓહોહો! ચા મંગાવો, આ તો લાંબું ચાલશે!","ओहोहो! चाय मँगाओ, ये लंबा चलेगा!",
+near_miss_01,near_miss,driver,m,adult,surprise,1,That gap was exactly one biscuit wide!,"એક રોટલી જેટલી જગ્યા હતી, નીકળી ગયા!",बीच में बस एक पापड़ की जगह बची थी!,
+near_miss_02,near_miss,driver,m,adult,scared,1,My heart just overtook me from the left!,શ્વાસ પાછો આવે એટલે વાત કરું!,"दिल मुँह तक आया था, अभी वापस भेजा है!",
+near_miss_03,near_miss,driver,m,adult,laugh,1,"One more coat of paint, and we'd have touched!","બચી ગયા! આવડત થોડી, નસીબ ઝાઝું!","ये हुनर नहीं था, क़िस्मत ड्यूटी पर थी!",
+near_miss_04,near_miss,driver,m,adult,sarcastic,1,Perfect driving. Please don't ask me to repeat it.,"પેટ અંદર ખેંચ્યું, એટલે ગાડી નીકળી!","साँस अंदर खींची, तब गाड़ी निकली!",
+near_miss_05,near_miss,passenger,any,any,scared,1,Baap re! I saw my whole photo album!,બાપ રે! આખી જિંદગીનું આલ્બમ દેખાઈ ગયું!,बाप रे! पूरी ज़िंदगी का एल्बम दिख गया!,
+near_miss_06,near_miss,passenger,any,any,surprise,1,So close! I could read the time on their watch!,એટલા નજીક! એની ઘડિયાળમાં ટાઇમ દેખાયો!,इतने पास! उसकी घड़ी में टाइम दिख गया!,
+near_miss_07,near_miss,passenger,any,any,laugh,1,"Ha ha! We're safe! But never again, okay?",હા હા! બચી ગયા! હવે ફરી નહીં હોં!,हा हा! बच गए! अब दोबारा नहीं!,
+near_miss_08,near_miss,passenger,any,elder,scared,1,"Son, I still have to dance at my grandson's wedding!","બેટા, હજી પૌત્રનાં લગનમાં નાચવાનું છે!","बेटा, अभी पोते की शादी में नाचना है!",
+near_miss_09,near_miss,passenger,any,adult,angry,1,Keep some distance! It's free of cost!,"થોડું અંતર રાખો, મફત છે!","थोड़ी दूरी रखिए, मुफ़्त है!",
+near_miss_10,near_miss,passenger,any,any,scared,1,I closed my eyes. Please say you didn't!,"મેં આંખો મીંચી દીધેલી, તમે તો નહોતી મીંચી ને?","मैंने आँखें बंद कर ली थीं, आपने तो नहीं ना?",
+near_miss_11,near_miss,traffic,any,any,angry,1,"Hey! Mirrors are for looking, not for touching!","ઓ ભાઈ! અરીસો જોવાનો હોય, અડવાનો નહીં!","ओ भैया! शीशा देखने का है, छूने का नहीं!",
+near_miss_12,near_miss,traffic,any,any,surprise,1,"Arre! One more inch, and we'd be relatives!",અરે! એક ઇંચ વધારે હોત તો સગાં થઈ જાત!,"अरे! एक इंच और, तो रिश्तेदार बन जाते!",
+near_miss_13,near_miss,pedestrian,any,any,surprise,1,Did you see that? One hair's gap!,જોયું? વાળ જેટલું જ છેટું હતું!,देखा? बाल भर का ही फ़ासला था!,
+memo_signal_01,memo_signal,driver,m,adult,sarcastic,1,The signal was red. Now my wallet is too.,"સિગ્નલ લાલ હતું, હવે પાકીટ પણ લાલ છે!","सिग्नल लाल था, अब मेरा बटुआ भी लाल है!",
+memo_signal_02,memo_signal,driver,m,adult,frustrated,1,"I saved ten seconds, and lost ten days of tea!","દસ સેકન્ડ બચાવી, દસ દિવસની ચા ગઈ!","दस सेकंड बचाए, दस दिन की चाय गँवाई!",
+memo_signal_03,memo_signal,driver,m,adult,sarcastic,1,The photo is good. The price is not.,"ફોટો સરસ આવ્યો, ભાવ જરા વધારે લીધો!","फ़ोटो अच्छी आई, दाम ज़्यादा लग गया!",
+memo_signal_04,memo_signal,passenger,any,any,sarcastic,1,Red means stop. They teach it in first standard!,"લાલ એટલે ઊભા રહેવાનું, પહેલા ધોરણમાં આવે છે!","लाल मतलब रुकना, पहली क्लास में पढ़ाते हैं!",
+memo_signal_05,memo_signal,passenger,any,any,surprise,1,A flash! Did somebody take our photo?,ફ્લૅશ થઈ! આપણો ફોટો પાડ્યો કોઈએ?,फ़्लैश हुआ! हमारी फ़ोटो खींची किसी ने?,
+memo_speeding_01,memo_speeding,driver,m,adult,frustrated,1,That's the most expensive selfie I own!,લગનના ફોટોગ્રાફરેય આટલા નહોતા લીધા!,"फ़ोटो भी बिना पूछे, पैसे भी बिना पूछे!",
+memo_speeding_02,memo_speeding,driver,m,adult,sarcastic,1,At least somebody in this city notices me.,"ઉતાવળ બે મિનિટની, ખર્ચો બે દિવસનો!",कैमरे को मेरी नंबर प्लेट कुछ ज़्यादा ही पसंद है!,
+memo_speeding_03,memo_speeding,driver,m,adult,laugh,1,My wallet has gone into silent mode!,"પાકીટ પાતળું થયું, ચાલો ડાયેટિંગ ચાલુ!",जेब इतनी हल्की हुई कि अब माइलेज बढ़ेगा!,
+memo_speeding_04,memo_speeding,passenger,any,any,sarcastic,1,You were fast. The camera was faster!,"તમે ઝડપી હતા, કેમેરો વધારે ઝડપી નીકળ્યો!","आप तेज़ थे, कैमरा ज़्यादा तेज़ निकला!",
+memo_wrong_side_01,memo_wrong_side,driver,m,adult,laugh,1,Everyone was coming towards me. I felt famous!,"બધા સામેથી આવતા હતા, મને થયું સ્વાગત છે!","सब सामने से आ रहे थे, लगा स्वागत हो रहा है!",
+memo_wrong_side_02,memo_wrong_side,driver,m,adult,frustrated,1,The road was short. The memo is long.,"રસ્તો ટૂંકો પડ્યો, મેમો લાંબો પડ્યો!","रास्ता छोटा था, मेमो लंबा निकला!",
+memo_wrong_side_03,memo_wrong_side,passenger,any,any,sarcastic,1,"Are all of them wrong, or only us?",આ બધા ખોટા છે કે આપણે એકલા?,"ये सब ग़लत हैं, या सिर्फ़ हम?",
+memo_wrong_side_04,memo_wrong_side,traffic,any,any,angry,1,"Hello sir! Where are you going, backwards?",ઓ સાહેબ! ઊંધા ક્યાં ચાલ્યા?,ओ साहब! उल्टे कहाँ चले?,
+long_jam_01,long_jam,driver,m,adult,sarcastic,1,My meter is running. Nothing else is!,ગોકળગાય હમણાં હોર્ન મારીને આગળ ગઈ!,"गाड़ी पहले गियर में, सब्र आख़िरी गियर में!",
+long_jam_02,long_jam,driver,m,adult,laugh,1,I've grown older here. Please update my photo!,"અહીંનું સરનામું લખાવી દઉં, ટપાલ તો આવે!","यहीं चाय की दुकान खोल लूँ, चल जाएगी!",
+long_jam_03,long_jam,driver,m,adult,frustrated,1,Even my thoughts are overtaking me!,આટલી વારમાં તો ઊંધિયું ચડી જાય!,आगे वाली गाड़ी का नंबर अब ज़ुबानी याद है!,
+long_jam_04,long_jam,passenger,any,any,frustrated,1,Please wake me up when it's Diwali!,દિવાળી આવે ત્યારે ઉઠાડજો!,दिवाली आए तो जगा देना!,
+long_jam_05,long_jam,passenger,any,any,sarcastic,1,Is this a road or a parking lot?,આ રોડ છે કે પાર્કિંગ?,ये सड़क है या पार्किंग?,
+long_jam_06,long_jam,passenger,any,adult,laugh,1,The next car has invited us for lunch!,બાજુની ગાડીવાળાએ જમવાનું આમંત્રણ આપ્યું!,बगल की गाड़ी वालों ने खाने पर बुला लिया!,
+long_jam_07,long_jam,passenger,any,elder,calm,1,"Patience, son. Even khichdi needs time.","ધીરજ રાખ બેટા, ખીચડીનેય વાર લાગે!","धीरज रखो बेटा, खिचड़ी को भी टाइम लगता है!",
+long_jam_08,long_jam,passenger,any,young,frustrated,1,I've finished all the reels. Now what?,"બધી રીલ પતી ગઈ, હવે શું જોઉં?","सारी रील ख़त्म, अब क्या देखूँ?",
+long_jam_09,long_jam,passenger,any,any,frustrated,0.6,Uff! How long?,ઉફ્ફ! હજી કેટલી વાર?,उफ़्फ़! और कितनी देर?,
+red_light_wait_01,red_light_wait,driver,m,adult,sarcastic,1,This red light and I have an old relationship.,આ લાલ લાઇટ સાથે જૂનો સંબંધ છે મારો!,इस लाल बत्ती से मेरा पुराना रिश्ता है!,
+red_light_wait_02,red_light_wait,passenger,any,any,sarcastic,1,Ninety seconds? We could finish a tea!,નેવું સેકન્ડ? આટલામાં તો ચા પીવાઈ જાય!,नब्बे सेकंड? इतने में तो चाय पी लें!,
+red_light_wait_03,red_light_wait,passenger,any,any,happy,1,"Wow, you stopped! Someone take a photo!","વાહ, ઊભા રહ્યા! આનો ફોટો પાડવો જોઈએ!","वाह, रुक गए! इसकी फ़ोटो खींचनी चाहिए!",
+red_light_wait_04,red_light_wait,traffic,any,any,frustrated,1,"It's red, brother! Shall I paint it green?",લાલ છે ભાઈ! લીલો રંગ મારી આપું?,लाल है भाई! हरा पेंट कर दूँ क्या?,
+red_light_wait_05,red_light_wait,driver,m,adult,calm,1,"A little rest for the engine, a little for me.","થોડો એન્જિનનેય આરામ, થોડો મનેય!","थोड़ा इंजन को आराम, थोड़ा मुझे भी!",
+arrive_01,arrive,driver,m,adult,happy,1,"We've arrived! You're in one piece, the car also!","આવી ગયું! તમેય આખા, ગાડીય આખી!","आ गए! आप भी साबुत, गाड़ी भी साबुत!",
+arrive_02,arrive,driver,m,adult,calm,1,"Here we are! Phone, bag, umbrella, check everything.","આવી ગયું! ફોન, થેલી, છત્રી, બધું જોઈ લેજો!","आ गए! फ़ोन, थैला, छाता, सब देख लीजिए!",
+arrive_03,arrive,passenger,any,any,happy,1,We reached? I was just falling asleep!,આવી ગયું? હમણાં તો ઊંઘ આવવા માંડી હતી!,आ गया? अभी तो नींद आने लगी थी!,
+arrive_04,arrive,passenger,any,adult,surprise,1,On time? Now what excuse will I give at office?,ટાઇમસર? હવે ઑફિસમાં બહાનું શું કાઢવું?,टाइम पर? अब ऑफ़िस में बहाना क्या बनाएँ?,
+arrive_05,arrive,passenger,any,elder,happy,1,"Stay happy, son. Come, have some tea!","સુખી રહે બેટા, આવ, ચા પીતો જા!","ख़ुश रहो बेटा, आओ, चाय पीकर जाओ!",
+arrive_06,arrive,passenger,any,any,laugh,1,My legs still think we're moving!,"ઊતર્યા, પણ પગ હજી ગાડીમાં જ છે!","उतर गए, पर पैर अभी गाड़ी में ही हैं!",
+pay_cash_01,pay_cash,passenger,any,any,calm,1,I only have a five hundred note. Any change?,"પાંચસોની જ નોટ છે, છુટ્ટા હશે?","पाँच सौ का ही नोट है, छुट्टे होंगे?",
+pay_cash_02,pay_cash,driver,m,adult,laugh,1,Change? I was going to ask you!,છુટ્ટા? એ તો હું તમારી પાસે માગવાનો હતો!,छुट्टे? वो तो मैं आपसे माँगने वाला था!,
+pay_cash_03,pay_cash,passenger,any,any,laugh,1,Please count it. My maths is weak since school!,"ગણી લેજો, મારું ગણિત નિશાળથી જ કાચું છે!","गिन लीजिए, मेरा गणित स्कूल से कच्चा है!",
+pay_cash_04,pay_cash,driver,m,adult,happy,1,"Cash! Aha, even my pocket feels warm!","રોકડા! આહા, ખિસ્સુંય ગરમ થઈ ગયું!","नक़द! वाह, जेब भी गरम हो गई!",
+pay_upi_01,pay_upi,passenger,any,any,frustrated,1,"Payment done! No, wait, it's still going round.","થઈ ગયું! ના ના, હજી ગોળ ગોળ ફરે છે!","हो गया! नहीं नहीं, अभी घूम रहा है!",
+pay_upi_02,pay_upi,passenger,any,any,frustrated,1,"One minute, let me raise my hand for network!","એક મિનિટ, નેટવર્ક માટે હાથ ઊંચો કરું!","एक मिनट, नेटवर्क के लिए हाथ ऊपर करना पड़ेगा!",
+pay_upi_03,pay_upi,driver,m,adult,happy,1,"The money came! My phone is happy, I'm happy!","આવી ગયા! ફોનેય ખુશ, હુંય ખુશ!","आ गए! फ़ोन भी ख़ुश, मैं भी ख़ुश!",
+pay_upi_04,pay_upi,passenger,any,any,laugh,1,Sent! But don't ask about my balance!,મોકલી દીધા! બૅલેન્સ ન પૂછતા હોં!,भेज दिए! बैलेंस मत पूछना!,
+pay_upi_05,pay_upi,driver,m,adult,calm,1,"No problem, the server must be on a tea break.","વાંધો નહીં, સર્વરેય ચા પીવા ગયું હશે!","कोई बात नहीं, सर्वर भी चाय पीने गया होगा!",
+tip_01,tip,passenger,any,any,happy,1,Keep the change. Have a cutting chai!,"છુટ્ટા રાખો, એક કટિંગ ચા પી લેજો!","छुट्टे रखिए, एक कटिंग चाय पी लेना!",
+tip_02,tip,driver,m,adult,surprise,1,"A tip? For me? Wait, let me sit down!","ટિપ? મને? ઊભા રહો, જરા બેસી લઉં!","टिप? मुझे? रुकिए, ज़रा बैठ जाऊँ!",
+tip_03,tip,driver,m,adult,happy,1,"Today it's tea, and bhajiya also!",આજે તો ચા સાથે ભજિયાંય પાકાં!,आज तो चाय के साथ पकौड़े भी पक्के!,
+tip_04,tip,passenger,any,elder,calm,1,"Keep it, son. Don't tell my savings diary!","રાખ બેટા, મારી બચતની ડાયરીને ન કહેતો!","रख लो बेटा, मेरी बचत की डायरी को मत बताना!",
+low_rating_01,low_rating,passenger,any,any,angry,1,One star! And that one is for the seat.,"એક સ્ટાર, એય સીટને આપ્યો છે!","एक स्टार, वो भी सीट को दिया है!",
+low_rating_02,low_rating,driver,m,adult,sarcastic,1,One star? Even the night sky starts with one.,એક સ્ટાર? આકાશમાંય પહેલો એક જ ઊગે!,एक स्टार? आसमान में भी पहला एक ही निकलता है!,
+low_rating_03,low_rating,driver,m,adult,frustrated,1,Low marks again. School days are back!,"માર્ક પાછા ઓછા આવ્યા, નિશાળ યાદ આવી ગઈ!","फिर कम नंबर, स्कूल याद आ गया!",
+low_rating_04,low_rating,passenger,any,any,sarcastic,1,I wanted to give half a star. The app refused!,"અડધો સ્ટાર આપવો હતો, ઍપે ના પાડી!","आधा स्टार देना था, ऐप ने मना कर दिया!",
+high_rating_01,high_rating,passenger,any,any,happy,1,"Five stars! I'd give a sixth, but there isn't one!",પાંચ સ્ટાર! છઠ્ઠો હોત તો એય આપત!,पाँच स्टार! छठा होता तो वो भी देते!,
+high_rating_02,high_rating,driver,m,adult,happy,1,Five stars! I'm calling my mother right now!,પાંચ સ્ટાર! મમ્મીને હમણાં જ ફોન કરું!,पाँच स्टार! अभी मम्मी को फ़ोन करता हूँ!,
+high_rating_03,high_rating,driver,m,adult,laugh,1,Full marks! My old teacher won't believe it!,પૂરા માર્ક! મારા સાહેબ માનશે જ નહીં!,पूरे नंबर! मेरे मास्टरजी मानेंगे ही नहीं!,
+high_rating_04,high_rating,passenger,any,any,happy,1,Smooth as butter! Take all five!,"માખણ જેવી રાઇડ! લો, પાંચેપાંચ!","मक्खन जैसी सवारी! लो, पूरे पाँच!",
+cancel_01,cancel,driver,m,adult,frustrated,1,Cancelled? I had even combed my hair!,કૅન્સલ? મેં તો વાળેય ઓળી લીધા હતા!,कैंसल? मैंने तो बाल भी बना लिए थे!,
+cancel_02,cancel,driver,m,adult,sarcastic,1,Gone! Just like my salary.,ગઈ! મહિનાના પગારની જેમ ગઈ!,गई! महीने की तनख़्वाह की तरह गई!,
+cancel_03,cancel,driver,m,adult,calm,1,No problem. At least the petrol went for a walk.,"વાંધો નહીં, પેટ્રોલને ફરવા તો મળ્યું!","कोई बात नहीं, पेट्रोल घूम तो लिया!",
+cancel_04,cancel,passenger,any,any,calm,1,"Sorry, brother! The guests didn't come, so cancel!","સૉરી ભાઈ! મહેમાન જ ન આવ્યા, એટલે કૅન્સલ!","सॉरी भैया! मेहमान ही नहीं आए, इसलिए कैंसल!",
+rain_01,rain,driver,m,adult,happy,1,Rain! The free car wash has started!,વરસાદ! ગાડી ધોવાના પૈસા બચ્યા!,बारिश! गाड़ी धोने के पैसे बच गए!,
+rain_02,rain,passenger,any,any,happy,1,Rain means bhajiya! Change the route!,વરસાદ એટલે ભજિયાં! રસ્તો બદલો!,बारिश मतलब पकौड़े! रास्ता बदलो!,
+rain_03,rain,pedestrian,any,any,frustrated,1,Oh no! The clothes are still on the terrace!,હાય હાય! કપડાં ધાબે રહી ગયાં!,हाय हाय! कपड़े छत पर रह गए!,
+rain_04,rain,passenger,any,any,sarcastic,1,"Two drops of rain, and the whole city is slow!","બે ટીપાં પડ્યાં, ને આખું શહેર ધીમું!","दो बूँद गिरी, और पूरा शहर धीमा!",
+rain_05,rain,pedestrian,any,any,sarcastic,1,My umbrella is completely dry. It's at home!,"છત્રી એકદમ કોરી છે, ઘરે પડી છે!","छाता बिल्कुल सूखा है, घर पर रखा है!",
+night_01,night,driver,m,adult,calm,1,"Night shift! Me, the dogs, and the tea stall.","રાતની પાળી! હું, કૂતરાં ને ચાની કીટલી!","रात की पाली! मैं, कुत्ते और चाय की टपरी!",
+night_02,night,passenger,any,young,scared,1,I told mummy five minutes. Please save me!,"મમ્મીને કહ્યું છે પાંચ મિનિટ, હવે બચાવી લો!","मम्मी को बोला है पाँच मिनट, अब बचा लो!",
+night_03,night,passenger,any,any,surprise,1,An empty road? Is this really our city?,રોડ ખાલી? આ આપણું જ શહેર છે ને?,सड़क ख़ाली? ये अपना ही शहर है ना?,
+night_04,night,driver,m,adult,laugh,1,"Sleep, don't come now! I'm on duty!","ઊંઘ, તું હમણાં ન આવતી, ડ્યૂટી ચાલુ છે!","नींद, तू अभी मत आ, ड्यूटी चालू है!",
+horn_spam_01,horn_spam,passenger,any,any,frustrated,1,The horn works! The whole city knows it now!,"હોર્ન ચાલે છે, આખા ગામને ખબર પડી ગઈ!","हॉर्न चलता है, पूरे शहर को पता चल गया!",
+horn_spam_02,horn_spam,pedestrian,any,any,angry,1,"Brother, is that a horn or a wedding band?","ભાઈ, હોર્ન છે કે વરઘોડો?","भैया, हॉर्न है या बारात?",
+horn_spam_03,horn_spam,pedestrian,any,elder,sarcastic,1,"Nicely played, son! What's the next song?","સરસ વગાડ્યું બેટા, હવે બીજું ગીત?","अच्छा बजाया बेटा, अब दूसरा गाना?",
+horn_spam_04,horn_spam,traffic,any,any,angry,1,"What have my ears done to you, brother?","મારા કાને શું ગુનો કર્યો છે, ભાઈ?","मेरे कानों ने क्या बिगाड़ा है, भाई?",
+horn_spam_05,horn_spam,passenger,any,any,sarcastic,1,"The car runs on gears, not on the horn!","ગાડી ગિયરથી ચાલે, હોર્નથી નહીં!","गाड़ी गियर से चलती है, हॉर्न से नहीं!",
+horn_spam_06,horn_spam,shopkeeper,any,any,frustrated,1,"The customer says ten, and I'm hearing twenty!",ધીમે! ગ્રાહક દસ કહે ને મને વીસ સંભળાય છે!,"धीरे! ग्राहक दस बोले, मुझे बीस सुनाई दे रहा है!",
+ped_dodge_01,ped_dodge,pedestrian,any,any,scared,1,"Hey! We came for a walk, not to play kho kho!","ઓય! ચાલવા નીકળ્યા છીએ, ખો ખો રમવા નહીં!","अरे! पैदल चल रहे हैं, खो-खो नहीं खेल रहे!",
+ped_dodge_02,ped_dodge,pedestrian,any,any,angry,1,Hey! Do you get rides on the footpath also?,અરે! ફૂટપાથ પર પણ રાઇડ મળે છે?,अरे! फ़ुटपाथ पर भी सवारी मिलती है क्या?,
+ped_dodge_03,ped_dodge,pedestrian,any,any,surprise,1,Baap re! My slippers ran before me!,બાપ રે! મારા પહેલાં મારાં ચંપલ ભાગ્યાં!,बाप रे! मुझसे पहले मेरी चप्पल भागी!,
+ped_dodge_04,ped_dodge,pedestrian,any,adult,scared,1,Careful! There are tomatoes in this bag!,અરે જોજો! થેલીમાં ટામેટાં છે!,अरे संभलकर! थैले में टमाटर हैं!,
+ped_dodge_05,ped_dodge,pedestrian,any,elder,angry,1,Son! I jumped like this after forty years!,બેટા! ચાલીસ વરસ પછી આવો કૂદકો માર્યો!,बेटा! चालीस साल बाद ऐसी छलाँग लगाई है!,
+ped_dodge_06,ped_dodge,pedestrian,any,young,laugh,1,"Ha ha! Safe! Slowly, brother, slowly!","હા હા! બચી ગયા! ધીમે ભાઈ, ધીમે!","हा हा! बच गए! धीरे भैया, धीरे!",
+ped_dodge_07,ped_dodge,pedestrian,any,any,sarcastic,1,"There, today's exercise is done!","લો, આજની કસરત થઈ ગઈ!","लो, आज की कसरत हो गई!",
+ped_dodge_08,ped_dodge,pedestrian,any,adult,angry,1,Look in front! The road is that side!,"સામે જુઓ ભાઈ, રોડ એ બાજુ છે!","सामने देखो भैया, सड़क उधर है!",
+ped_dodge_09,ped_dodge,pedestrian,any,young,scared,1,"Arre, my phone! My reel!",અરે મારો ફોન! મારી રીલ!,अरे मेरा फ़ोन! मेरी रील!,
+ped_dodge_10,ped_dodge,pedestrian,any,any,scared,0.6,Arre arre arre!,અરે અરે અરે!,अरे अरे अरे!,
+ped_horn_01,ped_horn,pedestrian,any,any,angry,1,"I heard it, I heard it! I have ears!","સંભળાયું, સંભળાયું! કાન છે મારે!","सुन लिया, सुन लिया! कान हैं मेरे!",
+ped_horn_02,ped_horn,pedestrian,any,any,surprise,1,Oh my! My heart jumped out for fresh air!,ઓય મા! હૈયું બહાર આવી ગયું!,अरे बाप रे! दिल बाहर आ गया!,
+ped_horn_03,ped_horn,pedestrian,any,any,sarcastic,1,"Yes, yes! Should I fly now?","હા હા, હવે ઊડીને જાઉં?","हाँ हाँ, अब उड़कर जाऊँ?",
+ped_horn_04,ped_horn,pedestrian,any,elder,angry,1,"Son, I walk with my legs, not with your horn!","બેટા, હું પગથી ચાલું છું, હોર્નથી નહીં!","बेटा, पैरों से चलते हैं, हॉर्न से नहीं!",
+ped_horn_05,ped_horn,pedestrian,any,any,laugh,1,Ha ha! I thought a wedding procession was coming!,હા હા! મને થયું કોઈની જાન આવી!,हा हा! लगा किसी की बारात आ गई!,
+ped_horn_06,ped_horn,pedestrian,any,adult,frustrated,1,"One minute! First decide, you or me?","એક મિનિટ! પહેલાં નક્કી કરો, તમે કે હું?","एक मिनट! पहले तय करो, आप या मैं?",
+ped_chat_01,ped_chat,pedestrian,any,adult,laugh,1,He says he has reached. I can hear his bathroom tap!,"એ કહે પહોંચી ગયો, ને પાછળ નળ ચાલુ છે!","बोला पहुँच गया, और पीछे नल चल रहा है!",
+ped_chat_02,ped_chat,pedestrian,any,young,frustrated,1,I studied all night. The wrong subject!,"આખી રાત વાંચ્યું, ને પેપર બીજા વિષયનું!","पूरी रात पढ़ा, और पेपर दूसरे विषय का!",
+ped_chat_03,ped_chat,pedestrian,any,adult,surprise,1,Tomatoes now cost as much as gold!,ટામેટાંના ભાવ તો સોના જેવા થઈ ગયા!,टमाटर के दाम तो सोने जैसे हो गए!,
+ped_chat_04,ped_chat,pedestrian,any,any,happy,1,"Come home sometime! Not today, but come!","ઘરે આવજો! આજે નહીં, પણ આવજો!","घर आइए! आज नहीं, पर आइए!",
+ped_chat_05,ped_chat,pedestrian,any,any,sarcastic,1,"The lift is closed, so my gym is open!","લિફ્ટ બંધ છે, એટલે મારું જિમ ચાલુ છે!","लिफ़्ट बंद है, इसलिए मेरा जिम चालू है!",
+ped_chat_06,ped_chat,pedestrian,any,adult,frustrated,1,Found parking! The office is now three kilometres back!,પાર્કિંગ મળ્યું! હવે ઑફિસ ત્રણ કિલોમીટર પાછળ!,पार्किंग मिल गई! अब ऑफ़िस तीन किलोमीटर पीछे है!,
+ped_chat_07,ped_chat,pedestrian,any,elder,happy,1,"Ten minutes of walking, one hour of talking. Exercise done!","દસ મિનિટ ચાલવાનું, કલાક વાતો, થઈ ગઈ કસરત!","दस मिनट टहलना, एक घंटा बातें, हो गई कसरत!",
+ped_chat_08,ped_chat,pedestrian,any,young,sarcastic,1,"Five people in the group, and only the WiFi works!","ગ્રૂપમાં પાંચ જણ, કામ કરે છે ખાલી વાઇફાઇ!","ग्रुप में पाँच लोग, काम करता है सिर्फ़ वाईफ़ाई!",
+ped_chat_09,ped_chat,pedestrian,any,any,happy,1,"Just one tea! Okay, two. Okay, call everybody!","એક જ ચા! સારું, બે. ચાલો, બધાને બોલાવો!","बस एक चाय! अच्छा, दो। चलो, सबको बुला लो!",
+ped_chat_10,ped_chat,pedestrian,any,elder,frustrated,1,The phone got updated. Now I understand nothing!,"ફોન અપડેટ થયો, હવે મને કંઈ સમજાતું નથી!","फ़ोन अपडेट हुआ, अब मुझे कुछ समझ नहीं आता!",
+ped_chat_11,ped_chat,pedestrian,f,any,frustrated,1,"The wedding is on Sunday, my blouse comes on Tuesday!","લગન રવિવારે, ને બ્લાઉઝ મળશે મંગળવારે!","शादी रविवार को, और ब्लाउज़ मिलेगा मंगलवार को!",
+ped_chat_12,ped_chat,pedestrian,any,adult,laugh,1,I told the boss there's no network. On the landline!,"સાહેબને કહ્યું નેટવર્ક નથી, એય લૅન્ડલાઇન પર!","बॉस को कहा नेटवर्क नहीं है, वो भी लैंडलाइन पर!",
+ped_chat_13,ped_chat,pedestrian,m,any,angry,1,"The wind cut my kite, not him, understood?","પતંગ પવનથી કપાયો, એણે નથી કાપ્યો, સમજ્યા?","पतंग हवा से कटी है, उसने नहीं काटी, समझे?",
+ped_greet_01,ped_greet,pedestrian,any,any,happy,1,"Hello, brother! All good?",કેમ છો ભાઈ! મજામાં ને?,और भैया! सब बढ़िया?,
+ped_greet_02,ped_greet,pedestrian,any,elder,calm,1,"Go carefully, son. The tea will wait.","સાચવીને જજે બેટા, ચા રાહ જોશે!","संभलकर जाना बेटा, चाय इंतज़ार कर लेगी!",
+ped_greet_03,ped_greet,pedestrian,any,young,happy,1,Nice ride! One round for free?,મસ્ત ગાડી છે! એક આંટો મફત?,मस्त गाड़ी है! एक चक्कर मुफ़्त?,
+ped_greet_04,ped_greet,pedestrian,any,adult,laugh,1,"Oh, it's you! I forgot the name, but I know the face!","ઓહો, તમે! નામ યાદ નથી, પણ ઓળખું છું!","ओहो, आप! नाम याद नहीं, पर पहचानते हैं!",
+traffic_honked_01,traffic_honked,traffic,any,any,angry,1,What? Should I climb over the car in front?,તો શું આગળવાળાની ઉપર ચડી જાઉં?,तो क्या आगे वाले के ऊपर चढ़ जाऊँ?,
+traffic_honked_02,traffic_honked,traffic,any,any,sarcastic,1,Honk more! Maybe my car will grow wings!,"હજી વગાડો, કદાચ મારી ગાડીને પાંખો આવે!","और बजाओ, शायद मेरी गाड़ी के पंख निकल आएँ!",
+traffic_honked_03,traffic_honked,traffic,any,any,frustrated,1,"Going, going! Have some peace, brother!","જાઉં છું, જાઉં છું! શાંતિ રાખો ને!","जा रहे हैं, जा रहे हैं! शांति रखो ना!",
+traffic_honked_04,traffic_honked,traffic,any,young,sarcastic,1,Nice horn! Which wedding is it from?,"સરસ હોર્ન છે, કયા વરઘોડામાંથી લાવ્યા?","बढ़िया हॉर्न है, किस बारात से लाए?",
+traffic_honked_05,traffic_honked,traffic,any,elder,calm,1,"Peace, son. We'll all meet at the same signal.","શાંતિ બેટા, બધા એક જ સિગ્નલે ભેગા થવાના!","शांति बेटा, सब एक ही सिग्नल पर मिलेंगे!",
+traffic_honked_06,traffic_honked,traffic,any,any,angry,1,"Is the horn stuck, or your hand?",હોર્ન ચોંટી ગયું છે કે હાથ?,हॉर्न अटक गया है या हाथ?,
+traffic_honked_07,traffic_honked,traffic,any,adult,sarcastic,1,"Welcome, sir! Shall I bring a garland?",પધારો સાહેબ! હાર લઈ આવું?,पधारिए साहब! हार ले आऊँ?,
+traffic_cut_off_01,traffic_cut_off,traffic,any,any,angry,1,Hey! Indicators are not for decoration!,ઓ ભાઈ! ઇન્ડિકેટર શોભા માટે નથી!,ओ भैया! इंडिकेटर सजावट के लिए नहीं है!,
+traffic_cut_off_02,traffic_cut_off,traffic,any,any,surprise,1,Arre! Did you drop from the sky?,અરે! આકાશમાંથી ટપક્યા?,अरे! आसमान से टपके क्या?,
+traffic_cut_off_03,traffic_cut_off,traffic,any,any,sarcastic,1,You took my lane. Take my seat also!,"લેન લઈ લીધી, હવે સીટ પણ લઈ લો!","लेन ले ली, अब सीट भी ले लो!",
+traffic_cut_off_04,traffic_cut_off,traffic,any,any,angry,1,Is your mirror only for combing hair?,અરીસો ખાલી વાળ ઓળવા રાખ્યો છે?,शीशा सिर्फ़ बाल बनाने के लिए रखा है?,
+traffic_cut_off_05,traffic_cut_off,traffic,any,adult,frustrated,1,Will you pay for my brakes?,મારી બ્રેકના પૈસા તમે આપશો?,मेरे ब्रेक के पैसे आप देंगे?,
+traffic_cut_off_06,traffic_cut_off,traffic,any,elder,angry,1,"Slowly, son! Whose jalebi is getting cold?",ધીમે બેટા! ક્યાં ફાફડા ઠંડા થાય છે?,धीरे बेटा! कहाँ जलेबी ठंडी हो रही है?,
+traffic_cut_off_07,traffic_cut_off,traffic,any,young,surprise,1,Whoa! Was that a cut or a haircut?,ઓહો! આ કટ માર્યો કે હેરકટ?,ओहो! कट मारा या हेयरकट?,
+traffic_jam_01,traffic_jam,traffic,any,any,frustrated,1,"Nobody is moving, but everybody is honking!","ચાલતું કોઈ નથી, હોર્ન બધાં વગાડે છે!","चल कोई नहीं रहा, हॉर्न सब बजा रहे हैं!",
+traffic_jam_02,traffic_jam,traffic,any,any,sarcastic,1,"Peanut seller, come here! We're staying long!","સિંગચણાવાળા! આ બાજુ આવો, રોકાણ લાંબું છે!","मूँगफली वाले! इधर आओ, लंबा रुकना है!",
+traffic_jam_03,traffic_jam,traffic,any,any,calm,1,"Switch off the engine. Come, let's chat!","બંધ કરી દો ગાડી, આવો વાતો કરીએ!","बंद कर दो गाड़ी, आओ बातें करते हैं!",
+traffic_jam_04,traffic_jam,traffic,any,adult,frustrated,1,My meeting has started. My car hasn't!,"મિટિંગ ચાલુ થઈ ગઈ, ગાડી ચાલતી નથી!","मीटिंग चल पड़ी, गाड़ी नहीं चल रही!",
+traffic_jam_05,traffic_jam,traffic,any,any,laugh,1,We live here now. Please send our tiffin!,"હવે અહીં જ રહીશું, ટિફિન મોકલાવજો!","हम तो यहीं रहेंगे, टिफ़िन भिजवा देना!",
+traffic_jam_06,traffic_jam,traffic,any,any,sarcastic,1,"Two lanes, five lines. Wonderful!","લેન બે છે, લાઇન પાંચ છે, વાહ!","लेन दो हैं, लाइनें पाँच, वाह!",
+shop_call_01,shop_call,shopkeeper,any,any,happy,1,"Hot, hot tea! Your sleep will run away!",ગરમ ગરમ ચા! ઊંઘ ભાગી જશે!,गरम गरम चाय! नींद भाग जाएगी!,
+shop_call_02,shop_call,shopkeeper,any,any,happy,1,Hot fafda! Start the diet tomorrow!,ગરમ ફાફડા! ડાયેટ કાલથી કરજો!,गरम जलेबी! डाइट कल से करना!,
+shop_call_03,shop_call,shopkeeper,any,any,happy,1,Looking is free! Buying is almost free!,જોવાના પૈસા નથી! લેવાનાય ઓછા છે!,देखने के पैसे नहीं! लेने के भी कम हैं!,
+shop_call_04,shop_call,shopkeeper,any,any,sarcastic,1,"Fixed price! Okay, tell me, how much will you give?","એક જ ભાવ! સારું, તમે બોલો, કેટલા આપશો?","एक दाम! अच्छा, आप बताओ, कितना दोगे?",
+shop_call_05,shop_call,shopkeeper,any,any,laugh,1,"The colour won't go, sister. The stock will!","રંગ નહીં જાય બહેન, માલ જતો રહેશે!","रंग नहीं जाएगा बहनजी, माल चला जाएगा!",
+shop_call_06,shop_call,shopkeeper,any,any,happy,1,Cold buttermilk! An AC for your stomach!,ઠંડી છાશ! પેટનું એસી!,ठंडी छाछ! पेट का एसी!,
+shop_call_07,shop_call,shopkeeper,any,any,sarcastic,1,Less sugar? Then the tea will be upset!,ખાંડ ઓછી? તો ચા નારાજ થઈ જશે!,शक्कर कम? तो चाय नाराज़ हो जाएगी!,
+acc_gasp_01,acc_gasp,pedestrian,any,any,scared,1,Oh no!,અરે બાપ રે!,अरे बाप रे!,
+acc_gasp_02,acc_gasp,pedestrian,any,any,scared,1,Oh! What happened there?,અરે! શું થયું ત્યાં?,अरे! क्या हुआ वहाँ?,
+acc_gasp_03,acc_gasp,pedestrian,any,any,surprise,1,Did you hear that sound?,અવાજ સાંભળ્યો?,आवाज़ सुनी?,
+acc_gasp_04,acc_gasp,pedestrian,any,elder,scared,1,"Oh God, let everyone be safe!","હે ભગવાન, બધા સાજા હોય!","हे भगवान, सब ठीक हों!",
+acc_gasp_05,acc_gasp,pedestrian,any,any,scared,1,"Careful, careful!","સાચવીને, સાચવીને!","संभलकर, संभलकर!",
+acc_shout_01,acc_shout,pedestrian,any,any,scared,1,Stop! Stop the vehicle!,ઊભા રહો! ગાડી રોકો!,रुको! गाड़ी रोको!,
+acc_shout_02,acc_shout,pedestrian,any,any,angry,1,Everybody stop! Someone has fallen!,બધા ઊભા રહો! કોઈ પડી ગયું છે!,सब रुक जाओ! कोई गिर गया है!,
+acc_shout_03,acc_shout,pedestrian,any,adult,scared,1,"Come quickly, over here!","જલદી આવો, આ બાજુ!","जल्दी आओ, इधर!",
+acc_shout_04,acc_shout,traffic,any,any,scared,1,Brake! Brake! Stop there!,બ્રેક મારો! ત્યાં જ ઊભા રહો!,ब्रेक मारो! वहीं रुक जाओ!,
+acc_shout_05,acc_shout,pedestrian,any,any,angry,1,Stop the traffic from that side!,પેલી બાજુથી ગાડીઓ રોકો!,उस तरफ़ से गाड़ियाँ रोको!,
+acc_help_01,acc_help,pedestrian,any,any,calm,1,"Don't be scared, we are here with you.","ગભરાશો નહીં, અમે છીએ ને!","घबराइए मत, हम हैं ना!",
+acc_help_02,acc_help,pedestrian,any,any,calm,1,"Somebody bring some water, please!",કોઈ જરા પાણી લાવો!,कोई ज़रा पानी लाओ!,
+acc_help_03,acc_help,pedestrian,any,adult,calm,1,Sit slowly. Hold my hand.,"ધીમેથી બેસો, મારો હાથ પકડો.","धीरे से बैठिए, मेरा हाथ पकड़िए।",
+acc_help_04,acc_help,pedestrian,any,elder,calm,1,"Easy, child. Breathe slowly.","શાંતિ રાખ બેટા, ધીમે ધીમે શ્વાસ લે.","शांति रखो बेटा, धीरे-धीरे साँस लो।",
+acc_help_05,acc_help,pedestrian,any,any,calm,1,"Move back a little, let the air come!","જરા પાછળ ખસો, હવા આવવા દો!","ज़रा पीछे हटो, हवा आने दो!",
+acc_help_06,acc_help,shopkeeper,any,any,calm,1,"Bring them to my shop, there's a fan here.","મારી દુકાને બેસાડો, અહીં પંખો છે.","मेरी दुकान पर बिठाओ, यहाँ पंखा है।",
+acc_call_01,acc_call,pedestrian,any,any,scared,1,"Hello, ambulance? Please come quickly!","હલો, એમ્બ્યુલન્સ? જલદી આવો ને!","हैलो, एम्बुलेंस? जल्दी आइए!",
+acc_call_02,acc_call,pedestrian,any,adult,calm,1,"Hello, police? There's been an accident here.","હલો, પોલીસ? અહીં અકસ્માત થયો છે.","हैलो, पुलिस? यहाँ एक्सीडेंट हुआ है।",
+acc_call_03,acc_call,pedestrian,any,any,calm,1,"Yes, near the crossing. We are waiting.","હા, ચાર રસ્તા પાસે. અમે અહીં જ છીએ.","हाँ, चौराहे के पास। हम यहीं हैं।",
+acc_call_04,acc_call,pedestrian,any,young,scared,1,I'm sending the location right now!,હમણાં જ લોકેશન મોકલું છું!,अभी लोकेशन भेजते हैं!,
+acc_call_05,acc_call,pedestrian,any,any,calm,1,They are on the way! Five minutes!,નીકળી ગયા છે! પાંચ મિનિટમાં આવે છે!,निकल गए हैं! पाँच मिनट में आ रहे हैं!,
+acc_crowd_01,acc_crowd,pedestrian,any,any,surprise,1,What happened? Did anyone see it?,શું થયું? કોઈએ જોયું?,क्या हुआ? किसी ने देखा?,
+acc_crowd_02,acc_crowd,pedestrian,any,adult,frustrated,1,"Put the phone down, and help first!","ફોન મૂકો, પહેલાં મદદ કરો!","फ़ोन रखो, पहले मदद करो!",
+acc_crowd_03,acc_crowd,pedestrian,any,any,calm,1,Make some space. Make some space!,"જગ્યા કરો, જરા જગ્યા કરો!","जगह दो, ज़रा जगह दो!",
+acc_crowd_04,acc_crowd,pedestrian,any,elder,frustrated,1,Everybody is always in such a hurry!,બધાને બહુ ઉતાવળ હોય છે!,सबको बहुत जल्दी रहती है!,
+acc_crowd_05,acc_crowd,pedestrian,any,any,calm,1,Leave the road open for the ambulance!,એમ્બ્યુલન્સ માટે રસ્તો ખુલ્લો રાખો!,एम्बुलेंस के लिए रास्ता छोड़ो!,
+acc_blame_01,acc_blame,traffic,any,any,angry,1,"Where were you looking, brother?","ધ્યાન ક્યાં હતું, ભાઈ?","ध्यान कहाँ था, भाई?",
+acc_blame_02,acc_blame,traffic,any,adult,angry,1,I was on my own side of the road!,મારી ગાડી તો મારી સાઇડમાં જ હતી!,मेरी गाड़ी तो अपनी साइड में थी!,
+acc_blame_03,acc_blame,traffic,any,any,frustrated,1,My indicator was on! Even the tea seller saw it!,મારું ઇન્ડિકેટર ચાલુ હતું! ચાવાળાએય જોયું છે!,मेरा इंडिकेटर चालू था! चाय वाले ने भी देखा है!,
+acc_blame_04,acc_blame,traffic,any,any,sarcastic,1,"The road is this wide, and you chose this spot?","આવડો મોટો રોડ, ને તમને આ જ જગ્યા મળી?","इतनी चौड़ी सड़क, और आपको यही जगह मिली?",
+acc_blame_05,acc_blame,pedestrian,any,any,sarcastic,1,"Five witnesses here, and six different stories!","અહીં સાક્ષી પાંચ છે, ને વાર્તા છ!","यहाँ गवाह पाँच हैं, और कहानियाँ छह!",
+acc_blame_06,acc_blame,pedestrian,any,elder,calm,1,Argue later. First see that everyone is fine.,"ઝઘડો પછી કરજો, પહેલાં બધાને જુઓ!","झगड़ा बाद में, पहले सबको देखो!",
+acc_victim_ok_01,acc_victim_ok,pedestrian,any,any,calm,1,"I'm fine, I'm fine. Just got scared.","હું ઠીક છું. બસ, જરા ગભરામણ થઈ ગઈ.","मैं ठीक हूँ। बस, थोड़ी घबराहट हुई।",
+acc_victim_ok_02,acc_victim_ok,pedestrian,any,any,calm,1,"Nothing happened to me. Thank you, everyone.",મને કંઈ નથી થયું. આભાર બધાનો!,मुझे कुछ नहीं हुआ। शुक्रिया सबका!,
+acc_victim_ok_03,acc_victim_ok,pedestrian,any,young,calm,1,I'm okay! Please don't tell my mother!,હું ઠીક છું! મમ્મીને ન કહેતા!,मैं ठीक हूँ! मम्मी को मत बताना!,
+acc_victim_ok_04,acc_victim_ok,pedestrian,any,adult,frustrated,1,I'm all right. But please drive carefully!,મને વાંધો નથી. પણ ધ્યાનથી ચલાવો ને!,मैं ठीक हूँ। पर ध्यान से चलाइए ना!,
+acc_victim_ok_05,acc_victim_ok,pedestrian,any,elder,calm,1,"I'm fine, child. Give me a minute to sit.","ઠીક છું બેટા, એક મિનિટ બેસવા દે.","ठीक हूँ बेटा, एक मिनट बैठने दो।",
+acc_victim_hurt_01,acc_victim_hurt,pedestrian,any,any,frustrated,1,Ah... my knee is hurting.,"આહ, ઘૂંટણમાં દુખે છે!","आह, घुटने में दर्द है!",
+acc_victim_hurt_02,acc_victim_hurt,pedestrian,any,any,scared,1,Please call my family.,મારા ઘરે ફોન કરી દો ને.,मेरे घर पर फ़ोन कर दीजिए।,
+acc_victim_hurt_03,acc_victim_hurt,pedestrian,any,any,calm,1,"Help me sit up, please.",જરા બેસવામાં મદદ કરશો?,ज़रा बैठने में मदद करेंगे?,
+acc_victim_hurt_04,acc_victim_hurt,pedestrian,any,any,frustrated,1,I can't put my foot down.,પગ નીચે મુકાતો નથી.,पैर नीचे नहीं रखा जाता।,
+acc_victim_hurt_05,acc_victim_hurt,pedestrian,any,elder,calm,1,"Stay with me for a little while, child.",થોડી વાર મારી પાસે રહેજે બેટા.,थोड़ी देर मेरे पास रहो बेटा।,
+acc_driver_sorry_01,acc_driver_sorry,driver,m,adult,scared,1,I'm so sorry! Are you all right?,માફ કરજો! તમને વાગ્યું તો નથી ને?,माफ़ कीजिए! आपको चोट तो नहीं लगी?,
+acc_driver_sorry_02,acc_driver_sorry,driver,m,adult,scared,1,It was my mistake. I'm staying right here.,ભૂલ મારી છે. હું અહીં જ છું.,ग़लती मेरी है। मैं यहीं हूँ।,
+acc_driver_sorry_03,acc_driver_sorry,driver,m,adult,calm,1,Please don't get up. Help is coming.,"ઊભા ન થતા, મદદ આવે છે.","उठिए मत, मदद आ रही है।",
+acc_driver_sorry_04,acc_driver_sorry,driver,m,adult,frustrated,1,I should have braked earlier. Sorry!,મારે વહેલી બ્રેક મારવાની હતી. સૉરી!,मुझे पहले ब्रेक लगाना था। सॉरी!,
+acc_driver_sorry_05,acc_driver_sorry,driver,m,adult,calm,1,I'll come with you. Don't worry.,"હું તમારી સાથે આવું છું, ચિંતા ન કરો.","मैं आपके साथ चलता हूँ, चिंता मत कीजिए।",
+police_arrive_01,police_arrive,police,any,any,calm,1,Everybody calm down. Police is here.,"બધા શાંતિ રાખો, પોલીસ આવી ગઈ છે.","सब शांत रहिए, पुलिस आ गई है।",
+police_arrive_02,police_arrive,police,any,any,calm,1,"What happened here? One by one, please.",શું થયું અહીં? એક પછી એક બોલો.,क्या हुआ यहाँ? एक-एक करके बोलिए।,
+police_arrive_03,police_arrive,police,any,any,angry,1,Whose vehicle is this?,આ ગાડી કોની છે?,ये गाड़ी किसकी है?,
+police_arrive_04,police_arrive,police,any,any,calm,1,"First tell me, is anyone hurt?","પહેલાં એ કહો, કોઈને વાગ્યું છે?","पहले ये बताइए, किसी को चोट लगी है?",
+police_ask_01,police_ask,police,any,any,calm,1,Show me your licence and papers.,લાઇસન્સ ને કાગળિયાં બતાવો.,लाइसेंस और काग़ज़ दिखाइए।,
+police_ask_02,police_ask,police,any,any,calm,1,Tell me slowly. What speed were you doing?,"શાંતિથી કહો, સ્પીડ કેટલી હતી?","आराम से बताइए, स्पीड कितनी थी?",
+police_ask_03,police_ask,police,any,any,sarcastic,1,"Was the signal red, or was it a little red?","સિગ્નલ લાલ હતું, કે થોડું થોડું લાલ?","सिग्नल लाल था, या थोड़ा-थोड़ा लाल?",
+police_ask_04,police_ask,police,any,any,calm,1,Who saw it? Please come this side.,કોણે જોયું? આ બાજુ આવો.,किसने देखा? इधर आइए।,
+police_ask_05,police_ask,police,any,any,calm,1,Were you on the phone while driving?,ચલાવતી વખતે ફોન ચાલુ હતો?,गाड़ी चलाते समय फ़ोन चालू था?,
+police_warn_01,police_warn,police,any,any,sarcastic,1,The brake is not there for decoration!,બ્રેક ગાડીમાં શોભા માટે નથી આપી!,ब्रेक गाड़ी में सजावट के लिए नहीं है!,
+police_warn_02,police_warn,police,any,any,calm,1,Only a warning today. Drive slowly.,આજે ખાલી ચેતવણી આપું છું. ધીમે ચલાવજો.,आज सिर्फ़ चेतावनी है। धीरे चलाइए।,
+police_warn_03,police_warn,police,any,any,sarcastic,1,You'll reach two minutes late. But you'll reach!,"બે મિનિટ મોડા પહોંચશો, પણ પહોંચશો!","दो मिनट देर से पहुँचेंगे, पर पहुँचेंगे!",
+police_warn_04,police_warn,police,any,any,sarcastic,1,I don't want to know your name so well!,"તમારું નામ મને મોઢે થાય, એવું ન કરતા!","आपका नाम मुझे याद हो जाए, ऐसा मत कीजिए!",
+police_warn_05,police_warn,police,any,any,angry,1,Next time there won't be a warning!,બીજી વાર ચેતવણી નહીં મળે!,अगली बार चेतावनी नहीं मिलेगी!,
+police_fine_01,police_fine,police,any,any,calm,1,There will be a fine for this. Sign here.,આનો દંડ થશે. અહીં સહી કરો.,इसका जुर्माना लगेगा। यहाँ साइन कीजिए।,
+police_fine_02,police_fine,police,any,any,calm,1,Here's the memo. Keep it safely.,"આ લો મેમો, સાચવીને રાખજો.","ये लीजिए मेमो, संभालकर रखिए।",
+police_fine_03,police_fine,police,any,any,sarcastic,1,No discount. This is not a vegetable market!,"ભાવતાલ નહીં થાય, આ શાકમાર્કેટ નથી!","मोल-भाव नहीं होगा, ये सब्ज़ी मंडी नहीं है!",
+police_fine_04,police_fine,police,any,any,calm,1,Rules are the same for everyone.,નિયમ બધા માટે સરખા છે.,नियम सबके लिए एक हैं।,
+police_move_01,police_move,police,any,any,angry,1,"Move along, move along! Nothing to see here!","ચાલો ચાલો, આગળ વધો! અહીં મેળો નથી!","चलो चलो, आगे बढ़ो! यहाँ मेला नहीं है!",
+police_move_02,police_move,police,any,any,calm,1,"Slowly, one line only.","ધીમે ધીમે, એક જ લાઇનમાં.","धीरे-धीरे, एक ही लाइन में।",
+police_move_03,police_move,police,any,any,angry,1,Make way for the ambulance!,એમ્બ્યુલન્સને રસ્તો આપો!,एम्बुलेंस को रास्ता दो!,
+police_move_04,police_move,police,any,any,calm,1,Take the vehicle to the side.,ગાડી સાઇડમાં લઈ લો.,गाड़ी साइड में ले लीजिए।,
+police_move_05,police_move,police,any,any,frustrated,1,Stop honking! The road will open!,હોર્ન બંધ કરો! રસ્તો ખૂલે છે!,हॉर्न बंद करो! रास्ता खुल रहा है!,
+medic_arrive_01,medic_arrive,medic,any,any,calm,1,Please give us some space.,"જરા જગ્યા આપો, અમે આવી ગયા છીએ.","ज़रा जगह दीजिए, हम आ गए हैं।",
+medic_arrive_02,medic_arrive,medic,any,any,calm,1,Where is the patient? Let us through.,દર્દી ક્યાં છે? અમને જવા દો.,मरीज़ कहाँ है? हमें जाने दीजिए।,
+medic_arrive_03,medic_arrive,medic,any,any,calm,1,"Don't move them, we'll do it.","એમને હલાવશો નહીં, અમે જોઈએ છીએ.","इन्हें हिलाइए मत, हम देखते हैं।",
+medic_arrive_04,medic_arrive,medic,any,any,calm,1,Bring the stretcher this side.,સ્ટ્રેચર આ બાજુ લાવો.,स्ट्रेचर इधर लाओ।,
+medic_ask_01,medic_ask,medic,any,any,calm,1,Can you hear me? What's your name?,મારો અવાજ સંભળાય છે? તમારું નામ શું?,मेरी आवाज़ सुनाई दे रही है? आपका नाम क्या है?,
+medic_ask_02,medic_ask,medic,any,any,calm,1,Where does it hurt? Show me.,ક્યાં દુખે છે? મને બતાવો.,कहाँ दर्द है? मुझे दिखाइए।,
+medic_ask_03,medic_ask,medic,any,any,calm,1,Can you move your fingers? Very good.,આંગળીઓ હલાવી શકો છો? બહુ સરસ.,उँगलियाँ हिला सकते हैं? बहुत अच्छे।,
+medic_ask_04,medic_ask,medic,any,any,calm,1,Who is with you? Shall we call home?,તમારી સાથે કોણ છે? ઘરે ફોન કરીએ?,आपके साथ कौन है? घर पर फ़ोन करें?,
+medic_calm_01,medic_calm,medic,any,any,calm,1,You're doing very well. Breathe slowly.,બહુ સરસ. ધીમે ધીમે શ્વાસ લો.,बहुत अच्छे। धीरे-धीरे साँस लीजिए।,
+medic_calm_02,medic_calm,medic,any,any,calm,1,"Don't worry, you'll be fine soon.","ચિંતા ન કરો, જલદી સારું થઈ જશે.","चिंता मत कीजिए, जल्दी ठीक हो जाएँगे।",
+medic_calm_03,medic_calm,medic,any,any,calm,1,It's not serious. A little rest is enough.,"ગંભીર નથી, થોડો આરામ કરશો એટલે સારું.","गंभीर नहीं है, थोड़ा आराम काफ़ी है।",
+medic_calm_04,medic_calm,medic,any,any,calm,1,We're with you. Everything is under control.,"અમે સાથે છીએ, બધું બરાબર છે.","हम साथ हैं, सब ठीक है।",
+medic_go_01,medic_go,medic,any,any,calm,1,"Ready? Lift together, slowly.","તૈયાર? સાથે ઉપાડો, ધીમેથી.","तैयार? साथ में उठाओ, धीरे से।",
+medic_go_02,medic_go,medic,any,any,calm,1,"Let's go, straight to the hospital.","ચાલો, સીધા હૉસ્પિટલ.","चलो, सीधे अस्पताल।",
+medic_go_03,medic_go,medic,any,any,calm,1,Close the doors. We're leaving.,"દરવાજા બંધ કરો, નીકળીએ છીએ.","दरवाज़े बंद करो, निकलते हैं।",
+medic_go_04,medic_go,medic,any,any,calm,1,One family member can come with us.,ઘરના એક જણ સાથે આવી શકે છે.,घर का एक सदस्य साथ आ सकता है।,
+acc_over_01,acc_over,pedestrian,any,any,calm,1,"Thank God, everyone is fine.","હાશ, બધા સાજા છે!","चलो, सब ठीक हैं!",
+acc_over_02,acc_over,pedestrian,any,any,calm,1,Good that people stopped to help.,"સારું થયું, બધા મદદે ઊભા રહ્યા!","अच्छा हुआ, सब मदद के लिए रुके!",
+acc_over_03,acc_over,driver,m,adult,calm,1,"From now on, slowly. Very slowly.",હવેથી ધીમે. એકદમ ધીમે!,अब से धीरे। बिल्कुल धीरे!,
+acc_over_04,acc_over,pedestrian,any,any,sarcastic,1,"Come, the tea has gone cold. Make fresh ones!","ચાલો, ચા ઠંડી થઈ ગઈ, નવી મૂકો!","चलो, चाय ठंडी हो गई, नई बनाओ!",
+acc_over_05,acc_over,traffic,any,any,sarcastic,1,The road is open. Now everyone will hurry again!,"રસ્તો ખૂલ્યો, હવે પાછી બધાને ઉતાવળ!","रास्ता खुल गया, अब फिर सबको जल्दी!",
+drift_01,drift,driver,m,adult,happy,1,Did you see that? Even the tyres did garba!,જોયું? ટાયરેય ગરબે ઘૂમ્યાં!,देखा? टायर भी नाच उठे!,
+drift_02,drift,driver,m,adult,surprise,1,I didn't plan that. But it looked good!,"આવું કરવાનું હતું નહીં, પણ થઈ ગયું સરસ!","ऐसा करना नहीं था, पर हो गया कमाल!",
+drift_03,drift,passenger,any,any,scared,1,"Drive the car, don't polish the road!","ગાડી ચલાવો, રોડને પોતું ન મારો!","गाड़ी चलाइए, सड़क पर पोंछा मत लगाइए!",
+drift_04,drift,passenger,any,any,surprise,1,"Why is the car going sideways, like a crab?",ગાડી કરચલાની જેમ આડી કેમ ચાલે છે?,गाड़ी केकड़े की तरह तिरछी क्यों चल रही है?,
+drift_05,drift,passenger,any,young,laugh,1,Ha ha! My hairstyle also took a turn!,હા હા! ગાડી ભેગી મારી હેરસ્ટાઇલેય વળી ગઈ!,हा हा! गाड़ी के साथ मेरी हेयरस्टाइल भी मुड़ गई!,
+drift_06,drift,pedestrian,any,any,sarcastic,1,Beautiful circle! Now try a triangle!,ગોળ સરસ દોર્યું! હવે ત્રિકોણ દોરો!,गोला अच्छा बनाया! अब तिकोना बनाओ!,
+drift_07,drift,traffic,any,any,sarcastic,1,"Whose tyres are you testing, brother?",ટાયરવાળા સાથે ભાગીદારી છે કે શું?,टायर की दुकान से हिस्सेदारी है क्या?,
+overtake_01,overtake,driver,m,adult,happy,1,Excuse me! I have a tea appointment!,"જરા ખસજો, ચા ઠંડી થાય છે!","ज़रा हटिए, चाय इंतज़ार कर रही है!",
+overtake_02,overtake,driver,m,adult,laugh,1,One less! Only the whole city left to pass!,એક ગયો! હવે ખાલી આખું શહેર બાકી!,एक निकल गया! अब बस पूरा शहर बाक़ी है!,
+overtake_03,overtake,passenger,any,any,happy,1,Nice! We'll all meet at the next signal anyway!,વાહ! આગળના સિગ્નલે પાછા બધા ભેગા!,वाह! अगले सिग्नल पर फिर सब मिलेंगे!,
+overtake_04,overtake,passenger,any,elder,calm,1,"You passed him, son. Did you win a prize?","આગળ નીકળ્યા બેટા, ઇનામ મળ્યું કંઈ?","आगे निकल गए बेटा, इनाम मिला कुछ?",
+overtake_05,overtake,traffic,any,any,sarcastic,1,"Go, go! Keep a seat for me at the signal!",જાઓ જાઓ! સિગ્નલે મારી જગ્યા રાખજો!,जाओ जाओ! सिग्नल पर मेरी जगह रखना!,
+overtaken_01,overtaken,driver,m,adult,sarcastic,1,Let him go. He must have left the gas on!,"જવા દો એને, ઘરે ગૅસ ચાલુ રહી ગયો હશે!","जाने दो, घर पर गैस खुली छूट गई होगी!",
+overtaken_02,overtaken,driver,m,adult,calm,1,I let him pass. That's called manners!,"મેં જવા દીધો, આને સંસ્કાર કહેવાય!","मैंने जाने दिया, इसे संस्कार कहते हैं!",
+overtaken_03,overtaken,passenger,any,any,frustrated,1,Even that scooter with three sacks passed us!,ત્રણ બોરીવાળું સ્કૂટરેય આગળ નીકળી ગયું!,तीन बोरी वाला स्कूटर भी आगे निकल गया!,
+overtaken_04,overtaken,passenger,any,elder,calm,1,"Let them run, son. The road isn't going anywhere.","દોડવા દે બેટા, રસ્તો ક્યાંય ભાગી નથી જવાનો!","दौड़ने दो बेटा, सड़क कहीं भागी नहीं जा रही!",
+overtaken_05,overtaken,traffic,any,any,laugh,1,Bye bye! I'll save you some road!,આવજો! તમારા માટે થોડો રોડ બાકી રાખીશું!,बाय बाय! थोड़ी सड़क आपके लिए छोड़ देंगे!,
+police_near_01,police_near,driver,m,adult,scared,1,Police! Everybody look innocent!,પોલીસ! બધા ડાહ્યા થઈને બેસો!,पुलिस! सब शरीफ़ बनकर बैठो!,
+police_near_02,police_near,driver,m,adult,calm,1,"See? Seat belt on, speed low, face like a good student.","જોયું? સ્પીડ ઓછી, મોઢું પહેલી પાટલીના છોકરા જેવું!","देखा? स्पीड कम, शक्ल पहली बेंच वाले बच्चे जैसी!",
+police_near_03,police_near,passenger,any,any,laugh,1,Oh! So you do know how to drive slowly!,ઓહો! તો તમને ધીમે ચલાવતાંય આવડે છે!,ओहो! तो आपको धीरे चलाना भी आता है!,
+police_near_04,police_near,traffic,any,any,sarcastic,1,"Look, everybody remembered the rules together!","જુઓ, બધાને એકસાથે નિયમ યાદ આવી ગયા!","देखो, सबको एक साथ नियम याद आ गए!",
+police_near_05,police_near,pedestrian,any,any,laugh,1,"One whistle, and the whole road goes to school!","એક સીટી વાગે, ને આખો રોડ નિશાળ થઈ જાય!","एक सीटी बजे, और पूरी सड़क स्कूल बन जाए!",
+police_chase_01,police_chase,driver,m,adult,scared,1,Why are they following? Did I drop something?,પાછળ કેમ આવે છે? મારું કંઈ પડી ગયું?,पीछे क्यों आ रहे हैं? मेरा कुछ गिर गया क्या?,
+police_chase_02,police_chase,driver,m,adult,surprise,1,So many lights! Is it my birthday?,આટલી બધી લાઇટો! આજે મારી જાન છે?,इतनी सारी लाइटें! आज मेरी बारात है क्या?,
+police_chase_03,police_chase,passenger,any,any,scared,1,Please stop! I only paid for one passenger!,"ઊભા રહો ભાઈ! મેં ઘરનું ભાડું આપ્યું છે, થાણાનું નહીં!","रुक जाइए! किराया घर का दिया है, थाने का नहीं!",
+police_chase_04,police_chase,passenger,any,elder,angry,1,"Stop, son! Nobody ever won a race with a siren!",ઊભો રહે બેટા! સાયરન સામે કોઈ જીત્યું નથી!,रुक जाओ बेटा! सायरन से कोई नहीं जीता!,
+police_chase_05,police_chase,police,any,any,angry,1,Stop the vehicle! This is not a race!,ગાડી રોકો! આ હરીફાઈ નથી!,गाड़ी रोको! ये दौड़ नहीं है!,
+police_chase_06,police_chase,police,any,any,sarcastic,1,Stop! We also want to go home for dinner!,ઊભા રહો! અમારેય ઘરે જમવા જવાનું છે!,रुक जाओ! हमें भी घर जाकर खाना खाना है!,
+police_chase_07,police_chase,pedestrian,any,any,surprise,1,Look at that! Better than the evening serial!,જો જો! સાંજની સિરિયલ કરતાંય સરસ!,देखो देखो! शाम के सीरियल से भी बढ़िया!,
+police_escape_01,police_escape,driver,m,adult,scared,1,They're gone. Now somebody find my heartbeat!,ગયા! હવે કોઈ મારા ધબકારા શોધી આપો!,चले गए! अब कोई मेरी धड़कन ढूँढ दो!,
+police_escape_02,police_escape,driver,m,adult,calm,1,"Never again. From today, I'm a bullock cart!",હવે ક્યારેય નહીં! આજથી હું બળદગાડું!,अब कभी नहीं! आज से मैं बैलगाड़ी!,
+police_escape_03,police_escape,passenger,any,any,frustrated,1,I'll tell this story at home. Nobody will believe it!,ઘરે કહીશ તોય કોઈ નહીં માને!,घर पर बताने पर भी कोई नहीं मानेगा!,
+police_escape_04,police_escape,police,any,any,sarcastic,1,"Go, go. We have your number plate!","જાઓ જાઓ, નંબર પ્લેટ લખી લીધી છે!","जाओ जाओ, नंबर प्लेट लिख ली है!",
+mission_done_01,mission_done,driver,m,adult,happy,1,"Done! Somebody clap, please!",કામ પત્યું! કોઈ તાળી તો પાડો!,काम पूरा! कोई ताली तो बजाओ!,
+mission_done_02,mission_done,driver,m,adult,laugh,1,Finished! Today even my tea will salute me!,પતી ગયું! આજે તો ચાવાળોય ઊભો થઈને ચા આપશે!,हो गया! आज तो चाय भी सलामी देगी!,
+mission_done_03,mission_done,driver,m,adult,happy,1,"Success! Tell mummy, her boy has done something!","સફળ! મમ્મીને કહો, છોકરાએ કંઈક કર્યું ખરું!","कामयाब! मम्मी को बताओ, लड़के ने कुछ किया!",
+mission_done_04,mission_done,driver,m,adult,surprise,1,"It worked? I mean, of course it worked!","થઈ ગયું? એટલે કે, થવાનું જ હતું!","हो गया? मतलब, होना ही था!",
+mission_done_05,mission_done,passenger,any,any,happy,1,Bravo! Put this one on your visiting card!,શાબાશ! આ તો વિઝિટિંગ કાર્ડ પર છપાવો!,शाबाश! इसे विज़िटिंग कार्ड पर छपवाओ!,
+mission_failed_01,mission_failed,driver,m,adult,frustrated,1,Failed. But look at my confidence!,ના થયું. પણ કૉન્ફિડન્સ જોયો મારો?,नहीं हुआ। पर मेरा कॉन्फ़िडेंस देखा?,
+mission_failed_02,mission_failed,driver,m,adult,sarcastic,1,It wasn't a failure. It was a rehearsal!,"આ હાર નથી, આ તો રિહર્સલ હતું!","ये हार नहीं, ये तो रिहर्सल था!",
+mission_failed_03,mission_failed,driver,m,adult,calm,1,"One tea, two minutes, and we try again.","એક ચા, બે મિનિટ, ને પાછું ચાલુ!","एक चाय, दो मिनट, और फिर से शुरू!",
+mission_failed_04,mission_failed,passenger,any,any,laugh,1,Never mind! My cooking also starts like this!,કંઈ વાંધો નહીં! મારી પહેલી રોટલીય નકશા જેવી હતી!,कोई बात नहीं! मेरी पहली रोटी भी नक़्शे जैसी थी!,
+goal_step_01,goal_step,driver,m,adult,happy,1,A little more! The tea is almost in sight!,થોડુંક જ બાકી! ચા દેખાવા માંડી છે!,बस थोड़ा और! चाय दिखने लगी है!,
+goal_step_02,goal_step,driver,m,adult,calm,1,"Drop by drop, the pot is filling!",ટીપે ટીપે ગલ્લો ભરાય છે!,बूँद-बूँद से गुल्लक भर रही है!,
+goal_step_03,goal_step,driver,m,adult,laugh,1,Half done! The other half is only the hard part!,અડધું થયું! હવે ખાલી અઘરું બાકી છે!,आधा हो गया! अब बस मुश्किल वाला बाक़ी है!,
+goal_step_04,goal_step,passenger,any,any,happy,1,"You're getting there! Slowly, like my savings!","પહોંચશો, પહોંચશો! મારી બચતની જેમ, ધીમે ધીમે!","पहुँच जाओगे! मेरी बचत की तरह, धीरे-धीरे!",
+combo_calm_01,combo_calm,passenger,any,any,calm,1,So smooth! I finished my tea without a spill!,આટલું શાંત? ચાનું ટીપુંય નથી ઢોળાયું!,इतना आराम? चाय की एक बूँद नहीं गिरी!,
+combo_calm_02,combo_calm,passenger,any,any,surprise,1,Is the car moving? I can't feel anything!,ગાડી ચાલે છે ને? ખબર જ નથી પડતી!,गाड़ी चल रही है ना? पता ही नहीं चल रहा!,
+combo_calm_03,combo_calm,passenger,any,elder,happy,1,"Very good, son! My knees are blessing you!",વાહ બેટા! મારા ઘૂંટણ તને આશીર્વાદ આપે છે!,वाह बेटा! मेरे घुटने तुम्हें दुआ दे रहे हैं!,
+combo_calm_04,combo_calm,passenger,any,young,happy,1,I read a whole chapter in a moving car!,ચાલુ ગાડીએ આખું ચેપ્ટર વંચાઈ ગયું!,चलती गाड़ी में पूरा चैप्टर पढ़ लिया!,
+combo_calm_05,combo_calm,driver,m,adult,happy,1,"Today I'm not driving, I'm ironing the road!","આજે ગાડી નથી ચલાવતો, રોડને ઇસ્ત્રી કરું છું!","आज गाड़ी नहीं चला रहा, सड़क पर इस्त्री कर रहा हूँ!",
+stunt_jump_01,stunt_jump,driver,m,adult,surprise,1,We flew! Do I need a pilot's licence?,ઊડ્યા! હવે પાઇલટનું લાઇસન્સ લેવું પડશે?,उड़ गए! अब पायलट का लाइसेंस लेना पड़ेगा?,
+stunt_jump_02,stunt_jump,driver,m,adult,laugh,1,"Ladies and gentlemen, we have landed!","યાત્રીઓ ધ્યાન આપે, આપણું વિમાન ઊતરી ગયું છે!","यात्रीगण ध्यान दें, हमारा विमान उतर चुका है!",
+stunt_jump_03,stunt_jump,passenger,any,any,scared,1,My stomach is still up there!,"પેટ હજી ઉપર જ છે, નીચે નથી આવ્યું!","पेट अभी ऊपर ही है, नीचे नहीं आया!",
+stunt_jump_04,stunt_jump,passenger,any,any,laugh,1,Ha ha! No snacks on this flight?,હા હા! આ વિમાનમાં નાસ્તો નથી આપતા?,हा हा! इस उड़ान में नाश्ता नहीं मिलता?,
+stunt_jump_05,stunt_jump,pedestrian,any,any,surprise,1,Baap re! A car like a kite!,બાપ રે! ગાડી છે કે પતંગ?,बाप रे! गाड़ी है या पतंग?,
+stunt_jump_06,stunt_jump,traffic,any,any,sarcastic,1,"The road is down here, brother!","ઓ ભાઈ, રોડ નીચે છે!","ओ भैया, सड़क नीचे है!",
+cow_ahead_01,cow_ahead,driver,m,adult,calm,1,Madam is crossing. Nobody hurry her!,"બહેનબા પધારે છે, કોઈ ઉતાવળ ન કરે!","मैडम पधार रही हैं, कोई जल्दी न करे!",
+cow_ahead_02,cow_ahead,driver,m,adult,sarcastic,1,"She has no meter, no memo, no tension!","નથી મીટર, નથી મેમો, નથી ટેન્શન! વાહ!","न मीटर, न मेमो, न टेंशन! क्या ज़िंदगी है!",
+cow_ahead_03,cow_ahead,passenger,any,any,laugh,1,She looked at us like a landlord!,એણે તો મકાનમાલિકની જેમ સામે જોયું!,उसने तो मकान मालिक की तरह देखा!,
+cow_ahead_04,cow_ahead,passenger,any,any,calm,1,"Wait, wait. She was here before the road!","ઊભા રહો, રોડ પછી આવ્યો, એ પહેલાં આવેલી!","रुकिए, सड़क बाद में आई, वो पहले से है!",
+cow_ahead_05,cow_ahead,pedestrian,any,any,calm,1,"Go around slowly, she won't sign any papers!","બાજુમાંથી લઈ લો, એ નહીં ખસે!","बगल से निकाल लो, वो नहीं हटेगी!",
+uturn_wrong_01,uturn_wrong,passenger,any,any,surprise,1,Why are we going back? Did you forget something?,પાછા કેમ વળ્યા? કંઈ ભૂલી ગયા?,वापस क्यों मुड़े? कुछ भूल गए क्या?,
+uturn_wrong_02,uturn_wrong,passenger,any,adult,sarcastic,1,Lovely! I wanted to see that shop again!,સરસ! પેલી દુકાન ફરી જોવી જ હતી!,बढ़िया! वो दुकान दोबारा देखनी ही थी!,
+uturn_wrong_03,uturn_wrong,driver,m,adult,laugh,1,I'm not lost. I'm giving the road a second chance!,"ભૂલો નથી પડ્યો, રસ્તાને બીજો મોકો આપું છું!","भटका नहीं, रास्ते को दूसरा मौक़ा दे रहा हूँ!",
+uturn_wrong_04,uturn_wrong,traffic,any,any,angry,1,Hey! Is this a road or your courtyard?,ઓ ભાઈ! આ રોડ છે કે તમારું આંગણું?,ओ भैया! ये सड़क है या आपका आँगन?,
+uturn_wrong_05,uturn_wrong,pedestrian,any,any,sarcastic,1,"There goes the same car, for the third time!","લો, એ જ ગાડી પાછી આવી!","लो, वही गाड़ी फिर आ गई!",
+pickup_wait_01,pickup_wait,passenger,any,any,frustrated,1,I'm at the gate. Which gate? The gate!,"હું ગેટ પાસે છું. કયો ગેટ? અરે, ગેટ!","मैं गेट के पास हूँ। कौन सा गेट? अरे, गेट!",
+pickup_wait_02,pickup_wait,passenger,any,any,sarcastic,1,The map says one minute. Since ten minutes!,"મૅપ એક મિનિટ કહે છે, દસ મિનિટથી!","मैप एक मिनट बोल रहा है, दस मिनट से!",
+pickup_wait_03,pickup_wait,passenger,any,any,calm,1,"I'm next to the tea stall. No, the other tea stall!","હું ચાની લારી પાસે છું. ના ના, બીજી લારી!","मैं चाय की टपरी पर हूँ। नहीं नहीं, दूसरी वाली!",
+pickup_wait_04,pickup_wait,passenger,any,adult,frustrated,1,"I can see you! Turn around! No, not like that!","તમે દેખાઓ છો! પાછળ જુઓ! અરે, પાછળ!","आप दिख रहे हैं! पीछे देखिए! अरे, पीछे!",
+pickup_wait_05,pickup_wait,driver,m,adult,calm,1,I'm here. Where are you? Raise your hand!,"હું આવી ગયો, તમે ક્યાં? હાથ ઊંચો કરો ને!","मैं आ गया, आप कहाँ हैं? हाथ हिलाइए!",
+pickup_wait_06,pickup_wait,driver,m,adult,sarcastic,1,"Coming in two minutes, they said. Which year?","બે મિનિટમાં આવું છું, એવું કહ્યું હતું. ગયા અઠવાડિયે!",बोले दो मिनट में आते हैं। कैलेंडर मँगा लूँ?,
+engine_dead_01,engine_dead,driver,m,adult,frustrated,1,"Start, my dear! I'll give you good petrol!",ચાલુ થા મારી વહાલી! સારું પેટ્રોલ પિવડાવીશ!,चल जा मेरी रानी! अच्छा वाला पेट्रोल पिलाऊँगा!,
+engine_dead_02,engine_dead,driver,m,adult,sarcastic,1,"The engine is on strike. No notice, nothing!","એન્જિને રજા મૂકી, અરજીય ન આપી!","इंजन छुट्टी पर गया, अर्ज़ी भी नहीं दी!",
+engine_dead_03,engine_dead,passenger,any,any,sarcastic,1,"Shall I blow on it, like hot tea?",ફૂંક મારું? ગરમ થઈ ગયું લાગે છે!,फूँक मारूँ? लगता है गरम हो गया!,
+engine_dead_04,engine_dead,passenger,any,elder,calm,1,"Pat it gently, son. My old radio also works like that.","જરા થપથપાવ બેટા, મારો રેડિયોય એમ જ ચાલે છે!","ज़रा थपथपाओ बेटा, मेरा रेडियो भी ऐसे ही चलता है!",
+engine_dead_05,engine_dead,traffic,any,any,calm,1,Need a push? One tea per push!,"ધક્કો મારું? એક ધક્કો, એક ચા!","धक्का लगाऊँ? एक धक्का, एक चाय!",
+engine_dead_06,engine_dead,pedestrian,any,any,laugh,1,"Push, push! It's good for the arms!","ધક્કા મારો, ધક્કા! જિમના પૈસા બચશે!","धक्का मारो, धक्का! जिम के पैसे बचेंगे!",
+refuse_offer_01,refuse_offer,driver,m,adult,sarcastic,1,Not this one. My tyres have self-respect!,"આ નહીં ફાવે, મારાં ટાયરનેય સ્વમાન છે!","ये नहीं जमेगा, मेरे टायरों की भी इज़्ज़त है!",
+refuse_offer_02,refuse_offer,driver,m,adult,calm,1,"No, brother. The traffic there is not my relative!","ના ભાઈ, એ બાજુ ટ્રાફિક મારો સગો નથી!","ना भाई, उस तरफ़ का ट्रैफ़िक मेरा सगा नहीं!",
+refuse_offer_03,refuse_offer,driver,m,adult,laugh,1,"For that fare, I'll send you a photo of the car!",આટલા ભાડામાં તો ગાડીનો ફોટો મોકલું!,इतने किराए में तो गाड़ी की फ़ोटो भेज दूँ!,
+refuse_offer_04,refuse_offer,driver,m,adult,frustrated,1,I'll skip this one. My tea is still hot!,"આ જવા દઉં, હજી ચા ગરમ છે!","इसे जाने देता हूँ, अभी चाय गरम है!",
+day_record_01,day_record,driver,m,adult,happy,1,My best day ever! Even the wallet is smiling!,આજ સુધીનો સૌથી સારો દિવસ! પાકીટેય હસે છે!,अब तक का सबसे अच्छा दिन! बटुआ भी हँस रहा है!,
+day_record_02,day_record,driver,m,adult,laugh,1,New record! Extra butter on the pav today!,નવો રેકૉર્ડ! આજે ભાજીપાંઉમાં ડબલ બટર!,नया रिकॉर्ड! आज पाव भाजी में डबल मक्खन!,
+day_record_03,day_record,driver,m,adult,surprise,1,So much money? Is this really my phone?,આટલા બધા? આ મારો જ ફોન છે ને?,इतने सारे? ये मेरा ही फ़ोन है ना?,
+day_record_04,day_record,passenger,any,any,happy,1,A record? Then today the tea is from you!,રેકૉર્ડ? તો આજે ચા તમારા તરફથી!,रिकॉर्ड? तो आज चाय आपकी तरफ़ से!,
+crash_small_16,crash_small,driver,m,adult,sarcastic,1,I'm such a donkey! And the road is so wide!,હું ય સાવ ગધેડો છું! આવડો મોટો રોડ પડ્યો છે!,मैं भी पूरा गधा हूँ! इतनी चौड़ी सड़क पड़ी है!,cheeky
+crash_small_17,crash_small,driver,m,adult,frustrated,1,"Useless brake, and more useless me!","બ્રેક નાલાયક, ને હું એનાથીય મોટો નાલાયક!","ब्रेक नालायक, और मैं उससे बड़ा नालायक!",cheeky
+crash_small_18,crash_small,passenger,any,any,sarcastic,1,"Well done, champion! Only the wall was left!",વાહ રે હોશિયાર! ભીંત કેમ બાકી રાખી?,वाह रे होशियार! दीवार क्यों छोड़ दी?,cheeky
+crash_small_19,crash_small,traffic,any,any,angry,1,Oh wise fellow! Are your eyes on holiday?,ઓ ડોબા! આંખો ઘરે મૂકીને આવ્યો છે?,ओ बेवकूफ़! आँखें घर पर रखकर आए हो?,cheeky
+crash_small_20,crash_small,traffic,any,any,sarcastic,1,Which genius gave you a licence? I want to meet him!,તને લાઇસન્સ આપ્યું કોણે? મારે એને મળવું છે!,लाइसेंस लॉटरी में निकला था क्या?,cheeky
+crash_small_21,crash_small,traffic,any,any,frustrated,1,You donkey! My car was sleeping peacefully!,અલ્યા ગધેડા! મારી ગાડી શાંતિથી ઊભી હતી!,अरे गधे! मेरी गाड़ी आराम से खड़ी थी!,cheeky
+near_miss_14,near_miss,driver,m,adult,scared,1,Close one! Fools have good luck!,બચ્યા! ડોબાઓનું નસીબ સારું હોય છે!,बच गए! बेवकूफ़ों की क़िस्मत अच्छी होती है!,cheeky
+near_miss_15,near_miss,passenger,any,any,angry,1,"Hey, hero! Is your brain in second gear?",ઓ હીરો! મગજ ન્યૂટ્રલમાં છે કે શું?,ओ हीरो! दिमाग़ न्यूट्रल में है क्या?,cheeky
+near_miss_16,near_miss,passenger,any,any,scared,1,You nut! My heart is in my throat!,અલ્યા ગાંડા! મારો જીવ ગળામાં આવી ગયો!,अरे पागल! जान गले में आ गई!,cheeky
+near_miss_17,near_miss,traffic,any,any,angry,1,Oh fool! Do you want to sit in my car?,અલ્યા ડફોળ! મારી ગાડીમાં બેસવું છે?,अबे ओ! मेरी गाड़ी में बैठना है क्या?,cheeky
+near_miss_18,near_miss,traffic,any,any,sarcastic,1,"Come even closer, you clown! Hug the mirror!","હજી નજીક આવ, નંગ! અરીસાને ભેટી લે!","और पास आ जा, नमूने! शीशे से गले मिल ले!",cheeky
+near_miss_19,near_miss,pedestrian,any,any,surprise,1,That one's screws are all loose!,આના બધા સ્ક્રૂ ઢીલા છે!,इसके सारे पेंच ढीले हैं!,cheeky
+traffic_honked_08,traffic_honked,traffic,any,any,angry,1,"Honk once more, and I'll park right here, you donkey!","હજી એક વાર વગાડ, અહીં જ પાર્ક કરું છું, ગધેડા!","एक बार और बजा, यहीं पार्क कर दूँ, गधे!",cheeky
+traffic_honked_09,traffic_honked,traffic,any,any,sarcastic,1,Your horn has more brains than you!,તારા કરતાં તારા હોર્નમાં અક્કલ વધારે છે!,तुझसे ज़्यादा अक़्ल तेरे हॉर्न में है!,cheeky
+traffic_honked_10,traffic_honked,traffic,any,any,frustrated,1,Oh pest! Did you drink the horn with your tea?,અલ્યા નંગ! સવારે ચાને બદલે ભોંપુ પીધું છે?,अरे नमूने! सुबह चाय की जगह भोंपू पिया है?,cheeky
+traffic_honked_11,traffic_honked,traffic,any,any,sarcastic,1,"Play, play! Maybe someone will hire you for a wedding!",વગાડ વગાડ! કોઈ લગનમાં ઑર્ડર મળી જશે!,बजा बजा! किसी शादी में ऑर्डर मिल जाएगा!,cheeky
+traffic_honked_12,traffic_honked,traffic,any,any,angry,1,"Look at the signal, you fool! Did you learn the colour red?","ડોબા, સિગ્નલ જો! લાલ રંગ ભણ્યો છે કે નહીં?","बेवकूफ़, सिग्नल देख! लाल रंग पढ़ा है या नहीं?",cheeky
+traffic_cut_off_08,traffic_cut_off,traffic,any,any,angry,1,Oh nonsense fellow! Is this lane from your home?,અલ્યા નાલાયક! લેન તારા ઘરની છે?,अरे नालायक! लेन तेरे घर की है क्या?,cheeky
+traffic_cut_off_09,traffic_cut_off,traffic,any,any,angry,1,You donkey! The indicator is free of charge!,ગધેડા! ઇન્ડિકેટર મારવાના પૈસા નથી થતા!,गधे! इंडिकेटर देने के पैसे नहीं लगते!,cheeky
+traffic_cut_off_10,traffic_cut_off,traffic,any,any,sarcastic,1,Did your brain also take a shortcut?,અક્કલેય શૉર્ટકટમાં રહી ગઈ લાગે છે!,अक़्ल भी शॉर्टकट में छूट गई लगती है!,cheeky
+traffic_cut_off_11,traffic_cut_off,traffic,any,any,sarcastic,1,"There goes a clown, looking for his circus!","જો, સરકસમાંથી છૂટેલો જોકર જાય!","देखो, सर्कस से छूटा जोकर जा रहा है!",cheeky
+traffic_jam_07,traffic_jam,traffic,any,any,frustrated,1,Which fool parked in the middle of the road?,કયા ડોબાએ રોડ વચ્ચે ગાડી મૂકી છે?,किस बेवकूफ़ ने बीच सड़क पर गाड़ी लगाई है?,cheeky
+traffic_jam_08,traffic_jam,traffic,any,any,sarcastic,1,Everyone wants to go first. A whole road of clever fools!,બધાને પહેલાં જવું છે! હોશિયારોનો મેળો ભરાયો છે!,सबको पहले जाना है! होशियारों का मेला लगा है!,cheeky
+traffic_jam_09,traffic_jam,traffic,any,any,angry,1,"Oh donkey, going sideways won't make a new road!","અલ્યા ગધેડા, આડો ઘૂસીશ તો રોડ પહોળો નહીં થાય!","अरे गधे, तिरछा घुसने से सड़क चौड़ी नहीं होगी!",cheeky
+traffic_jam_10,traffic_jam,traffic,any,any,laugh,1,"I'm the biggest fool here, I came by car!","સૌથી મોટી ડોબાઈ મારી, ગાડી લઈને આવવાની!","सबसे बड़ी बेवकूफ़ी मेरी, गाड़ी लेकर आने की!",cheeky
+horn_spam_07,horn_spam,passenger,any,any,frustrated,1,"Leave the horn alone, you pest! What did it do to you?","હોર્નને છોડ, નંગ! એણે તારું શું બગાડ્યું છે?","हॉर्न को छोड़, नमूने! उसने तेरा क्या बिगाड़ा है?",cheeky
+horn_spam_08,horn_spam,pedestrian,any,any,angry,1,Oh donkey! Even a donkey takes a break!,અલ્યા! ગધેડુંય વચ્ચે શ્વાસ લે છે!,अरे! गधा भी बीच में साँस लेता है!,cheeky
+horn_spam_09,horn_spam,pedestrian,any,any,sarcastic,1,Somebody take that toy away from this child!,આ બાબાના હાથમાંથી રમકડું લઈ લો કોઈ!,कोई इस बच्चे के हाथ से खिलौना ले लो!,cheeky
+horn_spam_10,horn_spam,traffic,any,any,angry,1,"Shut that thing, useless fellow! It's a road, not a circus!","બંધ કર નાલાયક! રોડ છે, સરકસ નથી!","बंद कर नालायक! सड़क है, सर्कस नहीं!",cheeky
+horn_spam_11,horn_spam,shopkeeper,any,any,frustrated,1,"My customers are running away, you noisy fool!","અલ્યા ડફોળ, મારા ઘરાક ભાગી જાય છે!","अरे ओ भोंपू, मेरे ग्राहक भाग रहे हैं!",cheeky
+long_jam_10,long_jam,driver,m,adult,sarcastic,1,I'm a fool for leaving home without a pillow!,"ઓશીકું લીધા વગર નીકળ્યો, સાવ ડોબો છું!","तकिया लिए बिना निकला, पूरा बेवकूफ़ हूँ!",cheeky
+long_jam_11,long_jam,driver,m,adult,frustrated,1,The donkey behind me is honking at the moon!,"પાછળવાળો ગધેડો કોને હોર્ન મારે છે, ચાંદાને?","पीछे वाला गधा किसको हॉर्न मार रहा है, चाँद को?",cheeky
+long_jam_12,long_jam,passenger,any,any,frustrated,1,You found the one useless road in the whole city!,"આખા શહેરમાં આ એક નકામો રસ્તો, ને તમને એ જ મળ્યો!","पूरे शहर में यही एक निकम्मी सड़क, और आपको यही मिली!",cheeky
+long_jam_13,long_jam,passenger,any,any,sarcastic,1,"Clever! Who said this was a shortcut, wise man?",વાહ હોશિયાર! શૉર્ટકટ કહેનારો ડોબો કોણ હતો?,वाह होशियार! शॉर्टकट बोलने वाला बेवकूफ़ कौन था?,cheeky
+speeding_12,speeding,passenger,any,any,angry,1,Oh madcap! Is a dog chasing you?,અલ્યા ગાંડા! પાછળ કૂતરું પડ્યું છે?,अरे पागल! पीछे कुत्ता पड़ा है क्या?,cheeky
+speeding_13,speeding,passenger,any,any,scared,1,"Slow down, you donkey! I still have to pay my EMI!",ધીમે ચલાવ ગધેડા! હજી મારા હપ્તા બાકી છે!,धीरे चला गधे! अभी मेरी किस्तें बाक़ी हैं!,cheeky
+speeding_14,speeding,passenger,any,elder,angry,1,Useless boy! I'll pull your ear if you don't slow down!,"નાલાયક! ધીમો પડ, નહીં તો કાન ખેંચીશ!","नालायक! धीरे चला, नहीं तो कान खिंचेंगे!",cheeky
+speeding_15,speeding,passenger,any,any,sarcastic,1,Hey rocket fool! The moon is on the other side!,ઓ રૉકેટના ડ્રાઇવર! ચાંદો પેલી બાજુ છે!,ओ रॉकेट के ड्राइवर! चाँद उस तरफ़ है!,cheeky
+overtake_06,overtake,driver,m,adult,sarcastic,1,"Move aside, sleepy head! Even my grandma walks faster!","ખસ અલ્યા, ઊંઘણશી! મારી બા આનાથી ઝડપી ચાલે!","हट जा, सोतू! मेरी दादी इससे तेज़ चलती हैं!",cheeky
+overtake_07,overtake,driver,m,adult,laugh,1,"Bye bye, snail! Send me a postcard!",આવજે ગોકળગાય! પહોંચે ત્યારે કાગળ લખજે!,टाटा कछुए! पहुँचकर चिट्ठी लिखना!,cheeky
+overtake_08,overtake,traffic,any,any,angry,1,"Go, you fool! The next memo has your name!","જા ડોબા, જા! આગળ મેમો તારી રાહ જુએ છે!","जा बेवकूफ़, जा! आगे मेमो तेरा इंतज़ार कर रहा है!",cheeky
+overtake_09,overtake,passenger,any,any,sarcastic,1,"Great victory! You beat a vegetable cart, champion!",વાહ હીરો! શાકની લારીને હરાવી દીધી!,वाह हीरो! सब्ज़ी के ठेले को हरा दिया!,cheeky
+overtaken_06,overtaken,driver,m,adult,angry,1,Look at that donkey go! As if there's a prize!,જો પેલો ગધેડો જાય! જાણે આગળ લાડવા વહેંચાય છે!,देखो वो गधा जा रहा है! जैसे आगे लड्डू बँट रहे हों!,cheeky
+overtaken_07,overtaken,driver,m,adult,sarcastic,1,"Go, fool, go! I'll wave at your memo!","જા ડફોળ, જા! તારો મેમો જોઈને હાથ હલાવીશ!","जा नमूने, जा! तेरा मेमो देखकर हाथ हिलाऊँगा!",cheeky
+overtaken_08,overtaken,passenger,any,any,laugh,1,"Even that old scooter laughed at us, sleepy head!","પેલું ખખડધજ સ્કૂટરેય હસીને ગયું, ઊંઘણશી!","वो खटारा स्कूटर भी हँसकर गया, सुस्तराम!",cheeky
+overtaken_09,overtaken,traffic,any,any,laugh,1,"Is it a car or a bullock cart, wise man?","ગાડી છે કે ગાડું, હોશિયાર?","गाड़ी है या बैलगाड़ी, होशियार?",cheeky
+harsh_brake_12,harsh_brake,passenger,any,any,angry,1,You donkey! Is that a brake or a football kick?,અલ્યા ગધેડા! બ્રેક છે કે ફૂટબૉલ?,अरे गधे! ब्रेक है या फ़ुटबॉल?,cheeky
+harsh_brake_13,harsh_brake,passenger,any,any,frustrated,1,"My chai is on my shirt, you useless fellow!",નાલાયક! ચા મારા શર્ટે પીધી!,नालायक! चाय मेरी शर्ट ने पी ली!,cheeky
+harsh_brake_14,harsh_brake,passenger,any,any,sarcastic,1,"Wow, genius! Your foot has a mind of its own!",વાહ હોશિયાર! પગને મગજ સાથે ઓળખાણ કરાવો!,वाह होशियार! पैर को दिमाग़ से मिलवाओ!,cheeky
+harsh_brake_15,harsh_brake,driver,m,adult,laugh,1,Sorry! My foot is a bigger fool than me!,સૉરી! મારો પગ મારાથીય મોટો ડોબો છે!,सॉरी! मेरा पैर मुझसे भी बड़ा बेवकूफ़ है!,cheeky
+ped_dodge_11,ped_dodge,pedestrian,any,any,angry,1,Oh donkey! Did you buy the footpath too?,અલ્યા ગધેડા! ફૂટપાથેય ખરીદી લીધી?,अरे गधे! फ़ुटपाथ भी ख़रीद लिया क्या?,cheeky
+ped_dodge_12,ped_dodge,pedestrian,any,any,scared,1,"You fool! I'm a person, not a speed breaker!","ડોબા! હું માણસ છું, બમ્પ નથી!","बेवकूफ़! इंसान हूँ, स्पीड ब्रेकर नहीं!",cheeky
+ped_dodge_13,ped_dodge,pedestrian,any,elder,angry,1,Useless fellow! Wait till I find your mother!,"નાલાયક! તારી મમ્મીનો નંબર આપ, હમણાં વાત કરું!","नालायक! अपनी मम्मी का नंबर दे, अभी बात करते हैं!",cheeky
+ped_dodge_14,ped_dodge,pedestrian,any,any,sarcastic,1,"Get spectacles, hero! Two pairs!","ચશ્માં લે, હીરો! એક નહીં, બે જોડી!","चश्मा ले ले, हीरो! एक नहीं, दो-दो!",cheeky
+ped_dodge_15,ped_dodge,pedestrian,any,young,laugh,1,"Missed me, clown! Better luck never!","ચૂકી ગયો, જોકર! હવે કોઈ દિવસ નહીં!","चूक गया, जोकर! अब कभी नहीं!",cheeky
+memo_signal_06,memo_signal,driver,m,adult,frustrated,1,"Red means stop, you fool! I mean, me!","લાલ એટલે ઊભા રહેવાનું, ડોબા! એટલે કે હું!","लाल मतलब रुकना, बेवकूफ़! मतलब मैं!",cheeky
+memo_signal_07,memo_signal,driver,m,adult,sarcastic,1,"A donkey pays, a donkey learns!",ગધેડો પૈસા ભરીને જ શીખે!,गधा पैसे देकर ही सीखता है!,cheeky
+memo_signal_08,memo_signal,passenger,any,any,sarcastic,1,Clever! You bought a photo for the price of a dinner!,વાહ હોશિયાર! જમવાના પૈસાનો ફોટો પડાવ્યો!,वाह होशियार! खाने के पैसे की फ़ोटो खिंचवा ली!,cheeky
+memo_speeding_05,memo_speeding,driver,m,adult,angry,1,Useless foot! Who told you to press so hard?,નાલાયક પગ! આટલું દબાવવાનું કોણે કહ્યું હતું?,नालायक पैर! इतना दबाने को किसने कहा था?,cheeky
+memo_speeding_06,memo_speeding,driver,m,adult,sarcastic,1,The fastest fool in the city: me!,"શહેરનો સૌથી ઝડપી ડોબો, હું!","शहर का सबसे तेज़ बेवकूफ़, मैं!",cheeky
+memo_speeding_07,memo_speeding,passenger,any,any,laugh,1,"Smile, donkey! At least the photo should look good!","હસ, ગધેડા! ફોટો તો સારો આવે!","हँस दे, गधे! फ़ोटो तो अच्छी आए!",cheeky
+memo_wrong_side_05,memo_wrong_side,driver,m,adult,laugh,1,Everyone else was wrong! Only this donkey was right!,"આખી દુનિયા ઊંધી, આ ગધેડો એક જ સીધો!","पूरी दुनिया उल्टी, बस ये गधा सीधा!",cheeky
+memo_wrong_side_06,memo_wrong_side,traffic,any,any,angry,1,Oh wise fool! The arrow points the other way!,અલ્યા ડફોળ! તીર પેલી બાજુ છે!,अरे बेवकूफ़! तीर उस तरफ़ है!,cheeky
+memo_wrong_side_07,memo_wrong_side,passenger,any,any,sarcastic,1,"Do you also read books from the last page, clever one?","ચોપડીય છેલ્લા પાનેથી વાંચો છો, હોશિયાર?","किताब भी आख़िरी पन्ने से पढ़ते हो, होशियार?",cheeky
+refuse_offer_05,refuse_offer,driver,m,adult,sarcastic,1,"For that money, find another donkey!",આટલા પૈસામાં બીજો ગધેડો શોધો!,इतने पैसों में दूसरा गधा ढूँढो!,cheeky
+refuse_offer_06,refuse_offer,driver,m,adult,laugh,1,Am I a fool? Don't answer that!,હું ડોબો દેખાઉં છું? જવાબ ન આપતા!,मैं बेवकूफ़ दिखता हूँ? जवाब मत देना!,cheeky
+refuse_offer_07,refuse_offer,driver,m,adult,frustrated,1,That address? Even the postman gets lost there!,એ સરનામું? ત્યાં તો મૅપેય ગાંડો થઈ જાય છે!,वो पता? वहाँ तो मैप भी पागल हो जाता है!,cheeky

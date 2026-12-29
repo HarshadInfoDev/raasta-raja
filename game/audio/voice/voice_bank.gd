@@ -11,6 +11,7 @@ class Line:
 	var age: String
 	var mood: String
 	var weight: float
+	var cheeky := false            ## only in Unfiltered Mode
 	var text: Dictionary           ## language -> subtitle
 	var clips: Dictionary = {}     ## language -> {voice id -> [seconds, mouth]}
 	var said_at := -INF
@@ -22,6 +23,7 @@ class Clip:
 	var voice: String
 	var text: String
 	var path := ""                 ## "" = there is no recording
+	var custom := false            ## the player's own file, loaded by MemePacks
 	var seconds: float
 	var mouth := ""
 
@@ -29,8 +31,9 @@ const LINES := "res://audio/voice/lines.csv"
 const VOICES := "res://audio/voice/voices.json"
 const CLIPS := "res://assets/voice/clips.json"
 const SOUNDS := "res://assets/voice/"
-const COLUMNS: PackedStringArray = ["id", "event", "role", "sex", "age", "mood", "weight", "en", "gu", "hi"]
+const COLUMNS: PackedStringArray = ["id", "event", "role", "sex", "age", "mood", "weight", "en", "gu", "hi", "tone"]
 const LANGUAGES: PackedStringArray = ["en", "gu", "hi"]
+const CHEEKY_WEIGHT := 1.6          ## who asks for Unfiltered Mode wants to hear it
 const REST_SHARE := 0.6            ## share of a pool that must have its turn before a line comes back
 const REST_S := 90.0
 const CACHE := 10                  ## sound files kept in memory
@@ -38,6 +41,8 @@ enum {LOADING, READY, MISSING}
 
 static var _shared: VoiceBank
 
+var unfiltered := false
+var shown := ""                   ## language of the subtitles, "" = the one that is spoken
 var now := 0.0                     ## seconds, moved on by the director
 var lines: Dictionary = {}         ## id -> Line
 var voices: Dictionary = {}        ## id -> {role, sex, age, bodies}
@@ -82,18 +87,22 @@ static func _json(path: String) -> Dictionary:
 ## Rows as in lines.csv, first row the column names.
 func add_lines(csv: String) -> void:
 	var rows := _rows(csv)
-	if rows.is_empty() or rows[0] != COLUMNS:
+	if rows.is_empty() or rows[0] != COLUMNS and rows[0] != COLUMNS.slice(0, -1):      # the last column is optional
 		push_error("VoiceBank: the columns must be " + ",".join(COLUMNS))
 		return
 	for r in rows.slice(1):
 		if r.size() == 1 and r[0].strip_edges() == "": continue
-		if r.size() != COLUMNS.size() or not VoiceEvents.TABLE.has(r[1]) or lines.has(r[0]):
+		if r.size() != rows[0].size() or not VoiceEvents.TABLE.has(r[1]) or lines.has(r[0]):
 			push_error("VoiceBank: bad, unknown or double line '%s'" % ",".join(r).left(80))
 			continue
 		var l := Line.new()
 		l.id = r[0]; l.event = r[1]; l.role = r[2]; l.sex = r[3]; l.age = r[4]; l.mood = r[5]
 		l.weight = maxf(float(r[6]), 0.01) if r[6].is_valid_float() else 1.0
 		l.text = {"en": r[7], "gu": r[8], "hi": r[9]}
+		if r.size() == COLUMNS.size():
+			l.cheeky = r[10] == "cheeky"
+			if r[10] != "" and not l.cheeky: push_error("VoiceBank: unknown tone of " + l.id)
+		if l.cheeky: l.weight *= CHEEKY_WEIGHT
 		lines[l.id] = l
 		var key := l.event + "/" + l.role
 		if not _pools.has(key): _pools[key] = []
@@ -185,6 +194,7 @@ func pick(event: String, role: String, who: Variant, lang: String, rng: RandomNu
 	var fit: Array[Line] = []
 	var voiced: Array[Line] = []
 	for l: Line in pool(event, role):
+		if l.cheeky and not unfiltered: continue
 		if (l.clips.get(lang, {}) as Dictionary).has(voice): voiced.append(l)      # whoever recorded it may say it
 		elif _suits(l.sex, facts.get("sex", "any")) and _suits(l.age, facts.get("age", "any")): fit.append(l)
 	if not voiced.is_empty(): fit = voiced
@@ -221,7 +231,7 @@ func clip_of(l: Line, voice: String, lang: String) -> Clip:
 	c.line = l
 	c.language = lang
 	c.voice = voice
-	c.text = l.text.get(lang, l.text.en)
+	c.text = l.text.get(shown if shown != "" else lang, l.text.en)
 	c.seconds = 0.9 + c.text.length() * 0.055      # time to read it
 	var made: Dictionary = l.clips.get(lang, {})
 	if made.has(voice):

@@ -3,7 +3,7 @@ extends Node
 ## All in one run: PREVIEW_ALL="outdir" with PREVIEW_LANGS="en,gu" writes one picture per screen.
 const SCREENS: PackedStringArray = ["title", "title_settings", "home_off", "home_on", "drive_online", "offer", "pickup", "pickup_buttons",
 	"lefty", "waiting", "otp", "otp_wrong", "otp_right", "driving", "trip", "trip_cancel", "arrived", "pay_qr", "pay_cash", "bill", "stars", "earnings",
-	"set_controls", "set_sound", "set_graphics", "set_language", "pause", "notch", "memo", "quip"]
+	"set_controls", "set_sound", "set_graphics", "set_language", "set_memes", "goals", "pause", "notch", "memo", "quip"]
 var manual := false  ## set by tests, which call show_screen() themselves
 var stage: Node3D
 var hud: Hud
@@ -59,11 +59,20 @@ func show_screen(id: String, lang: String) -> void:
 	_stage()
 	var S := RideManager.State
 	if id == "home_off": return
-	var history := id in ["home_on", "earnings", "stars", "bill"]
+	var history := id in ["home_on", "earnings", "goals", "stars", "bill"]
 	if history: for i in 3: await _whole_ride(i)
-	if id == "earnings" or id.begins_with("set_"):
-		hud.open_phone(hud.phone.earnings if id == "earnings" else hud.phone.settings_page)
-		if id.begins_with("set_"): hud.phone.settings_view.show_page(["set_controls", "set_sound", "set_graphics", "set_language"].find(id))
+	if id == "goals":
+		var goals := DailyGoals.new()
+		goals.date = func() -> String: return "2026-12-29"
+		hud.add_child(goals)
+		var rules := TrafficRules.new()
+		hud.add_child(rules)
+		goals.setup(rides, car, rules)
+		goals.goals[0].is_done = true
+		hud.show_goals(goals)
+	if id in ["earnings", "goals"] or id.begins_with("set_"):
+		hud.open_phone(hud.phone.settings_page if id.begins_with("set_") else hud.phone.earnings)
+		if id.begins_with("set_"): hud.phone.settings_view.show_page(["set_controls", "set_sound", "set_graphics", "set_language", "set_memes"].find(id))
 		return
 	rides.go_online()
 	hud.close_phone()

@@ -6,13 +6,16 @@ signal changed(key: String)
 
 const PATH := "user://settings.cfg"
 const VEHICLES: Array[String] = ["auto", "bike", "car"]
+const MEME_MODES: Array[String] = ["clean", "unfiltered"]
+const VOICE_LANGUAGES: Array[String] = ["auto", "en", "gu", "hi"]  ## auto = as the menu
 const STEER_WHEEL := 0
 const STEER_BUTTONS := 1
 const STEER_TILT := 2
 const DEFAULTS: Dictionary = {
 	"language": "", "steering": STEER_WHEEL, "sensitivity": 1.0, "left_handed": false,
 	"camera_shake": true, "haptics": true, "voice_jokes": true,
-	"volume_master": 1.0, "volume_voice": 1.0, "volume_comic": 1.0, "volume_vehicle": 1.0, "volume_city": 1.0,
+	"meme_audio": true, "meme_mode": "clean", "voice_language": "auto",
+	"volume_master": 1.0, "volume_voice": 1.0, "volume_comic": 1.0, "volume_music": 0.8, "volume_vehicle": 1.0, "volume_city": 1.0,
 	"graphics": 1, "auto_quality": true, "motion_blur": true,  ## the last two are applied by core/
 	"vehicle": "auto", "city": "ahmedabad",
 }
@@ -22,7 +25,7 @@ const GRAPHICS: Array[Dictionary] = [
 	{"scale": 0.85, "msaa": Viewport.MSAA_2X, "shadow": 2048},
 	{"scale": 1.0, "msaa": Viewport.MSAA_4X, "shadow": 4096},
 ]
-const VOLUME_BUS: Dictionary = {"volume_master": "Master", "volume_voice": "Voice", "volume_comic": "Comic", "volume_vehicle": "Vehicle", "volume_city": "City"}
+const VOLUME_BUS: Dictionary = {"volume_master": "Master", "volume_voice": "Voice", "volume_comic": "Comic", "volume_music": "Music", "volume_vehicle": "Vehicle", "volume_city": "City"}
 
 static var _shared: UiSettings
 var path := PATH
@@ -54,6 +57,8 @@ func load_file() -> void:
 	if not Cities.has(_values.city):
 		push_error("UiSettings: unknown city " + str(_values.city))
 		_values.city = DEFAULTS.city
+	if not MEME_MODES.has(_values.meme_mode): _values.meme_mode = DEFAULTS.meme_mode
+	if not VOICE_LANGUAGES.has(_values.voice_language): _values.voice_language = DEFAULTS.voice_language
 	_values.graphics = clampi(int(_values.graphics), 0, GRAPHICS.size() - 1)
 	_values.steering = clampi(int(_values.steering), STEER_WHEEL, STEER_TILT)
 	if _values.steering == STEER_TILT and not tilt_available(): _values.steering = STEER_WHEEL

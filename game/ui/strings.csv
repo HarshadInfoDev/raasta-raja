@@ -98,7 +98,7 @@ ui_st_done,Ride finished,રાઇડ પૂરી,राइड पूरी
 ui_end_missed,Request missed,રિક્વેસ્ટ ચૂકી ગયા,रिक्वेस्ट छूट गई
 ui_end_passenger,The passenger cancelled,પેસેન્જરે રાઇડ રદ કરી,सवारी ने राइड रद्द की
 ui_end_driver,Ride cancelled,રાઇડ રદ થઈ,राइड रद्द हुई
-ui_voice_jokes,Funny talk,મજાની વાતો,मज़ेदार बातें
+ui_voice_jokes,People talk,લોકોની વાતો,लोगों की बातें
 ui_memo_head,Bhopu e-Memo,ભોંપુ ઈ-મેમો,भोंपू ई-मेमो
 ui_memo_no,No. {n},નં. {n},नं. {n}
 ui_memo_paid,Cut from your wallet,વોલેટમાંથી કપાયા,वॉलेट से कट गए
@@ -110,3 +110,79 @@ ui_says_pedestrian,On the pavement,રસ્તા પરથી,राह चल
 ui_says_traffic,Next vehicle,બાજુની ગાડી,पास की गाड़ी
 ui_says_shopkeeper,Shopkeeper,દુકાનદાર,दुकानदार
 ui_says_passenger,Passenger,પેસેન્જર,सवारी
+ui_volume_music,Music,સંગીત,संगीत
+ui_set_memes,Memes,મીમ,मीम
+ui_meme_audio,Meme audio,મીમ ઓડિયો,मीम ऑडियो
+ui_my_sounds,My sounds,મારા અવાજ,मेरी आवाज़ें
+ui_meme_mode,Humour,મજાક,मज़ाक
+ui_meme_clean,Clean,સાદી,सादा
+ui_meme_unfiltered,Unfiltered,બિન્દાસ,बिंदास
+ui_voice_language,People speak,લોકો બોલે,लोग बोलें
+ui_as_menu,As menu,મેનુ મુજબ,मेनू जैसी
+ui_goal_rides,Finish {n} rides,{n} રાઇડ પૂરી કરો,{n} राइड पूरी करें
+ui_goal_earn,Earn {n},{n} કમાઓ,{n} कमाएँ
+ui_goal_calm,{n} minutes without a memo,{n} મિનિટ મેમો વગર,{n} मिनट बिना मेमो
+ui_goal_stars,Five-star rides: {n},ફાઇવ સ્ટાર રાઇડ: {n},फ़ाइव स्टार राइड: {n}
+ui_goal_quiet,Rides without the horn: {n},હોર્ન વગરની રાઇડ: {n},बिना हॉर्न की राइड: {n}
+ui_goal_clean,Rides without a bump: {n},અડ્યા વગરની રાઇડ: {n},बिना टक्कर की राइड: {n}
+ui_goal_far,Drive {n} km with passengers,પેસેન્જર સાથે {n} કિમી,सवारी के साथ {n} किमी
+ui_goal_step,Goal: {goal} · {now},લક્ષ્ય: {goal} · {now},लक्ष्य: {goal} · {now}
+ui_goal_done,Goal done! {goal} · +{sum},લક્ષ્ય પૂરું! {goal} · +{sum},लक्ष्य पूरा! {goal} · +{sum}
+ui_goal_failed,Try again: {goal},ફરી પ્રયત્ન કરો: {goal},फिर कोशिश करें: {goal}
+ui_goal_record,Best day so far: {sum},આજ સુધીનો સૌથી સારો દિવસ: {sum},अब तक का सबसे अच्छा दिन: {sum}
+ui_goal_reward,Goal reward,લક્ષ્યનું ઇનામ,लक्ष्य का इनाम
+ui_chase_on,The police want a word. Please stop.,પોલીસ બોલાવે છે. ગાડી ઊભી રાખો.,पुलिस बुला रही है। गाड़ी रोकिए।
+ui_chase_off,The police have let you go. The memo will come.,પોલીસે જવા દીધા. મેમો આવશે.,पुलिस ने जाने दिया। मेमो आएगा।
+ui_pack_add,Add files,ફાઇલ ઉમેરો,फ़ाइल जोड़ें
+ui_pack_play,Listen,સાંભળો,सुनें
+ui_pack_delete,Delete,કાઢી નાખો,हटाएँ
+ui_pack_sure,Really delete?,ખરેખર કાઢવું છે?,सच में हटाएँ?
+ui_pack_on,Pack is on,પેક ચાલુ,पैक चालू
+ui_pack_replace,Only my sounds,ફક્ત મારા અવાજ,सिर्फ़ मेरी आवाज़ें
+ui_pack_when,Play when,ક્યારે વગાડવું,कब बजाएँ
+ui_pack_never,Not used yet,હજી વપરાતું નથી,अभी इस्तेमाल नहीं
+ui_pack_empty,"No sounds yet. Add MP3, WAV or OGG files of up to 8 seconds. They stay on this phone.","હજી કોઈ અવાજ નથી. 8 સેકન્ડ સુધીની MP3, WAV કે OGG ફાઇલ ઉમેરો. ફાઇલ આ ફોનમાં જ રહે છે.","अभी कोई आवाज़ नहीं है। 8 सेकंड तक की MP3, WAV या OGG फ़ाइल जोड़ें। फ़ाइलें इसी फ़ोन में रहती हैं।"
+ui_pack_no_picker,This phone cannot open the file picker here.,આ ફોનમાં અહીંથી ફાઇલ પસંદ થતી નથી.,इस फ़ोन में यहाँ से फ़ाइल नहीं चुन सकते।
+ui_pack_big,larger than 2 MB,2 MB થી મોટી,2 MB से बड़ी
+ui_pack_long,longer than 8 seconds,8 સેકન્ડથી લાંબી,8 सेकंड से लंबी
+ui_pack_broken,the file is damaged,ફાઇલ બગડેલી છે,फ़ाइल ख़राब है
+ui_pack_kind,"not an MP3, WAV or OGG file","MP3, WAV કે OGG ફાઇલ નથી","MP3, WAV या OGG फ़ाइल नहीं"
+ui_pack_unreadable,cannot be read,વાંચી શકાતી નથી,पढ़ी नहीं जा सकती
+ui_pack_unwritten,no room to save it,સાચવવા જગ્યા નથી,सहेजने की जगह नहीं
+ui_pack_many,only 60 sounds fit,ફક્ત 60 અવાજ સમાય,केवल 60 आवाज़ें आती हैं
+ui_ev_crash_small,Small bump,નાની ટક્કર,छोटी टक्कर
+ui_ev_crash_big,Big crash,મોટી ટક્કર,बड़ी टक्कर
+ui_ev_near_miss,Close shave,માંડ બચ્યા,बाल-बाल बचे
+ui_ev_speeding,Too fast,બહુ સ્પીડ,बहुत तेज़
+ui_ev_harsh_brake,Hard brake,જોરથી બ્રેક,ज़ोर का ब्रेक
+ui_ev_harsh_turn,Fast corner,ઝડપી વળાંક,तेज़ मोड़
+ui_ev_drift,Drift,ડ્રિફ્ટ,ड्रिफ़्ट
+ui_ev_stunt_jump,Jump,કૂદકો,छलाँग
+ui_ev_overtake,Overtaking,ઓવરટેક,ओवरटेक
+ui_ev_overtaken,Overtaken,પાછળ રહી ગયા,पीछे छूट गए
+ui_ev_pothole,Pothole,ખાડો,गड्ढा
+ui_ev_breaker,Speed breaker,સ્પીડ બ્રેકર,स्पीड ब्रेकर
+ui_ev_long_jam,Traffic jam,ટ્રાફિક જામ,ट्रैफ़िक जाम
+ui_ev_red_light_wait,Red light,લાલ લાઇટ,लाल बत्ती
+ui_ev_horn_spam,Too much horn,બહુ હોર્ન,बहुत हॉर्न
+ui_ev_wrong_turn,Wrong turn,ખોટો વળાંક,ग़लत मोड़
+ui_ev_uturn_wrong,Wrong U-turn,ખોટો યુ-ટર્ન,ग़लत यू-टर्न
+ui_ev_cow_ahead,Cow ahead,સામે ગાય,सामने गाय
+ui_ev_memo_signal,Memo: red light,મેમો: સિગ્નલ,मेमो: सिग्नल
+ui_ev_memo_speeding,Memo: speed,મેમો: સ્પીડ,मेमो: स्पीड
+ui_ev_memo_wrong_side,Memo: wrong side,મેમો: રોંગ સાઇડ,मेमो: रॉन्ग साइड
+ui_ev_police_near,Police nearby,નજીક પોલીસ,पास में पुलिस
+ui_ev_police_chase,Police chase,પોલીસ પીછો,पुलिस का पीछा
+ui_ev_police_escape,Got away,છટકી ગયા,बच निकले
+ui_ev_offer_accept,Ride accepted,રાઇડ સ્વીકારી,राइड ली
+ui_ev_refuse_offer,Ride refused,રાઇડ ના પાડી,राइड छोड़ी
+ui_ev_greet_passenger,Pickup,પેસેન્જર બેઠા,सवारी बैठी
+ui_ev_arrive,Drop-off,પહોંચી ગયા,पहुँच गए
+ui_ev_tip,Tip,ટિપ,टिप
+ui_ev_high_rating,Good rating,સારું રેટિંગ,अच्छी रेटिंग
+ui_ev_low_rating,Bad rating,ખરાબ રેટિંગ,ख़राब रेटिंग
+ui_ev_cancel,Ride cancelled,રાઇડ કેન્સલ,राइड कैंसल
+ui_ev_mission_done,Goal done,લક્ષ્ય પૂરું,लक्ष्य पूरा
+ui_ev_mission_failed,Goal missed,લક્ષ્ય ચૂક્યા,लक्ष्य चूका
+ui_ev_day_record,Best day,રેકોર્ડ દિવસ,रिकॉर्ड दिन
+ui_goals_today,Today's goals,આજનાં લક્ષ્ય,आज के लक्ष्य

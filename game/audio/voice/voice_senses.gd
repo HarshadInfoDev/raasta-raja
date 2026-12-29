@@ -35,6 +35,23 @@ const CHAT_M := 20.0
 const SHOP_M := 16.0
 const WITNESS_M := 14.0
 const RAIN := 0.25
+const DRIFT_MPS := 2.2               ## sideways over the road, at DRIFT_FROM_MPS or more, for DRIFT_S
+const DRIFT_FROM_MPS := 6.0
+const DRIFT_S := 0.6
+const JUMP_S := 0.45                 ## all wheels in the air
+const JUMP_FROM_MPS := 6.0
+const PASS_M := 24.0
+const PASS_SIDE_M := 5.5
+const PASS_MPS := 3.0                ## going round somebody who stands is not overtaking
+const COW_M := 18.0
+const COW_SIDE_M := 2.6
+const POLICE_M := 45.0
+const UTURN_DEG := 135.0
+const UTURN_S := 13.0                ## a turn fades from memory within about this time
+const UTURN_FREE_M := 14.0           ## from the ends of a lane, where turning round is normal
+const CALM_S := 120.0
+const WAIT_S := 45.0                 ## the passenger rings after this, and every now and then
+const WAIT_M := 60.0
 
 var _main: Node
 var _vehicle: Node3D
@@ -67,6 +84,16 @@ var _horn := false
 var _horn_s := 0.0
 var _horn_told := false
 var _horns: PackedFloat32Array = []
+var _drift := 0.0
+var _drift_told := false
+var _air := 0.0
+var _passed := {}                    ## vehicle -> in front (true) or behind (false) at the last look
+var _pass_look := false
+var _turned := 0.0                   ## radians turned lately, positive left
+var _calm := 0.0
+var _wait := 0.0
+var _dead := false
+var _cow: Object                     ## the last one that was talked about
 var _raining := false
 var _night := false
 var _shops: Array[Vector3] = []
@@ -83,7 +110,8 @@ func bind(main: Node) -> void:
 	_world = main.get(&"world")
 	_vehicle.connect(&"collided", _on_collided)
 	_vehicle.connect(&"bumped", _on_bumped)
-	if _vehicle.has_signal(&"teleported"): _vehicle.connect(&"teleported", func() -> void: _have_last = false)
+	if _vehicle.has_signal(&"teleported"): _vehicle.connect(&"teleported", _on_teleported)
+	_rules.memo_issued.connect(func(_m: Memo) -> void: _calm = 0.0)
 	_rules.memo_issued.connect(func(m: Memo) -> void: if MEMOS.has(m.kind): tell(MEMOS[m.kind]))
 	_state = _rides.state
 	_rides.state_changed.connect(_on_state)
@@ -98,6 +126,12 @@ func bind(main: Node) -> void:
 		crowd.connect(&"horn_heard", _on_person.bind("ped_horn"))
 	var traffic: Object = _world.get(&"traffic")
 	if traffic != null: traffic.connect(&"cut_off", func(a: TrafficField.Agent) -> void: tell("traffic_cut_off", VoicePerson.of_agent(a)))
+	var goals: Object = main.get(&"goals")
+	if goals != null:
+		goals.connect(&"step", func(_g: Object) -> void: tell("goal_step"))
+		goals.connect(&"done", func(_g: Object) -> void: tell("mission_done"))
+		goals.connect(&"failed", func(_g: Object) -> void: tell("mission_failed"))
+		goals.connect(&"record", func(_p: int) -> void: tell("day_record"))
 	_raining = _rain_now()
 	_night = bool(_world.get(&"is_night"))
 	_box.size = Vector3.ONE
@@ -115,6 +149,7 @@ func _on_state(state: int, ride: Ride) -> void:
 	var before := _state
 	_state = state
 	_slow = 0.0
+	_wait = 0.0
 	match state:
 		RideManager.State.TO_PICKUP: if before == RideManager.State.OFFERED: tell("offer_accept")
 		RideManager.State.BOARDING:
@@ -133,6 +168,7 @@ func _on_state(state: int, ride: Ride) -> void:
 
 
 func _on_ended(_ride: Ride, reason: int) -> void:
+	if reason == RideManager.End.DECLINED: tell("refuse_offer")
 	if reason == RideManager.End.PASSENGER_CANCELLED or reason == RideManager.End.DRIVER_CANCELLED: tell("cancel")
 
 
@@ -142,7 +178,16 @@ func _on_person(k: CrowdField.Walker, event: String) -> void:
 
 # --- The vehicle ---
 
+func _on_teleported() -> void:
+	_have_last = false
+	_air = 0.0
+	_drift = 0.0
+	_turned = 0.0
+	_passed.clear()
+
+
 func _on_collided(strength: float) -> void:
+	if strength >= CRASH_MIN_MPS: _calm = 0.0
 	_miss_in = 0.0
 	_since_hit = 0.0
 	if strength >= CRASH_BIG_MPS: tell("crash_big")
@@ -163,6 +208,7 @@ func _physics_process(dt: float) -> void:
 		if _miss_in <= 0.0: tell("near_miss")
 	var speed: float = _vehicle.get(&"speed_mps")
 	_feel(dt, speed)
+	_stunts(dt, speed)
 	_hear_horn(dt)
 	_look_in -= dt
 	if _look_in <= 0.0:
@@ -179,15 +225,18 @@ func _feel(dt: float, speed: float) -> void:
 	var yaw := _vehicle.global_rotation.y
 	if _have_last and _since_hit > 1.0:
 		var blend := 1.0 - exp(-dt / FILTER_S)
+		_watch_turning(angle_difference(_last_yaw, yaw), dt, speed)
 		_accel = lerpf(_accel, (absf(speed) - absf(_last_speed)) / dt, blend)
 		_side = lerpf(_side, speed * angle_difference(_last_yaw, yaw) / dt, blend)
 		_brake_s = _brake_s + dt if _accel < -BRAKE_MPS2 else 0.0
 		_turn_s = _turn_s + dt if absf(_side) > TURN_MPS2 else 0.0
 		if _brake_s > HARSH_S:
 			_brake_s = -3.0
+			_calm = 0.0
 			tell("harsh_brake")
 		if _turn_s > HARSH_S:
 			_turn_s = -3.0
+			_calm = 0.0
 			tell("harsh_turn")
 	else:
 		_accel = 0.0
@@ -195,6 +244,47 @@ func _feel(dt: float, speed: float) -> void:
 	_have_last = true
 	_last_speed = speed
 	_last_yaw = yaw
+
+
+## Sliding sideways, flying, an engine that dies.
+func _stunts(dt: float, speed: float) -> void:
+	var v: Variant = _vehicle.get(&"linear_velocity")
+	var ground := bool(_vehicle.get(&"is_grounded"))
+	if v is Vector3:
+		var side := absf((v as Vector3).dot(_vehicle.global_basis.x))
+		if ground and side > DRIFT_MPS and (v as Vector3).length() > DRIFT_FROM_MPS and _since_hit > 1.0: _drift += dt
+		else:
+			_drift = 0.0
+			_drift_told = false
+		if _drift > DRIFT_S and not _drift_told:
+			_drift_told = true
+			tell("drift")
+	if not ground: _air += dt
+	else:
+		if _air > JUMP_S and absf(speed) > JUMP_FROM_MPS and _since_hit > 1.0: tell("stunt_jump")
+		_air = 0.0
+	var stalled: Variant = _vehicle.get(&"stalled")
+	var dead: bool = stalled != null and stalled
+	if dead and not _dead: tell("engine_dead")
+	_dead = dead
+
+
+## Turning round in the middle of a real road. At junctions and in narrow streets everybody does it.
+func _watch_turning(turn: float, dt: float, speed: float) -> void:
+	_turned = (_turned + turn) * exp(-dt / UTURN_S) if speed > 0.5 else 0.0
+	if absf(_turned) < deg_to_rad(UTURN_DEG): return
+	_turned = 0.0
+	var lane: Dictionary = (_world.get(&"graph") as Object).call(&"nearest_lane", _vehicle.global_position)
+	if lane.is_empty() or float(lane.limit_mps) * 3.6 < _rules.rules.wrong_side_min_limit_kmh: return
+	var seg := lane.get("lane") as RoadGraph.Seg
+	if seg != null:
+		var s := seg.project(_vehicle.global_position).x
+		if seg.is_conn or s < UTURN_FREE_M or s > seg.length - UTURN_FREE_M: return
+	tell("uturn_wrong")
+
+
+func in_jam() -> bool:
+	return _jam > 10.0
 
 
 func _hear_horn(dt: float) -> void:
@@ -238,6 +328,9 @@ func _honk_at() -> void:
 
 func _look(dt: float, speed: float) -> void:
 	_watch_near_miss(dt)
+	_pass_look = not _pass_look
+	if _pass_look: _watch_passing(speed)
+	_keep_calm(dt, speed)
 	var fast := absf(speed)
 	var red := _rules.waiting_at_red()
 	if fast > JAM_OVER_MPS:
@@ -262,6 +355,7 @@ func _look(dt: float, speed: float) -> void:
 	_fast = _fast + dt if _limit > 0.0 and fast > _limit * 1.25 + RatingTracker.SPEED_MARGIN_MPS else 0.0
 	if _fast > FAST_S:
 		_fast = -20.0
+		_calm = 0.0
 		tell("speeding")
 	if _state == RideManager.State.DRIVING and fast > 1.5 and fast < 4.5 and _touching(0.0, 9.0).is_empty():
 		_slow += dt
@@ -269,6 +363,65 @@ func _look(dt: float, speed: float) -> void:
 			_slow = -60.0
 			tell("ride_slow")
 	elif fast > 6.0: _slow = 0.0
+
+
+## Who was in front and is now behind has been overtaken, and the other way round. Only those who drive the same way.
+func _watch_passing(speed: float) -> void:
+	var traffic := _world.get(&"traffic") as TrafficField
+	if traffic == null: return
+	var at := _vehicle.global_position
+	var ahead := -_vehicle.global_basis.z
+	for a in traffic.agents:
+		var d := a.xf.origin - at
+		if absf(d.x) > PASS_M or absf(d.z) > PASS_M: continue
+		var along := d.dot(ahead)
+		if a.xf.basis.z.dot(ahead) > -0.8 or (d - ahead * along).length() > PASS_SIDE_M:
+			_passed.erase(a)
+			continue
+		if absf(along) < 2.5: continue
+		var front := along > 0.0
+		if _passed.has(a) and _passed[a] != front:
+			if not front and a.v > PASS_MPS and speed > a.v: tell("overtake")
+			elif front and speed > PASS_MPS and a.v > speed: tell("overtaken")
+		_passed[a] = front
+	if _passed.size() > 24: _passed.clear()       # vehicles that have left meanwhile
+
+
+## Two minutes on the move without anything a passenger could complain about; and one who waits too long.
+func _keep_calm(dt: float, speed: float) -> void:
+	if _state != RideManager.State.DRIVING: _calm = 0.0
+	elif speed > 2.0:
+		_calm += dt
+		if _calm > CALM_S:
+			_calm = 0.0
+			tell("combo_calm")
+	if _state != RideManager.State.TO_PICKUP: return
+	_wait += dt
+	if _wait < WAIT_S or _rides.ride == null: return
+	_wait = 0.0
+	if _vehicle.global_position.distance_to(_rides.ride.passenger_stop().get("position", Vector3.ZERO)) > WAIT_M: tell("pickup_wait")
+
+
+func _watch_cows(speed: float) -> void:
+	var traffic := _world.get(&"traffic") as TrafficField
+	if traffic == null or speed < 2.0: return
+	var ahead := -_vehicle.global_basis.z
+	for c in traffic.cows:
+		var d := c.pos - _vehicle.global_position
+		var along := d.dot(ahead)
+		if along < 2.0 or along > COW_M or (d - ahead * along).length() > COW_SIDE_M or c == _cow: continue
+		_cow = c
+		tell("cow_ahead")
+		return
+
+
+func _watch_police() -> void:
+	var traffic := _world.get(&"traffic") as TrafficField
+	if traffic == null: return
+	for m in traffic.marks:
+		if m.owner is EmergencyVehicle and (m.owner as EmergencyVehicle).kind == "police" and m.pos.distance_to(_vehicle.global_position) < POLICE_M:
+			tell("police_near")
+			return
 
 
 func _watch_near_miss(dt: float) -> void:
@@ -301,6 +454,8 @@ func _touching(side: float, ahead: float) -> Array[Dictionary]:
 
 func _stroll(speed: float) -> void:
 	_read_limit()
+	_watch_cows(absf(speed))
+	_watch_police()
 	var wet := _rain_now()
 	if wet and not _raining: tell("rain")
 	_raining = wet
@@ -365,6 +520,11 @@ func bystander(role: String) -> VoicePerson:
 		"traffic":
 			var a := _next_vehicle(INF)
 			return VoicePerson.of_agent(a) if a != null else null
+		"police":
+			for m in (_world.get(&"traffic") as TrafficField).marks if _world.get(&"traffic") != null else []:
+				if m.owner is EmergencyVehicle and (m.owner as EmergencyVehicle).kind == "police" and m.pos.distance_to(_vehicle.global_position) < POLICE_M:
+					return VoicePerson.through(role, m.owner)
+			return null
 		"shopkeeper":
 			var i := _next_shop()
 			return VoicePerson.at(role, _shops[i], i) if i >= 0 else null

@@ -13,6 +13,7 @@ var avatar: HumanAvatar
 var walker: CrowdField.Walker
 var agent: TrafficField.Agent
 var point := Vector3.INF
+var via: Node3D                    ## heard through a phone or loudspeaker here instead
 var _voice := {}                   ## language -> voice id
 
 const WALKER_HEAD := Vector3(0, 1.5, 0)
@@ -55,6 +56,14 @@ static func at(p_role: String, where: Vector3, p_salt: int) -> VoicePerson:
 	return p
 
 
+## Heard from something that moves: a police car's loudspeaker.
+static func through(p_role: String, from: Node3D) -> VoicePerson:
+	var p := VoicePerson.new()
+	p.role = p_role
+	p.via = from
+	return p
+
+
 func _set_body(id: String) -> void:
 	body = id
 	var f := HumanBody.facts(id)
@@ -81,12 +90,15 @@ func filter(bank: VoiceBank, lang: String) -> Dictionary:
 
 ## The close-up person that is drawn, or null.
 func face() -> HumanAvatar:
+	if via != null: return null
 	if walker != null: return walker.twin as HumanAvatar if is_instance_valid(walker.twin) else null
 	return avatar if is_instance_valid(avatar) and not avatar.is_queued_for_deletion() else null
 
 
 ## Follows the person. Stays at the last place when the person is gone.
 func head() -> Vector3:
+	if is_instance_valid(via): point = via.global_position + AGENT_HEAD
+	if via != null: return point
 	var f := face()
 	if f != null and f.is_inside_tree(): point = f.head_point()
 	elif walker != null: point = walker.pos + WALKER_HEAD

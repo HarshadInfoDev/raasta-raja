@@ -21,6 +21,9 @@ SR = 24000
 LANGS = ["gu", "hi", "en"]
 from cast_list import CAST, NATIVE
 
+STAGE2 = set("drift overtake overtaken police_near police_chase police_escape mission_done mission_failed goal_step combo_calm stunt_jump "
+             "cow_ahead uturn_wrong pickup_wait engine_dead refuse_offer day_record".split())
+OFTEN = {"overtaken", "traffic_honked", "traffic_cut_off", "traffic_jam", "ped_dodge", "near_miss", "harsh_brake"}
 # How often each voice should have its own line in an event (default 1).
 DEPTH = {"ride_chat": 2}
 # Events that come once a ride or less: the two extra adult passengers leave them to the voices nearest to theirs.
@@ -38,10 +41,13 @@ def load_lines():
 
 def plan(lines):
     voices = json.load(open(f"{ROOT}/game/audio/voice/voices.json"))
-    use = defaultdict(list)
+    use = defaultdict(list); late = []
     pools = defaultdict(list)
     for l in lines:
-        pools[l["event"], l["role"]].append(l)
+        if l.get("tone") or l["event"] in STAGE2:
+            late.append(l)
+        else:
+            pools[l["event"], l["role"]].append(l)
     fits = lambda l, v: l["sex"] in ("any", v["sex"]) and l["age"] in ("any", v["age"])
     for (event, role), pool in pools.items():
         cast = [n for n, v in voices.items() if role in v["role"]]
@@ -69,8 +75,15 @@ def plan(lines):
                 can = [n for n, v in voices.items() if role in v["role"] and fits(l, v)]
                 use[l["id"]].append(min(can, key=lambda n: sum(n in use[x["id"]] for x in pool)))
     first = Counter()                               # the first voice of a line is recorded for certain: spread these evenly
-    for l in lines:
+    for l in (l for l in lines if use[l["id"]]):
         use[l["id"]].sort(key=lambda n: first[n]); first[use[l["id"]][0]] += 1
+    # Second stage (new events, cheeky lines): one voice a line, two for frequent events; whoever said least so far.
+    said = Counter()
+    for l in late:
+        can = sorted((n for n, v in voices.items() if l["role"] in v["role"] and fits(l, v)), key=lambda n: (said[l["event"], n], said[n], n))
+        use[l["id"]] = can[:2 if l["event"] in OFTEN else 1]
+        for n in use[l["id"]]:
+            said[n] += 1; said[l["event"], n] += 1
     return use
 
 
@@ -182,7 +195,8 @@ def encode(key, rate=os.environ.get("BHOPU_KBPS", "24")):
                     "-maxrate", "48k", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-threads", "1", f"{OUT}/{key}.ogg"], check=True)
 
 
-BUDGET = 13.8e6     # bytes for all voice files; the contract says 14 MB
+VOICES = 2           # at most so many voices for a line in Gujarati and Hindi
+BUDGET = 18.9e6     # bytes for all voice files; the contract says 19 MB
 MEN = ("driver", "amit", "dada", "jay", "mansukh", "raghu", "vikas", "police_m", "medic_m")
 
 
@@ -218,16 +232,13 @@ class Studio:
 
 
 AGAIN = [(0, .92, 1), (1, .95, 1), (0, .86, 1)]
-# Recorded first, so that the game can use them early.
-EARLY = ("acc_", "police_", "medic_", "ride_chat", "near_miss", "crash_", "harsh_brake", "speeding", "ped_", "traffic_", "long_jam", "greet_")
-
 
 def main():
     import soundfile as sf
     mode = sys.argv[1] if len(sys.argv) > 1 else "make"
     lines = load_lines(); use = plan(lines); byid = {l["id"]: l for l in lines}
     # English, the language least used in the game, gets one voice a line; the space goes to Gujarati and Hindi.
-    jobs = [(l["id"], g, v) for l in lines for g in LANGS for v in use[l["id"]][:1 if g == "en" else None]]
+    jobs = [(l["id"], g, v) for l in lines for g in LANGS for v in use[l["id"]][:1 if g == "en" else VOICES]]
     if mode == "plan":
         print(len(lines), "lines,", len(jobs), "clips", Counter(v for _, _, v in jobs)); return
     os.makedirs(WORK, exist_ok=True)
@@ -262,10 +273,12 @@ def main():
         shard, shards = int(os.environ.get("BHOPU_SHARD", "0")), int(os.environ.get("BHOPU_SHARDS", "1"))   # several processes at once
         bar = float(sys.argv[2]) if mode == "redo" else 0
         todo = [j for j in jobs if (done.get(key(j), {}).get("score", 1) < bar and not done[key(j)].get("re")) if ok(j)] if mode == "redo" else [j for j in jobs if not ok(j)]
-        todo.sort(key=lambda j: (use[j[0]].index(j[2]) > 0, not j[0].startswith(EARLY)))     # one voice for every line in all languages first
+        todo.sort(key=lambda j: use[j[0]].index(j[2]) > 0)     # one voice for every line in all languages first
         todo = todo[shard::shards]
         st = Studio(); t0 = time.time(); print(len(todo), "to do", flush=True)
         for n, j in enumerate(todo):
+            if n % 10 == 0:
+                reload()
             if use[j[0]].index(j[2]) and sum(done[key(q)]["bytes"] for q in jobs if key(q) in done) > BUDGET:
                 print("budget reached, the remaining extra voices are left out"); break
             l = byid[j[0]]; old = done.get(key(j)) if ok(j) else None

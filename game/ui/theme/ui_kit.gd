@@ -243,6 +243,17 @@ static func bare(b: Button) -> void:
 		b.add_theme_stylebox_override(n, StyleBoxEmpty.new())
 
 
+## Narrow sides, for several buttons in one row.
+static func tight(b: Button, side: float = 6.0) -> void:
+	for n in ["normal", "hover", "pressed"]:
+		var s := theme().get_stylebox(n, b.theme_type_variation)
+		if not s is StyleBoxFlat: continue
+		var own := s.duplicate() as StyleBoxFlat
+		own.content_margin_left = side
+		own.content_margin_right = side
+		b.add_theme_stylebox_override(n, own)
+
+
 static func spacer(size: float = 0.0) -> Control:
 	var c := Control.new()
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -270,7 +270,7 @@ func test_others_step_back() -> void:
 	game.pass_time(6.0)
 	near(game.voices._duckers[0].volume_db, 0.0, 0.01, "and back")
 	var many := AudioServer.get_bus_effect_count(city)
-	game.voices._ducker("City")
+	SoundBank.ducker("City")
 	equal(AudioServer.get_bus_effect_count(city), many, "one effect, however often a game starts")
 
 

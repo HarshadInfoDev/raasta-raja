@@ -71,7 +71,39 @@ const TABLE: Dictionary = {
 	"traffic_cut_off": {"p": MISS, "chance": 0.6, "again": 15.0, "roles": {"traffic": 1.0}, "react": [0.2, 0.6]},
 	"traffic_jam": {"p": CHAT, "chance": 0.5, "again": 30.0, "roles": {"traffic": 1.0}, "react": [0.0, 1.0]},
 	"shop_call": {"p": CHAT, "chance": 0.4, "again": 22.0, "roles": {"shopkeeper": 1.0}, "react": [0.0, 0.5]},
+	"drift": {"p": MISS, "chance": 0.8, "again": 20.0, "roles": {"driver": 2.0, "passenger": 2.0, "pedestrian": 0.6, "traffic": 0.4}, "react": [0.2, 0.5], "reply": 0.4},
+	"overtake": {"p": CHAT, "chance": 0.35, "again": 30.0, "roles": {"driver": 2.0, "passenger": 1.0, "traffic": 0.6}, "react": [0.2, 0.6], "reply": 0.3},
+	"overtaken": {"p": CHAT, "chance": 0.35, "again": 40.0, "roles": {"driver": 2.0, "passenger": 1.0, "traffic": 0.8}, "react": [0.2, 0.6], "reply": 0.3},
+	"police_near": {"p": RIDE, "chance": 0.7, "again": 90.0, "roles": {"driver": 2.0, "passenger": 1.0, "traffic": 0.3, "pedestrian": 0.3}, "react": [0.2, 0.6], "reply": 0.4, "keep": 3.0},
+	"police_chase": {"p": MEMO, "chance": 1.0, "again": 14.0, "roles": {"driver": 2.0, "passenger": 1.5, "police": 1.0, "pedestrian": 0.3}, "react": [0.4, 0.9], "reply": 0.5, "keep": 4.0},
+	"police_escape": {"p": MEMO, "chance": 1.0, "again": 10.0, "roles": {"driver": 2.0, "passenger": 1.0, "police": 0.5}, "react": [0.5, 1.0], "reply": 0.4, "keep": 5.0},
+	"mission_done": {"p": RIDE, "chance": 1.0, "again": 3.0, "roles": {"driver": 2.0, "passenger": 0.7}, "react": [0.8, 1.2], "keep": 10.0},
+	"mission_failed": {"p": RIDE, "chance": 0.8, "again": 25.0, "roles": {"driver": 2.0, "passenger": 0.5}, "react": [0.8, 1.2], "keep": 6.0},
+	"goal_step": {"p": CHAT, "chance": 0.6, "again": 30.0, "roles": {"driver": 1.0, "passenger": 0.4}, "react": [0.6, 1.0], "keep": 5.0},
+	"combo_calm": {"p": CHAT, "chance": 1.0, "again": 100.0, "roles": {"passenger": 2.0, "driver": 1.0}, "react": [0.1, 0.5], "reply": 0.6, "keep": 12.0},
+	"stunt_jump": {"p": MISS, "chance": 1.0, "again": 12.0, "roles": {"driver": 2.0, "passenger": 2.0, "pedestrian": 0.6, "traffic": 0.3}, "react": [0.3, 0.6], "reply": 0.4},
+	"cow_ahead": {"p": RIDE, "chance": 0.7, "again": 45.0, "roles": {"driver": 2.0, "passenger": 1.0, "pedestrian": 0.3}, "react": [0.1, 0.4], "reply": 0.4},
+	"uturn_wrong": {"p": RIDE, "chance": 0.8, "again": 40.0, "roles": {"passenger": 2.0, "driver": 1.0, "traffic": 0.7, "pedestrian": 0.3}, "react": [0.3, 0.7], "reply": 0.4},
+	"pickup_wait": {"p": RIDE, "chance": 1.0, "again": 40.0, "roles": {"passenger": 2.0, "driver": 1.0}, "react": [0.1, 0.4], "reply": 0.6, "keep": 6.0},
+	"engine_dead": {"p": MEMO, "chance": 1.0, "again": 15.0, "roles": {"driver": 2.0, "passenger": 1.0, "traffic": 0.3, "pedestrian": 0.3}, "react": [0.6, 1.0], "reply": 0.4},
+	"refuse_offer": {"p": RIDE, "chance": 0.6, "again": 15.0, "roles": {"driver": 1.0}, "react": [0.3, 0.7]},
+	"day_record": {"p": RIDE, "chance": 1.0, "again": 60.0, "roles": {"driver": 2.0, "passenger": 0.5}, "react": [0.8, 1.2], "keep": 15.0},
 }
+
+## Said also when "Meme audio" is off: what a passenger or an officer simply has to say.
+const PLAIN: PackedStringArray = ["greet_passenger", "otp_wrong", "otp_ok", "ride_start", "speeding", "wrong_turn", "arrive", "pay_cash", "pay_upi", "cancel", "pickup_wait"]
+## Jokes about the police, not part of an accident although they begin like one.
+const JOKING_POLICE: PackedStringArray = ["police_near", "police_chase", "police_escape"]
+
+
+## Belongs to an accident scene: heard while it is serious, never replaced by a joke.
+static func is_grave(event: String) -> bool:
+	return (event.begins_with("acc_") or event.begins_with("police_") or event.begins_with("medic_")) and not JOKING_POLICE.has(event)
+
+
+static func is_plain(event: String) -> bool:
+	return PLAIN.has(event) or is_grave(event)
+
 
 ## While the player reads a code or a bill nobody else opens their mouth.
 const IN_OTP: PackedStringArray = ["otp_wrong"]

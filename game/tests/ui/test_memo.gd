@@ -176,6 +176,7 @@ func test_settings_page_is_no_taller_than_the_others() -> void:
 		tall.append(v.get_combined_minimum_size().y)
 	check(tall[3] <= maxf(tall[0], tall[2]), "language page %s" % str(tall))
 	check(tall[1] <= maxf(tall[0], tall[2]), "sound page %s" % str(tall))
+	check(tall[4] <= maxf(tall[0], tall[2]), "meme page %s" % str(tall))
 
 
 func test_earnings_name_the_fines() -> void:

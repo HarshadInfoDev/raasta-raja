@@ -157,6 +157,23 @@ func _place_talk() -> void:
 	bubble.place(foot, minf(room, 340.0), not lefty)
 
 
+## The goals of the day: on the phone's money page, and a short note when something happens.
+func show_goals(goals: DailyGoals) -> void:
+	phone.earnings.show_goals(goals)
+	goals.step.connect(func(g: DailyGoals.Goal) -> void: show_toast("ui_goal_step", {"goal": PhoneEarnings.goal_text(g), "now": PhoneEarnings.goal_state(g)}))
+	goals.done.connect(func(g: DailyGoals.Goal) -> void:
+		show_toast("ui_goal_done", {"goal": PhoneEarnings.goal_text(g), "sum": UiText.money(g.reward_paise, false)})
+		Haptics.play("accepted"))
+	goals.failed.connect(func(g: DailyGoals.Goal) -> void: show_toast("ui_goal_failed", {"goal": PhoneEarnings.goal_text(g)}))
+	goals.record.connect(func(p: int) -> void: show_toast("ui_goal_record", {"sum": UiText.money(p, false)}))
+
+
+## A pursuit by the police is announced, so that nobody wonders what the siren wants.
+func show_chase(chase: PoliceChase) -> void:
+	chase.began.connect(show_toast.bind("ui_chase_on", {}))
+	chase.ended.connect(func(how: String) -> void: if how == "called_off": show_toast("ui_chase_off", {}))
+
+
 ## A traffic memo as a paper slip, for a few seconds.
 func show_memo(memo: Memo) -> void:
 	memo_slip.show_memo(memo)
