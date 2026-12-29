@@ -127,3 +127,18 @@ Goal: after a real collision the street reacts like a real street: people stop, 
 
 ## Cost
 Nothing of this runs without an incident except the collision signals. At most 12 close-up people at a scene (fewer when the governor is at step 5 or more), 2 emergency vehicles, 1 light per emergency vehicle or none on Low. Budget during a scene: 1.0 ms of script per frame.
+
+---
+# Meme audio, second stage, 30 December 2026 (owner's request)
+
+Reference studied for its mechanics only (event-triggered lines, a switch for cheekier language, the player's own clips): deliverykalesh.org. None of its audio, lines or names are used.
+
+## New in data
+- `lines.csv` gets a last column `tone`: empty = clean, `cheeky` = only heard in Unfiltered Mode. Cheeky means street-smart teasing and mild words an Ahmedabad auto driver says in front of his aunt (gadhedo, dobo, bewakoof, nalayak and the like). Never abuse, sexual words, slurs, or anything against a community, religion, caste, gender, body, region or profession. All other tone rules stay.
+- New events: `drift overtake overtaken police_near police_chase police_escape mission_done mission_failed goal_step combo_calm stunt_jump cow_ahead uturn_wrong pickup_wait engine_dead refuse_offer day_record`.
+- Meme music: `game/assets/audio/meme/*.ogg`, own short pieces (2 to 6 s stings, plus three quiet loops of 25 to 40 s for the background): dhol drop, flute surprise, wedding-band brass gag, suspense tabla, victory shehnai, defeat harmonium, chase groove, sleepy raga, kite-day groove. `meme.json`: `{file: {events: [..], kind: "sting"|"loop", s: seconds}}`.
+
+## New in code
+- `MemeAudio` = the present VoiceDirector plus: stings by event, background loops, and settings `meme_audio` (on/off: comic lines, comic sounds and stings; the plain useful lines stay), `meme_mode` (`clean` default, `unfiltered`), `voice_language` (`auto` = as the menu, en, gu, hi), `volume_music`. Loops duck by 8 dB under speech and stop while it is serious.
+- Custom packs: folders in `user://meme_packs/<name>/` and, through the Android file picker, single files. A clip is bound to an event by its file name (`crash_big_1.mp3`) or in the pack screen. MP3, WAV and OGG, at most 8 s and 2 MB each, at most 60 clips. Checked while loading, never on the main thread for long, broken files are reported and skipped. The player's clips take the place of the comic line of that event; `replace` or `mix` per pack. Nothing is uploaded anywhere.
+- Cost as before: 0.15 ms of script per frame, 2 ms to start a clip, at most 12 MB of audio in memory.
