@@ -146,7 +146,7 @@ def skirt(B, bm, bottom, flare, gap, step=.035, pleat=None, split=None, calf=Tru
             t = th[j]; R = max(r0[j] + flare * (z0 - z), float(r(np.array(t))) + gap)
             if pleat: R += pleat(t, (z0 - z) / (z0 - bottom))
             u = bm.verts.new((math.cos(t) * R, math.sin(t) * R + cy, z)); new.append(u)
-            side = 1 / (1 + math.exp(-u.co.x / .035)); g = min(1.0, (z0 - z) / .16 + .35)
+            side = 1 / (1 + math.exp(-u.co.x / .024)); g = min(1.0, (z0 - z) / .11 + .45)
             lo = min(max((knee + .06 - z) / .14, 0), .75) if calf else 0
             for a, k in (("pelvis", 1 - g), ("thigh_l", g * side * (1 - lo)), ("thigh_r", g * (1 - side) * (1 - lo)), ("calf_l", g * side * lo), ("calf_r", g * (1 - side) * lo)):
                 if k > .004: u[dl][ix[a]] = k
@@ -184,7 +184,7 @@ def hem(bm, inset=.006, up=.014, skip=lambda l: False):
             prev = new
 
 
-def collar(B, bm, stand=.028, fall=.036, point=.012):
+def collar(B, bm, stand=.028, fall=.031, point=.007):
     """A shirt collar on the neck edge, open at the front. A negative fall makes a plain stand-up band."""
     L = max(loops(bm), key=lambda l: sum(q.co.z for q in l) / len(l)); c = sum((q.co for q in L), Vector()) / len(L); dl = bm.verts.layers.deform.verify()
     P = sorted(L, key=lambda q: math.atan2(q.co.x - c.x, (q.co.y - c.y))); rows = []      # starts and ends at the front (-y)
@@ -192,8 +192,8 @@ def collar(B, bm, stand=.028, fall=.036, point=.012):
         h = B.skin.ray_cast(Vector((0, B.neck[1] + (p.z - B.neck[2]) * -.25, p.z)) + o * .16, -o, .16); return h[0] + o * gap if h[0] is not None else p
     for q in P:
         o = Vector((q.co.x - c.x, q.co.y - c.y, 0)).normalized(); fr = max(0.0, -o.y); f = max(0.0, (fr - .70) / .30); side = Vector((math.copysign(1, q.co.x - c.x), 0, 0))
-        a = q.co.copy(); b = near_neck(a + Vector((0, 0, stand * (1 - .45 * f))), o, .007); r = [a, b]
-        if fall > 0: t = b + o * .006 + Vector((0, 0, .001)); m = t + o * .010 + Vector((0, 0, -fall * .5)); e = t + o * (.015 + .010 * f) + Vector((0, 0, -fall - point * f)) + side * .016 * f; r += [t, m, e]
+        a = q.co.copy(); b = near_neck(a + Vector((0, 0, stand * (1 - .40 * f))), o, .005); r = [a, b]
+        if fall > 0: t = b + o * .006 + Vector((0, 0, .001)); m = t + o * .007 + Vector((0, 0, -fall * .5)); e = t + o * (.009 + .004 * f) + Vector((0, 0, -fall - point * f)) + side * .007 * f; r += [t, m, e]
         else: r += [b + o * .004]
         vs = []
         for x in r:
@@ -218,7 +218,7 @@ def subdivide(bm, n=1):
 def push_out(B, v, gap, extra=None):
     """Keeps points at least `gap` outside the skin (and outside an optional second surface)."""
     v = v.copy()
-    for t, g in ((B.skin, gap), (B.under, max(.005, gap * .55)), (extra, .004)):
+    for t, g in ((B.skin, gap), (B.under, max(.007, gap * .55)), (extra, .004)):
         if t is None: continue
         for i, p in enumerate(v):
             c, n, _, d = t.find_nearest(Vector(p))
@@ -316,7 +316,7 @@ def make(B, name, o):
         if not tight:
             up = np.clip((g["v"][:, 2] - (B.at["clavicle_l"][2] - .045 * H)) / (.05 * H), 0, 1)
             if o.get("tuck"): up = np.maximum(up, np.clip((B.waist - .01 - g["v"][:, 2]) / .03, 0, 1))
-            g = drape(B, g, o.get("frames", 24), pin=np.minimum(up, 1) * .98)
+            g = drape(B, g, o.get("frames", 24), pin=np.minimum(up, 1) * .98, shrink=-.02 if long_ else -.07)
         bm = to_bm(g["v"], g["f"], g["w"]); smooth(bm, 1); tidy(bm); rim = np.array([q.co[:] for l in loops(bm) for q in l])
         hem(bm, skip=lambda l: sum(q.co.z for q in l) / len(l) > top - .06 * H and abs(sum(q.co.x for q in l) / len(l)) < .05)
         if o.get("collar"): collar(B, bm)
@@ -396,7 +396,7 @@ def saree(B):
 def dupatta(B, o):
     H = B.h / 1.7; a = B.at; ch = B.chest; c2, r2 = B.section(ch); c1, r1 = B.section((B.waist + ch) / 2); sh = a["upperarm_l"]; D = math.radians; f = o.get("_over")
     at = lambda c, r, t, z, k=1.0: np.array([math.cos(t) * float(r(np.array(t))) * k, math.sin(t) * float(r(np.array(t))) * k + c[1], z])
-    L = [at(c1, r1, D(62), B.hip + .01 * H, 1.25), at(c1, r1, D(62), (B.waist + ch) / 2, 1.10), at(c2, r2, D(60), ch + .06 * H, 1.02), np.array([sh[0] * .60, sh[1] - .002, sh[2] + .058 * H]), at(c2, r2, D(308), ch + .105 * H, .96), at(c2, r2, D(292), ch + .045 * H, 1.04)]
+    L = [at(c1, r1, D(62), B.waist - .03 * H, 1.14), at(c1, r1, D(62), (B.waist + ch) / 2, 1.10), at(c2, r2, D(60), ch + .06 * H, 1.02), np.array([sh[0] * .60, sh[1] - .002, sh[2] + .058 * H]), at(c2, r2, D(308), ch + .105 * H, .96), at(c2, r2, D(292), ch + .045 * H, 1.04)]
     R = [p * [-1, 1, 1] for p in L[::-1]]; path = L + [at(c2, r2, D(270), ch + .018 * H, 1.06)] + R
     x = (1, 0, 0); acr = [x, x, (.95, 0, .2), (1, .1, -.3), (.8, -.1, .6), (.35, -.2, .9), (0, -.25, .97), (-.35, -.2, .9), (-.8, -.1, .6), (-1, .1, -.3), (-.95, 0, .2), (-1, 0, 0), (-1, 0, 0)]
     wid = [k * H for k in (.17, .16, .13, .10, .11, .11, .11, .11, .11, .10, .13, .16, .17)]

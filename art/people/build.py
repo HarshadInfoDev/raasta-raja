@@ -70,7 +70,7 @@ def dress(raw):
         else: uv = None
         p = Piece(w, "sandals" if w == "sandals" else w, g["v"], g["f"], g["w"], uv, g.get("part"), edge=g.get("edge"), opt=o, rim=g.get("rim"), length=g.get("length"), grid=g.get("grid"))
         if w == "saree":      # the skirt and the hanging end are reduced in different ways
-            k = p.part > 0; q = Piece("saree", "pallu", p.v, [a for a, z in zip(p.f, k) if z], p.w, [a for a, z in zip(uv, k) if z], p.part[k], edge=p.edge, opt=o, length=p.info["length"], grid=p.info["grid"]); out.append(q); p.f = [a for a, z in zip(p.f, k) if not z]; p.uv = [a for a, z in zip(uv, k) if not z]; p.part = p.part[~k]
+            k = p.part > 0; q = Piece("saree", "pallu", p.v, [a for a, z in zip(p.f, k) if z], p.w, [a for a, z in zip(uv, k) if z], p.part[k], edge=p.edge, opt=o, length=p.info["length"], grid=p.info["grid"]); out.append(q); p.f = [a for a, z in zip(p.f, k) if not z]; p.uv = [a for a, z in zip(uv, k) if not z]; p.part = p.part[~k]; p.info["grid"] = None
         out.append(p)
         if w != "sandals": B.wear(g["v"], g["f"])
         print("  made", w, len(g["f"]), "%.1f s" % (time.time() - t), flush=True)
@@ -82,9 +82,6 @@ def dress(raw):
             ez = D["eyes"]["v"][:, 2].mean(); c = [d["v"][q].mean(0) for q in d["f"]]; ok = [not (q[2] < ez - .016 * B.h / 1.7 and q[1] < B.at["head"][1] + .008) for q in c]; d["f"] = [q for q, k in zip(d["f"], ok) if k]; d["uv"] = [q for q, k in zip(d["uv"], ok) if k]
         out.append(Piece("hair", "hair", d["v"], d["f"], d["w"], d["uv"], tex=raw["tex"]["hair"], layer=1))
     else: g = Hr.style(B, st); out.append(Piece("cap", "cap", g["v"], g["f"], g["w"], corners(g["f"], g["uv2"] * [.9, .30] if False else g["uv2"], 1.0), g["part"], layer=1, edge=g["edge"]))
-    if "beard" in D: d = D["beard"]; out.append(Piece("beard", "beard", d["v"], d["f"], d["w"], d["uv"], tex=raw["tex"]["beard"], layer=1))
-    if P.get("moustache"): g = Hr.moustache(B, P["moustache"]); out.append(Piece("moustache", "moustache", g["v"], g["f"], g["w"], corners(g["f"], g["uv2"]), g["part"], layer=1, edge=g["edge"]))
-    for n in ("lashes",): d = D[n]; out.append(Piece(n, n, d["v"], d["f"], d["w"], d["uv"], tex=raw["tex"][n], layer=1))
     d = D["eyes"]; out.append(Piece("eyes", "eyes", d["v"], d["f"], d["w"], d["uv"], tex=raw["tex"]["eyes"]))
     ## The skin that can be seen.
     b = D["body"]; vis = [i for i, q in enumerate(b["f"]) if max(q) < 13380]; f = [b["f"][i] for i in vis]; uv = [b["uv"][i] for i in vis]; V, W = b["v"][:13380], b["w"][:13380]
@@ -99,13 +96,14 @@ def dress(raw):
         if k is None: continue
         s = [j for j, q in enumerate(f) if c[q[0]] == i]
         out.append(Piece("body", k, V, [f[j] for j in s], W, [uv[j] for j in s], tex=raw["tex"]["body"], shapes={n: q[:13380] for n, q in b["shapes"].items()} if k == "head" else None))
+    long_ = any(q.kind in ("kameez", "kurta", "kurti") for q in out)
     for p in out:      # inner cloth below outer cloth goes too
         if p.kind in UNDER or (tuck and p.kind == "shirt"):
             o = [q for q in out if q is not p and q.layer == 0 and q.kind not in ("shoes", "sandals", "body", "head", "arm", "foot", "other", "eyes") and q.name != p.name]
             if not o: continue
             n = 0; v = []; ff = []
             for q in o: v.append(q.v); ff += [[i + n for i in z] for z in q.f]; n += len(q.v)
-            k = hidden(P, p.v, p.f, BVHTree.FromPolygons([Vector(a) for a in np.concatenate(v)], ff), .13, 3); p.f = [a for a, z in zip(p.f, k) if not z]; p.part = p.part[~k]
+            k = hidden(P, p.v, p.f, BVHTree.FromPolygons([Vector(a) for a in np.concatenate(v)], ff), .13 if not long_ else .32, 3); p.f = [a for a, z in zip(p.f, k) if not z]; p.part = p.part[~k]
             if p.uv is not None: p.uv = [a for a, z in zip(p.uv, k) if not z]
     return B, out
 
@@ -305,8 +303,15 @@ def skin(B, P, raw, p, pos, nrm, suv, H, hc):
     nose = np.exp(-(np.abs(x) / (.016 * H)) ** 2) * front * (z > B.mouth + .012 * H); ro = ro - .07 * nose - .03 * F.noise(u, w, .02, 34)
     ## Beard shadow: jaw, chin and upper lip, never the cheeks or lips.
     if P.get("stubble") or P.get("beard"):
-        s = max(P.get("stubble", 0), .8 if P.get("beard") else 0); line = B.mouth + .004 * H + np.maximum(0, np.abs(x) - .030 * H) * 1.05 + .010 * H * (np.abs(x) < .032 * H); zone = smoothstep(.012 * H, -.008 * H, z - line) * smoothstep(B.mouth - .105 * H, B.mouth - .070 * H, z) * (1 - lip) * (y < B.at["head"][1] + .03 * H)
-        dots = np.clip(.5 + .8 * F.noise(u, w * .6, .0014, 35), 0, 1); shade = F.lin(hc if P.get("grey") else F.HAIR["black"]); lin = F.mix(lin, shade * 1.6 + lin * .25, zone * s * (.30 + .55 * dots))
+        s = max(P.get("stubble", 0), 1.0 if P.get("beard") else 0); line = B.mouth + .004 * H + np.maximum(0, np.abs(x) - .030 * H) * 1.05 + .010 * H * (np.abs(x) < .032 * H); zone = smoothstep(.012 * H, -.008 * H, z - line) * smoothstep(B.mouth - .105 * H, B.mouth - .070 * H, z) * (1 - lip) * (y < B.at["head"][1] + .03 * H)
+        dots = np.clip(.5 + .8 * F.noise(u, w * .6, .0014, 35), 0, 1); shade = F.lin(hc if P.get("grey") else F.HAIR["black"]); full_ = 1.0 if P.get("beard") else 0.0; lin = F.mix(lin, shade * 1.6 + lin * (.25 - .20 * full_), zone * s * ((.30 + .30 * full_) + (.55 - .15 * full_) * dots)); hg = hg + zone * full_ * dots * 3; ro = ro + .15 * zone * full_
+    ## A moustache is painted too: short hair lies flat, and a lump of geometry looks like teeth. Strands run down and outwards.
+    if P.get("moustache"):
+        hw, ht, drop = Hr.MOUSTACHE[P["moustache"]]; hw, ht, drop = hw * H, ht * H, drop * H; tip = p.v[(np.abs(p.v[:, 0]) < .004) & (p.v[:, 2] < B.at["head"][2] + .07)]; tip = tip[tip[:, 1].argmin()]; q = np.clip(np.abs(x) / hw, 0, 1.4); zc = B.mouth + (tip[2] - B.mouth) * .44 - .0070 * H * q ** 1.7 + drop * q; h_ = ht * (1 - np.clip(q, 0, 1) ** 2.2 * .75) * (.70 + .30 * np.minimum(1, q * 6)) / 2
+        hair_, bump, a_ = F.strands(x * (1 - .5 * q) - np.sign(x) * (z - zc) * .6, z, F.HAIR["grey"] * 1.25 if P["hair"][1] == "white" else F.HAIR["black"] * 1.15, .0016, .02, 41); e = (np.abs(z - zc) - h_) + .0022 * F.noise(x * 1.0, z * .3, .0022, 44); cov = smoothstep(.0016, -.0022, e) * smoothstep(1.06, .90, q + .06 * F.noise(z, x * .2, .003, 45)) * front * (1 - lip * .8); lin = F.mix(lin, F.lin(hair_) + lin * .05, cov * .96); ro = ro + .12 * cov; hg = hg + bump * cov * 1.6
+    ## The lash line darkens the edge of the lids; loose lash cards clump into spikes at this size.
+    ey = B.raw["D"]["eyes"]["v"]
+    for sg in (1, -1): m_ = ey[ey[:, 0] * sg > 0]; c0 = (m_.min(0) + m_.max(0)) / 2; rad = (m_[:, 0].max() - m_[:, 0].min()) / 2; d_ = np.linalg.norm(pos - c0, axis=1) - rad; k_ = smoothstep(.0030, .0008, d_) * (np.abs(x - c0[0]) < rad * 1.25) * front; up_ = smoothstep(-.002, .002, z - c0[2]); lin = lin * (1 - k_ * (.86 * up_ + (.45 if P["sex"] == "f" else .22) * (1 - up_)))[:, None]
     ## Eyebrows are painted into the skin: each spot looks outwards and takes what the eyebrow mesh shows there.
     bd = B.raw["D"]["brows"]; bt, _, buv = Q.tri(bd["f"], bd["uv"]); bb = BVHTree.FromPolygons([Vector(q) for q in bd["v"]], [tuple(map(int, q)) for q in bt]); tb = load(B.raw["tex"]["brows"]["diffus"], 1.5); lo, hi = bd["v"].min(0) - .004, bd["v"].max(0) + .004; cand = np.nonzero(((pos > lo) & (pos < hi + [0, .02, 0])).all(1))[0]; cov = np.zeros(len(x))
     for i in cand:
@@ -316,7 +321,7 @@ def skin(B, P, raw, p, pos, nrm, suv, H, hc):
     lin = F.mix(lin, F.lin(F.HAIR["grey"] * .85 if P.get("grey") and P["sex"] == "m" else F.HAIR["black"]) * 1.25 + lin * .04, np.clip(cov * (1.02 if P["sex"] == "m" else .92), 0, .94))
     ## Hair roots on the scalp so that no bald gap shows at the hairline.
     ix = np.nonzero(z > B.mouth + .025 * H)[0]; img = np.zeros((SIZE, SIZE)); my, mx = raw["mask"]; img[my[ix], mx[ix]] = [B.covered(pos[i], nrm[i]) for i in ix]; own = np.zeros((SIZE, SIZE)); own[my, mx] = 1
-    px = .0050 * raw["ppm"]; r = (gaussian_filter(img, px) / np.maximum(gaussian_filter(own, px), .05))[my, mx]; r = smoothstep(.10, 1.0, r + .16 * F.noise(u, w, .003, 36)); lin = F.mix(lin, F.lin(hc) * 1.2 + .004, r * (.90 if not P.get("grey") else .6))
+    px = .0075 * raw["ppm"]; r = (gaussian_filter(img, px) / np.maximum(gaussian_filter(own, px), .05))[my, mx]; r = smoothstep(.05, .85, r + .14 * F.noise(u, w, .003, 36)); lin = F.mix(lin, F.lin(hc) * 1.2 + .004, r * (.90 if not P.get("grey") else .6))
     if P.get("bindi"):
         c0 = np.array([0, z.max() * 0 + B.mouth + .083 * H]); d = np.hypot(x, z - c0[1]); lin = F.mix(lin, np.tile(F.lin(np.array(P["bindi"]) / 255.0), (len(x), 1)), smoothstep(.0052, .0040, d) * front)
     if P["hair"][0] in ("bun",) and P["age"] > 35 and P["sex"] == "f": pass

@@ -1,4 +1,4 @@
-"""Hair that the asset packs do not have: combed-back hair with a centre parting, bun, plait and ponytail, and moustaches.
+"""Hair that the asset packs do not have: combed-back hair with a centre parting, bun, plait and ponytail.
 The hair cap follows the head itself. Strands are drawn along lines that meet at the tie point, as real combed hair does."""
 import math
 import numpy as np
@@ -13,7 +13,7 @@ def cap(B, tie, grow=.007):
     ## The hairline as a height for every direction around the head: high at the forehead, in front of the ear, low at the nape.
     def line(x, y):
         t = abs(math.atan2(x, -(y - ec[1]))) / math.pi       # 0 front, .5 ear, 1 back
-        return float(np.interp(t, [0, .15, .27, .37, .44, .50, .56, .66, 1.0], [top - .040 * H, top - .045 * H, top - .070 * H, ec[2] + .036 * H, ec[2] + .012 * H, ec[2] + .040 * H, ec[2] + .012 * H, ec[2] - .038 * H, ec[2] - .062 * H]))
+        return .0035 * H * math.sin(x * 150 + 1) + .0025 * H * math.sin(x * 390) + float(np.interp(t, [0, .15, .27, .37, .44, .50, .56, .66, 1.0], [top - .040 * H, top - .045 * H, top - .070 * H, ec[2] + .036 * H, ec[2] + .012 * H, ec[2] + .040 * H, ec[2] + .012 * H, ec[2] - .038 * H, ec[2] - .062 * H]))
     d = np.array([p[2] - line(p[0], p[1]) for p in k]); sel = d > -.014
     F = [f for f in B.skin_f if all(sel[i] for i in f) and B.w[f, hd].mean() > .35]
     ids = sorted({i for f in F for i in f}); m = {i: j for j, i in enumerate(ids)}
@@ -78,23 +78,5 @@ def style(B, name):
     return join([c, lathe(P, rad, 10 if name == "plait" else 12, bw, 1.0 if name == "plait" else .62)])
 
 
-MOUSTACHE = {"chevron": (.029, .0095, .0026, 0.0), "walrus": (.033, .0125, .0036, -.004)}
-
-
-def moustache(B, kind):
-    """A shaped patch between nose and upper lip that follows the skin."""
-    H = B.h / 1.7; hw, ht, th, droop = [q * H for q in MOUSTACHE[kind]]; k = B.v[:13380]; c = k[(np.abs(k[:, 0]) < .004) & (B.w[:13380, B.bones.index("head")] > .5)]; c = c[c[:, 2] < B.at["head"][2] + .07]
-    tip = c[c[:, 1].argmin()]                       # tip of the nose
-    lo = B.raw["D"]["body"]["shapes"]["mouth_open"]; lip = k[np.linalg.norm(lo[:13380], axis=1) > .5 * np.linalg.norm(lo[:13380], axis=1).max()]
-    mz = B.raw["mouth_z"]; z0 = mz + (tip[2] - mz) * .42; n, m = 17, 5; V = []; uv = []
-    for i in range(n):
-        x = -hw + 2 * hw * i / (n - 1); q = abs(x) / hw; h = ht * (1 - q ** 2.2 * .72) * (.72 + .28 * min(1, q * 6))
-        for j in range(m):
-            z = z0 - .0065 * H * q ** 1.7 + droop * q - h * (j / (m - 1) - .42); o = Vector((x, tip[1] - .05, z)); r = B.skin.ray_cast(o, Vector((-x * 1.5, 1, 0)).normalized())
-            p = np.array(r[0] if r[0] is not None else (x, tip[1] + .02, z)); e = math.sin(math.pi * j / (m - 1)) ** .6 * (1 - q ** 4) if 0 < j < m - 1 else 0
-            V.append(p + np.array([0, -1.0, 0]) * (.0004 + th * e)); uv.append((x / .02 + (j / (m - 1)) * np.sign(x) * .25, j / (m - 1)))
-    f = [[i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j] for i in range(n - 1) for j in range(m - 1)]
-    V = np.array(V); x = V[f[20]]
-    if np.cross(x[1] - x[0], x[2] - x[0])[1] > 0: f = [q[::-1] for q in f]
-    w = np.tile(np.eye(len(B.bones))[B.bones.index("head")], (len(V), 1)); e = np.array([min(1, 3.2 * min(j, m - 1 - j) / (m - 1) + .0) * min(1, (n - 1) / 2 * (1 - abs(2 * i / (n - 1) - 1)) / 1.5) for i in range(n) for j in range(m)])
-    return dict(v=V, f=f, w=w, uv2=np.array(uv), part=np.full(len(f), 2), edge=e)
+## Half width, height and droop of the ends, for a person of 1.70 m. Painted by build.py.
+MOUSTACHE = {"chevron": (.029, .0100, 0.0), "walrus": (.032, .0135, -.004)}

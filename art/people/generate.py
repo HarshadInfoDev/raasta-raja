@@ -71,7 +71,6 @@ def make(id, out):
     if os.path.isdir(os.path.join(mpfb.ASSETS, "hair", P["hair"][0])): parts.append(("hair", "hair", P["hair"][0], "Hair"))
     for w, o in P["wear"]:
         if os.path.isdir(os.path.join(mpfb.ASSETS, "clothes", w)): parts.append((w, "clothes", w, "Clothes"))
-    if P.get("beard"): parts.append(("beard", "clothes", "grinsegold_beard_sigmund_wip", "Clothes"))
     objs = {"body": body}; tex = {}
     for name, kind, a, t in parts:
         path = mpfb.asset(kind, a); objs[name] = HS.add_mhclo_asset(path, body, asset_type=t, material_type="GAMEENGINE", subdiv_levels=0)

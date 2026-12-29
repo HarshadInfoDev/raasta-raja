@@ -11,9 +11,8 @@ static var wanted := CLASSIC
 const HUMAN_CROWD := "res://people/human_crowd.gd"
 const TINTS: PackedColorArray = [Color(0.72, 0.20, 0.17), Color(0.80, 0.48, 0.16), Color(0.78, 0.66, 0.24), Color(0.36, 0.52, 0.26), Color(0.18, 0.48, 0.46), Color(0.24, 0.40, 0.66),
 	Color(0.36, 0.28, 0.58), Color(0.66, 0.28, 0.48), Color(0.76, 0.73, 0.68), Color(0.45, 0.36, 0.28), Color(0.55, 0.62, 0.70), Color(0.24, 0.25, 0.30)]
-const TWINS := 6
-## Which `Person` looks belong to the street figures shirt, sari, kurta, salwar.
-const PERSON_LOOKS: Array = [[0, 4], [3], [1], [2]]
+## Close-up people of the classic set: street figure (shirt, sari, kurta, salwar) and the `Person` look that fits it.
+const CLOSE_UP: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 3), Vector2i(2, 1), Vector2i(3, 2), Vector2i(0, 4), Vector2i(1, 3)]
 
 ## What a person does, for choosing a clip.
 enum Act {IDLE, SHOP, PHONE, TALK, MOVE}
@@ -69,9 +68,7 @@ func _make_twins(seed: int) -> void:
 	for c in ProjectSettings.get_global_class_list():
 		if c["class"] != &"Person": continue
 		var script: GDScript = load(c.path); var made := 0
-		for turn in 2:
-			for k in kinds:
-				if made < TWINS and turn < (PERSON_LOOKS[k] as Array).size() or made < TWINS and turn == 1 and k == 1: _add_twin(script.new(), seed + made * 31, PERSON_LOOKS[k][turn % (PERSON_LOOKS[k] as Array).size()], k); made += 1
+		for q: Vector2i in CLOSE_UP: _add_twin(script.new(), seed + made * 31, q.y, q.x); made += 1
 		uses_person = true
 
 func _add_twin(p: Node3D, seed: int, look: int, kind: int) -> void:
@@ -132,5 +129,5 @@ func _act(k: CrowdField.Walker, act: int) -> void:
 		Act.TALK: k.twin.call("play", "talk" if fine else "idle")
 		_: k.twin.call("play", "idle")
 	## Feet keep time with the ground.
-	if fine: if act == Act.MOVE: k.twin.call("set_ground_speed", k.v)
-	else: (k.twin.call("animation_player") as AnimationPlayer).speed_scale = clampf(k.v / 1.2, 0.3, 2.6) if act == Act.MOVE else 1.0
+	if not fine: (k.twin.call("animation_player") as AnimationPlayer).speed_scale = clampf(k.v / 1.2, 0.3, 2.6) if act == Act.MOVE else 1.0
+	elif act == Act.MOVE: k.twin.call("set_ground_speed", k.v)
