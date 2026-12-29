@@ -272,7 +272,7 @@ def strip(B, path, width, across, n=44, m=9, gap=.012, ripple=0.0, waves=4, extr
     for _ in range(4):
         G = V.reshape(n, m, 3); A_ = G.copy(); A_[1:-1] = (G[:-2] + G[2:] + 2 * G[1:-1]) / 4
         V = push_out(B, A_.reshape(-1, 3), gap * .7, extra)
-    return dict(v=V, f=f, uv2=uv, length=s[-1], edge=np.minimum((.5 - np.abs(np.tile(q, n))) * np.repeat(W, m), np.minimum(np.repeat(u, m) + (9 if not ends else 0), s[-1] - np.repeat(u, m))))
+    return dict(v=V, f=f, uv2=uv, length=s[-1], grid=(n, m), edge=np.minimum((.5 - np.abs(np.tile(q, n))) * np.repeat(W, m), np.minimum(np.repeat(u, m) + (9 if not ends else 0), s[-1] - np.repeat(u, m))))
 
 
 def two_sided(g, t=.0025):
@@ -384,13 +384,13 @@ def saree(B):
             at(c2, r2, D(286), ch + .012 * H), at(c2, r2, D(302), ch + .095 * H, .95), top, at(c2, r2, D(58), ch + .080 * H, .98), at(c1, r1, D(64), (wz + ch) / 2, 1.03), at(c3, r3, D(66), B.hip + .03 * H, 1.12), at(c3, r3, D(66), B.hip - .28 * H, 1.22)]
     z = np.array([0, 0, 1.0]); acr = [z, z, z, (.30, .1, .94), (.45, -.1, .88), (.62, -.2, .74), (.85, -.15, .45), (1, .05, -.25), (.95, -.1, .3), (1, 0, .05), (1, 0, 0), (1, 0, 0)]
     wid = [.16, .17, .24, .34, .38, .36, .27, .160, .20, .25, .28, .30]; wid = [k * H for k in wid]
-    s = strip(B, path, wid, acr, n=60, m=13, gap=.016, ripple=.007, waves=4)
+    s = strip(B, path, wid, acr, n=61, m=13, gap=.016, ripple=.007, waves=4)
     s["w"] = nearest_weights(B, s["v"], 15328, 18002, arms=False)
     ## The hanging end follows the back and hip, not one leg.
     pe, sp = B.bones.index("pelvis"), B.bones.index("spine_01"); k = np.clip((B.waist - s["v"][:, 2]) / .12, 0, 1)[:, None] * (s["v"][:, 1:2] > 0.02); q = np.zeros_like(s["w"]); q[:, pe] = .85; q[:, sp] = .15; s["w"] = s["w"] * (1 - k) + q * k
     s = two_sided(s); n = len(low["v"])
     return dict(v=np.r_[low["v"], s["v"]], f=low["f"] + [[i + n for i in q] for q in s["f"]], w=np.r_[low["w"], s["w"]], uv2=np.r_[low["uv2"], s["uv2"]], edge=np.r_[low["v"][:, 2] - low["v"][:, 2].min(), s["edge"]],
-                part=np.r_[np.zeros(len(low["f"]), int), s["part"]], length=s["length"], width=max(wid))
+                part=np.r_[np.zeros(len(low["f"]), int), s["part"]], length=s["length"], grid=s["grid"])
 
 
 def dupatta(B, o):
@@ -400,7 +400,7 @@ def dupatta(B, o):
     R = [p * [-1, 1, 1] for p in L[::-1]]; path = L + [at(c2, r2, D(270), ch + .018 * H, 1.06)] + R
     x = (1, 0, 0); acr = [x, x, (.95, 0, .2), (1, .1, -.3), (.8, -.1, .6), (.35, -.2, .9), (0, -.25, .97), (-.35, -.2, .9), (-.8, -.1, .6), (-1, .1, -.3), (-.95, 0, .2), (-1, 0, 0), (-1, 0, 0)]
     wid = [k * H for k in (.17, .16, .13, .10, .11, .11, .11, .11, .11, .10, .13, .16, .17)]
-    s = strip(B, path, wid, acr, n=60, m=11, gap=.022, ripple=.008, waves=4, extra=f, ends=True); s["w"] = nearest_weights(B, s["v"], 15328, 18002, arms=False); s = two_sided(s); s["width"] = max(wid); return s
+    s = strip(B, path, wid, acr, n=61, m=13, gap=.022, ripple=.008, waves=4, extra=f, ends=True); s["w"] = nearest_weights(B, s["v"], 15328, 18002, arms=False); s = two_sided(s); s["width"] = max(wid); return s
 
 
 def sandals(B):

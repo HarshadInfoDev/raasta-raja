@@ -74,7 +74,7 @@ def fabric(name, u, v, border=None):
 
 
 LEATHER = {"brown": C(96, 58, 34), "black": C(36, 32, 32), "tan": C(150, 100, 62)}
-HAIR = {"black": C(26, 21, 19), "darkbrown": C(46, 32, 24), "salt": C(64, 60, 58), "grey": C(142, 138, 134), "white": C(206, 203, 198)}
+HAIR = {"black": C(26, 21, 19), "darkbrown": C(46, 32, 24), "salt": C(64, 60, 58), "grey": C(118, 115, 111), "white": C(160, 157, 152)}
 
 
 def strands(u, v, colour, across=.0022, length=.11, seed=5, grey=0.0):

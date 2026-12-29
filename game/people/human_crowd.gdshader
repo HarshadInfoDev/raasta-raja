@@ -5,7 +5,8 @@ render_mode blend_mix, depth_draw_opaque, cull_disabled, diffuse_lambert, specul
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap;
 uniform sampler2D bones_tex : filter_nearest, repeat_disable;
 uniform vec4 clips[16];               // first row, frames, 1 = loops, not used
-uniform vec3 tints[10] : source_color;
+uniform vec3 tints_a[8] : source_color;   // cloth colours of this body, see people.json
+uniform vec3 tints_b[8] : source_color;
 uniform float now = 0.0;
 varying vec3 tint;
 varying flat float hair;
@@ -18,7 +19,7 @@ mat4 bone(int b, int row) {
 }
 
 void vertex() {
-	// INSTANCE_CUSTOM: clip, phase (0 to 1) when `now` is 0, turns of the clip a second, cloth colours (a + 10 * b)
+	// INSTANCE_CUSTOM: clip, phase (0 to 1) when `now` is 0, turns of the clip a second, which cloth colours
 	vec4 c = clips[int(INSTANCE_CUSTOM.x + 0.5)];
 	float p = INSTANCE_CUSTOM.y + INSTANCE_CUSTOM.z * now;
 	p = c.z > 0.5 ? fract(p) : clamp(p, 0.0, 1.0);
@@ -34,8 +35,8 @@ void vertex() {
 	VERTEX = (m * vec4(VERTEX, 1.0)).xyz;
 	NORMAL = normalize(mat3(m) * NORMAL);
 	hair = CUSTOM0.w;
-	int k = int(INSTANCE_CUSTOM.w + 0.5);
-	tint = COLOR.r > 0.5 ? tints[k % 10] : (COLOR.g > 0.5 ? tints[(k / 10) % 10] : vec3(1.0));
+	int k = int(INSTANCE_CUSTOM.w + 0.5) % 8;
+	tint = COLOR.r > 0.5 ? tints_a[k] : (COLOR.g > 0.5 ? tints_b[k] : vec3(1.0));
 }
 
 void fragment() {

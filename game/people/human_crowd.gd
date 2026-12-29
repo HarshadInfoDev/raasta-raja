@@ -61,7 +61,14 @@ func setup(capacity: int = 24) -> void:
 		var c := d.clips.duplicate()
 		c.resize(16)
 		m.set_shader_parameter("clips", c)
-		m.set_shader_parameter("tints", HumanBody.TINTS)
+		var looks := HumanBody.looks(d.id)
+		var a: PackedColorArray = []
+		var b: PackedColorArray = []
+		for k in 8:
+			a.append(looks[k % looks.size()][0])
+			b.append(looks[k % looks.size()][1])
+		m.set_shader_parameter("tints_a", a)
+		m.set_shader_parameter("tints_b", b)
 		_mat.append(m)
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -139,7 +146,7 @@ static func shift(body: int, clip: int, phase: float) -> Vector3:
 
 
 static func tint_for(rng: RandomNumberGenerator) -> int:
-	return rng.randi() % 10 + 10 * (rng.randi() % 10)
+	return rng.randi() % 8
 
 
 func _process(dt: float) -> void:

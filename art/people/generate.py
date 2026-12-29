@@ -64,7 +64,7 @@ def make(id, out):
     for t, k in (("nose/mindfront_nose_alar_crease", .5), ("ears/mindfront_ear_details", .8), ("hands/mindfront_hand_fingers_correction", 1.0)):
         TS.load_target(body, f"{extra}/{t}.target", weight=k)
     ## A calm, slightly friendly face.
-    for t, k in (("mouthSmileLeft", .16), ("mouthSmileRight", .16), ("eyeSquintLeft", .06), ("eyeSquintRight", .06)):
+    for t, k in (("mouthSmileLeft", .24), ("mouthSmileRight", .24), ("eyeSquintLeft", .08), ("eyeSquintRight", .08), ("browInnerUp", .14)):
         TS.load_target(body, f"{extra}/faceunits/{t}.target", weight=k)
     HS.add_builtin_rig(body, "game_engine")
     parts = [("eyes", "eyes", "low-poly", "Eyes"), ("brows", "eyebrows", P["brow"], "Eyebrows"), ("lashes", "eyelashes", "eyelashes01" if P["sex"] == "m" else "eyelashes02", "Eyelashes")]
@@ -86,7 +86,7 @@ def make(id, out):
     for sh, ts in {"blink": ("eyeBlinkLeft", "eyeBlinkRight"), "mouth_open": ("jawOpen",), "smile": ("mouthSmileLeft", "mouthSmileRight")}.items():
         for t in ts: TS.load_target(body, f"{extra}/faceunits/{t}.target", weight=1.0)
         D["body"]["shapes"][sh] = mesh_data(body, bones, bpy)["v"] - base
-        for t in ts: TS.load_target(body, f"{extra}/faceunits/{t}.target", weight=0.16 if t.startswith("mouthSmile") else 0.0)
+        for t in ts: TS.load_target(body, f"{extra}/faceunits/{t}.target", weight=0.24 if t.startswith("mouthSmile") else 0.0)
     conform(D, M, bones, par)
     ## Height without hair, feet on the ground.
     b = D["body"]["v"][:13380]; lo = b[:, 2].min(); k = P["height"] / (b[:, 2].max() - lo)

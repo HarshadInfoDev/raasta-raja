@@ -109,8 +109,8 @@ gait("run", "35_17", 0.55, 0.85)
 
 # ---- standing --------------------------------------------------------------------------------------------------
 
-stand("idle_2", "137_28", 17.8, 24.5, 3.9, 6.0)
-stand("idle_3", "137_23", 32.3, 37.6, 3.6, 5.0, edit=lambda q: bend(bend(q, "neck_01", pitch=9), "head", pitch=9))
+stand("idle_2", "137_28", 17.8, 24.5, 3.9, 6.0, edit=lambda q: bend(bend(q, "neck_01", pitch=5), "head", pitch=6))
+stand("idle_3", "137_23", 32.3, 37.6, 3.6, 5.0, edit=lambda q: bend(bend(q, "neck_01", pitch=13), "head", pitch=13))
 from_library("idle_4", UAL2, "Idle_FoldArms_Loop", True)
 from_library("talk", UAL1, "Idle_Talking_Loop", True)
 from_library("call", UAL2, "Idle_TalkingPhone_Loop", True)

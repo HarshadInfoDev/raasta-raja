@@ -16,10 +16,18 @@ static func ids() -> PackedStringArray:
 	return _ids
 
 
-## sex, age, height, wear, hair, eye (height), tris from people.json, plus old and side_saddle.
+## sex, age, height, wear, hair, eye (height), tris, looks from people.json, plus old and side_saddle.
 static func facts(id: String) -> Dictionary:
 	if _ids.is_empty(): _load()
 	return _people.get(id, {})
+
+
+## Colour pairs for the upper and the lower garment, multiplied onto the cloth. The first is how it was made.
+static func looks(id: String) -> Array[PackedColorArray]:
+	var o: Array[PackedColorArray] = []
+	for l: Array in facts(id).get("looks", []): o.append(PackedColorArray([Color(l[0][0], l[0][1], l[0][2]), Color(l[1][0], l[1][1], l[1][2])]))
+	if o.is_empty(): o.append(PackedColorArray([Color.WHITE, Color.WHITE]))
+	return o
 
 
 static func _load() -> void:
@@ -47,10 +55,6 @@ static func pick(rng: RandomNumberGenerator, role: String) -> int:
 ## Metres up to which the full and the middle model are shown; the light one takes over beyond. Drivers are always close.
 const LOD_AT := {"driver": [14.0, 40.0], "passenger": [8.0, 24.0], "pedestrian": [6.0, 18.0]}
 const MARGIN := 0.6
-## Multiplied onto cloth that may be tinted, so that the same shirt comes in several colours.
-const TINTS: PackedColorArray = [Color(1, 1, 1), Color(1, 1, 1), Color(0.86, 0.92, 1.0), Color(1.0, 0.92, 0.84), Color(0.88, 1.0, 0.92), Color(1.0, 0.87, 0.89), Color(0.78, 0.78, 0.81), Color(0.98, 0.95, 0.84), Color(0.91, 0.86, 1.0), Color(0.62, 0.63, 0.68)]
-
-
 ## The model with its materials, detail levels and this person's cloth colours.
 static func make(id: String, rng: RandomNumberGenerator, role: String = "pedestrian") -> Node3D:
 	if not _scenes.has(id):
@@ -59,15 +63,14 @@ static func make(id: String, rng: RandomNumberGenerator, role: String = "pedestr
 			push_error("HumanBody: no model for " + id)
 			return null
 	var root := (_scenes[id] as PackedScene).instantiate() as Node3D
-	var a := TINTS[rng.randi() % TINTS.size()]
-	var b := TINTS[rng.randi() % TINTS.size()]
-	if role == "driver": a = Color.WHITE; b = Color.WHITE
+	var all := looks(id)
+	var look: PackedColorArray = all[0 if role == "driver" else rng.randi() % all.size()]
 	var far: Array = LOD_AT.get(role, LOD_AT.pedestrian)
 	for m: MeshInstance3D in root.find_children("LOD*", "MeshInstance3D", true, false):
 		var level := int(str(m.name).trim_prefix("LOD").left(1))
 		for i in m.mesh.get_surface_count(): m.set_surface_override_material(i, material(id, i, level))
-		m.set_instance_shader_parameter("tint_a", a)
-		m.set_instance_shader_parameter("tint_b", b)
+		m.set_instance_shader_parameter("tint_a", look[0])
+		m.set_instance_shader_parameter("tint_b", look[1])
 		if level > 0:
 			m.visibility_range_begin = far[level - 1]
 			m.visibility_range_begin_margin = MARGIN

@@ -20,8 +20,8 @@ SIZE = 1024
 UNDER = ("trousers", "jeans", "pyjama", "salwar", "leggings", "blouse")
 ## Triangles for each piece on the near level. The body is split into its visible parts.
 BUDGET = dict(head=2900, arm=520, foot=170, other=90, shirt=1750, tee=1450, kurta=1900, kameez=1900, kurti=1850, blouse=650, trousers=900, jeans=900, pyjama=900, salwar=950, leggings=650,
-              saree=2300, dupatta=640, sandals=300, shoes=620, hair=1500, cap=1250, eyes=170, brows=150, lashes=170, beard=420, moustache=130)
-DENSITY = dict(head=2.1, arm=.95, foot=.8, other=.5, shoes=.75, sandals=.6, eyes=2.6, brows=1.5, lashes=1.1, hair=.95, cap=1.0, beard=1.2, moustache=1.9, saree=.60, dupatta=.52)
+              saree=1500, pallu=720, dupatta=720, sandals=300, shoes=620, hair=1500, cap=1250, eyes=170, brows=150, lashes=170, beard=420, moustache=130)
+DENSITY = dict(head=2.1, arm=.95, foot=.8, other=.5, shoes=.75, sandals=.6, eyes=2.6, brows=1.5, lashes=1.1, hair=.95, cap=1.0, beard=1.2, moustache=1.9, saree=.56, pallu=.66, dupatta=.60)
 
 
 class Piece:
@@ -44,7 +44,7 @@ def hidden(P, v, f, cover, reach=.05, margin=2):
     """Faces that lie under other cloth, except a rim of `margin` rings that stays for movement."""
     n = Q.normals(v, np.array([q[:3] for q in f])); bad = np.zeros(len(v), bool)
     for i, p in enumerate(v):
-        o = Vector(p); d = Vector(n[i]); h = cover.ray_cast(o + d * .0004, d, reach); bad[i] = h[0] is not None
+        o = Vector(p); d = Vector(n[i]); h = cover.ray_cast(o + d * .0004, d, reach if np.isscalar(reach) else reach[i]); bad[i] = h[0] is not None
     for _ in range(margin):
         s = np.zeros(len(v), bool)
         for q in f:
@@ -68,7 +68,10 @@ def dress(raw):
         if w == "saree": uv = corners(g["f"], g["uv2"], .17 * 2 * math.pi)
         elif "uv2" in g: uv = corners(g["f"], g["uv2"])
         else: uv = None
-        p = Piece(w, "sandals" if w == "sandals" else w, g["v"], g["f"], g["w"], uv, g.get("part"), edge=g.get("edge"), opt=o, rim=g.get("rim"), length=g.get("length")); out.append(p)
+        p = Piece(w, "sandals" if w == "sandals" else w, g["v"], g["f"], g["w"], uv, g.get("part"), edge=g.get("edge"), opt=o, rim=g.get("rim"), length=g.get("length"), grid=g.get("grid"))
+        if w == "saree":      # the skirt and the hanging end are reduced in different ways
+            k = p.part > 0; q = Piece("saree", "pallu", p.v, [a for a, z in zip(p.f, k) if z], p.w, [a for a, z in zip(uv, k) if z], p.part[k], edge=p.edge, opt=o, length=p.info["length"], grid=p.info["grid"]); out.append(q); p.f = [a for a, z in zip(p.f, k) if not z]; p.uv = [a for a, z in zip(uv, k) if not z]; p.part = p.part[~k]
+        out.append(p)
         if w != "sandals": B.wear(g["v"], g["f"])
         print("  made", w, len(g["f"]), "%.1f s" % (time.time() - t), flush=True)
     ## Hair and face hair.
@@ -85,7 +88,8 @@ def dress(raw):
     d = D["eyes"]; out.append(Piece("eyes", "eyes", d["v"], d["f"], d["w"], d["uv"], tex=raw["tex"]["eyes"]))
     ## The skin that can be seen.
     b = D["body"]; vis = [i for i, q in enumerate(b["f"]) if max(q) < 13380]; f = [b["f"][i] for i in vis]; uv = [b["uv"][i] for i in vis]; V, W = b["v"][:13380], b["w"][:13380]
-    cov = BVHTree.FromPolygons([Vector(p) for p in B.under_v], B.under_f); h = hidden(P, V, f, cov); hd = B.bones.index("head")
+    cov = BVHTree.FromPolygons([Vector(p) for p in B.under_v], B.under_f); long_ = any(q.kind in ("saree", "kameez", "kurta", "kurti") for q in out); leg = W[:, [i for i, k in enumerate(B.bones) if k.startswith(("thigh", "calf", "pelvis"))]].sum(1)
+    h = hidden(P, V, f, cov, np.where((leg > .6) & long_, .45, .05)); hd = B.bones.index("head")
     f = [q for q, k in zip(f, h) if not k]; uv = [q for q, k in zip(uv, h) if not k]; t, _ = Q.tri(f); c = Q.components(t, len(V)); label = {}
     for i in np.unique(c[t[:, 0]]):
         m = c == i; z = W[m].sum(0); k = B.bones[z.argmax()]
@@ -101,7 +105,7 @@ def dress(raw):
             if not o: continue
             n = 0; v = []; ff = []
             for q in o: v.append(q.v); ff += [[i + n for i in z] for z in q.f]; n += len(q.v)
-            k = hidden(P, p.v, p.f, BVHTree.FromPolygons([Vector(a) for a in np.concatenate(v)], ff), .05, 3); p.f = [a for a, z in zip(p.f, k) if not z]; p.part = p.part[~k]
+            k = hidden(P, p.v, p.f, BVHTree.FromPolygons([Vector(a) for a in np.concatenate(v)], ff), .13, 3); p.f = [a for a, z in zip(p.f, k) if not z]; p.part = p.part[~k]
             if p.uv is not None: p.uv = [a for a, z in zip(p.uv, k) if not z]
     return B, out
 
@@ -130,12 +134,22 @@ def panel_labels(B, p, v, t):
 
 def reduce(B, p, target, unwrap=True):
     keep = None
+    if p.info.get("grid"): return regrid(p, *BAND[0])
     if p.kind == "head":
         hz = B.at["head"][2]; c = p.v; k = (c[:, 1] < B.at["head"][1] - .02) & (c[:, 2] > B.mouth - .03) & (c[:, 2] < B.mouth + .10); e = p.shapes["blink"]; m = np.linalg.norm(e, axis=1)
         eye = cKDTree(p.v[m > .12 * m.max()]).query(p.v)[0] < .016; lip = (np.abs(c[:, 2] - B.mouth) < .014) & (np.abs(c[:, 0]) < .034) & (c[:, 1] < c[(np.abs(c[:, 2] - B.mouth) < .02)][:, 1].min() + .030)
         keep = np.where(eye | lip, .93, np.where(k, .62, .12))
     t, src, uv = Q.tri(p.f, p.uv) if p.uv is not None else (*Q.tri(p.f), None)
     v, t, uv, part = Q.decimate(p.v, t, uv, p.part[src], target, keep); return v, t, uv, part
+
+
+def regrid(p, rows, cols):
+    """A cloth band stays a clean grid on every detail level, so its borders stay straight."""
+    n, m = p.info["grid"]; I, J = np.linspace(0, n - 1, rows).round().astype(int), np.linspace(0, m - 1, cols).round().astype(int); one = n * m; k = np.array([[i * m + j for j in J] for i in I]); f = [(k[i, j], k[i, j + 1], k[i + 1, j + 1], k[i + 1, j]) for i in range(rows - 1) for j in range(cols - 1)]
+    flat = {}
+    for q, c in zip(p.f, p.uv): flat.update({a: tuple(b) for a, b in zip(q, c)})
+    flip = tuple(p.f[0]) != (0, 1, m + 1, m); f = [q[::-1] for q in f] if flip else f; f = f + [tuple(a + one for a in q[::-1]) for q in f]; t, src, uv = Q.tri(f, [[flat[a] for a in q] for q in f]); u, inv = np.unique(t, return_inverse=True)
+    return p.v[u], inv.reshape(-1, 3), uv, np.where(src < len(f) // 2, 1, 3)
 
 
 def lookup(tex, uv):
@@ -184,7 +198,7 @@ def build(id, rawdir, out, work):
             if turn: q = np.stack([q[..., 1], rects[j][0] * s - q[..., 0]], -1)
             o[m] = np.stack([(x + q[..., 0]) / SIZE, 1 - (y + (rects[j][1 if not turn else 0] * s - q[..., 1])) / SIZE], -1)
         return o
-    for p in low: L = p.lod[0]; L["uv"] = to_atlas(p, L["src"], L["isl"]); p.ppm = s * DENSITY.get(p.kind, .52)
+    for p in low: L = p.lod[0]; L["uv"] = to_atlas(p, L["src"], L["isl"]); p.atlas = to_atlas; p.ppm = s * DENSITY.get(p.kind, .52)
     h = next(p for p in low if p.kind == "head"); hp = next(p for p in low if p.kind in ("hair", "cap")); ht, _ = Q.tri(hp.f); hb = BVHTree.FromPolygons([Vector(q) for q in hp.v], [tuple(map(int, q)) for q in ht]); hn = Q.normals(h.v, h.hit)
     ta = load(hp.tex["diffus"], 1.5) if hp.tex else None; _, _, huv = Q.tri(hp.f, hp.uv)
     def covered(q, n):      # is there solid hair above this spot, not only the clear part of a hair card?
@@ -192,12 +206,10 @@ def build(id, rawdir, out, work):
         if r[0] is None: return 0.0
         k = hp.v[ht[r[2]]]; e = np.linalg.lstsq(np.c_[k[1] - k[0], k[2] - k[0]], np.array(r[0]) - k[0], rcond=None)[0]; b = np.array([1 - e.sum(), *e])
         return float(b @ hp.edge[ht[r[2]]]) if ta is None else float(lookup(ta, (b @ huv[r[2]])[None])[0, 3])
-    B.roots = np.array([covered(q, n) for q, n in zip(h.v, hn)]) * (h.v[:, 2] > B.mouth + .015)
-    nb = [[] for _ in h.v]; [(nb[a].append(b), nb[b].append(a)) for t_ in h.hit for a, b in ((t_[0], t_[1]), (t_[1], t_[2]))]; 
-    for _ in range(2): B.roots = np.array([(B.roots[i] + np.mean(B.roots[q])) / 2 if q else B.roots[i] for i, q in enumerate(nb)])
+    B.covered = covered
     normal, ao = bake(low, work, id); paint(B, P, raw, low, normal, ao, out, id)
     levels(B, low); export(B, P, low, out, id)
-    for p in low: p.hisurf = p.lowsurf = None
+    for p in low: p.hisurf = p.lowsurf = p.atlas = None
     print("  done in %.0f s" % (time.time() - T0), flush=True)
 
 
@@ -217,12 +229,12 @@ def bake(low, work, id):
         b.use_selected_to_active = True; b.cage_extrusion = .006 if p.kind in ("head", "arm", "foot") else .012; b.max_ray_distance = .03; bpy.ops.object.bake(type="NORMAL"); bpy.data.objects.remove(hi)
     node.image = imgs[1]; b.use_selected_to_active = False; sc.cycles.samples = 24; w = bpy.data.worlds.new("w"); sc.world = w; w.light_settings.distance = .16
     for q in objs: q.hide_render = False
-    ## Transparent hair cards would darken the face as solid sheets, so brows and lashes stay out.
+    ## Transparent hair cards would darken the face as solid sheets, so they stay out.
     for p, o in zip(low, objs):
-        if p.kind in ("brows", "lashes"): o.hide_render = True
+        if p.kind in ("lashes", "hair", "beard"): o.hide_render = True
     bpy.ops.object.select_all(action="DESELECT")
     for p, o in zip(low, objs):
-        if p.kind in ("brows", "lashes"): continue
+        if p.kind in ("lashes", "hair", "beard"): continue
         o.select_set(True); bpy.context.view_layer.objects.active = o
     bpy.ops.object.bake(type="AO"); r = []
     for i in imgs: q = np.zeros(SIZE * SIZE * 4, np.float32); i.pixels.foreach_get(q); r.append(q.reshape(SIZE, SIZE, 4)[::-1, :, :3].astype(float))
@@ -245,9 +257,9 @@ def paint(B, P, raw, low, normal, ao, out, id):
         full |= m; pos, nrm, suv, ed, part = A[m][:, :3], A[m][:, 3:6], A[m][:, 6:8], A[m][:, 8], np.round(A[m][:, 9]); x, y, z = pos.T; o = warm[m]; col = None; al = np.zeros(m.sum()); ro = np.full(m.sum(), .85); hg = np.zeros(m.sum()); k_ao = .75
         k = p.kind; opt = p.info.get("opt", {})
         if k in ("head", "arm", "foot", "other"):
-            col, ro, hg = skin(B, P, raw, p, pos, nrm, suv, H, hc); k_ao = .55; scale = 26 if P['age'] > 55 else 13
+            raw["mask"] = np.nonzero(m); raw["ppm"] = p.ppm; col, ro, hg = skin(B, P, raw, p, pos, nrm, suv, H, hc); k_ao = .55; scale = 26 if P['age'] > 55 else 13
         elif k == "eyes":
-            tx = load(p.tex["diffus"], 4); col = lookup(tx, suv)[:, :3]; g = col.mean(1); white = smoothstep(.50, .75, g) * (col.std(1) < .12); col = np.where(white[:, None] > .2, col * [.90, .875, .845], np.clip(col.mean(1) * 2.3, 0, 1)[:, None] ** 1.15 * [.40, .25, .15]); ro[:] = .12; k_ao = .50
+            tx = load(p.tex["diffus"], 4); col = lookup(tx, suv)[:, :3]; g = col.mean(1); white = smoothstep(.50, .75, g) * (col.std(1) < .12); col = np.where(white[:, None] > .2, col * [.90, .875, .845], np.clip(col.mean(1) * 3.6, 0, 1.5)[:, None] ** 1.2 * [.42, .27, .17]); ro[:] = .12; k_ao = .50
         elif k in ("brows", "lashes", "hair", "beard"):
             tx = load(p.tex["diffus"], 1.5); c = lookup(tx, suv); al = c[:, 3]; g = c[:, :3].mean(1); g = g / max(np.average(g, weights=al + 1e-6), 1e-3); hcol = hc if k in ("hair",) else (F.HAIR["black"] if not P.get("grey") else F.HAIR["grey"] if k in ("brows", "beard") else F.HAIR["black"])
             col = F.srgb(F.lin(hcol) * (np.clip(g, .35, 2.4) ** (1.15 if k == "hair" else .8))[:, None]); ro[:] = .56; k_ao = .6
@@ -261,7 +273,7 @@ def paint(B, P, raw, low, normal, ao, out, id):
             if "flat" in p.name: col = np.clip(col * .55 + F.LEATHER["tan"] * .35, 0, 1)
         elif k == "sandals":
             le = F.LEATHER[opt["leather"]]; q = 1 + .10 * F.noise(x, y, .02, 7) + .06 * F.noise(x, y, .006, 8); col = le * q[:, None]; foot = (part == 2); col = np.where(foot[:, None], np.clip(le * 1.25 + .05, 0, 1) * q[:, None], col); ro[:] = .58
-        else: col, al, ro, hg = cloth(B, P, p, pos, nrm, suv, ed, part, opt, H); o = np.where((part == 1) & (k in ("saree", "dupatta")), .94, o); k_ao = .80; scale = 14; fold |= m
+        else: col, al, ro, hg = cloth(B, P, p, pos, nrm, suv, ed, part, opt, H); o = np.where((part == 1) & (k in ("pallu", "dupatta")), .94, o); k_ao = .80; scale = 14; fold |= m
         col = col * (1 - k_ao * (1 - o))[:, None]; alb[m] = np.clip(col, 0, 1); alpha[m] = al; rough[m] = ro; height[m] = hg; hk[m] = locals().get("scale", 10) if k != "eyes" else 0
     ## Fine relief from the painted height.
     dy, dx = np.gradient(gaussian_filter(height, .5)); inner = distance_transform_edt(full) > 1.5; d = np.stack([-dx, dy], -1) * (hk * inner * .02)[..., None]
@@ -303,7 +315,8 @@ def skin(B, P, raw, p, pos, nrm, suv, H, hc):
         q = bd["v"][bt[h[2]]]; A_ = np.c_[q[1] - q[0], q[2] - q[0]]; s_, t_ = np.linalg.lstsq(A_, np.array(h[0]) - q[0], rcond=None)[0]; cov[i] = lookup(tb, (buv[h[2]][0] * (1 - s_ - t_) + buv[h[2]][1] * s_ + buv[h[2]][2] * t_)[None])[0, 3]
     lin = F.mix(lin, F.lin(F.HAIR["grey"] * .85 if P.get("grey") and P["sex"] == "m" else F.HAIR["black"]) * 1.25 + lin * .04, np.clip(cov * (1.02 if P["sex"] == "m" else .92), 0, .94))
     ## Hair roots on the scalp so that no bald gap shows at the hairline.
-    r = p.hisurf(pos, B.roots)[0]; r = smoothstep(.12, .95, r + .10 * F.noise(u, w, .003, 36)) ** 1.3; lin = F.mix(lin, F.lin(hc) * 1.2 + .004, r * (.90 if not P.get("grey") else .6))
+    ix = np.nonzero(z > B.mouth + .025 * H)[0]; img = np.zeros((SIZE, SIZE)); my, mx = raw["mask"]; img[my[ix], mx[ix]] = [B.covered(pos[i], nrm[i]) for i in ix]; own = np.zeros((SIZE, SIZE)); own[my, mx] = 1
+    px = .0050 * raw["ppm"]; r = (gaussian_filter(img, px) / np.maximum(gaussian_filter(own, px), .05))[my, mx]; r = smoothstep(.10, 1.0, r + .16 * F.noise(u, w, .003, 36)); lin = F.mix(lin, F.lin(hc) * 1.2 + .004, r * (.90 if not P.get("grey") else .6))
     if P.get("bindi"):
         c0 = np.array([0, z.max() * 0 + B.mouth + .083 * H]); d = np.hypot(x, z - c0[1]); lin = F.mix(lin, np.tile(F.lin(np.array(P["bindi"]) / 255.0), (len(x), 1)), smoothstep(.0052, .0040, d) * front)
     if P["hair"][0] in ("bun",) and P["age"] > 35 and P["sex"] == "f": pass
@@ -313,7 +326,7 @@ def skin(B, P, raw, p, pos, nrm, suv, H, hc):
 def combed(B, P, p, pos, suv, ed, part, hc, H):
     x, y, z = pos.T; k = p.kind; n = len(x); al = np.ones(n); ro = np.full(n, .60)
     if k == "moustache":
-        g = 0.0; c, h, a = F.strands(suv[:, 0] * .02, suv[:, 1] * .012, F.HAIR["white" if P["hair"][1] == "white" else "black"], .0011, .02, 41); c = F.mix(c, np.tile(np.array(P["tone"]) / 255.0 * .55, (n, 1)), .28 * (1 - ed)); al = np.clip(ed * 1.35 + (a - .5) * 2.0 - .30, 0, 1); return c, al, ro + .16, h * 2
+        g = 0.0; c, h, a = F.strands(suv[:, 0] * .02, suv[:, 1] * .012, F.HAIR["grey" if P["hair"][1] == "white" else "black"], .0030, .03, 41); c = F.mix(c, np.tile(np.array(P["tone"]) / 255.0 * .55, (n, 1)), .28 * (1 - ed)); al = np.clip(ed * 1.35 + (a - .5) * 1.1 - .22, 0, 1); return c, al, ro + .16, h * 2
     u, v = suv.T; cap = part == 0; cu = np.where(cap, u * .62, u * .13); cv = np.where(cap, v * .30, v); c, h, a = F.strands(cu, cv, hc, .0020, .13, 42, .5 if P["hair"][1] == "salt" else 0)
     al = np.where(cap, np.clip(ed * 1.9 + (a - .5) * .9 - .40, 0, 1), 1.0)
     st = P["hair"][0]
@@ -328,8 +341,8 @@ def combed(B, P, p, pos, suv, ed, part, hc, H):
 
 def cloth(B, P, p, pos, nrm, suv, ed, part, opt, H):
     x, y, z = pos.T; k = p.kind; name = opt["fabric"]; border = None; u, v = suv.T
-    if k == "saree": border = (ed, np.where(part == 1, v, u))
-    if k == "dupatta": border = (ed, v)
+    if k == "saree": border = (ed, u)
+    if k in ("dupatta", "pallu"): border = (ed, v)
     c, al, ro = F.fabric(name, u, v, border); hg = F.noise(u, v, .0035, 51) * .5 + F.noise(u, v, .02, 52) * .5; rim = p.info.get("rim")
     d = cKDTree(rim).query(pos)[0] if rim is not None and len(rim) else np.full(len(x), 9.0); front = nrm[:, 1] < -.1; dark = lambda c, w, a: c * (1 - a * np.clip(w, 0, 1))[:, None]
     stitch = lambda q, at: smoothstep(.0022, .0008, np.abs(q - at))
@@ -355,15 +368,17 @@ def cloth(B, P, p, pos, nrm, suv, ed, part, opt, H):
     return np.clip(c, 0, 1), al, ro, hg
 
 
-LOD1 = dict(head=820, arm=130, foot=50, other=30, hair=360, cap=330, eyes=44, brows=36, lashes=0, beard=120, moustache=30, shoes=130, sandals=90, saree=640, dupatta=150)
-LOD2 = dict(head=150, arm=34, foot=14, other=12, hair=90, cap=90, eyes=0, brows=0, lashes=0, beard=30, moustache=8, shoes=36, sandals=24, saree=260, dupatta=40)
+BAND = [(31, 7), (13, 4), (7, 3)]      # rows and columns of a pallu or dupatta on each level
+LOD1 = dict(head=820, arm=130, foot=50, other=30, hair=360, cap=330, eyes=44, brows=36, lashes=0, beard=120, moustache=30, shoes=130, sandals=90, saree=460)
+LOD2 = dict(head=150, arm=34, foot=14, other=12, hair=90, cap=90, eyes=0, brows=0, lashes=0, beard=30, moustache=8, shoes=36, sandals=24, saree=190)
 
 
 def levels(B, low):
     for p in low:
         L = p.lod[0]; keep = None
         if p.kind == "head": c = L["v"]; keep = np.where((c[:, 1] < B.at["head"][1] - .03) & (c[:, 2] > B.mouth - .04), .7, .15)
-        for tab, f in ((LOD1, .30), (LOD2, .10)):
+        for i, (tab, f) in enumerate(((LOD1, .30), (LOD2, .10))):
+            if p.info.get("grid"): v, t, src, part = regrid(p, *BAND[i + 1]); p.lod.append(dict(v=v, t=t, uv=p.atlas(p, src, Q.islands(src, t) * 0 + 0), part=part)); continue
             n = tab.get(p.kind, int(BUDGET[p.kind] * f)); p.lod.append(None if n == 0 else dict(zip(("v", "t", "uv", "part"), Q.decimate(L["v"], L["t"], L["uv"], L["part"], n, keep))))
 
 

@@ -16,6 +16,7 @@ const HELMET_CLIPS: PackedStringArray = ["drive_bike", "sit_bike", "sit_bike_sid
 ## After one of these the person goes back to standing.
 const ONCE: PackedStringArray = ["wave", "look_around", "startle", "step_aside_l", "step_aside_r", "pay", "stand_up"]
 const NEXT := {"sit_down": "sit", "pay_auto": "sit_auto", "pay_car": "sit_car"}
+const SMILES: PackedStringArray = ["wave", "talk", "sit_talk"]
 const HOLDS_PHONE: PackedStringArray = ["phone", "call", "pay", "pay_auto", "pay_car"]
 ## Distance in metres up to which: every frame, 30, 15 and 8 updates a second.
 const RATE_AT: PackedFloat32Array = [9.0, 22.0, 45.0]
@@ -43,6 +44,7 @@ var _phone: Node3D
 var _faces: Array[MeshInstance3D] = []
 var _blink_i := -1
 var _mouth_i := -1
+var _smile_i := -1
 var _style := {}                    ## this person's own idle, walk and pace
 var _held := 0.0                    ## time not yet given to the animation
 var _step := 0.0
@@ -103,6 +105,9 @@ func _start(anim: String, id: String, fade: float = BLEND) -> void:
 	_idle_left = _rng.randf_range(7.0, 16.0)
 	_ground_at = Vector3.INF
 	if _phone != null: _phone.visible = HOLDS_PHONE.has(id)
+	for m in _faces:
+		if _smile_i >= 0: m.set_blend_shape_value(_smile_i, 0.7 if SMILES.has(id) else 0.0)
+		if _mouth_i >= 0: m.set_blend_shape_value(_mouth_i, 0.0)
 	if auto_helmet: wear_helmet(HELMET_CLIPS.has(id))
 	if _boarding.is_empty(): _place_on_seat()
 
@@ -327,7 +332,7 @@ func _build(rng_seed: int) -> void:
 		if m.mesh == null: continue
 		var b := m.find_blend_shape_by_name("blink")
 		if b >= 0:
-			_faces.append(m); _blink_i = b; _mouth_i = m.find_blend_shape_by_name("mouth_open")
+			_faces.append(m); _blink_i = b; _mouth_i = m.find_blend_shape_by_name("mouth_open"); _smile_i = m.find_blend_shape_by_name("smile")
 	_helmet = HumanBody.add_helmet(_skeleton, _info, _rng)
 	_phone = HumanBody.add_phone(_skeleton)
 	var old_age: bool = _info.get("old", false)
@@ -435,6 +440,7 @@ func _eyes(dt: float) -> void:
 		_shut = maxf(_shut - dt, 0.0)
 		var v := clampf(sin((1.0 - _shut / 0.20) * PI) * 1.35, 0.0, 1.0) if _shut > 0.0 else 0.0
 		for m in _faces: m.set_blend_shape_value(_blink_i, v)
+	## lips move while talking: two uneven beats, never quite the same
 	if _mouth_i >= 0 and (clip == "talk" or clip == "call" or clip == "sit_talk"):
 		var v := maxf(0.0, sin(_clip_t * 11.0) * sin(_clip_t * 3.1 + 0.5)) * 0.35
 		for m in _faces: m.set_blend_shape_value(_mouth_i, v)
