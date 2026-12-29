@@ -219,7 +219,7 @@ func _draw() -> void:
 	# the name leans upwards, like a horn being lifted
 	var name_text := tr("ui_app_name")
 	var font := UiKit.display_font()
-	var fs := mini(270, int((_row.position.y - _cities.position.y - 80.0) * 0.60))
+	var fs := mini(270, int((_row.position.y - _cities.position.y - 80.0) * 0.52))
 	var room := _emblem.position.x - _name_at.x - 30.0
 	while fs > 80 and font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room: fs -= 4
 	draw_set_transform(_name_at + Vector2(4, -fs * 0.16), deg_to_rad(-4.0))

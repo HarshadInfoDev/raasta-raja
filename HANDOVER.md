@@ -1,7 +1,7 @@
 # HANDOVER
 
 For the next Claude session (either account). Read this first, then `CONVENTIONS.md`, `GAME_DESIGN.md` and `TASKS.md`.
-Updated 29 December 2026, 22:55 IST, by the first account's session, which has taken over again. Version 0.3.0 is on `main`: twelve new people, new pedestrian behaviour, city choice with real Ahmedabad.
+Updated 29 December 2026, 22:55 IST, by the first account's session, which has taken over again. Version 0.4.0 follows 0.3.0 on `main`: recorded voices and comedy, accidents with crowd, police and ambulance, vehicle damage.
 
 ## Branches
 
@@ -38,7 +38,9 @@ All areas run together on `main`, 29 December 2026, 22:50: **243 passed, 0 faile
 | Human bodies (MakeHuman, CC0) | done: all twelve, connected as driver, passengers and pedestrians. One body takes 30 s to build. Needs `static.` and `files.makehumancommunity.org` allowed | people 16/16 | `art/people`, `game/assets/people` |
 | Pedestrian behaviour | done: keep apart, cross only while traffic has red, always clear the player | world 43/43 | `game/world/crowd_field.gd`, `crowd_paths.gd`, `crowd_look.gd` |
 | City choice: Ahmedabad (default) and Sabarpur; `packs/cities.json` lists them | done; money and ratings go along, a running ride does not | core 19/19 | `game/world/cities.gd`, `ui/title.gd` |
-| Voice and comedy audio; accidents and emergency response | in progress on `wip/live`, contracts at the end of `CONVENTIONS.md` | | `game/audio/voice`, `game/incident`, `art/emergency` |
+| Voice and comedy: recorded lines in three languages (Kokoro, Apache 2.0), 3D playback, lip sync, five volume sliders | done; nobody has listened yet | audio 32 | `game/audio/voice`, `game/assets/voice`, `tools/voice` |
+| Accidents: people stop, help, phone and film; police with cones and fine; ambulance with stretcher; traffic slows and gives way | done, about 60 to 130 s per scene, 0.1 to 0.2 ms of script | incident 7 | `game/incident`, `art/emergency`, `game/vehicles/damage_look.gd` |
+| Pictures for checking | | | `game/tools/incident_shot.tscn`, `title_shot.tscn`, `play_shot.tscn` |
 
 ### Known faults
 1. Fixed: `test_auto_third_day`. The traffic was right. The test driver looked ahead along one thin line and missed a scooter waiting at the side of the lane; it now looks over the vehicle's full width. The limit is unchanged.
@@ -52,7 +54,7 @@ All areas run together on `main`, 29 December 2026, 22:50: **243 passed, 0 faile
 
 1. Done: faults 1 to 3, all tests together.
 2. Done: 0.2.0 built, pushed to `main` and sent. Waiting for the owner's answer: the line at the bottom of the screen (FPS, step, lines, script, draw, gpu), whether the voice speaks, how the car feels.
-3. Finish voice and comedy audio, then accidents and emergency response.
+3. Owner listens to the voices (are the Gujarati lines natural, too often, too loud?) and tries an accident. Tune in `voice_events.gd` and `incident_director.gd`.
 4. Riverfront garden and promenade, landmarks, a second road level for bridges. Denser traffic and crowds if the tablet has room.
 5. Later: missions, garage, more vehicles, Play Store bundle. Old people in `assets/characters` (all but `helmet*` and `person.gdshader`) can go; they are already left out of the APK.
 

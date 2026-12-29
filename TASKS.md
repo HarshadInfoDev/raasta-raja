@@ -10,7 +10,7 @@ Status words: `todo`, `doing`, `done`, `blocked`. Done means it was run and chec
 ## Phase 1: first playable APK
 - [x] Vehicle physics and cameras, with tests
 - [x] Auto-rickshaw and bike models
-- [ ] People, seated and walking
+- [x] People, seated and walking
 - [x] First street district with traffic, day, night and rain
 - [x] Ride loop, fare, wallet, rating, save
 - [x] HUD, in-game phone, touch controls, three languages
@@ -20,13 +20,17 @@ Status words: `todo`, `doing`, `done`, `blocked`. Done means it was run and chec
 - [ ] Owner feedback round
 
 ## Phase 2: depth
-- [ ] Real map import for the first city from OpenStreetMap
+- [x] Real map import for the first city from OpenStreetMap
 - [x] Car, traffic memos with fines, joking driver voice
+- [x] Recorded voices and comedy, lip sync
+- [x] Accidents, police, ambulance, vehicle damage
+- [x] Real map of one Ahmedabad zone, city choice
+- [x] Twelve realistic people, new pedestrian behaviour
 - [ ] More vehicles, garage, fuel and charging, service, fines
 - [ ] More passenger moods and dialogue
 
 ## Phase 3: breadth
-- [ ] Second city pack, proves the multi-city design
+- [x] Second city pack, proves the multi-city design
 - [ ] Levels, missions, fleet, events, tutorial, photo mode
 
 ## Phase 4: release
