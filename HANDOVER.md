@@ -1,7 +1,7 @@
 # HANDOVER
 
 For the next Claude session (either account). Read this first, then `CONVENTIONS.md`, `GAME_DESIGN.md` and `TASKS.md`.
-Updated 30 December 2026, 02:15 IST. Version 0.5.0 (code 7) follows 0.4.0 on `main`: second stage of meme audio, daily goals, police chase, riverfront garden and two bridges (scenery).
+Updated 30 December 2026, 04:15 IST. Version 0.6.0 (code 8) follows 0.5.0: garage, special wishes, driver levels, hints for the first ride.
 
 ## Branches
 
@@ -54,11 +54,12 @@ All areas run together on `main`, 29 December 2026, 22:50: **243 passed, 0 faile
 
 1. Done: faults 1 to 3, all tests together.
 2. Done: 0.2.0 built, pushed to `main` and sent. Waiting for the owner's answer: the line at the bottom of the screen (FPS, step, lines, script, draw, gpu), whether the voice speaks, how the car feels.
-**Now (30 December, 02:15):** 0.5.0 is tested and on `main`. All 523 lines are recorded in English, Gujarati and Hindi (1682 clips, 19.0 MB; the budget is full, so new lines need room first). Tests, all areas on the same commit: audio 51, incident 7, rides 80, ui 45, vehicles 47, characters 10, people 22, world 43, core 19 = 324 passed, 0 failed. The APK's own files start with the auto and the car; valgrind 0 errors.
+**Now (30 December, 04:15):** 0.6.0 is tested. All areas on the same commit: audio 51, core 21, garage 16, incident 7, rides 89, ui 48, vehicles 47, characters 10, people 22, world 43 = 354 passed, 0 failed.
+New: `game/garage/garage.gd` (fuel, wear, upgrades, paint per vehicle; the vehicle gets its own copy of its spec), `ui/phone/phone_garage.gd`, `rides/special_rides.gd` (five wishes, about one ride in three from the third ride on), `rides/career.gd` (ten levels, a prize each), `ui/first_steps.gd` (setting `first_steps`). An empty tank stops the engine for 3 s, which also makes the `engine_dead` lines heard. Prices are start values and nobody has played them yet. Voice clips: 1682, 19.0 MB, the budget is full.
 Not proven: frame rate and memory on the tablet since 0.1.1, the Android file picker for own sound packs, how the voices sound to a person, and the Gujarati and Hindi texts by a native speaker. Drift, jump, U-turn and overtake were only tested with simulated motion.
 3. Owner listens to the voices (are the Gujarati lines natural, too often, too loud?) and tries an accident. Tune in `voice_events.gd` and `incident_director.gd`.
 4. A second road level so that the two bridges can be driven, more landmarks, more zones of Ahmedabad. Denser traffic and crowds if the tablet has room.
-5. Later: missions, garage, more vehicles, Play Store bundle. Old people in `assets/characters` (all but `helmet*` and `person.gdshader`) can go; they are already left out of the APK.
+5. Later: more vehicles, hired drivers, events, Play Store bundle. Old people in `assets/characters` (all but `helmet*` and `person.gdshader`) can go; they are already left out of the APK.
 
 ## Setting up a new cloud workspace
 

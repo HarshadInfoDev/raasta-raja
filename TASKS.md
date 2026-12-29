@@ -26,12 +26,14 @@ Status words: `todo`, `doing`, `done`, `blocked`. Done means it was run and chec
 - [x] Accidents, police, ambulance, vehicle damage
 - [x] Real map of one Ahmedabad zone, city choice
 - [x] Twelve realistic people, new pedestrian behaviour
-- [ ] More vehicles, garage, fuel and charging, service, fines
+- [x] Garage: fuel, service, upgrades, paint; fines
+- [x] Special wishes, driver levels, hints for the first ride
+- [ ] More vehicles, charging
 - [ ] More passenger moods and dialogue
 
 ## Phase 3: breadth
 - [x] Second city pack, proves the multi-city design
-- [ ] Levels, missions, fleet, events, tutorial, photo mode
+- [ ] Fleet, events, photo mode
 
 ## Phase 4: release
 - [ ] Device tests, accessibility, privacy policy, store art
