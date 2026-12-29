@@ -23,6 +23,8 @@ var meter := MeterPlate.new()
 var offer := OfferCard.new()
 var phone := PhonePanel.new()
 var notices := Notices.new()
+var memo_slip := MemoSlip.new()
+var bubble := SpeechBubble.new()
 var pause_menu := PauseMenu.new()
 var pause_button: KitButton
 var camera_button: KitButton
@@ -57,7 +59,7 @@ func _ready() -> void:
 	_root.theme = UiKit.theme()
 	add_child(_root)
 	controls.settings = settings
-	for c: Control in [controls, minimap, turn_card, meter, notices]: _root.add_child(c)
+	for c: Control in [controls, minimap, turn_card, meter, notices, bubble, memo_slip]: _root.add_child(c)
 	pause_button = KitButton.make("", "HudButton", "pause")
 	camera_button = KitButton.make("", "HudButton", "camera")
 	phone_button = KitButton.make("", "HudButton", "phone")
@@ -134,6 +136,36 @@ func layout() -> void:
 	minimap.visible = not asking and _target != Vector3.INF
 	turn_card.visible = not asking
 	if not minimap.visible: turn_card.position.x = minimap.position.x if not lefty else minimap.position.x + minimap.size.x - turn_card.size.x
+	_place_talk()
+
+
+## The memo slip stands between the top buttons and the horn, or under the map while the phone is there.
+## The driver's bubble stands low beside the steering. Both leave the middle of the road free.
+func _place_talk() -> void:
+	var m := UiKit.safe_margins(get_viewport())
+	var vs := _root.size
+	var lefty: bool = settings.value("left_handed")
+	var on_left := lefty != phone.visible
+	memo_slip.from_left = on_left
+	memo_slip.position = Vector2(m.x if on_left else vs.x - m.z - MemoSlip.WIDTH, m.y + (222.0 if phone.visible else 104.0))
+	var z := controls.zones()
+	var steering := (z["ind_left"] as Rect2).merge(z["ind_right"])
+	var foot := Vector2(steering.position.x - 16.0 if lefty else steering.end.x + 16.0, vs.y - m.w - 8.0)
+	var room := foot.x - vs.x * 0.58 if lefty else vs.x * 0.42 - foot.x
+	bubble.place(foot, minf(room, 340.0), not lefty)
+
+
+## A traffic memo as a paper slip, for a few seconds.
+func show_memo(memo: Memo) -> void:
+	memo_slip.show_memo(memo)
+	_place_talk()
+	Haptics.play("wrong")
+
+
+## One line of the driver, given as a text key.
+func driver_says(text_key: String) -> void:
+	bubble.say(text_key)
+	_place_talk()
 
 
 func _on_setting(key: String) -> void:

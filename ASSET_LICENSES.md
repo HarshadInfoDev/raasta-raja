@@ -28,7 +28,12 @@ Everything under `game/assets/` is made by scripts in this repository unless a r
 | `game/assets/world/tex/*` | `game/assets/world/src/` | This project | Our own | 2026-12-29 | Generated | none |
 | `game/assets/vehicles/*`, `game/assets/characters/*` | `art/` | This project | Our own | 2026-12-29 | Built in Blender | none |
 | `game/assets/fonts/*`, `game/assets/world/fonts/*` | npm @fontsource packages | See licence file beside each font | Open Font Licence 1.1 | 2026-12-29 | Some converted to TTF | Font names in credits |
+| `game/world/packs/ahmedabad_zone1.tres` | OpenStreetMap, https://www.openstreetmap.org, extract `gujarat-latest.osm.pbf` from download.openstreetmap.fr, MD5 99faeb7a0e6e35851801ee24c0570b2e | OpenStreetMap contributors | **ODbL 1.0, share-alike: this file only, kept apart from our own data** | 2026-12-29 | Streets selected, carriageways merged, lanes and buildings added by `tools/osm/import_city.py` | Map data (c) OpenStreetMap contributors |
+| `tools/osm/zones/ahmedabad_zone1.json` | Lists OSM way numbers and place positions | OpenStreetMap contributors, this project | ODbL 1.0 | 2026-12-29 | Our selection and rules | as above |
+| `game/assets/people/*.glb`, `*_albedo.webp`, `*_nr.webp`, `crowd/*` | MakeHuman/MPFB2 base mesh, targets, rig and the asset packs makehuman_system_assets, skins01, skins02, hair01, eyebrows01, eyelashes01, bodyparts05 and clothing packs, https://static.makehumancommunity.org/assets/assetpacks.html | MakeHuman community and pack authors | CC0 1.0 (checked on the pack page) | 2026-12-29 | Reshaped, own Indian clothes, textures baked by `art/people` | none needed; "MakeHuman community" as thanks |
+| `game/assets/people/clips.*` | CMU motion capture via https://github.com/una-dinosauria/cmu-mocap; Quaternius Universal Animation Library 1 and 2; own key poses. Full table: `art/people_motion/README.md` | CMU Graphics Lab, Quaternius, this project | CMU: free for commercial use, raw data may not be sold; Quaternius: CC0 1.0 | 2026-12-29 | Retargeted, looped, feet planted | see below |
 
 ## Credits text to include at release
 
 - Map data (c) OpenStreetMap contributors, available under the Open Database License: https://www.openstreetmap.org/copyright
+- The motion data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.

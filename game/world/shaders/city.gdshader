@@ -29,6 +29,8 @@ void fragment() {
 	vec3 glow = vec3(0.0);
 	float rough = 0.8;
 	float porous = 1.0;
+	// Large stains, read once and used everywhere on the cheap path. Mean 0.5 in every channel.
+	vec3 big = moving ? vec3(0.5) : texture(noise_tex, wp.xz * 0.021 + wp.y * vec2(0.013, 0.027)).rgb;
 	if (layer >= 24 && layer < 28) {
 		vec3 s = texture(sign_tex, vec3(UV, float(layer - 24))).rgb;
 		base *= s;
@@ -43,14 +45,15 @@ void fragment() {
 		int slice = layer < 24 ? layer : 0;
 
 		vec3 a = texture(albedo_tex, vec3(UV, float(slice))).rgb;
-		vec3 nr = texture(nr_tex, vec3(UV, float(slice))).rgb;
+		// Relief and roughness: the cheap path keeps them only where panes must be told from frames.
+		vec3 nr = fine || layer == 8 || layer == 9 ? texture(nr_tex, vec3(UV, float(slice))).rgb : vec3(0.5, 0.5, 0.86);
 		rough = nr.b;
 		if (layer == 30) { base *= inst.rgb; rough = 0.32; porous = 0.0; }
 		base *= a;
 		if (!moving && (layer == 1 || layer == 2)) {
 			// Buildings age differently: some freshly painted, some streaked where water runs down.
-			float age = texture(noise_tex, wp.xz / 37.0).b;
-			float run = texture(noise_tex, vec2((wp.x + wp.z) * 0.13, wp.y * 0.030)).b;
+			float age = fine ? texture(noise_tex, wp.xz / 37.0).b : big.b;
+			float run = fine ? texture(noise_tex, vec2((wp.x + wp.z) * 0.13, wp.y * 0.030)).b : 0.60;
 			float g = dot(a, vec3(0.333));
 			vec3 tint = pow(COLOR.rgb, vec3(1.9));       // wall paint is given as screen colour
 			a = mix(a, vec3(0.80), 0.42 + smoothstep(0.62, 0.38, age) * 0.40);
@@ -60,7 +63,7 @@ void fragment() {
 			// Large plain walls: fields painted over at different times, damp rising from the ground, dirt washed down
 			// from the parapet. Everything is keyed to the place, so neighbours differ and nothing repeats.
 			float along = wp.x * 0.71 + wp.z * 1.13;
-			float wob = texture(noise_tex, vec2(along, wp.y) * 0.21).g - 0.5;
+			float wob = fine ? texture(noise_tex, vec2(along, wp.y) * 0.21).g - 0.5 : big.g - 0.5;
 			vec2 cell = floor(vec2(along / 6.7, wp.y / 3.9) + wob * 0.035);
 			float h = fract(sin(dot(cell, vec2(41.3, 289.1))) * 43758.5);
 			float top = floor(along / 23.0); float dado = step(0.45, fract(sin(top * 91.7) * 4375.5)) * smoothstep(0.03, 0.0, wp.y - 1.35 + wob * 0.05);
@@ -68,7 +71,9 @@ void fragment() {
 			if (layer == 3) { base = mix(base, vec3(dot(base, vec3(0.333))) * vec3(1.02, 1.0, 0.96), 0.4); }
 			base *= field;
 			base = mix(base, base * mix(vec3(0.62, 0.40, 0.34), vec3(0.42, 0.54, 0.56), step(0.5, fract(top * 0.37))) * 1.25, dado * 0.8);
-			float wash = texture(noise_tex, vec2(along * 0.085, wp.y * 0.010 + 0.4)).b * 0.6 + texture(noise_tex, vec2(along * 0.21, wp.y * 0.022)).b * 0.4;
+			// Streaks are what makes a wall look old, so one of the two layers stays.
+			float wash = texture(noise_tex, vec2(along * 0.085, wp.y * 0.010 + 0.4)).b;
+			if (fine) { wash = wash * 0.6 + texture(noise_tex, vec2(along * 0.21, wp.y * 0.022)).b * 0.4; }
 			base *= 1.0 - 0.34 * smoothstep(0.50, 0.72, wash) * smoothstep(1.0, 9.0, wp.y);
 			float damp = smoothstep(1.7, 0.2, wp.y + wob * 2.2);
 			base = mix(base, base * vec3(0.58, 0.55, 0.50), damp * 0.7);
@@ -79,13 +84,13 @@ void fragment() {
 			vec3 b = cross(n, t);
 			if (layer == 14 && !moving) { base *= 0.80; }
 			vec2 nt = nr.rg * 2.0 - 1.0;
-			if (layer == 2 && !moving) {
+			if (fine && layer == 2 && !moving) {
 				// Peeling only where damp gathers: patches a few metres wide, more of them low down.
 				vec3 whole = texture(albedo_tex, vec3(UV, 1.0)).rgb;
 				float damp = texture(noise_tex, vec2(wp.x + wp.z, wp.y * 1.4) * 0.043 + 0.17).r + smoothstep(3.5, 0.0, wp.y) * 0.12;
 				base = pow(COLOR.rgb, vec3(1.9)) * mix(whole, a, smoothstep(0.56, 0.68, damp));
 			}
-			n = normalize(n * max(0.35, 1.0 - dot(nt, nt) * 0.5) + t * nt.x + b * nt.y);
+			if (fine) { n = normalize(n * max(0.35, 1.0 - dot(nt, nt) * 0.5) + t * nt.x + b * nt.y); }
 		}
 		if (layer >= 10 && layer <= 12) { glow = base * mix(0.30, 1.5 * step(0.25, seed), night); }
 		else if (layer == 8 || layer == 9) {
@@ -98,8 +103,8 @@ void fragment() {
 		else if (layer == 29) { glow = COLOR.rgb * night * 3.2; }
 	}
 	if (!moving) {
-		float m1 = texture(noise_tex, wp.xz * 0.021 + wp.y * vec2(0.013, 0.027)).r;
-		float m2 = texture(noise_tex, vec2(wp.x + wp.z, wp.y) * 0.11).g;
+		float m1 = big.r;
+		float m2 = fine ? texture(noise_tex, vec2(wp.x + wp.z, wp.y) * 0.11).g : 0.5;
 		base *= mix(0.76, 1.16, m1) * mix(0.90, 1.08, m2);
 		// Street dust thrown up on the first metre of walls, and settled on ledges.
 		float up = smoothstep(1.4, 0.05, wp.y + m2 * 0.7 - 0.25) * (1.0 - abs(wn.y));

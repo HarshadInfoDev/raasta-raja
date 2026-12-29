@@ -5,13 +5,13 @@ extends RefCounted
 signal changed(key: String)
 
 const PATH := "user://settings.cfg"
-const VEHICLES: Array[String] = ["auto", "bike"]
+const VEHICLES: Array[String] = ["auto", "bike", "car"]
 const STEER_WHEEL := 0
 const STEER_BUTTONS := 1
 const STEER_TILT := 2
 const DEFAULTS: Dictionary = {
 	"language": "", "steering": STEER_WHEEL, "sensitivity": 1.0, "left_handed": false,
-	"camera_shake": true, "haptics": true,
+	"camera_shake": true, "haptics": true, "voice_jokes": true,
 	"volume_master": 1.0, "volume_vehicle": 1.0, "volume_city": 1.0,
 	"graphics": 1, "auto_quality": true, "motion_blur": true,  ## the last two are applied by core/
 	"vehicle": "auto",

@@ -10,7 +10,7 @@ signal play_pressed
 		resume_available = v
 		if play != null: play.text = "ui_continue" if v else "ui_play"
 
-## "auto" or "bike", the player's choice. Kept in the setting "vehicle".
+## "auto", "bike" or "car", the player's choice. Kept in the setting "vehicle".
 var vehicle: String:
 	get: return (settings if settings != null else UiSettings.shared()).value("vehicle")
 
@@ -56,7 +56,7 @@ func _ready() -> void:
 	play = KitButton.make("", "", "play")
 	resume_available = resume_available
 	play.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	play.custom_minimum_size = Vector2(380, 112)
+	play.custom_minimum_size = Vector2(340, 112)
 	play.add_theme_font_size_override("font_size", 40)
 	play.focus_mode = Control.FOCUS_ALL
 	play.pressed.connect(func() -> void: play_pressed.emit())
@@ -64,12 +64,12 @@ func _ready() -> void:
 	settings_button.custom_minimum_size = Vector2(112, 112)
 	settings_button.add_theme_constant_override("icon_max_width", 56)
 	settings_button.pressed.connect(show_settings.bind(true))
-	_row.add_theme_constant_override("separation", 16)
+	_row.add_theme_constant_override("separation", 10)
 	_row.add_child(play)
 	for kind: String in UiSettings.VEHICLES:
 		var v := KitButton.make("", "HudButton", kind)
-		v.custom_minimum_size = Vector2(150, 112)
-		v.add_theme_constant_override("icon_max_width", 104)
+		v.custom_minimum_size = Vector2(118, 112)  # three in a row, clear of the emblem
+		v.add_theme_constant_override("icon_max_width", 78)
 		v.pressed.connect(func() -> void: settings.put("vehicle", kind))
 		vehicle_buttons[kind] = v
 		_row.add_child(v)

@@ -49,7 +49,7 @@ func setup(noise: Texture2D) -> void:
 	sun.shadow_bias = 0.05; sun.shadow_normal_bias = 1.4; sun.shadow_blur = 0.8; sun.light_angular_distance = 0.0
 	add_child(sun)
 	sky_mat = ShaderMaterial.new(); sky_mat.shader = load("res://world/shaders/sky.gdshader"); sky_mat.set_shader_parameter("noise_tex", noise)
-	var sky := Sky.new(); sky.sky_material = sky_mat; sky.radiance_size = Sky.RADIANCE_SIZE_128; sky.process_mode = Sky.PROCESS_MODE_QUALITY
+	var sky := Sky.new(); sky.sky_material = sky_mat; sky.radiance_size = Sky.RADIANCE_SIZE_128; sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL      # one blur level per frame, no hitch
 	env = Environment.new()
 	env.background_mode = Environment.BG_SKY; env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY

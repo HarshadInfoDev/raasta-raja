@@ -51,6 +51,7 @@ func _ready() -> void:
 	_toggle(looks, "ui_motion_blur", "motion_blur")
 	_toggle(looks, "ui_camera_shake", "camera_shake")
 	_choice(_pages[3], "ui_language", "language", langs, false)
+	_toggle(_pages[3], "ui_voice_jokes", "voice_jokes")  # spoken in the language above; the sound page is full
 	settings.changed.connect(_on_changed)
 	show_page(0)
 

@@ -117,6 +117,34 @@ func test_traffic_passes_a_player_parked_at_the_kerb() -> void:
 		equal(touched[0], 0, "vehicle frames touching a parked player at %s" % s.name_key); equal(r.hits, 0, "traffic hit itself: " + r.first); check(r.worst < 30.0, "stuck %.0f s behind a parked player at %s" % [r.worst, s.name_key])
 		w.set_player(null); me.free()
 
+func test_beside_matches_at_and_dir() -> void:
+	for sg in world().graph.segs:
+		for i in 7:
+			var s := sg.length * (i / 6.0); var d := sg.dir(s)
+			near(sg.beside(s, 1.5).distance_to(sg.at(s) + Vector3(-d.z, 0, d.x) * 1.5), 0.0, 0.01, "point beside the lane")
+
+## Each redraw of sun and sky also redraws the reflection map, so a minute of play may cause only a few.
+func test_sky_is_not_redrawn_every_second() -> void:
+	var w := world(); w.set_rain(0.0); w.set_time(9.0); var n := w.sky_updates; var h := 9.0
+	for i in 60: h += 24.0 / (48.0 * 60.0); w.set_rain(0.0); w.set_time(h)
+	var made := w.sky_updates - n; check(made >= 8 and made <= 15, "%d sky updates in a minute" % made)
+	near(w.sky.hour, h, CityWorld.HOUR_STEP, "the sky follows the clock")
+	w.set_rain(0.97); w.set_rain(1.0); near(w.sky.rain, 1.0, 0.0001, "full rain is reached"); w.set_rain(0.02); w.set_rain(0.0); near(w.sky.rain, 0.0, 0.0001, "rain stops fully")
+	w.set_time(23.99); n = w.sky_updates; w.set_time(0.0); equal(w.sky_updates, n, "midnight is a small step, not a jump")
+
+func test_traffic_bodies_stand_only_near_the_player() -> void:
+	var w := world(); w.traffic.enabled = false; w.set_physics_process(false); w.set_time(19.0)
+	var me := Node3D.new(); add_child(me); me.position = w.spawn_transform().origin; w.set_player(me); w.traffic._filled = false
+	var close := 0; var away := 0
+	for i in 600:
+		w.traffic.tick(1.0 / 60.0)
+		for a in w.traffic.agents:
+			var d := a.xf.origin.distance_to(me.position); var off := a.body.global_position.distance_to(a.xf.origin)
+			if d < TrafficField.SOLID - 1.0: close += 1; check(off < 0.01, "body %.1f m from its vehicle, %.0f m from the player" % [off, d])
+			elif d > TrafficField.SOLID + 1.0: away += 1; check(a.body.global_position.y < -100.0, "far body still in the street")
+		if not _errors.is_empty(): break
+	check(close > 0 and away > 0, "both cases seen"); w.set_player(null); me.free()
+
 func test_quality_and_weather_switches() -> void:
 	var w := world()
 	for q in 3:
@@ -126,4 +154,7 @@ func test_quality_and_weather_switches() -> void:
 	w.set_time(23.0); check(w.is_night, "23:00 is night"); w.set_reflections(true); check(w._mirror.render_target_update_mode == SubViewport.UPDATE_ALWAYS, "mirror runs at night when asked"); w.set_reflections(false); check(w._mirror.render_target_update_mode == SubViewport.UPDATE_DISABLED, "mirror stops")
 	w.set_volumetrics(true); check(w._beams.visible, "beams at night"); w.set_volumetrics(false); check(not w._beams.visible, "beams off")
 	w.set_time(12.0); check(not w.is_night, "noon is day"); w.set_rain(1.0); check(w.sky.rain_node.visible, "rain falls"); w.set_rain(0.0); check(not w.sky.rain_node.visible, "rain stops")
+	w.set_fine(false)
+	for k: String in ["city", "moving", "asphalt", "paint"]: equal((w._mats[k] as ShaderMaterial).get_shader_parameter("fine"), false, "cheap surface " + k)
+	w.set_fine(true); equal((w._mats.city as ShaderMaterial).get_shader_parameter("fine"), true, "fine surfaces back")
 	w.set_quality(1); w.queue_free(); _w = null; await get_tree().process_frame

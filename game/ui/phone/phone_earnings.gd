@@ -4,6 +4,7 @@ extends PhoneScreen
 
 var balance: DrumCounter
 var today: Label
+var dues: Label  ## only there while a memo is not fully paid
 var list := VBoxContainer.new()
 var scroll := ScrollContainer.new()
 
@@ -18,6 +19,11 @@ func build() -> void:
 	add_child(top)
 	balance = DrumCounter.make(6, Vector2(42, 66))
 	add_child(balance)
+	dues = UiKit.label("", "StrongLabel")
+	dues.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	dues.add_theme_color_override("font_color", UiKit.KITE)
+	dues.visible = false
+	add_child(dues)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -42,6 +48,8 @@ static func entries(m: RideManager) -> Array[Dictionary]:
 			continue
 		var item := {"title": names.get(ref, UiText.t("ui_old_ride") if ref != "" else UiText.t("ui_carried")),
 			"amount": int(e.amount), "parts": [e], "time": int(e.time)}
+		if e.reason == "fine": item.title = UiText.t("ui_fine", {"n": ref.trim_prefix("memo-")})
+		elif e.reason == "dues": item.title = UiText.t("ui_fine_rest")
 		if ref != "": by_ref[ref] = item
 		out.append(item)
 	for item in out:
@@ -56,6 +64,8 @@ static func entries(m: RideManager) -> Array[Dictionary]:
 
 func refresh() -> void:
 	balance.show_value(rides.wallet.balance_paise)
+	dues.visible = rides.wallet.dues_paise > 0
+	dues.text = UiText.t("ui_dues_left", {"sum": UiText.money(rides.wallet.dues_paise)})
 	today.text = UiText.t("ui_today_sum", {"sum": UiText.money(PhoneHome.earned_since(rides.wallet, PhoneHome.today_start()))})
 	for c in list.get_children():
 		list.remove_child(c)

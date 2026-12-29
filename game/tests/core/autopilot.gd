@@ -63,15 +63,15 @@ func _physics_process(dt: float) -> void:
 	var want := clampf(9.0 - absf(angle) * 9.0, 2.6, 9.0)
 	want = minf(want, want_cap)
 	if to_goal < 22.0: want = minf(want, maxf(0.0, (to_goal - 4.0) * 0.55))
-	# give way to whatever stands in front
+	# give way to whatever stands in front, over the full width: a scooter at the side of the lane counts too
 	var space := v.get_world_3d().direct_space_state
-	var q := PhysicsRayQueryParameters3D.create(pos + Vector3.UP * 0.6 + fwd * 1.5, pos + Vector3.UP * 0.6 + fwd * (3.5 + v.speed_mps * 1.3), 0b11010)
-	q.exclude = [v.get_rid()]
-	var seen := space.intersect_ray(q)
 	blocked_by = ""
-	if not seen.is_empty():
-		want = 0.0
-		blocked_by = str(seen["collider"].name)
+	for side: float in [0.0, -0.5, 0.5]:
+		var from := pos + Vector3.UP * 0.6 + v.global_basis.x * side * (v.spec.hull_half_width_m * 2.0 + 0.2)
+		var q := PhysicsRayQueryParameters3D.create(from + fwd * 1.5, from + fwd * (3.5 + v.speed_mps * 1.3), 0b11010)
+		q.exclude = [v.get_rid()]
+		var seen := space.intersect_ray(q)
+		if not seen.is_empty(): want = 0.0; blocked_by = str(seen["collider"].name)
 	_still = _still + dt if absf(v.speed_mps) < 0.3 and to_goal > 9.0 else 0.0
 	if _still > 14.0:
 		log_lines.append("stuck at %s heading %.0f lane %.1f m goal %.0f m blocked by '%s'" % [pos.snappedf(0.1), rad_to_deg(v.rotation.y), main.world.graph.nearest_lane(pos)["distance"], to_goal, blocked_by])

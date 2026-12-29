@@ -57,7 +57,7 @@ extends Resource
 
 @export_group("Estimates")
 ## Average moving speed used for time estimates, km/h (GAME_DESIGN.md, pace check).
-@export var average_kmh: Dictionary = {"bike": 26.0, "auto": 22.0, "hatchback": 22.0}
+@export var average_kmh: Dictionary = {"bike": 26.0, "auto": 22.0, "car": 22.0}
 @export var estimate_extra_s: float = 15.0
 ## The meter stops counting time here, so idling cannot farm money.
 @export var billed_time_cap: float = 1.5
@@ -74,6 +74,30 @@ extends Resource
 @export var comfort_accel: float = 2.6
 @export var dirt_per_km: float = 0.012
 @export var dirt_per_bump: float = 0.008
+
+@export_group("Traffic memos")
+@export var fine_signal_paise: int = 5000
+@export var fine_wrong_side_paise: int = 8000
+@export var fine_speeding_paise: int = 5000
+## The nose may stand this far over the stop line on red without a memo.
+@export var signal_over_m: float = 2.0
+## One crossing is over once the player is this far from that stop line.
+@export var signal_leave_m: float = 25.0
+## Both the time and the distance must be reached. Divided and one-way roads leave no room for doubt.
+@export var wrong_side_s: float = 4.0
+@export var wrong_side_m: float = 45.0
+@export var wrong_side_divided_m: float = 25.0
+@export var wrong_side_forget_s: float = 1.5
+## Streets with a lower limit are too narrow to keep to one side.
+@export var wrong_side_min_limit_kmh: float = 30.0
+## Ends of a lane, where turning vehicles cut across.
+@export var junction_free_m: float = 8.0
+@export var speeding_s: float = 3.0
+@export var speeding_forget_s: float = 3.0
+## Never a speeding memo below this, however low the limit.
+@export var speeding_floor_mps: float = 10.0
+## Between a memo and the next one for wrong side or speed. A red light never waits.
+@export var memo_gap_s: float = 10.0
 
 @export_group("Tips, in whole rupees")
 @export var tips_great: PackedInt32Array = [0, 5, 5, 10]

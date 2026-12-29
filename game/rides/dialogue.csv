@@ -39,6 +39,18 @@ DLG_THANKS_TIP,The extra is for you. Drive safely!,વધારાના તમ�
 DLG_THANKS_GOOD,That was a lovely ride. Thank you!,સરસ રાઇડ રહી. આભાર!,बहुत बढ़िया सफ़र रहा। धन्यवाद!
 DLG_THANKS_OK,Thanks. See you again.,આભાર. ફરી મળીશું.,धन्यवाद। फिर मिलेंगे।
 DLG_THANKS_BAD,Please drive more carefully next time.,હવે પછી જરા સાચવીને ચલાવજો.,अगली बार ज़रा संभलकर चलाइएगा।
+MEMO_SIGNAL_TITLE,Jumped the red light,લાલ લાઇટ કૂદાવી,लाल बत्ती पार की
+MEMO_SIGNAL_JOKE_1,Colour test result: red is still red.,"લાલ એટલે ઊભા રહેવાનું, રેસ નહીં આપવાની.","लाल का मतलब रुकना है, शरमाना नहीं।"
+MEMO_SIGNAL_JOKE_2,Time saved: 9 seconds. Time to pay: now.,"સિગ્નલ શોભાનું નથી, સાહેબ. ચાલુ છે.","बत्ती ने रोका, आपने बस हाथ हिला दिया।"
+MEMO_SIGNAL_JOKE_3,The light was red. The hurry was redder.,"દસ સેકન્ડ બચી, રૂપિયા ન બચ્યા.","सिग्नल इंतज़ार करता रहा, आप रुके ही नहीं।"
+MEMO_WRONG_SIDE_TITLE,Wrong side driving,રોંગ સાઇડમાં ગાડી,रॉन्ग साइड में गाड़ी
+MEMO_WRONG_SIDE_JOKE_1,Everyone else was not wrong. We checked.,"ડાબી બાજુ ખાલી હતી, એને ખોટું લાગ્યું.","बाईं तरफ़ की सड़क आपको याद कर रही है।"
+MEMO_WRONG_SIDE_JOKE_2,Shortcut found. It led to this memo.,"રસ્તો ટૂંકો કર્યો, બિલ લાંબું થયું.","सब सामने से आ रहे थे, तब भी शक नहीं हुआ?"
+MEMO_WRONG_SIDE_JOKE_3,Our roads have two sides. You took theirs.,સામેવાળાની બાજુ ભાડે નથી આપતા.,"शॉर्टकट ढूँढा था, चालान मिल गया।"
+MEMO_SPEEDING_TITLE,{speed} in a {limit} km/h zone,{limit}ના રોડ પર {speed}ની સ્પીડ,{limit} की जगह {speed} की रफ़्तार
+MEMO_SPEEDING_JOKE_1,The camera had to run to take this photo.,"સ્પીડ તમારી, કમાણી અમારી!","फ़ोटो धुँधली आई, नंबर एकदम साफ़ आया।"
+MEMO_SPEEDING_JOKE_2,This is a road. The runway is elsewhere.,તમારી સ્પીડ જોઈને થાંભલાય સંકોચાઈ ગયા.,"चाय ठंडी नहीं हो रही थी, आराम से चलिए।"
+MEMO_SPEEDING_JOKE_3,"You were fast. Sadly, so are our memos.","ગાડી છે સાહેબ, રોકેટનું લાઇસન્સ અલગ આવે.","हवा से बातें आपने कीं, बिल हमने भेजा।"
 MOOD_HURRY,In a hurry,ઉતાવળમાં,जल्दी में
 MOOD_TALKATIVE,Loves to chat,વાતોના શોખીન,बातों के शौकीन
 MOOD_STUDENT,Student,વિદ્યાર્થી,विद्यार्थी

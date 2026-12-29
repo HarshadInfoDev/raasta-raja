@@ -1,5 +1,5 @@
 extends Node
-## Pictures of the real game. Usage: ... res://tools/play_shot.tscn -- <auto|bike> <out_prefix> <list like noon:12:0,night:21:0,rain:21:1> [hud 0|1]
+## Pictures of the real game. Usage: ... res://tools/play_shot.tscn -- <auto|bike|car> <out_prefix> <list like noon:12:0,night:21:0,rain:21:1> [hud 0|1]
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	var m: Node = (load("res://core/main.tscn") as PackedScene).instantiate()

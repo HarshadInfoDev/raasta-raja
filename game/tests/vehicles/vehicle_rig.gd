@@ -3,6 +3,7 @@ extends TestCase
 ## Shared helpers for the vehicle tests. Real scenes on the real test track, no fakes.
 const AUTO: String = "res://vehicles/auto_rickshaw.tscn"
 const BIKE: String = "res://vehicles/bike.tscn"
+const CAR: String = "res://vehicles/car.tscn"
 var track: VehicleTestTrack
 var car: RideVehicle
 

@@ -2,10 +2,12 @@ class_name FareCalculator
 extends RefCounted
 ## Fares from the tables in GAME_DESIGN.md section 4. Integer paise, metres and seconds only.
 
+## The hatchback row of the design. The game calls this vehicle "car".
+const HATCHBACK: Dictionary = {"base": 5500, "per_km": 1800, "per_min": 200, "commission_pct": 18, "running_per_km": 700}
 const RATES: Dictionary = {
 	"bike": {"base": 2000, "per_km": 800, "per_min": 100, "commission_pct": 15, "running_per_km": 220},
 	"auto": {"base": 3000, "per_km": 1400, "per_min": 150, "commission_pct": 15, "running_per_km": 380},
-	"hatchback": {"base": 5500, "per_km": 1800, "per_min": 200, "commission_pct": 18, "running_per_km": 700},
+	"car": HATCHBACK, "hatchback": HATCHBACK,
 }
 
 

@@ -40,6 +40,11 @@ class Seg:
 	func dir(s: float) -> Vector3:
 		var i := clampi(cum.bsearch(clampf(s, 0.0, length), false) - 1, 0, pts.size() - 2)
 		return (pts[i + 1] - pts[i]).normalized()
+	## at() moved `lat` metres to the right, with one search instead of two. Traffic asks this twice per vehicle and tick.
+	func beside(s: float, lat: float) -> Vector3:
+		var i := clampi(cum.bsearch(clampf(s, 0.0, length), false) - 1, 0, pts.size() - 2)
+		var a := pts[i]; var d := (pts[i + 1] - a).normalized()
+		return a + d * (s - cum[i]) + Vector3(-d.z, 0, d.x) * lat
 	## x = station, y = metres to the right of the line, z = distance. Station may lie past the ends.
 	func project(p: Vector3, hint: float = -1.0) -> Vector3:
 		var best := Vector3(0, 0, 1e9)

@@ -1,0 +1,73 @@
+class_name SpeechBubble
+extends Control
+## What the driver mutters. A small bubble low beside the steering, its tail pointing at the driver.
+## It grows upwards from its lower edge, takes no touch and leaves by itself.
+
+const STAY := 4.2
+const FADE := 0.15
+const TAIL := 22.0
+
+var label: Label
+var tail_right := true     ## the driver is to the right of the bubble
+var _box := PanelContainer.new()
+var _key := ""
+var _age := STAY
+
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+	visible = false
+	_box.add_theme_stylebox_override("panel", UiKit.framed(UiKit.IVORY, UiKit.INDIGO, 3, 18, Vector2(16, 6)))
+	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_box)
+	label = UiKit.label("", "StrongLabel")
+	label.add_theme_font_size_override("font_size", 27)
+	label.add_theme_constant_override("line_spacing", -6)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_box.add_child(label)
+
+
+func say(text_key: String) -> void:
+	_key = text_key
+	_age = 0.0
+	label.text = tr(text_key)
+	visible = true
+	modulate.a = 0.0
+
+
+## `foot` is the lower corner on the side away from the driver.
+func place(foot: Vector2, width: float, driver_on_right: bool) -> void:
+	tail_right = driver_on_right
+	label.custom_minimum_size.x = width - TAIL - 32.0
+	# A wrapped label knows its height only once it has its width.
+	label.size.x = label.custom_minimum_size.x
+	_box.reset_size()
+	size = Vector2(width, _box.get_combined_minimum_size().y)
+	_box.size = Vector2(width - TAIL, size.y)
+	_box.position.x = 0.0 if tail_right else TAIL
+	position = Vector2(foot.x if tail_right else foot.x - width, foot.y - size.y)
+	queue_redraw()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _key != "" and visible: label.text = tr(_key)
+
+
+func _process(delta: float) -> void:
+	if not visible: return
+	_age += delta
+	modulate.a = clampf(minf(_age, STAY - _age) / FADE, 0.0, 1.0)
+	if _age >= STAY: visible = false
+
+
+func _draw() -> void:
+	var m := UiMesh.new()
+	var x := size.x - TAIL - 3.0 if tail_right else TAIL + 3.0
+	var tip := size.x if tail_right else 0.0
+	var y := size.y - 24.0
+	var tail := PackedVector2Array([Vector2(x, y - 14.0), Vector2(tip, y + 4.0), Vector2(x, y + 12.0)])
+	if not tail_right: tail.reverse()
+	m.poly(tail, UiKit.INDIGO)
+	m.draw(self)

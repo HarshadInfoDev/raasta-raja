@@ -7,10 +7,20 @@ signal changed(balance_paise: int, delta_paise: int, reason: String)
 ## Older entries are folded into one "carried" entry, so the save file stays small.
 const MAX_ENTRIES: int = 120
 const KEEP_ENTRIES: int = 80
+const DUES_SHARE_PCT: int = 50
 
 var balance_paise: int:
 	get: return _balance
 
+## The part of old fines the balance could not cover. Paid off from the next earnings.
+var dues_paise: int:
+	get: return _dues
+## Fines ever given.
+var memo_count: int:
+	get: return _memos
+
+var _dues: int = 0
+var _memos: int = 0
 var _balance: int = 0
 var _ledger: Array[Dictionary] = []
 var _next_seq: int = 1
@@ -22,6 +32,7 @@ func post(amount_paise: int, reason: String, ref: String = "") -> bool:
 		return false
 	_append(amount_paise, reason, ref)
 	changed.emit(_balance, amount_paise, reason)
+	if amount_paise > 0: _collect_dues(amount_paise)
 	return true
 
 
@@ -34,7 +45,29 @@ func post_ride(b: FareBreakdown, payment_mode: String, ref: String) -> bool:
 	if b.tip_paise > 0:
 		_append(b.tip_paise, "tip", ref)
 	changed.emit(_balance, b.player_paise, "ride")
+	_collect_dues(b.player_paise)
 	return true
+
+
+## Books a traffic fine: what the balance can pay goes now, the rest becomes dues.
+## Returns the unpaid part of this fine.
+func charge_fine(amount_paise: int) -> int:
+	if amount_paise <= 0:
+		push_error("Wallet: a fine must be more than zero")
+		return 0
+	_memos += 1
+	var now: int = mini(amount_paise, _balance)
+	_dues += amount_paise - now
+	if now > 0: post(-now, "fine", "memo-%d" % _memos)
+	return amount_paise - now
+
+
+## Old fines take at most half of what was just earned, so no ride is ever driven for nothing.
+func _collect_dues(earned_paise: int) -> void:
+	var now: int = mini(_dues, mini(earned_paise * DUES_SHARE_PCT / 100, _balance))
+	if now <= 0: return
+	_dues -= now
+	post(-now, "dues")
 
 
 func has_ref(ref: String) -> bool:
@@ -72,7 +105,8 @@ func to_dict() -> Dictionary:
 	var rows: Array = []
 	for e in _ledger:
 		rows.append([SaveStore.pack_int(e.seq), SaveStore.pack_int(e.amount), e.reason, e.ref, SaveStore.pack_int(e.time)])
-	return {"balance": SaveStore.pack_int(_balance), "ledger": rows}
+	return {"balance": SaveStore.pack_int(_balance), "ledger": rows,
+		"dues": SaveStore.pack_int(_dues), "memos": SaveStore.pack_int(_memos)}
 
 
 ## Loads in place, so listeners connected to this wallet stay connected.
@@ -80,6 +114,9 @@ func restore(d: Dictionary) -> void:
 	_balance = 0
 	_ledger.clear()
 	_next_seq = 1
+	# Saves from before the memos have neither key.
+	_dues = maxi(SaveStore.unpack_int(d.get("dues", "0")), 0)
+	_memos = maxi(SaveStore.unpack_int(d.get("memos", "0")), 0)
 	for row: Array in d.get("ledger", []):
 		_balance += SaveStore.unpack_int(row[1])
 		_ledger.append({"seq": SaveStore.unpack_int(row[0]), "amount": SaveStore.unpack_int(row[1]),

@@ -303,6 +303,30 @@ def all_clips(b, look):
         for S, g in (('L', -1), ('R', 1)): grip(p, S, g, [g * .334, .434, H + .306], wr=10)
         return p
 
+    # the hatchback's steering wheel, seen from the seat contact point: centre forward and up, rim radius, column 64 degrees back
+    CAR = dict(H=.230, y=.315, z=.455, r=.182, rake=64, at=14)
+
+    def drive_car(t):
+        H = CAR['H']; s = S1(t)
+        # right foot on the accelerator, left one on the rest
+        p = seated(H, 22, 0, lambda g: np.array([g * .125, .560 + (.045 if g > 0 else 0), J['FootR'][2] + (.030 if g > 0 else .012)]), lambda g: Rz(-g * 8) @ Rx(26 if g > 0 else 16), 15 + .4 * s, lambda g: unit([g * .22, .45, 1]), head=-3, t=t, dy=.0, sink=.022)
+        a = CAR['at'] * D; q = np.array([0, np.cos(CAR['rake'] * D), np.sin(CAR['rake'] * D)])      # up along the wheel's face
+        for S, g in (('L', -1), ('R', 1)):
+            o = np.array([g * np.cos(a), 0, 0]) + q * np.sin(a); rim = np.array([0, CAR['y'], H + CAR['z']]) + o * CAR['r']
+            # palm presses on the rim from outside, knuckles forward: the rim runs through the fist
+            along = q * np.cos(a) - np.array([g * np.sin(a), 0, 0]); n = unit(-o + np.array([0, .25, 0]) - along * .25); f = unit(np.cross(along, n) * g); f = f if f[1] > 0 else -f
+            n = unit(n - f * (n @ f)); w = rim - (f * .082 + n * .029) * b.hs
+            p.arm(S, w, unit([g * .55, -.10, -1]), f, n, (62, 72), (30, 30))
+        return p
+
+    def sit_car(t):
+        H = CAR['H']; s = S1(t)
+        p = seated(H, 26, 0, lambda g: [g * (.105 if not sari else .085), .400 + (.02 if g > 0 else 0), J['FootR'][2]], lambda g: Rz(-g * (7 if not sari else 3)), 18 + .4 * s, lambda g: unit([g * .10, .4, 1]), head=-4, t=t, sink=.030, dy=.010)
+        look_ = 10 * bump(t, .12, .36, .09) - 20 * bump(t, .55, .85, .09)     # mostly out of the kerb-side window
+        p.R['Neck'] = p.R['Neck'] @ Rx(-8) @ Rz(-look_ * .4); p.R['Head'] = p.R['Neck'] @ Rz(-look_ * .6) @ Rx(2)
+        lap(p, 'L', -1, .56, -.004); lap(p, 'R', 1, .62, -.004)
+        return p
+
     def sit_bike(t):
         H = .432; s = S1(t)
         if sari:      # side-saddle, facing left, both feet on the left foot rest
@@ -318,10 +342,11 @@ def all_clips(b, look):
         return p
 
     return [bake(b, 'idle', 6.0, idle), bake(b, 'walk', cyc, walk), bake(b, 'wave', 1.5, wave), bake(b, 'phone', 5.0, phone),
-            bake(b, 'sit_bike', 4.0, sit_bike), bake(b, 'sit_auto', 6.0, sit_auto), bake(b, 'drive_bike', 4.0, drive_bike), bake(b, 'drive_auto', 4.0, drive_auto)]
+            bake(b, 'sit_bike', 4.0, sit_bike), bake(b, 'sit_auto', 6.0, sit_auto), bake(b, 'drive_bike', 4.0, drive_bike), bake(b, 'drive_auto', 4.0, drive_auto),
+            bake(b, 'drive_car', 4.0, drive_car), bake(b, 'sit_car', 6.0, sit_car)]
 
 
 # seat contact point (Blender axes, metres at Person scale 1) of the seated clips; the Person script reads the same numbers from people.json
 def seats(b, look):
     s = b.scale
-    return {k: [0, 0, h * s] for k, h in dict(sit_bike=.432, sit_auto=.385, drive_bike=.478, drive_auto=.373).items()}
+    return {k: [0, 0, h * s] for k, h in dict(sit_bike=.432, sit_auto=.385, drive_bike=.478, drive_auto=.373, drive_car=.230, sit_car=.230).items()}
