@@ -11,6 +11,7 @@ var otp := PhoneOtp.new()
 var payment := PhonePayment.new()
 var rating := PhoneRating.new()
 var earnings := PhoneEarnings.new()
+var garage := PhoneGarage.new()
 var settings_page := PhoneScreen.new()
 var settings_view := SettingsView.new()
 var band := KiteBand.new()
@@ -44,14 +45,14 @@ func setup(manager: RideManager) -> void:
 	_body.minimum_size_changed.connect(_fit_body, CONNECT_DEFERRED)
 	settings_page.title_key = "ui_settings"
 	settings_page.add_child(settings_view)
-	for s: PhoneScreen in [home, trip, otp, payment, rating, earnings, settings_page]:
+	for s: PhoneScreen in [home, trip, otp, payment, rating, earnings, garage, settings_page]:
 		s.visible = false
 		_body.add_child(s)
 		s.setup(rides)
 	settings_page.title_key = "ui_settings"
 	tabs.add_theme_constant_override("separation", 6)
 	tabs.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for t: Array in [["home", home], ["trip", trip], ["earnings", earnings], ["settings", settings_page]]:
+	for t: Array in [["home", home], ["trip", trip], ["earnings", earnings], ["garage", garage], ["settings", settings_page]]:
 		var b := KitButton.make("", "QuietButton", t[0])
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(show_page.bind(t[1]))
@@ -134,6 +135,7 @@ func refresh() -> void:
 	close.icon = UiKit.icon("back" if current == settings_page else "close")
 	_fit_body()
 	(tab_buttons[trip] as Control).visible = rides.ride != null
+	(tab_buttons[garage] as Control).visible = garage.garage != null
 	for p: PhoneScreen in tab_buttons:
 		(tab_buttons[p] as KitButton).theme_type_variation = "PickedButton" if p == current else "QuietButton"
 	current.refresh()

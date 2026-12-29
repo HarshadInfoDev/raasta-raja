@@ -24,4 +24,5 @@
 <!-- star --><g transform="translate(612 316) scale(2)"><path d="M24 3l6.200 13.700 14.900 1.700-11 10.200 3 14.700L24 35.900 10.900 43.300l3-14.700-11-10.200 14.900-1.700z" fill="#fff"/></g>
 <!-- trip --><g transform="translate(764 316) scale(2)"><path d="M24 3L39 18 24 45 9 18z M24 11l-6.5 7 6.5 7 6.5-7z" fill="#fff" fill-rule="evenodd"/></g>
 <!-- car --><g transform="translate(4 420) scale(2)"><g fill="#fff"><path fill-rule="evenodd" d="M4 36L3 24 7 21 14 9 18 7H42L46 9 55 20 66 23 69 27V34L67 36H63A7.500 7.500 0 0 0 48 36H25A7.500 7.500 0 0 0 10 36z M18 12L13 21H28V12z M32 12V21H49L42 12z"/><circle cx="17.500" cy="37.500" r="5.500"/><circle cx="55.500" cy="37.500" r="5.500"/></g></g>
+<!-- garage: a spanner --><g transform="translate(156 420) scale(2)"><path d="M44 13.500a12 12 0 0 1-16 13.500L15.500 41.500a6 6 0 0 1-9-8L21 20.500A12 12 0 0 1 34.500 4L28 11l1.500 7.500L37 20z" fill="#fff"/></g>
 </svg>

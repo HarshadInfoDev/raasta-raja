@@ -40,6 +40,8 @@ var rides_cancelled: int = 0
 var history: Array[Dictionary] = []
 ## 0 clean, 1 filthy. The vehicle is wiped down when a new shift starts.
 var dirt: float = 0.0
+## 0 to 1: how much of a bump the seats swallow. Set by the garage.
+var comfort: float = 0.0
 
 var _vehicle: Node3D
 var _world: Node
@@ -388,7 +390,7 @@ func _on_collided(strength: float) -> void:
 
 func _on_bumped(strength: float) -> void:
 	if state != State.DRIVING: return
-	tracker.add_bump(strength)
+	tracker.add_bump(strength * (1.0 - comfort))
 	dirt = minf(1.0, dirt + rules.dirt_per_bump)
 	if strength >= rules.complaint_bump_mps: _complain("DLG_BUMP_%d" % (1 + tracker.bumps % 2))
 

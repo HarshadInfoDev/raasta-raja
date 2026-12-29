@@ -186,3 +186,23 @@ ui_ev_mission_done,Goal done,લક્ષ્ય પૂરું,लक्ष्�
 ui_ev_mission_failed,Goal missed,લક્ષ્ય ચૂક્યા,लक्ष्य चूका
 ui_ev_day_record,Best day,રેકોર્ડ દિવસ,रिकॉर्ड दिन
 ui_goals_today,Today's goals,આજનાં લક્ષ્ય,आज के लक्ष्य
+ui_garage,Garage,ગેરેજ,गैराज
+ui_garage_care,Care,સંભાળ,देखभाल
+ui_garage_upgrades,Upgrades,સુધારા,सुधार
+ui_garage_paint,Paint,રંગ,रंग
+ui_garage_money,In your wallet: {sum},તમારા વૉલેટમાં: {sum},आपके वॉलेट में: {sum}
+ui_garage_later,After this ride,આ રાઇડ પછી,इस राइड के बाद
+ui_fuel,Fuel,બળતણ,ईंधन
+ui_fuel_fill,Fill up,ભરાવો,भरवाएँ
+ui_fuel_full,Tank is full,ટાંકી ભરેલી છે,टंकी भरी है
+ui_fuel_low,"Fuel is low. Fill up in the garage.","બળતણ ઓછું છે. ગેરેજમાં ભરાવો.","ईंधन कम है। गैराज में भरवाएँ।"
+ui_fuel_empty,"Tank is empty! Fill up in the garage.","ટાંકી ખાલી! ગેરેજમાં ભરાવો.","टंकी खाली! गैराज में भरवाएँ।"
+ui_condition,Condition,હાલત,हालत
+ui_service,Service,સર્વિસ,सर्विस
+ui_service_good,All in good shape,બધું બરાબર છે,सब ठीक है
+ui_worn,"The vehicle needs a service.","ગાડીને સર્વિસની જરૂર છે.","गाड़ी को सर्विस चाहिए।"
+ui_up_engine,Engine,એન્જિન,इंजन
+ui_up_brakes,Brakes,બ્રેક,ब्रेक
+ui_up_tyres,Tyres,ટાયર,टायर
+ui_up_seats,Seats,સીટ,सीट
+ui_up_best,The best,સૌથી સારું,सबसे अच्छा

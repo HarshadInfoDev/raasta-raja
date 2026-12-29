@@ -131,6 +131,15 @@ func has_door() -> bool:
 	return _parts.has("DoorRL")
 
 
+## The vehicle has got its own copy of the data sheet.
+func use_spec(spec: VehicleSpec) -> void:
+	_spec = spec
+
+
+func paint() -> Color:
+	return _paint_mats[0].albedo_color if not _paint_mats.is_empty() else Color.WHITE
+
+
 func set_paint(color: Color) -> void:
 	for m in _paint_mats: m.albedo_color = color
 

@@ -168,6 +168,14 @@ func show_goals(goals: DailyGoals) -> void:
 	goals.record.connect(func(p: int) -> void: show_toast("ui_goal_record", {"sum": UiText.money(p, false)}))
 
 
+## The garage on the phone, and a note when the vehicle wants something.
+func show_garage(garage: Garage) -> void:
+	phone.garage.show_garage(garage)
+	garage.fuel_low.connect(show_toast.bind("ui_fuel_low", {}))
+	garage.fuel_empty.connect(show_toast.bind("ui_fuel_empty", {}))
+	garage.worn.connect(show_toast.bind("ui_worn", {}))
+
+
 ## A pursuit by the police is announced, so that nobody wonders what the siren wants.
 func show_chase(chase: PoliceChase) -> void:
 	chase.began.connect(show_toast.bind("ui_chase_on", {}))

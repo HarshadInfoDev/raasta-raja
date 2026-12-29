@@ -115,7 +115,7 @@ func _signature() -> String:
 	var cam := get_viewport().get_camera_3d()
 	return str([stage.rides.state, p.visible, p.current.get_index() if p.current != null else -1, stage.cfg._values, get_tree().paused,
 		p.otp.typed, p.rating.given, p.rating.bill.visible, p.settings_view.page, p.settings_view.get_child_count(), hud.pause_menu.settings_view.page, p.trip.keep.visible,
-		p.home._stop_after, cam.get("mode"), hud.driver_input.indicator, _left])
+		p.home._stop_after, p.garage.page, [p.garage.garage.mine.fuel, p.garage.garage.mine.wear, p.garage.garage.mine.levels, p.garage.garage.mine.paint] if p.garage.garage != null else [], cam.get("mode"), hud.driver_input.indicator, _left])
 
 var _left := 0
 
@@ -151,6 +151,23 @@ func _give_camera_a_mode() -> void:
 	var keep := cam.global_transform
 	cam.set_script(s)
 	cam.global_transform = keep
+
+func test_garage_pages_fit_and_sell() -> void:
+	for lang: String in UiText.LANGUAGES:
+		for id in ["garage_care", "garage_upgrades", "garage_paint"]:
+			await open(id, lang)
+			var p := stage.hud.phone
+			check(p.garage.get_combined_minimum_size().y <= p.tabs.position.y - 96.0 - 16.0, "%s in %s is %.0f high" % [id, lang, p.garage.get_combined_minimum_size().y])
+			check(not p.garage.note.text.contains("{"), "note is filled in")
+	await open("garage_care")
+	var g := stage.hud.phone.garage
+	var had := stage.rides.wallet.balance_paise
+	var price := g.garage.fuel_price()
+	tap(g.fuel_button)
+	equal(stage.rides.wallet.balance_paise, had - price, "fuel is paid for")
+	check(g.fuel_button.disabled, "a full tank is not sold twice")
+	var items := PhoneEarnings.entries(stage.rides)
+	equal(items[0].title, "Fuel", "and the wallet says what it was for")
 
 func test_title() -> void:
 	await open("title")

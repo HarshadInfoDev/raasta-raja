@@ -12,6 +12,8 @@ var goal_rows: Array[Array] = []     ## [text, state] labels of today's goals
 const GOAL_TEXTS: Dictionary = {"rides": "ui_goal_rides", "earn": "ui_goal_earn", "calm": "ui_goal_calm", "stars": "ui_goal_stars",
 	"quiet": "ui_goal_quiet", "clean": "ui_goal_clean", "far": "ui_goal_far"}
 
+const SPENT: Dictionary = {"fuel": "ui_fuel", "service": "ui_service", "upgrade": "ui_garage_upgrades", "paint": "ui_garage_paint"}
+
 
 func build() -> void:
 	title_key = "ui_earnings"
@@ -54,6 +56,7 @@ static func entries(m: RideManager) -> Array[Dictionary]:
 			"amount": int(e.amount), "parts": [e], "time": int(e.time)}
 		if e.reason == "fine": item.title = UiText.t("ui_fine", {"n": ref.trim_prefix("memo-")})
 		elif e.reason == "goal": item.title = UiText.t("ui_goal_reward")
+		elif SPENT.has(e.reason): item.title = UiText.t(SPENT[e.reason])
 		elif e.reason == "dues": item.title = UiText.t("ui_fine_rest")
 		if ref != "": by_ref[ref] = item
 		out.append(item)

@@ -16,6 +16,7 @@ var voices: VoiceDirector
 var incidents: IncidentDirector
 var chase: PoliceChase
 var goals: DailyGoals
+var garage: Garage
 var camera: ChaseCamera
 var director: PassengerDirector
 var driver: HumanAvatar
@@ -123,6 +124,11 @@ func start(kind: String) -> void:
 	incidents.rng.seed = _rng.seed + 1
 	add_child(incidents)
 	incidents.bind(self)
+	garage = Garage.new()
+	add_child(garage)
+	garage.setup(rides, vehicle, kind)
+	garage.damage = incidents.damage
+	hud.show_garage(garage)
 	chase = PoliceChase.new()
 	chase.rng.seed = _rng.seed + 3
 	add_child(chase)
@@ -180,6 +186,7 @@ func _physics_process(dt: float) -> void:
 	rides.tick(dt)
 	if traffic_rules != null: traffic_rules.tick(dt)
 	if goals != null: goals.tick(dt)
+	if garage != null: garage.tick(dt)
 	_rescue(dt)
 
 func _process(dt: float) -> void:

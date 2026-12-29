@@ -3,7 +3,7 @@ extends Node
 ## All in one run: PREVIEW_ALL="outdir" with PREVIEW_LANGS="en,gu" writes one picture per screen.
 const SCREENS: PackedStringArray = ["title", "title_settings", "home_off", "home_on", "drive_online", "offer", "pickup", "pickup_buttons",
 	"lefty", "waiting", "otp", "otp_wrong", "otp_right", "driving", "trip", "trip_cancel", "arrived", "pay_qr", "pay_cash", "bill", "stars", "earnings",
-	"set_controls", "set_sound", "set_graphics", "set_language", "set_memes", "goals", "pause", "notch", "memo", "quip"]
+	"set_controls", "set_sound", "set_graphics", "set_language", "set_memes", "goals", "garage_care", "garage_upgrades", "garage_paint", "pause", "notch", "memo", "quip"]
 var manual := false  ## set by tests, which call show_screen() themselves
 var stage: Node3D
 var hud: Hud
@@ -59,7 +59,7 @@ func show_screen(id: String, lang: String) -> void:
 	_stage()
 	var S := RideManager.State
 	if id == "home_off": return
-	var history := id in ["home_on", "earnings", "goals", "stars", "bill"]
+	var history := id in ["home_on", "earnings", "goals", "stars", "bill"] or id.begins_with("garage")
 	if history: for i in 3: await _whole_ride(i)
 	if id == "goals":
 		var goals := DailyGoals.new()
@@ -70,6 +70,20 @@ func show_screen(id: String, lang: String) -> void:
 		goals.setup(rides, car, rules)
 		goals.goals[0].is_done = true
 		hud.show_goals(goals)
+	if id.begins_with("garage"):
+		var garage := Garage.new()
+		hud.add_child(garage)
+		rides.wallet.post(90000, "goal")
+		garage.setup(rides, car, "auto")
+		hud.show_garage(garage)
+		garage.mine.fuel = 0.4
+		garage.mine.wear = 0.3
+		garage.upgrade("engine")
+		garage.paint("plum")
+		rides.go_offline()
+		hud.phone.show_page(hud.phone.garage)
+		hud.phone.garage.show_part(["garage_care", "garage_upgrades", "garage_paint"].find(id))
+		return
 	if id in ["earnings", "goals"] or id.begins_with("set_"):
 		hud.open_phone(hud.phone.settings_page if id.begins_with("set_") else hud.phone.earnings)
 		if id.begins_with("set_"): hud.phone.settings_view.show_page(["set_controls", "set_sound", "set_graphics", "set_language", "set_memes"].find(id))
