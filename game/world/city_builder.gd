@@ -397,6 +397,65 @@ func _promenade(e: RoadLayout.Edge, side: float, a: float, b: float, rl: MeshBuf
 			_take(e, side, "path", s - 0.8, s + 0.8)
 		s += 9.0; i += 1
 
+# ---- garden between a riverside road and the water ----
+
+const WALK_W := 7.0        ## metres of paved walk along the railing
+const GRASS := Color(0.40, 0.92, 0.26)
+## Grass, trees, flower beds, cross paths and a lit walk along the railing, for packs whose river has "garden": true.
+## Uses its own generator, so nothing else in the city changes.
+func river_garden() -> void:
+	if pack.river.is_empty() or not pack.river.get("garden", false): return
+	var own := rng; rng = RandomNumberGenerator.new(); rng.seed = 4711
+	var bank: PackedVector2Array = pack.river.bank; var wd := (pack.river.water_dir as Vector2).normalized()
+	var rl := props.river_lamp(); var bench := _bench(); var y := 0.04
+	for e in lay.edges:
+		var side := signf(RoadLayout.right(e.dir(e.length * 0.5)).dot(wd))
+		if absf(RoadLayout.right(e.dir(e.length * 0.5)).dot(wd)) < 0.7: continue
+		var prev: Array = []; var n := maxi(1, int(e.length / 6.0)); var last_tree := Vector2.INF
+		for i in n + 1:
+			var s := e.length * i / n; var p := e.off(s, side * (e.half + e.pavement + 0.05)); var q := _bank_at(bank, wd, p)
+			if q == Vector2.INF or p.distance_to(q) < 34.0 or lay.clearance(p + wd * 6.0, 12.0)[0] < 0.4: prev = []; continue
+			var w := q - (q - p).normalized() * WALK_W
+			if not prev.is_empty():
+				var m := (p + w) * 0.5; var path := i % 11 == 0
+				_flat([prev[0], p, w, prev[1]], y, MeshBuf.lay(Color.WHITE, MeshBuf.PAVER) if path else MeshBuf.lay(GRASS * rng.randf_range(0.92, 1.08), MeshBuf.DIRT), 0.5 if path else 0.33)
+				_flat([prev[1], w, q, prev[2]], y + 0.03, MeshBuf.lay(Color(1.08, 1.03, 0.96), MeshBuf.PAVER), 0.5)
+				var along := (p - prev[0] as Vector2).normalized(); var out := (w - p).normalized(); var deep := p.distance_to(w)
+				var at := func(u: float, v: float) -> Vector3: var g: Vector2 = (prev[0] as Vector2).lerp(p, u) + out * v; return Vector3(g.x, y, g.y)
+				if not path:
+					## A row of trees along the walk, one along the road, and loose groups between.
+					if i % 2 == 0: _tree(["neem", "peepal", "neem", "palm"][rng.randi() % 4], at.call(0.5, deep - 2.5))
+					if i % 3 == 1: _tree(["ashoka", "neem"][rng.randi() % 2], at.call(0.5, 2.8))
+					if rng.randf() < 0.55: _tree(["neem", "neem", "peepal", "palm"][rng.randi() % 4], at.call(rng.randf(), rng.randf_range(9.0, maxf(deep - 9.0, 10.0))))
+					for k in 3:
+						var f: Vector3 = at.call(rng.randf(), rng.randf_range(5.0, maxf(deep - 4.0, 6.0))); _shrubs(Transform3D(Basis(Vector3.UP, rng.randf() * TAU), f), 3)
+				else:
+					for k in int(deep / 5.0):
+						for h: float in [0.0, 1.0]: _shrubs(Transform3D(Basis(Vector3.UP, atan2(-out.x, -out.y)), at.call(h, 2.0 + k * 5.0)), 2)
+				var walk := (w + q) * 0.5; var face := Basis(Vector3.UP, atan2(-out.x, -out.y) + PI)
+				if i % 4 == 0:
+					var t := Transform3D(face, Vector3(w.x, y, w.y)); ch.f3(t.origin).city.add(rl, t); lamps.append([t * Vector3(0, 4.0, 0), Color(1.0, 0.80, 0.50), 1.0]); ch.posts.append([t.origin, 0.14, 4.0])
+				elif i % 4 == 2:
+					var t := Transform3D(face, Vector3(walk.x, y + 0.03, walk.y)); ch.nr3(t.origin).city.add(bench, t); ch.blocks.append([t * Transform3D(Basis.IDENTITY, Vector3(0, 0.4, 0)), Vector3(1.8, 0.9, 0.5)])
+			prev = [p, w, q]
+	rng = own
+
+func _bank_at(bank: PackedVector2Array, wd: Vector2, p: Vector2) -> Vector2:
+	for i in bank.size() - 1:
+		var hit: Variant = Geometry2D.segment_intersects_segment(p, p + wd * 160.0, bank[i], bank[i + 1])
+		if hit != null: return hit
+	return Vector2.INF
+
+func _flat(c: Array, y: float, col: Color, scale: float) -> void:
+	var v: Array[Vector3] = []; for q: Vector2 in c: v.append(Vector3(q.x, y, q.y))
+	ch.f(c[0]).ground.quad_to(Vector3.UP, v[0], v[1], v[2], v[3], c[0] * scale, c[1] * scale, c[2] * scale, c[3] * scale, col, col)
+
+func _bench() -> MeshBuf:
+	var b := MeshBuf.new(); var c := Color(1.05, 1, 0.95)
+	b.box(Vector3(-0.9, 0.42, -0.22), Vector3(0.9, 0.50, 0.24), c, MeshBuf.CONCRETE); b.box(Vector3(-0.9, 0.5, -0.3), Vector3(0.9, 0.95, -0.22), c, MeshBuf.CONCRETE)
+	for x: float in [-0.75, 0.6]: b.box(Vector3(x, 0, -0.2), Vector3(x + 0.15, 0.42, 0.2), Color(0.9, 0.86, 0.8), MeshBuf.CONCRETE)
+	return b
+
 var _parked: Dictionary = {}
 func _vehicle(kind: String) -> MeshBuf:
 	if not _parked.has(kind):

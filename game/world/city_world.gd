@@ -55,7 +55,7 @@ func build(p: CityPack, seed: int) -> void:
 	builder = CityBuilder.new(p, layout, ch, _rng)
 	builder.landmarks(); builder.make_stops(); builder.buildings()
 	t = _lap("buildings", t)
-	builder.street(); builder.median(roads.median_spots); builder.far_bank()
+	builder.street(); builder.median(roads.median_spots); builder.far_bank(); builder.river_garden()
 	t = _lap("street", t)
 	if OS.is_debug_build(): _count(ch); layout_print = _fingerprint(ch)
 	_make_materials(); _make_meshes(ch); _make_water(); _make_ropes(); _make_beams(); _make_signals()

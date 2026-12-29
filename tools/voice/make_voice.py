@@ -6,6 +6,7 @@ recognition and writes game/assets/voice/. Resumable: finished clips are kept un
   make_voice.py redo 0.7   try again every clip that scored below 0.7
                            (BHOPU_SHARD=0 or 1 with BHOPU_SHARDS=2: two processes share the work; then run `pack`)
   make_voice.py encode     compress all masters again (BHOPU_KBPS=24)
+  make_voice.py rescore    compare the stored answers of the recogniser with the text again
   make_voice.py pack       only write clips.json and the report"""
 import csv, hashlib, json, os, shutil, sys, time, zlib
 from collections import Counter, defaultdict
@@ -287,6 +288,13 @@ def main():
                 print(f"{n} {time.time() - t0:.0f}s {key(j)} {s:.2f}", flush=True)
             if n % 20 == 19 and shard == 0:
                 pack()
+    if mode == "rescore":
+        import hear
+        for r in done.values():
+            i = r["key"][3:].split("__")[0]
+            if i in byid:
+                r["score"] = round(hear.near(r["heard"], byid[i][r["key"][:2]], r["key"][:2]), 3)
+        open(log, "w").write("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in done.values()))
     if mode == "encode":
         for j in jobs:
             if ok(j):
