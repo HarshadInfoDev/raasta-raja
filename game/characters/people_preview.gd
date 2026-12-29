@@ -27,6 +27,7 @@ func person(look: int, seed_: int, at: Vector3, yaw: float, anim: String, t: flo
 	p.position = at
 	p.rotation_degrees.y = yaw
 	p.play(anim)
+	p.animation_player().play(anim, 0.0)      # no cross-fade in still pictures
 	if t >= 0.0:
 		p.animation_player().seek(t, true)
 		p.animation_player().speed_scale = 0.0
@@ -63,7 +64,7 @@ func _walk() -> void:
 func _anims() -> void:
 	var n := 0
 	for a: String in ["wave", "phone", "sit_bike", "sit_auto", "drive_bike", "drive_auto"]:
-		person([0, 2, 3, 4, 1, 5][n], 11 + [0, 2, 3, 4, 1, 5][n], Vector3((n - 2.5) * 0.95, 0, 0), 215.0, a, 0.4)
+		person([0, 2, 3, 4, 1, 5][n], 11 + [0, 2, 3, 4, 1, 5][n], Vector3((n - 2.5) * 0.80, 0, 0), 215.0, a, 0.4)
 		n += 1
 	aim(Vector3(0, 1.5, 7.2), Vector3(0, 0.82, 0), 18.5)
 

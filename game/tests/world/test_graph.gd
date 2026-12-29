@@ -50,7 +50,7 @@ func test_routes_stay_left_and_never_go_wrong_way() -> void:
 			check(from.distance_to(to) < 1.0, "no route %s -> %s" % [from, to]); continue
 		## Within 12 m of a junction there is no room to change lane, so the end may be one lane beside the goal.
 		var near_junction := b.project(to).x < 12.0 or a.length - a.project(from).x < 12.0
-		check(r[0].distance_to(from) < 1.0 and r[-1].distance_to(to) < (3.6 if near_junction else 1.0), "route ends are off by %.1f / %.1f" % [r[0].distance_to(from), r[-1].distance_to(to)])
+		check(r[0].distance_to(from) < (3.8 if near_junction else 1.0) and r[-1].distance_to(to) < (3.6 if near_junction else 1.0), "route ends are off by %.1f / %.1f" % [r[0].distance_to(from), r[-1].distance_to(to)])
 		longest = maxf(longest, g.route_length(r))
 		for i in range(1, r.size()):
 			var step := r[i] - r[i - 1]

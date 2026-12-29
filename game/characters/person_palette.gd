@@ -2,7 +2,7 @@ class_name PersonPalette
 extends RefCounted
 ## Colours people wear and have. Data only.
 
-const SKIN: Array[Color] = [Color("c68e6a"), Color("b67d58"), Color("a56d49"), Color("96603f"), Color("85523a"), Color("744531"), Color("643a29"), Color("b98463")]
+const SKIN: Array[Color] = [Color("bd8862"), Color("b37d58"), Color("a97350"), Color("9f6a48"), Color("b6825e"), Color("a36e4e"), Color("ae7852"), Color("976344")]
 const HAIR: Array[Color] = [Color("2a211e"), Color("241d1b"), Color("30241d"), Color("3a2a20"), Color("282323")]
 const GREY_HAIR: Array[Color] = [Color("8d8885"), Color("6c6764")]
 const LEATHER: Array[Color] = [Color("3b2a22"), Color("2a2524"), Color("6b4429"), Color("54382a")]

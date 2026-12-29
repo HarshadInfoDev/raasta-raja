@@ -5,9 +5,12 @@ extends RefCounted
 
 class Bucket:
 	var city := MeshBuf.new()
+	var ground := MeshBuf.new()   ## pavements, kerbs, medians, embankment, earth
+	var masses := MeshBuf.new()   ## one plain block per building for the far haze
 	var asphalt := MeshBuf.new()
 	var paint := MeshBuf.new()
 	var leaf := MeshBuf.new()
+	var mid_leaf := MeshBuf.new()
 	var mid := MeshBuf.new()      ## far set only: parts that vanish in the haze
 	var trim := MeshBuf.new()     ## small building parts, too small to be worth a shadow
 

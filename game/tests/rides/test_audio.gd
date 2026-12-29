@@ -20,7 +20,8 @@ func test_loops_cover_the_whole_file() -> void:
 		equal(raw.format, AudioStreamWAV.FORMAT_16_BITS, sound + " stays uncompressed")
 		var s := SoundBank.stream(sound)
 		equal(s.loop_begin, 0, sound + " loop begin")
-		equal(s.loop_end, s.data.size() / 2, sound + " loop end in frames")
+		equal(s.loop_end, s.data.size() / 2 - 1, sound + " loop end is the last sample, never past it")
+		equal(s.data.decode_s16(s.loop_end * 2), s.data.decode_s16(0), sound + " guard sample repeats the first")
 		# The step over the join must be no bigger than ordinary steps in the sound.
 		var frames := s.data.size() / 2
 		var biggest := 0

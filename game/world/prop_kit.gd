@@ -6,6 +6,8 @@ extends RefCounted
 class Prop:
 	var solid := MeshBuf.new()
 	var leaf := MeshBuf.new()
+	var mid := MeshBuf.new()         ## small parts, not drawn in the far haze
+	var mid_leaf := MeshBuf.new()
 
 const STEEL := Color(0.42, 0.43, 0.42)
 const TYRE := Color(0.07, 0.07, 0.07)
@@ -45,11 +47,11 @@ func tree(kind: String) -> Prop:
 	o.solid.tube(Vector3.ZERO, Vector3(rng.randf_range(-0.2, 0.2), fork, rng.randf_range(-0.2, 0.2)), trunk, trunk * 0.7, 7, Color(1, 0.95, 0.9), MeshBuf.BARK)
 	## Lower trunk painted red-brown and white, as the municipality does.
 	if kind != "ashoka":
-		o.solid.tube(Vector3(0, 0, 0), Vector3(0, 0.55, 0), trunk * 1.04, trunk * 1.02, 7, Color(0.55, 0.22, 0.14), MeshBuf.PLASTER)
-		o.solid.tube(Vector3(0, 0.55, 0), Vector3(0, 0.75, 0), trunk * 1.02, trunk * 1.01, 7, Color(0.95, 0.93, 0.88), MeshBuf.PLASTER)
+		o.mid.tube(Vector3(0, 0, 0), Vector3(0, 0.55, 0), trunk * 1.04, trunk * 1.02, 7, Color(0.55, 0.22, 0.14), MeshBuf.PLASTER)
+		o.mid.tube(Vector3(0, 0.55, 0), Vector3(0, 0.75, 0), trunk * 1.02, trunk * 1.01, 7, Color(0.95, 0.93, 0.88), MeshBuf.PLASTER)
 		for i in 4:
 			var a := TAU * i / 4.0 + rng.randf()
-			o.solid.tube(Vector3(0, fork - 0.2, 0), Vector3(cos(a) * r * 0.55, h * rng.randf_range(0.7, 0.95), sin(a) * r * 0.55), trunk * 0.55, 0.04, 4, Color(1, 0.95, 0.9), MeshBuf.BARK)
+			o.mid.tube(Vector3(0, fork - 0.2, 0), Vector3(cos(a) * r * 0.55, h * rng.randf_range(0.7, 0.95), sin(a) * r * 0.55), trunk * 0.55, 0.04, 4, Color(1, 0.95, 0.9), MeshBuf.BARK)
 	for i in n:
 		var c: Vector3; var s: float
 		if kind == "ashoka":
@@ -60,17 +62,18 @@ func tree(kind: String) -> Prop:
 		var a := rng.randf() * TAU; var rt := Vector3(cos(a), rng.randf_range(-0.25, 0.25), sin(a))
 		var up := Vector3(-sin(a) * rng.randf_range(-0.6, 0.6), 1, cos(a) * rng.randf_range(-0.6, 0.6)).normalized()
 		var lum := lerpf(0.62, 1.12, clampf((c.y - h * 0.5) / (h * 0.6), 0, 1)) * rng.randf_range(0.88, 1.08)
-		var from := o.leaf.n.size()
+		var from := o.leaf.n.size(); var from2 := o.mid_leaf.n.size()
 		## Two small clusters per spot. The extra scatter has its own random source: the main one also places the
 		## buildings, and nothing may move.
 		for q in 2:
 			var j := Vector3(leaf_rng.randf_range(-1, 1), leaf_rng.randf_range(-0.8, 0.8), leaf_rng.randf_range(-1, 1)) * s * (0.55 if kind != "ashoka" else 0.15)
-			var a2 := leaf_rng.randf() * TAU; var r2 := Vector3(cos(a2), leaf_rng.randf_range(-0.35, 0.35), sin(a2)); var s2 := s * leaf_rng.randf_range(0.50, 0.72)
+			var a2 := leaf_rng.randf() * TAU; var r2 := Vector3(cos(a2), leaf_rng.randf_range(-0.35, 0.35), sin(a2)); var s2 := s * leaf_rng.randf_range(0.54, 0.76) * (1.35 if kind == "ashoka" else 1.0)
 			var warm := leaf_rng.randf(); var l2 := lum * leaf_rng.randf_range(0.80, 1.12)
-			card(o.leaf, c + j, r2 * s2, up * s2, cell if kind != "neem" or (i + q) % 3 else 1, Color(l2 * lerpf(0.78, 1.12, warm * warm), l2 * lerpf(0.86, 0.96, warm), l2 * lerpf(0.80, 0.55, warm)), 0.8)
+			card(o.leaf if q == 0 else o.mid_leaf, c + j, r2 * s2, up * s2, cell if kind != "neem" or (i + q) % 3 else 1, Color(l2 * lerpf(0.78, 1.12, warm * warm), l2 * lerpf(0.86, 0.96, warm), l2 * lerpf(0.80, 0.55, warm)), 0.8)
 		## Bent normals: light the crown as one round volume, not as single cards.
 		var nn := (c - Vector3(0, h * 0.62, 0)).normalized().lerp(Vector3.UP, 0.35).normalized()
 		for q in range(from, o.leaf.n.size()): o.leaf.n[q] = nn
+		for q in range(from2, o.mid_leaf.n.size()): o.mid_leaf.n[q] = nn
 	return o
 
 func shrub(flower: bool) -> MeshBuf:
@@ -94,12 +97,12 @@ func pole(lamp: bool) -> Prop:
 	b.tube(Vector3.ZERO, Vector3(0, 7.6, 0), 0.15, 0.10, 6, Color(1.05, 1.0, 0.95), MeshBuf.CONCRETE)
 	for y: float in [7.3, 6.7]:
 		b.box(Vector3(-0.75, y, -0.05), Vector3(0.75, y + 0.09, 0.05), STEEL, MeshBuf.PLAIN)
-		for x: float in [-0.68, -0.25, 0.25, 0.68]: b.tube(Vector3(x, y + 0.09, 0), Vector3(x, y + 0.24, 0), 0.045, 0.03, 5, Color(0.75, 0.72, 0.66), MeshBuf.PLAIN)
+		for x: float in [-0.68, -0.25, 0.25, 0.68]: o.mid.tube(Vector3(x, y + 0.09, 0), Vector3(x, y + 0.24, 0), 0.045, 0.03, 5, Color(0.75, 0.72, 0.66), MeshBuf.PLAIN)
 	if lamp:
 		b.tube(Vector3(0, 6.2, 0), Vector3(0, 6.7, 1.5), 0.03, 0.03, 4, STEEL, MeshBuf.PLAIN)
 		b.box(Vector3(-0.12, 6.62, 1.35), Vector3(0.12, 6.74, 2.0), Color(0.5, 0.5, 0.48), MeshBuf.PLAIN, "d")
 		b.quad(Vector3(-0.1, 6.615, 1.4), Vector3(0.1, 6.615, 1.4), Vector3(0.1, 6.615, 1.95), Vector3(-0.1, 6.615, 1.95), Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, MeshBuf.lay(Color(1.0, 0.80, 0.50), MeshBuf.LAMP), MeshBuf.lay(Color(1.0, 0.80, 0.50), MeshBuf.LAMP))
-	b.box(Vector3(-0.16, 1.5, 0.12), Vector3(0.16, 2.0, 0.28), Color(0.55, 0.56, 0.52), MeshBuf.PLAIN)
+	o.mid.box(Vector3(-0.16, 1.5, 0.12), Vector3(0.16, 2.0, 0.28), Color(0.55, 0.56, 0.52), MeshBuf.PLAIN)
 	card(o.leaf, Vector3(0.0, 6.35, 0.06), Vector3(0.55, 0, 0), Vector3(0, 0.45, 0), 14, Color.WHITE, 0.0)
 	return o
 

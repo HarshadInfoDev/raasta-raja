@@ -9,9 +9,9 @@ const KEYS: Array = [
 	[6.3, Color(0.230, 0.330, 0.540), Color(0.860, 0.660, 0.480), Color(1.0, 0.66, 0.40), 0.80, Color(0.60, 0.60, 0.68), 0.85, 0.0046, 0.40, 2],
 	[7.5, Color(0.250, 0.430, 0.700), Color(0.840, 0.760, 0.620), Color(1.0, 0.84, 0.64), 1.55, Color(0.68, 0.71, 0.76), 1.12, 0.0038, 0.0, 0],
 	[10.0, Color(0.200, 0.400, 0.720), Color(0.740, 0.770, 0.760), Color(1.0, 0.94, 0.83), 1.70, Color(0.70, 0.74, 0.80), 1.12, 0.0027, 0.0, 0],
-	[13.0, Color(0.200, 0.400, 0.720), Color(0.740, 0.770, 0.750), Color(1.0, 0.96, 0.90), 1.75, Color(0.72, 0.75, 0.80), 1.10, 0.0025, 0.0, 1],
+	[13.0, Color(0.200, 0.400, 0.720), Color(0.740, 0.770, 0.750), Color(1.0, 0.96, 0.90), 1.65, Color(0.72, 0.75, 0.80), 1.06, 0.0025, 0.0, 1],
 	[16.0, Color(0.230, 0.400, 0.680), Color(0.800, 0.770, 0.680), Color(1.0, 0.90, 0.73), 1.65, Color(0.70, 0.71, 0.75), 1.08, 0.0029, 0.0, 1],
-	[17.8, Color(0.260, 0.350, 0.560), Color(0.900, 0.690, 0.470), Color(1.0, 0.73, 0.44), 1.70, Color(0.66, 0.62, 0.64), 1.02, 0.0038, 0.05, 2],
+	[17.8, Color(0.260, 0.350, 0.560), Color(0.900, 0.690, 0.470), Color(1.0, 0.73, 0.44), 1.70, Color(0.66, 0.62, 0.64), 1.02, 0.0030, 0.05, 2],
 	[18.7, Color(0.170, 0.220, 0.420), Color(0.800, 0.520, 0.360), Color(1.0, 0.60, 0.34), 0.80, Color(0.54, 0.51, 0.59), 1.0, 0.0038, 0.55, 2],
 	[19.6, Color(0.045, 0.080, 0.210), Color(0.150, 0.180, 0.320), Color(0.55, 0.68, 1.0), 0.42, Color(0.32, 0.42, 0.70), 0.95, 0.0030, 1.0, 3],
 	[24.0, Color(0.035, 0.065, 0.170), Color(0.090, 0.140, 0.270), Color(0.55, 0.68, 1.0), 0.50, Color(0.30, 0.41, 0.70), 0.95, 0.0026, 1.0, 3]]
@@ -53,7 +53,7 @@ func setup(noise: Texture2D) -> void:
 	env = Environment.new()
 	env.background_mode = Environment.BG_SKY; env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES; env.tonemap_exposure = 1.0; env.tonemap_white = 6.0
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES; env.tonemap_exposure = 0.92; env.tonemap_white = 6.0
 	env.fog_enabled = true; env.fog_sky_affect = 0.0
 	env.glow_enabled = true; env.glow_intensity = 0.55; env.glow_strength = 1.0; env.glow_bloom = 0.0; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE; env.glow_hdr_threshold = 1.05; env.glow_hdr_scale = 1.6
 	for i in 7: env.set_glow_level(i, [0.0, 0.8, 1.0, 0.7, 0.35, 0.0, 0.0][i])
@@ -88,7 +88,7 @@ func apply(h: float, r: float) -> void:
 	sun.basis = Basis.looking_at(-to_sun, Vector3.UP)
 	sun.light_color = (a[3] as Color).lerp(b[3], t); sun.light_energy = lerpf(a[4], b[4], t) * swap * (1.0 - 0.86 * rain)
 	_shadow_state()
-	env.ambient_light_color = (a[5] as Color).lerp(b[5], t).lerp(Color(0.62, 0.68, 0.74) if night < 0.5 else Color(0.22, 0.30, 0.52), rain * 0.6); env.ambient_light_energy = lerpf(a[6], b[6], t) * (1.0 + rain * (0.35 if night < 0.5 else 0.0))
+	env.ambient_light_color = (a[5] as Color).lerp(b[5], t).lerp(Color(0.62, 0.68, 0.74) if night < 0.5 else Color(0.30, 0.40, 0.66), rain * 0.6); env.ambient_light_energy = lerpf(a[6], b[6], t) * (1.0 + rain * (0.35 if night < 0.5 else 0.0))
 	env.fog_light_color = hor; env.fog_density = lerpf(a[7], b[7], t) * (1.0 + rain * 1.6); env.fog_sun_scatter = 0.15 * (1.0 - night) * (1.0 - rain)
 	for m in materials: m.set_shader_parameter("night", night); m.set_shader_parameter("wet", clampf(rain * 1.4, 0.0, 1.0))
 	rain_node.visible = rain > 0.02

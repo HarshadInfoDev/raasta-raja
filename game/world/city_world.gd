@@ -6,6 +6,7 @@ const TEX := "res://assets/world/tex/"
 const SHADERS := "res://world/shaders/"
 const MIRROR_LAYER := 1 << 24         ## what the reflections may draw; above the 20 layers normal cameras see
 const MAP_SIZE := 512
+const LOD_AT := 136.0                 ## metres to a 118 m piece's middle where plain blocks replace full facades
 
 @export var auto_pack: CityPack       ## set in demo scenes that build themselves
 @export var auto_seed: int = 7
@@ -61,7 +62,7 @@ func build(p: CityPack, seed: int) -> void:
 	_make_collision(ch)
 	t = _lap("collision", t)
 	sky = SkyRig.new(); add_child(sky); sky.setup(_mats.noise)
-	for k: String in ["city", "moving", "asphalt", "paint", "leaf", "water"]: sky.materials.append(_mats[k])
+	for k: String in ["city", "moving", "asphalt", "paint", "leaf", "water", "bulb"]: sky.materials.append(_mats[k])
 	_make_mirror()
 	traffic = TrafficField.new(); add_child(traffic); traffic.setup(self, _mats.moving, _rng.randi())
 	crowd = CrowdField.new(); add_child(crowd); crowd.setup(self, _mats.moving, _rng.randi())
@@ -122,7 +123,7 @@ func set_quality(level: int) -> void:
 	sky.env.glow_enabled = quality > 0
 	for n in _near: n.visibility_range_end = [48.0, 60.0, 80.0][quality]
 	ropes.live = quality > 0
-	traffic.set_limit([0.6, 1.0, 1.15][quality]); crowd.set_limit([0.35, 0.8, 1.0][quality])
+	traffic.set_limit([0.6, 1.0, 1.15][quality]); crowd.set_limit([0.35, 0.8, 1.0][quality]); crowd.set_shadows(quality == 2)
 	set_volumetrics(quality > 0); set_reflections(quality == 2)
 
 ## Light cards under street lamps and headlight haze.
@@ -183,38 +184,57 @@ func _instance(m: Mesh, shadow: bool, layers_: int = 1) -> MeshInstance3D:
 
 func _make_meshes(ch: CityChunks) -> void:
 	for l: Array in builder.garlands: _garland(ch, l[0], l[1])
-	for b: CityChunks.Bucket in ch.far.values():
-		if b.city.quads() > 0: var m := ArrayMesh.new(); b.city.surface(m, _mats.city); _instance(m, true)
-		if b.mid.quads() > 0: var m := ArrayMesh.new(); b.mid.surface(m, _mats.city); _instance(m, true).visibility_range_end = 135.0
-		if b.asphalt.quads() > 0: var m := ArrayMesh.new(); b.asphalt.surface(m, _mats.asphalt); _instance(m, false)
-		if b.paint.quads() > 0: var m := ArrayMesh.new(); b.paint.surface(m, _mats.paint); _instance(m, false)
-		if b.leaf.quads() > 0: var m := ArrayMesh.new(); b.leaf.surface(m, _mats.leaf); _instance(m, true)
-	_make_mirror_city(ch)
+	## Buildings are cut into 118 m pieces. Road, paint and leaves are light, so four pieces share one draw.
+	var wide: Dictionary = {}
+	for k: Vector2i in ch.far:
+		var b: CityChunks.Bucket = ch.far[k]; var q := Vector2i(floori(k.x / 2.0), floori(k.y / 2.0))
+		if b.city.quads() > 0: var m := ArrayMesh.new(); b.city.surface(m, _mats.city); _instance(m, false).visibility_range_end = LOD_AT
+		var t := ArrayMesh.new(); b.mid.surface(t, _mats.city); b.mid_leaf.surface(t, _mats.leaf)
+		if t.get_surface_count() > 0: var mi := _instance(t, true); mi.visibility_range_end = 112.0
+		if not wide.has(q): wide[q] = CityChunks.Bucket.new()
+		var w: CityChunks.Bucket = wide[q]
+		w.ground.add(b.ground, Transform3D.IDENTITY); w.asphalt.add(b.asphalt, Transform3D.IDENTITY); w.paint.add(b.paint, Transform3D.IDENTITY); w.leaf.add(b.leaf, Transform3D.IDENTITY)
+	for w: CityChunks.Bucket in wide.values():
+		var g := ArrayMesh.new(); w.asphalt.surface(g, _mats.asphalt); w.ground.surface(g, _mats.city)
+		if g.get_surface_count() > 0: _instance(g, false)
+		if w.paint.quads() > 0: var m := ArrayMesh.new(); w.paint.surface(m, _mats.paint); _instance(m, false)
+		if w.leaf.quads() > 0: var m := ArrayMesh.new(); w.leaf.surface(m, _mats.leaf); _instance(m, true)
+	_make_light_city(ch); _make_shadow_blocks(ch)
 	for b: CityChunks.Bucket in ch.near.values():
 		if b.city.quads() > 0: var m := ArrayMesh.new(); b.city.surface(m, _mats.city); _near.append(_instance(m, true))
 		var t := ArrayMesh.new(); b.trim.surface(t, _mats.city); b.leaf.surface(t, _mats.leaf)
 		if t.get_surface_count() > 0: _near.append(_instance(t, false))
 
-## A light copy of the street for the mirror camera: whatever shines, plus plain blocks for the buildings.
-func _make_mirror_city(ch: CityChunks) -> void:
-	var cell := CityChunks.FAR_SIZE
-	var out: Dictionary = {}
-	for key: Vector2i in ch.far:
-		var src: MeshBuf = ch.far[key].city; var dst := MeshBuf.new()
+## A light copy of the street: whatever shines, windows, trunks, and one plain block per building. It stands in
+## for the full facades in the haze, and it is all the mirror camera draws.
+func _make_light_city(ch: CityChunks) -> void:
+	for b: CityChunks.Bucket in ch.far.values():
+		var m := MeshBuf.new(); m.add(b.masses, Transform3D.IDENTITY)
+		var src := b.city
 		for i in range(0, src.v.size(), 4):
 			var l := roundi(src.c[i].a * 255.0 / MeshBuf.STEP)
-			if l < MeshBuf.WINDOW or (l > MeshBuf.MEDICAL and l < MeshBuf.SIGNS) or l == MeshBuf.COW or l == MeshBuf.PAINT: continue
-			if (l == MeshBuf.WINDOW or l == MeshBuf.OLD_WINDOW) and src.v[i].y > 11.0: continue
-			for k in 4: dst.v.append(src.v[i + k]); dst.n.append(src.n[i + k]); dst.uv.append(src.uv[i + k]); dst.c.append(src.c[i + k])
-		out[key] = dst
-	for l in builder.lots:
-		var key := Vector2i((l.center / cell).floor())
-		if not out.has(key): out[key] = MeshBuf.new()
-		var b := MeshBuf.new(); b.box(Vector3(-l.half.x, 0, -l.half.y), Vector3(l.half.x, l.h, l.half.y - 0.15), Color(0.80, 0.76, 0.68), MeshBuf.PLASTER, "ud")
-		var x := Vector3(l.x.x, 0, l.x.y); (out[key] as MeshBuf).add(b, Transform3D(Basis(x, Vector3.UP, x.cross(Vector3.UP)), Vector3(l.center.x, 0, l.center.y)))
-	for m: MeshBuf in out.values():
+			if l < MeshBuf.WINDOW or (l > MeshBuf.MEDICAL and l < MeshBuf.SIGNS and l != MeshBuf.BARK): continue
+			for k in 4: m.v.append(src.v[i + k]); m.n.append(src.n[i + k]); m.uv.append(src.uv[i + k]); m.c.append(src.c[i + k])
 		if m.quads() == 0: continue
-		var a := ArrayMesh.new(); m.surface(a, _mats.city); _instance(a, false, MIRROR_LAYER)
+		var a := ArrayMesh.new(); m.surface(a, _mats.city)
+		_instance(a, false, MIRROR_LAYER); _instance(a, false).visibility_range_begin = LOD_AT
+
+## Buildings, poles and walls throw their shadows through plain blocks: same outline, a fraction of the triangles.
+func _make_shadow_blocks(ch: CityChunks) -> void:
+	var out: Dictionary = {}
+	for b: Array in ch.blocks:
+		var t: Transform3D = b[0]; var h: Vector3 = (b[1] as Vector3) * 0.5
+		if h.y < 0.7 or h.x * h.z < 0.35: continue
+		var m := _bucket(out, t.origin); var q := MeshBuf.new(); q.box(-h, h, Color.WHITE, MeshBuf.PLAIN, "d"); m.add(q, t)
+	for p: Array in ch.posts:
+		var m := _bucket(out, p[0]); m.tube(p[0], (p[0] as Vector3) + Vector3(0, p[2] * 1.5, 0), p[1] * 0.6, p[1] * 0.5, 4, Color.WHITE, MeshBuf.PLAIN)
+	for m: MeshBuf in out.values():
+		var a := ArrayMesh.new(); m.surface(a, _mats.city); _instance(a, true).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+
+func _bucket(d: Dictionary, p: Vector3) -> MeshBuf:
+	var k := Vector2i((Vector2(p.x, p.z) / 80.0).floor())
+	if not d.has(k): d[k] = MeshBuf.new()
+	return d[k]
 
 func _garland(ch: CityChunks, a: Vector3, b: Vector3) -> void:
 	var l := a.distance_to(b); var n := maxi(1, int(roundf(l / 1.1))); var u := Vector2(0.002, 0.752)
@@ -231,7 +251,7 @@ func _fingerprint(ch: CityChunks) -> Dictionary:
 	for l: Array in builder.lamps: lamps.append((l[0] as Vector3).snappedf(0.001))
 	var hull: Array = []
 	for k: Vector2i in ch.far:
-		var v: PackedVector3Array = ch.far[k].city.v
+		var v: PackedVector3Array = ch.far[k].city.v + ch.far[k].mid.v + ch.far[k].ground.v
 		if v.is_empty(): continue
 		var lo := v[0]; var hi := v[0]
 		for q in v: lo = lo.min(q); hi = hi.max(q)
@@ -239,9 +259,13 @@ func _fingerprint(ch: CityChunks) -> Dictionary:
 	return {"boxes": boxes.size(), "boxes_hash": hash(boxes), "posts_hash": hash(ch.posts), "ground_hash": hash(ch.solid.v), "lots_hash": hash(lots), "stops_hash": hash(stops), "lamps_hash": hash(lamps), "hull_hash": hash(hull)}
 
 func _count(ch: CityChunks) -> void:
-	var o := {"far_city": 0, "far_mid": 0, "far_asphalt": 0, "far_leaf": 0, "far_paint": 0, "near_city": 0, "near_trim": 0, "near_leaf": 0}
-	for b: CityChunks.Bucket in ch.far.values(): o.far_city += b.city.quads() * 2; o.far_mid += b.mid.quads() * 2; o.far_asphalt += b.asphalt.quads() * 2; o.far_leaf += b.leaf.quads() * 2; o.far_paint += b.paint.quads() * 2
+	var o := {"far_city": 0, "far_ground": 0, "far_mid": 0, "far_mid_leaf": 0, "far_asphalt": 0, "far_leaf": 0, "far_paint": 0, "near_city": 0, "near_trim": 0, "near_leaf": 0}
+	for b: CityChunks.Bucket in ch.far.values(): o.far_city += b.city.quads() * 2; o.far_ground += b.ground.quads() * 2; o.far_mid += b.mid.quads() * 2; o.far_mid_leaf += b.mid_leaf.quads() * 2; o.far_asphalt += b.asphalt.quads() * 2; o.far_leaf += b.leaf.quads() * 2; o.far_paint += b.paint.quads() * 2
 	for b: CityChunks.Bucket in ch.near.values(): o.near_city += b.city.quads() * 2; o.near_trim += b.trim.quads() * 2; o.near_leaf += b.leaf.quads() * 2
+	var by: Dictionary = {}
+	for b: CityChunks.Bucket in ch.far.values():
+		for i in range(0, b.city.c.size(), 4): var l := roundi(b.city.c[i].a * 255.0 / MeshBuf.STEP); by[l] = by.get(l, 0) + 2
+	o["by_layer"] = by; o["ropes"] = [builder.wires.size(), builder.bunting.size(), builder.lights.size()]
 	stats = o
 
 func _make_water() -> void:
@@ -262,14 +286,13 @@ func _make_ropes() -> void:
 	fl.quad(Vector3(0, -0.42, 0), Vector3(0, -0.42, 1), Vector3(0, 0, 1), Vector3.ZERO, u + Vector2(0, 0.16), u + Vector2(0.246, 0.16), u + Vector2(0.246, 0), u, k, k)
 	var fm := ArrayMesh.new(); fl.surface(fm, _mats.leaf); ropes.add(builder.bunting, fm, _mats.leaf, 5.0)
 	var bl := MeshBuf.new(); var cols := [Color(1.0, 0.28, 0.12), Color(1.0, 0.78, 0.25), Color(0.25, 0.95, 0.40), Color(0.30, 0.55, 1.0)]
-	var wk := MeshBuf.lay(Color(0.04, 0.04, 0.04), MeshBuf.PLAIN)
-	bl.quad(Vector3(0.008, 0, 0), Vector3(0.008, 0, 1), Vector3(-0.008, 0.008, 1), Vector3(-0.008, 0.008, 0), Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, wk, wk); bl.quad(Vector3(-0.008, 0.008, 0), Vector3(-0.008, 0.008, 1), Vector3(0.008, 0, 1), Vector3(0.008, 0, 0), Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, wk, wk)
+	var wk := Color(0.03, 0.03, 0.03, 0.0)
+	bl.quad(Vector3(0.008, 0, 0), Vector3(0.008, 0, 1), Vector3(-0.008, 0.008, 1), Vector3(-0.008, 0.008, 0), Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, wk, wk)
 	for i in 4:
-		for d: Vector3 in [Vector3(0.022, 0, 0.022)]:
-			var o := Vector3(0, -0.10, 0.12 + i * 0.25); var up := Vector3(0, 0.085, 0); var lk := MeshBuf.lay(cols[i], MeshBuf.LAMP)
-			bl.quad(o - d, o + d, o + d + up, o - d + up, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, lk, lk); bl.quad(o + d, o - d, o - d + up, o + d + up, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, lk, lk)
+		var o := Vector3(0, -0.10, 0.12 + i * 0.25); var d := Vector3(0.022, 0, 0.022); var up := Vector3(0, 0.085, 0); var lk := Color(cols[i], 1.0)
+		bl.quad(o - d, o + d, o + d + up, o - d + up, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, lk, lk)
 	## The segment is stretched along z only, so bulbs widen a little on long strings; not visible from the road.
-	var bm := ArrayMesh.new(); bl.surface(bm, _mats.city); ropes.add(builder.lights, bm, _mats.city, 3.0, 1 | MIRROR_LAYER)
+	var bm := ArrayMesh.new(); _mats.bulb = ShaderMaterial.new(); _mats.bulb.shader = load(SHADERS + "bulb.gdshader"); bl.surface(bm, _mats.bulb); ropes.add(builder.lights, bm, _mats.bulb, 3.0, 1 | MIRROR_LAYER)
 
 func _make_beams() -> void:
 	_beam_mat = ShaderMaterial.new(); _beam_mat.shader = load(SHADERS + "additive.gdshader")

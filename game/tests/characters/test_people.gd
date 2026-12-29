@@ -198,7 +198,8 @@ func test_sitting_rests_on_the_seat() -> void:
 				cloth = minf(cloth, s.y)
 				if not sari and roundi(col[k].r * 255.0 / 32.0) == 3: body = minf(body, s.y)
 			var name_ := "%s %s" % [Person.LOOKS[i], a]
-			if not sari: check(body > -0.055 and body < 0.03, "%s: body is %.3f m from the seat" % [name_, body])
+			# under a long tunic the hidden trouser top is not modelled, then the tunic is all there is to check
+			if body < 9.0: check(body > -0.055 and body < 0.03, "%s: body is %.3f m from the seat" % [name_, body])
 			check(cloth > -0.12 and cloth < 0.03, "%s: cloth reaches %.3f m under the seat top" % [name_, cloth])
 			p.free()
 	# order must not matter
@@ -245,15 +246,30 @@ func test_hands_reach_their_targets() -> void:
 		p.free()
 
 
+## The tallest version of every look, seated in the real auto: each head point must be under the hood above it.
 func test_heads_clear_the_auto_roof() -> void:
-	# lining above the seats of auto_rickshaw.glb, measured from its SeatDriver and SeatPassenger markers
-	var room := {"drive_auto": 0.955, "sit_auto": 0.914}
+	var auto := (load("res://assets/vehicles/auto_rickshaw.glb") as PackedScene).instantiate() as Node3D
+	add_child(auto)
+	var body := auto.find_child("Body", true, false) as MeshInstance3D
+	var hood := body.mesh.generate_triangle_mesh()
+	var to_hood := body.global_transform.affine_inverse()
 	for i in Person.LOOKS.size():
-		var p := _person(i)
-		for a: String in room:
-			_pose(p, a, 0.5)
-			var top := -9.0
-			for q in _skin(p, "Full"): top = maxf(top, q.y)
-			var tallest := (top / p.height_scale - p.seat_point(a).y / p.height_scale) * 1.045
-			check(tallest < room[a], "%s %s needs %.3f m of headroom" % [Person.LOOKS[i], a, tallest])
-		p.free()
+		for a: String in ["drive_auto", "sit_auto"]:
+			var p := _person(i)
+			p.height_scale = 1.045
+			(p.skeleton().get_parent() as Node3D).scale = Vector3.ONE * 1.045
+			p.play(a)
+			p.sit_at(auto.find_child("SeatDriver" if a == "drive_auto" else "SeatPassenger", true, false) as Node3D)
+			var room := 9.0
+			for t: float in [0.0, 1.0, 2.0, 3.0]:
+				_pose(p, a, t)
+				var neck := (p.global_transform.affine_inverse() * p.skeleton().global_transform * p.skeleton().get_bone_global_pose(p.skeleton().find_bone("Head"))).origin
+				for q in _skin(p, "Full"):
+					if q.y < neck.y + 0.10 or Vector2(q.x - neck.x, q.z - neck.z).length() > 0.13: continue
+					var v := to_hood * p.global_transform * q
+					var hit := hood.intersect_ray(Vector3(v.x, v.y - 0.16, v.z), Vector3.UP)
+					if not hit.is_empty(): room = minf(room, (hit.position as Vector3).y - v.y)
+			print("      %s %s: %.0f mm under the hood" % [Person.LOOKS[i], a, room * 1000])
+			check(room > 0.015 and room < 1.0, "%s %s: %.3f m between head and hood" % [Person.LOOKS[i], a, room])
+			p.free()
+	auto.free()

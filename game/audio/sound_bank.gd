@@ -27,8 +27,15 @@ static func stream(sound: String) -> AudioStreamWAV:
 	if LOOPS.has(sound):
 		s.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		s.loop_begin = 0
-		s.loop_end = roundi(s.get_length() * s.mix_rate)
+		# The mixer also reads the sample AT loop_end. One past the last sample crashes Android at once,
+		# although computers forgive it.
+		s.loop_end = frames(s) - 1
 	return s
+
+
+## Whole samples in a 16-bit stream.
+static func frames(s: AudioStreamWAV) -> int:
+	return s.data.size() / (4 if s.stereo else 2)
 
 
 ## Makes the bus if it is not there yet and returns its name.

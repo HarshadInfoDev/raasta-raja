@@ -350,6 +350,10 @@ SHOTS = {
 
 
 def write(name, sr, x):
+    if name in LOOPS:
+        # Godot plays the sample AT loop_end too, then carries on from sample 1. One copy of the first
+        # sample at the end keeps the circle exact and keeps the mixer inside the file.
+        x = np.append(x, x[0])
     pcm = np.round(np.clip(x, -1, 1) * 32767).astype("<i2")
     with wave.open(os.path.join(OUT, name + ".wav"), "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(pcm.tobytes())
@@ -358,7 +362,11 @@ def write(name, sr, x):
 def read(name):
     with wave.open(os.path.join(OUT, name + ".wav"), "rb") as w:
         assert w.getnchannels() == 1 and w.getsampwidth() == 2, name
-        return np.frombuffer(w.readframes(w.getnframes()), "<i2") / 32767.0, w.getframerate()
+        x = np.frombuffer(w.readframes(w.getnframes()), "<i2") / 32767.0
+        if name in LOOPS:
+            assert x[-1] == x[0], name + ": the guard sample is missing"
+            x = x[:-1]
+        return x, w.getframerate()
 
 
 def join_report(x, near=400):

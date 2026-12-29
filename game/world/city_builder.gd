@@ -158,6 +158,7 @@ func _stamp(pf: BuildingKit.Prefab, t: Transform3D) -> void:
 	var c := t * Vector3(pf.w * 0.5, 0, 0)
 	var f := ch.f3(c); var n := ch.nr3(c)
 	f.city.add(pf.core, t); f.mid.add(pf.mid, t); n.trim.add(pf.trim, t); n.leaf.add(pf.leaf, t)
+	f.masses.add(_mass(pf), t)
 	ch.blocks.append([t * Transform3D(Basis.IDENTITY, Vector3(pf.w * 0.5, pf.h * 0.5 - 0.2, -pf.d * 0.5)), Vector3(pf.w, pf.h + 0.4, pf.d)])
 	if pf.setback > 0.0: ch.blocks.append([t * Transform3D(Basis.IDENTITY, Vector3(pf.w * 0.5, 0.8, pf.setback - 0.1)), Vector3(pf.w, 1.9, 0.25)])
 	for q: Array in pf.signs:
@@ -172,6 +173,12 @@ func _stamp(pf: BuildingKit.Prefab, t: Transform3D) -> void:
 			if pack.neon_signs.size() > 0 and rng.randf() < 0.30: _neon(f.city, t, r, q[1])
 			if rng.randf() < 0.16: lights.append([a + y * 1.02 + t.basis.z * 0.1, a + x + y * 1.02 + t.basis.z * 0.1, 0.22])
 	for q: Array in pf.tassels: garlands.append([t * (q[0] as Vector3), t * (q[1] as Vector3)])
+
+var _mass_cache: Dictionary = {}
+func _mass(pf: BuildingKit.Prefab) -> MeshBuf:
+	if not _mass_cache.has(pf):
+		var m := MeshBuf.new(); m.box(Vector3(0, -0.3, -pf.d), Vector3(pf.w, pf.h + 0.9, 0.0), pf.tint, MeshBuf.PLASTER, "d"); _mass_cache[pf] = m
+	return _mass_cache[pf]
 
 ## Tube-light board sticking out from the wall above the shop sign, readable along the street from both sides.
 func _neon(b: MeshBuf, t: Transform3D, r: Rect2, z: float) -> void:
@@ -261,7 +268,7 @@ func _face_traffic(t: Transform3D) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP.cross(z), Vector3.UP, z), t.origin)
 
 func _put(o: PropKit.Prop, t: Transform3D) -> void:
-	ch.f3(t.origin).city.add(o.solid, t); ch.nr3(t.origin).leaf.add(o.leaf, t)
+	ch.f3(t.origin).city.add(o.solid, t); ch.f3(t.origin).mid.add(o.mid, t); ch.nr3(t.origin).leaf.add(o.leaf, t)
 func _put_buf(b: MeshBuf, t: Transform3D) -> void: ch.f3(t.origin).city.add(b, t)
 func _block(t: Transform3D, size: Vector3, y: float) -> void:
 	var b := [t * Transform3D(Basis.IDENTITY, Vector3(0, y, 0)), size]; ch.blocks.append(b); parked_boxes.append(b)
@@ -276,7 +283,7 @@ func _tree(kind: String, at: Vector3) -> void:
 		for i in (4 if kind != "peepal" else 2): _trees[kind].append(props.tree(kind))
 	var o: PropKit.Prop = _trees[kind][rng.randi() % (_trees[kind] as Array).size()]
 	var k := rng.randf_range(0.85, 1.15); var t := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(k, k, k)), at)
-	ch.f3(at).city.add(o.solid, t); ch.f3(at).leaf.add(o.leaf, t); ch.posts.append([at, 0.3, 3.0])
+	ch.f3(at).city.add(o.solid, t); ch.f3(at).mid.add(o.mid, t); ch.f3(at).leaf.add(o.leaf, t); ch.f3(at).mid_leaf.add(o.mid_leaf, t); ch.posts.append([at, 0.3, 3.0])
 
 var _shrub: Array = []
 func _shrubs(t: Transform3D, n: int) -> void:
@@ -353,7 +360,7 @@ func _pole_line(e: RoadLayout.Edge, side: float, a: float, b: float, kinds: Arra
 		var t := kerb(e, s, side, 0.32, 0.12)
 		var lit := i % 3 != 2 or e.half < 4.6
 		var o: PropKit.Prop = kinds[0 if lit else 1]
-		ch.f3(t.origin).city.add(o.solid, t); ch.nr3(t.origin).leaf.add(o.leaf, t); ch.posts.append([t.origin, 0.17, 5.0]); _take(e, side, "path", s - 0.5, s + 0.5)
+		ch.f3(t.origin).city.add(o.solid, t); ch.f3(t.origin).mid.add(o.mid, t); ch.nr3(t.origin).leaf.add(o.leaf, t); ch.posts.append([t.origin, 0.17, 5.0]); _take(e, side, "path", s - 0.5, s + 0.5)
 		if lit: lamps.append([t * Vector3(0, 6.6, 1.7), Color(1.0, 0.72, 0.42), 1.0]); beams.append(t * Vector3(0, 6.6, 1.7))
 		if prev != null:
 			for q: Array in [[-0.68, 7.55], [-0.25, 7.55], [0.25, 7.55], [0.68, 6.95], [-0.68, 6.95]]:

@@ -31,6 +31,7 @@ var walkers: Array[Walker] = []
 static var person_allowed := true
 var uses_person := false
 var _mm: Array[MultiMesh] = []
+var _nodes: Array[MultiMeshInstance3D] = []
 var _rng := RandomNumberGenerator.new()
 var _pool: Array[Node3D] = []
 var _density := 1.0
@@ -61,7 +62,7 @@ func setup(w: CityWorld, mat: Material, seed: int) -> void:
 	for k in 4:
 		var m := ArrayMesh.new(); w.builder.props.walker(k).surface(m, mat)
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = m; mm.instance_count = maxi(counts[k], 1); mm.visible_instance_count = 0; _mm.append(mm)
-		var node := MultiMeshInstance3D.new(); node.multimesh = mm; node.custom_aabb = AABB(Vector3(-400, -5, -400), Vector3(800, 20, 800)); node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON; add_child(node)
+		var node := MultiMeshInstance3D.new(); node.multimesh = mm; node.custom_aabb = AABB(Vector3(-400, -5, -400), Vector3(800, 20, 800)); node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON; add_child(node); _nodes.append(node)
 	for k in walkers: _step(k, 0.0)
 	if not person_allowed: return
 	for c in ProjectSettings.get_global_class_list():
@@ -73,6 +74,8 @@ func setup(w: CityWorld, mat: Material, seed: int) -> void:
 
 func set_density(d: float) -> void: _density = d; _apply()
 func set_limit(l: float) -> void: _limit = l; _apply()
+func set_shadows(on: bool) -> void:
+	for n in _nodes: n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 func _apply() -> void:
 	var share := clampf(_density * _limit, 0.0, 1.0)
 	for k in walkers:

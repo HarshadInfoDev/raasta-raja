@@ -24,6 +24,10 @@ Everything under `game/assets/` is made by scripts in this repository unless a r
 
 | File or folder | Source and link | Author | Licence | Date | Changes made | Credit text |
 |---|---|---|---|---|---|---|
+| `game/assets/audio/*.wav` | `tools/make_audio.py` | This project | Our own | 2026-12-29 | Synthesised | none |
+| `game/assets/world/tex/*` | `game/assets/world/src/` | This project | Our own | 2026-12-29 | Generated | none |
+| `game/assets/vehicles/*`, `game/assets/characters/*` | `art/` | This project | Our own | 2026-12-29 | Built in Blender | none |
+| `game/assets/fonts/*`, `game/assets/world/fonts/*` | npm @fontsource packages | See licence file beside each font | Open Font Licence 1.1 | 2026-12-29 | Some converted to TTF | Font names in credits |
 
 ## Credits text to include at release
 

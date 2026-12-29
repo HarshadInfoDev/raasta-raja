@@ -50,16 +50,34 @@ void fragment() {
 		if (!moving && (layer == 1 || layer == 2)) {
 			// Buildings age differently: some freshly painted, some streaked where water runs down.
 			float age = texture(noise_tex, wp.xz / 37.0).b;
-			float run = texture(noise_tex, vec2((wp.x + wp.z) * 0.42, wp.y * 0.045)).r;
+			float run = texture(noise_tex, vec2((wp.x + wp.z) * 0.13, wp.y * 0.030)).b;
 			float g = dot(a, vec3(0.333));
 			vec3 tint = pow(COLOR.rgb, vec3(1.9));       // wall paint is given as screen colour
-			a = mix(a, vec3(0.80), smoothstep(0.62, 0.38, age) * 0.65);
+			a = mix(a, vec3(0.80), 0.42 + smoothstep(0.62, 0.38, age) * 0.40);
 			base = tint * a * (1.0 - 0.26 * smoothstep(0.50, 0.80, run) * smoothstep(0.40, 0.62, age)) * mix(1.0, g * 1.25, 0.2);
+		}
+		if (!moving && layer >= 1 && layer <= 3) {
+			// Large plain walls: fields painted over at different times, damp rising from the ground, dirt washed down
+			// from the parapet. Everything is keyed to the place, so neighbours differ and nothing repeats.
+			float along = wp.x * 0.71 + wp.z * 1.13;
+			float wob = texture(noise_tex, vec2(along, wp.y) * 0.21).g - 0.5;
+			vec2 cell = floor(vec2(along / 6.7, wp.y / 3.9) + wob * 0.035);
+			float h = fract(sin(dot(cell, vec2(41.3, 289.1))) * 43758.5);
+			float top = floor(along / 23.0); float dado = step(0.45, fract(sin(top * 91.7) * 4375.5)) * smoothstep(0.03, 0.0, wp.y - 1.35 + wob * 0.05);
+			vec3 field = h > 0.80 ? vec3(1.16, 1.12, 1.04) : (h < 0.22 ? vec3(0.80, 0.80, 0.83) : (h < 0.34 ? vec3(0.96, 0.84, 0.70) : vec3(1.0)));
+			if (layer == 3) { base = mix(base, vec3(dot(base, vec3(0.333))) * vec3(1.02, 1.0, 0.96), 0.4); }
+			base *= field;
+			base = mix(base, base * mix(vec3(0.62, 0.40, 0.34), vec3(0.42, 0.54, 0.56), step(0.5, fract(top * 0.37))) * 1.25, dado * 0.8);
+			float wash = texture(noise_tex, vec2(along * 0.085, wp.y * 0.010 + 0.4)).b * 0.6 + texture(noise_tex, vec2(along * 0.21, wp.y * 0.022)).b * 0.4;
+			base *= 1.0 - 0.34 * smoothstep(0.50, 0.72, wash) * smoothstep(1.0, 9.0, wp.y);
+			float damp = smoothstep(1.7, 0.2, wp.y + wob * 2.2);
+			base = mix(base, base * vec3(0.58, 0.55, 0.50), damp * 0.7);
 		}
 		if (layer < 24) {
 			// Tangent frame for faces that are mapped along the horizontal and up.
 			vec3 t = abs(n.y) < 0.7 ? normalize(cross(vec3(0.0, 1.0, 0.0), n)) : vec3(1.0, 0.0, 0.0);
 			vec3 b = cross(n, t);
+			if (layer == 14 && !moving) { base *= 0.80; }
 			vec2 nt = nr.rg * 2.0 - 1.0;
 			if (layer == 2 && !moving) {
 				// Peeling only where damp gathers: patches a few metres wide, more of them low down.

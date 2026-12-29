@@ -115,7 +115,7 @@ func _ribbon(inner: PackedVector2Array, outer: PackedVector2Array, painted: bool
 		if l < 0.02 and ao.distance_to(bo) < 0.02: continue
 		var to_road := v3(((a + b) - (ao + bo)).normalized())
 		var ka := a + (ao - a).normalized() * 0.16; var kb := b + (bo - b).normalized() * 0.16
-		var buf := ch.f((a + b) * 0.5).city
+		var buf := ch.f((a + b) * 0.5).ground
 		var lay_k := MeshBuf.KERB if painted else MeshBuf.CONCRETE
 		var kc := MeshBuf.lay(Color(1, 1, 1) if painted else Color(1.1, 1.06, 0.98), lay_k)
 		var t := 1.0 if painted else 3.0
@@ -303,7 +303,7 @@ func _median(e: RoadLayout.Edge) -> void:
 	for i in st.size() - 1:
 		var s0 := st[i]; var s1 := st[i + 1]
 		var w0 := _nose(s0, a, b, hw, na.median_open, nb.median_open); var w1 := _nose(s1, a, b, hw, na.median_open, nb.median_open)
-		var buf := ch.f(e.at(s0)).city
+		var buf := ch.f(e.at(s0)).ground
 		var k := MeshBuf.lay(Color.WHITE, MeshBuf.KERB); var soil := MeshBuf.lay(Color(0.80, 0.72, 0.62), MeshBuf.DIRT); var cc := MeshBuf.lay(Color(1.1, 1.05, 0.95), MeshBuf.CONCRETE)
 		for side: float in [-1.0, 1.0]:
 			var p := e.off(s0, side * w0); var q := e.off(s1, side * w1)
@@ -335,7 +335,7 @@ func land() -> void:
 	var g := lay.bounds.grow(260.0)
 	var soil := MeshBuf.lay(Color.WHITE, MeshBuf.DIRT)
 	if r.is_empty():
-		var b := ch.f(g.get_center()).city
+		var b := ch.f(g.get_center()).ground
 		_up(b, v3(g.position, BASE_Y), v3(Vector2(g.end.x, g.position.y), BASE_Y), v3(g.end, BASE_Y), v3(Vector2(g.position.x, g.end.y), BASE_Y), g.position / 3.0, Vector2(g.end.x, g.position.y) / 3.0, g.end / 3.0, Vector2(g.position.x, g.end.y) / 3.0, soil, soil, soil, soil)
 		return
 	var bank: PackedVector2Array = r.bank
@@ -343,7 +343,7 @@ func land() -> void:
 	for i in bank.size() - 1:
 		var p := bank[i]; var q := bank[i + 1]
 		var pp := p - wd * 520.0; var qq := q - wd * 520.0
-		_up(ch.f(p - wd * 200.0).city, v3(p, BASE_Y), v3(q, BASE_Y), v3(qq, BASE_Y), v3(pp, BASE_Y), p / 3.0, q / 3.0, qq / 3.0, pp / 3.0, soil, soil, soil, soil)
+		_up(ch.f(p - wd * 200.0).ground, v3(p, BASE_Y), v3(q, BASE_Y), v3(qq, BASE_Y), v3(pp, BASE_Y), p / 3.0, q / 3.0, qq / 3.0, pp / 3.0, soil, soil, soil, soil)
 	_river_edge(bank, wd, r.water_y)
 
 func bank_x(bank: PackedVector2Array, wd: Vector2, p: Vector2) -> Vector2:
@@ -366,7 +366,7 @@ func _river_edge(bank: PackedVector2Array, wd: Vector2, wy: float) -> void:
 			var q := bank_x(bank, wd, p)
 			if q == p or p.distance_to(q) > 34.0: prev = []; continue
 			if not prev.is_empty():
-				_up(ch.f(p).city, v3(prev[0], KERB_H - 0.005), v3(p, KERB_H - 0.005), v3(q, KERB_H - 0.005), v3(prev[1], KERB_H - 0.005), prev[0] * 0.5, p * 0.5, q * 0.5, (prev[1] as Vector2) * 0.5, pc, pc, pc, pc)
+				_up(ch.f(p).ground, v3(prev[0], KERB_H - 0.005), v3(p, KERB_H - 0.005), v3(q, KERB_H - 0.005), v3(prev[1], KERB_H - 0.005), prev[0] * 0.5, p * 0.5, q * 0.5, (prev[1] as Vector2) * 0.5, pc, pc, pc, pc)
 				_up(ch.solid, v3(prev[0], KERB_H), v3(p, KERB_H), v3(q, KERB_H), v3(prev[1], KERB_H), p, q, q, p, pc, pc, pc, pc)
 			prev = [p, q]
 	## Embankment wall, low parapet and steel railing.
@@ -377,10 +377,10 @@ func _river_edge(bank: PackedVector2Array, wd: Vector2, wy: float) -> void:
 			var m := (p + q) * 0.5
 			var st := MeshBuf.lay(Color.WHITE, MeshBuf.STONE); var cc := MeshBuf.lay(Color(1.12, 1.08, 1.0), MeshBuf.CONCRETE)
 			var u0 := k * l / n / 2.4; var u1 := (k + 1) * l / n / 2.4
-			ch.f(m).city.quad_to(v3(wd), v3(p, wy - 0.6), v3(q, wy - 0.6), v3(q, 0.45), v3(p, 0.45), Vector2(u0, 1.6), Vector2(u1, 1.6), Vector2(u1, 0), Vector2(u0, 0), MeshBuf.shade(st, 0.5), st)
+			ch.f(m).ground.quad_to(v3(wd), v3(p, wy - 0.6), v3(q, wy - 0.6), v3(q, 0.45), v3(p, 0.45), Vector2(u0, 1.6), Vector2(u1, 1.6), Vector2(u1, 0), Vector2(u0, 0), MeshBuf.shade(st, 0.5), st)
 			var wi := -wd * 0.28
-			ch.f(m).city.quad_to(v3(-wd), v3(p + wi, 0.0), v3(q + wi, 0.0), v3(q + wi, 0.45), v3(p + wi, 0.45), Vector2(u0, 0.2), Vector2(u1, 0.2), Vector2(u1, 0), Vector2(u0, 0), MeshBuf.shade(cc, 0.75), cc)
-			_up(ch.f(m).city, v3(p, 0.45), v3(q, 0.45), v3(q + wi, 0.45), v3(p + wi, 0.45), Vector2(u0, 0), Vector2(u1, 0), Vector2(u1, 0.1), Vector2(u0, 0.1), cc, cc, cc, cc)
+			ch.f(m).ground.quad_to(v3(-wd), v3(p + wi, 0.0), v3(q + wi, 0.0), v3(q + wi, 0.45), v3(p + wi, 0.45), Vector2(u0, 0.2), Vector2(u1, 0.2), Vector2(u1, 0), Vector2(u0, 0), MeshBuf.shade(cc, 0.75), cc)
+			_up(ch.f(m).ground, v3(p, 0.45), v3(q, 0.45), v3(q + wi, 0.45), v3(p + wi, 0.45), Vector2(u0, 0), Vector2(u1, 0), Vector2(u1, 0.1), Vector2(u0, 0.1), cc, cc, cc, cc)
 			var pr := p + wi * 0.5; var qr := q + wi * 0.5; var ln := pr.distance_to(qr)
 			var white := Color(0.62, 0.66, 0.66, 0.0); var d2 := v3((qr - pr).normalized())
 			ch.f(m).leaf.quad_to(v3(-wd), v3(pr, 0.45), v3(qr, 0.45), v3(qr, 1.25), v3(pr, 1.25), Vector2(0, 0.7493), Vector2(roundf(ln / 1.0) * 0.0 + 0.25, 0.7493), Vector2(0.25, 0.5007), Vector2(0, 0.5007), white, white)

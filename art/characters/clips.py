@@ -124,7 +124,7 @@ def all_clips(b, look):
     J = b.J; m = b.sex == 'm'; sari = look == 'sari'
     sc = b.scale
     shx, hipx = float(b.sh[0]), float(b.hip[0])
-    outw = .250 if m else .252                # where relaxed hands clear the clothes
+    outw = .240 if m else .252                # where relaxed hands clear the clothes
     if look == 'student': outw = .238
 
     def relaxed(p, S, swing=0.0, bend=14.0, out=None):
@@ -278,7 +278,7 @@ def all_clips(b, look):
 
     def sit_auto(t):
         H = .385; s = S1(t)
-        p = seated(H, 25, 0, lambda g: [g * (.115 if not sari else .085), .405 + (.02 if g > 0 else 0), J['FootR'][2]], lambda g: Rz(-g * (7 if not sari else 3)), 19 + .4 * s, lambda g: unit([g * .10, .4, 1]), head=-4, t=t, sink=.022, dy=.010)     # leaning back, clear of the auto's roof
+        p = seated(H, 25, 0, lambda g: [g * (.115 if not sari else .085), .405 + (.02 if g > 0 else 0), J['FootR'][2]], lambda g: Rz(-g * (7 if not sari else 3)), 19 + .4 * s, lambda g: unit([g * .10, .4, 1]), head=-4, t=t, sink=.030, dy=.010)     # leaning back, clear of the auto's roof
         look_ = 16 * bump(t, .15, .42, .09) - 10 * bump(t, .62, .85, .09)
         p.R['Neck'] = p.R['Neck'] @ Rx(-9) @ Rz(look_ * .4); p.R['Head'] = p.R['Neck'] @ Rz(look_ * .6) @ Rx(2)
         lap(p, 'L', -1, .60, -.004); lap(p, 'R', 1, .66, -.004)

@@ -184,6 +184,7 @@ def bake(b, objs, parts, size, occ, skinned=True):
         if part.paint: part.paint(q, s, px)
         ao = occ(q, s) if occ else np.ones(len(q), F)
         z2, zone2 = px.z2, part.zone2
+        if part.name == 'sari': ao = np.maximum(ao, .68)      # pleats are finer than the occlusion grid
         mixz = np.clip(z2, 0, 1) * .5           # 0 .. .5 second zone, .5 .. 1 bare skin through a neckline
         if px.skin is not None: mixz = mixz * (1 - px.skin) + px.skin
         A1[Y, X, :3] = np.clip(px.rgb * .5, 0, 1)             # stored at half, so a tint may brighten to 2x

@@ -255,6 +255,8 @@ func find_route(from: Vector3, to: Vector3, heading: Vector3 = Vector3.ZERO) -> 
 		while k + 1 < chain.size() and chain[k + 1][2] == null: k += 1
 		var x: Seg = chain[i][1]; var y: Seg = chain[k][1]
 		if chain[i][2] != null: var c: Seg = chain[i][2]; _emit(res, c, c, 0.0, c.length)
+		## Late lane change on the first road: draw the line in the lane the driver needs, not across the road.
+		if i == 0 and x != y and k < chain.size() - 1 and x.length - a.s < 12.0: x = y
 		_emit(res, x, y, a.s if i == 0 else 0.0, b.s if k == chain.size() - 1 else x.length)
 		i = k + 1
 	return res

@@ -15,7 +15,9 @@ func test_build_time_and_geometry() -> void:
 	check(w.pack.sign_sheet != null, "sign sheet missing")
 
 func test_layout_has_not_moved() -> void:
-	print("      layout ", world().layout_print)
+	## Taken before the material pass of 29 December 2026. Change these only when a layout change was asked for.
+	var want := {"boxes": 1488, "boxes_hash": 750141445, "posts_hash": 2821905254, "ground_hash": 3333051733, "lots_hash": 3578874374, "stops_hash": 2607674581, "lamps_hash": 1867850884, "hull_hash": 2495672762}
+	for k: String in want: equal(world().layout_print[k], want[k], "layout " + k)
 
 func test_no_building_overlaps_a_road_or_pavement() -> void:
 	var w := world(); var bad := 0
@@ -118,6 +120,8 @@ func test_traffic_passes_a_player_parked_at_the_kerb() -> void:
 func test_quality_and_weather_switches() -> void:
 	var w := world()
 	for q in 3:
+		var t0 := Time.get_ticks_usec(); w.set_quality(q); w.set_volumetrics(q % 2 == 0); w.set_reflections(q % 2 == 0); var us := Time.get_ticks_usec() - t0
+		check(us < 8000, "switching to level %d took %d us" % [q, us]); print("      switch to ", q, " us ", us)
 		w.set_quality(q); equal(w.sky.env.glow_enabled, q > 0, "glow at level %d" % q)
 	w.set_time(23.0); check(w.is_night, "23:00 is night"); w.set_reflections(true); check(w._mirror.render_target_update_mode == SubViewport.UPDATE_ALWAYS, "mirror runs at night when asked"); w.set_reflections(false); check(w._mirror.render_target_update_mode == SubViewport.UPDATE_DISABLED, "mirror stops")
 	w.set_volumetrics(true); check(w._beams.visible, "beams at night"); w.set_volumetrics(false); check(not w._beams.visible, "beams off")

@@ -15,6 +15,7 @@ class Prefab:
 	var trim := MeshBuf.new()
 	var leaf := MeshBuf.new()
 	var signs: Array = []            ## [Rect2 in the front plane, z, trade]
+	var tint: Color
 	var tassels: Array = []          ## [Vector3 from, Vector3 to] garland spots over doors
 
 const FLOOR := 3.1
@@ -33,6 +34,7 @@ func _start(kind: String, w: float, d: float) -> void:
 	p = Prefab.new(); p.kind = kind; p.w = w; p.d = d
 	wall_col = pack.wall_tints[rng.randi() % pack.wall_tints.size()] if pack.wall_tints.size() > 0 else Color.WHITE
 	trim_col = pack.trim_tints[rng.randi() % pack.trim_tints.size()] if pack.trim_tints.size() > 0 else Color.GRAY
+	p.tint = wall_col
 	skin = MeshBuf.PLASTER if rng.randf() < 0.84 else MeshBuf.LIME
 
 func make(kind: String, w: float) -> Prefab:
@@ -76,12 +78,13 @@ func _roof(y: float, stair: bool = true) -> void:
 	var rc := MeshBuf.lay(Color(1.05, 1.0, 0.95), MeshBuf.ROOF)
 	p.core.quad(Vector3(0, y, 0), Vector3(w, y, 0), Vector3(w, y, -d), Vector3(0, y, -d), Vector2.ZERO, Vector2(w, 0) / 4.0, Vector2(w, -d) / 4.0, Vector2(0, -d) / 4.0, rc, rc)
 	var ph := rng.randf_range(0.8, 1.05); var c := wall_col
-	for f: Array in [[Vector3(0, y, -0.12), Vector3(w, y + ph, 0)], [Vector3(0, y, -d), Vector3(w, y + ph, -d + 0.12)], [Vector3(0, y, -d + 0.12), Vector3(0.12, y + ph, -0.12)], [Vector3(w - 0.12, y, -d + 0.12), Vector3(w, y + ph, -0.12)]]:
-		p.core.box(f[0], f[1], c, skin, "d")
+	## Inner faces cannot be seen from the street, so they are not built.
+	for f: Array in [[Vector3(0, y, -0.12), Vector3(w, y + ph, 0), "dblr"], [Vector3(0, y, -d), Vector3(w, y + ph, -d + 0.12), "dfulr"], [Vector3(0, y, -d), Vector3(0.12, y + ph, 0), "drfbu"], [Vector3(w - 0.12, y, -d), Vector3(w, y + ph, 0), "dlfbu"]]:
+		p.core.box(f[0], f[1], c, skin, f[2])
 	if stair and w > 5.0:
 		var x := rng.randf_range(0.4, w - 3.2); var z := -d + 0.4
-		p.core.box(Vector3(x, y, z), Vector3(x + 2.7, y + 2.4, z + 3.2), c, skin, "d")
-		p.core.box(Vector3(x - 0.2, y + 2.4, z - 0.2), Vector3(x + 2.9, y + 2.55, z + 3.4), Color(1, 0.97, 0.92), MeshBuf.CONCRETE)
+		p.core.box(Vector3(x, y, z), Vector3(x + 2.7, y + 2.4, z + 3.2), c, skin, "du")
+		p.core.box(Vector3(x - 0.2, y + 2.4, z - 0.2), Vector3(x + 2.9, y + 2.55, z + 3.4), Color(1, 0.97, 0.92), MeshBuf.CONCRETE, "u")
 		_tank(Vector3(x + 0.8, y + 2.55, z + 1.0))
 		if rng.randf() < 0.6: _tank(Vector3(x + 1.95, y + 2.55, z + 1.8))
 	else: _tank(Vector3(w * 0.3, y, -d * 0.6))
@@ -94,15 +97,15 @@ func _roof(y: float, stair: bool = true) -> void:
 
 func _tank(at: Vector3) -> void:
 	var c := Color(0.10, 0.10, 0.11) if rng.randf() < 0.65 else (Color(0.72, 0.74, 0.74) if rng.randf() < 0.6 else Color(0.70, 0.62, 0.24))
-	p.core.tube(at, at + Vector3(0, 1.05, 0), 0.52, 0.52, 10, c, MeshBuf.TIN)
-	p.core.tube(at + Vector3(0, 1.05, 0), at + Vector3(0, 1.28, 0), 0.52, 0.2, 10, c, MeshBuf.PLAIN, true)
+	p.core.tube(at, at + Vector3(0, 1.05, 0), 0.52, 0.52, 7, c, MeshBuf.TIN)
+	p.core.tube(at + Vector3(0, 1.05, 0), at + Vector3(0, 1.28, 0), 0.52, 0.2, 7, c, MeshBuf.PLAIN)
 
 func _dish(at: Vector3) -> void:
 	p.trim.tube(at, at + Vector3(0, 0.5, 0), 0.025, 0.025, 4, Color(0.5, 0.5, 0.5), MeshBuf.PLAIN)
 	p.trim.tube(at + Vector3(0, 0.5, 0.0), at + Vector3(0.08, 0.6, 0.16), 0.05, 0.38, 8, Color(0.78, 0.78, 0.76), MeshBuf.PLAIN, true)
 
 func _band(y: float, out: float = 0.08, h: float = 0.16) -> void:
-	p.core.box(Vector3(-0.02, y - h, 0.0), Vector3(p.w + 0.02, y, out), Color(1.02, 0.98, 0.92), MeshBuf.CONCRETE, "b")
+	p.core.box(Vector3(-0.02, y - h, 0.0), Vector3(p.w + 0.02, y, out), Color(1.02, 0.98, 0.92), MeshBuf.CONCRETE, "bulr" if out < 0.2 else "bu")
 
 func _window(x: float, y: float, w: float, h: float, z: float = 0.0, old: bool = false) -> void:
 	p.core.pic(Vector3(x, y, z + 0.025), Vector3(x + w, y, z + 0.025), Vector3(x + w, y + h, z + 0.025), Vector3(x, y + h, z + 0.025), MeshBuf.lay(Color.WHITE if not old else Color(1.05, 1.0, 0.95), MeshBuf.OLD_WINDOW if old else MeshBuf.WINDOW))

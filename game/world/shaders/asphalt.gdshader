@@ -54,7 +54,7 @@ void fragment() {
 		a = mix(a, mix(vec3(0.60, 0.58, 0.52), vec3(0.62, 0.42, 0.07), step(0.5, fract(UV.x * 0.55))), step(0.5, fract(UV.x * 1.1)) * worn * COLOR.b * 0.85);
 	}
 	vec3 n = vec3(nr.r * 2.0 - 1.0, 0.0, -(nr.g * 2.0 - 1.0)) * smoothstep(40.0, 8.0, -VERTEX.z);
-	float pud = smoothstep(0.55, 0.66, m2.r * 0.55 + m.g * 0.45 + hole * 0.5 + COLOR.r * 0.08) * smoothstep(0.25, 0.8, wet);
+	float pud = smoothstep(0.50, 0.74, m2.r * 0.55 + m.g * 0.45 + hole * 0.5 + COLOR.r * 0.08) * smoothstep(0.25, 0.8, wet);
 	a *= mix(1.0, 0.62, wet);
 	rough = mix(mix(rough, 0.30, wet), 0.05, pud);
 	n *= (1.0 - 0.55 * wet) * (1.0 - pud);
@@ -78,7 +78,7 @@ void fragment() {
 		vec3 s = lamp_light(wp + vec3(away.x, 0.0, away.y) * 3.0 + vec3(n.x, 0.0, n.z) * 5.0, vec3(0.0, 1.0, 0.0)) * 0.5
 			+ lamp_light(wp + vec3(away.x, 0.0, away.y) * 7.0 + vec3(n.x, 0.0, n.z) * 9.0, vec3(0.0, 1.0, 0.0)) * 0.3
 			+ lamp_light(wp + vec3(away.x, 0.0, away.y) * 13.0 + vec3(n.x, 0.0, n.z) * 14.0, vec3(0.0, 1.0, 0.0)) * 0.2;
-		e += s * s * (0.12 + f) * wet * mix(0.42, 0.85, pud) * mix(1.0, 0.45, mirror);
+		e += s * s * (0.12 + f) * wet * mix(0.48, 0.72, pud) * mix(1.0, 0.45, mirror);
 		if (mirror > 0.0) {
 			// A wet rough road smears lights into vertical streaks, puddles keep them sharp.
 			vec2 q = vec2(SCREEN_UV.x, 1.0 - SCREEN_UV.y) + nn.xz * vec2(0.05, 0.10);
