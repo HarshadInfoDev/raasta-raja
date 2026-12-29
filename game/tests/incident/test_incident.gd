@@ -126,3 +126,32 @@ func test_costs_nothing_without_an_incident() -> void:
 	say("idle %.1f us, during a scene %.0f us, worst %d us" % [idle, sum / 300.0, worst])
 	check(idle < 5.0, "idle %.1f us" % idle); check(sum / 300.0 < 1000.0, "scene %.0f us" % (sum / 300.0))
 	await _close()
+
+## A real crash by driving, not a reported one: into the back of a standing vehicle at 30 km/h.
+func test_driving_into_a_vehicle() -> void:
+	await _open()
+	var v: RideVehicle = _m.vehicle; var t: TrafficField = _m.world.traffic; var target: TrafficField.Agent = null
+	for a in t.agents:
+		if not a.seg.is_conn and a.s > 30.0 and a.seg.length - a.s > 12.0 and a.kind in ["car", "car_tall", "tempo", "auto"]: target = a; break
+	check(target != null, "no vehicle to hit"); target.hold = true; target.v = 0.0
+	v.teleport(Transform3D(target.xf.basis, target.xf.origin + target.xf.basis.z * 14.0 + Vector3.UP * 0.05)); await ticks(5)
+	v.input = DriverInput.new(); v.input.throttle = 1.0; await ticks(30); v.linear_velocity = -target.xf.basis.z * 8.3
+	var before := [0.0]; v.collided.connect(func(x: float) -> void: before.append(x))
+	check(await _until(func() -> bool: return _m.incidents.stage != St.NONE, 4.0), "the crash was not noticed")
+	if _m.incidents.incident == null: await _close(); return
+	equal(_m.incidents.incident.kind, "vehicle", "what was hit"); check(_m.incidents.incident.severity >= 1, "severity %d" % _m.incidents.incident.severity)
+	check(_m.incidents.damage != null and _m.incidents.damage.level > 0.0, "no damage to be seen")
+	v.input.throttle = 0.0
+	check(_m.incidents.incident.strength > 5.0, "30 km/h into a standing vehicle must be a real crash, not %.1f m/s" % _m.incidents.incident.strength)
+	say("driven crash: %.1f m/s, severity %d, damage %.2f" % [_m.incidents.incident.strength, _m.incidents.incident.severity, _m.incidents.damage.level])
+	check(await _until(func() -> bool: return _m.incidents.stage == St.NONE, 170.0), "never ended:" + _log)
+	_all_normal("driven"); await _close()
+
+## The same system in the real Ahmedabad.
+func test_ahmedabad_too() -> void:
+	await _open("ahmedabad")
+	var k := await _somebody()
+	_m.incidents._speed_was = 9.0; _m.incidents.report("person", k.pos, 9.0, k)
+	check(await _until(func() -> bool: return _events.has("medic_go"), 150.0), "no rescue: %s %s" % [_log, _events])
+	check(await _until(func() -> bool: return _m.incidents.stage == St.NONE, 90.0), "never ended:" + _log)
+	_all_normal("ahmedabad"); say("ahmedabad:%s" % _log); await _close()
