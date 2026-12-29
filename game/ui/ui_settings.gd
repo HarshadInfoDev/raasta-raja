@@ -18,6 +18,7 @@ const DEFAULTS: Dictionary = {
 	"volume_master": 1.0, "volume_voice": 1.0, "volume_comic": 1.0, "volume_music": 0.8, "volume_vehicle": 1.0, "volume_city": 1.0,
 	"graphics": 1, "auto_quality": true, "motion_blur": true,  ## the last two are applied by core/
 	"vehicle": "auto", "city": "ahmedabad",
+	"first_steps": true,  ## hints for a new player, off after the first ride
 }
 ## Render scale, MSAA and shadow map size for low, medium and high.
 const GRAPHICS: Array[Dictionary] = [

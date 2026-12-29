@@ -172,6 +172,60 @@ func test_garage_pages_fit_and_sell() -> void:
 	var items := PhoneEarnings.entries(stage.rides)
 	equal(items[0].title, "Fuel", "and the wallet says what it was for")
 
+func test_first_ride_is_explained_step_by_step() -> void:
+	await open("first_go")
+	var hud := stage.hud
+	var f := hud.first_steps
+	equal(f.hint, "go", "first the pedal")
+	check(f.visible, "and it is seen")
+	var shown := [f.label.text]
+	stage.car.speed_mps = 5.0
+	await frames(2)
+	equal(f.hint, "steer", "then the wheel")
+	hud.driver_input.steer = 0.6
+	await frames(2)
+	equal(f.hint, "stop", "then the brake")
+	stage.car.speed_mps = 0.0
+	await frames(2)
+	equal(f.hint, "horn", "then the horn")
+	hud.driver_input.horn = true
+	await frames(2)
+	hud.driver_input.horn = false
+	equal(f.hint, "free", "and waiting")
+	shown.append(f.label.text)
+	check(shown[0] != shown[1], "other words")
+	stage.rides.tick(10.0)
+	await frames(2)
+	check(not f.visible, "quiet while an offer is there")
+	stage.rides.accept()
+	await frames(2)
+	equal(f.hint, "pickup", "on the way")
+	stage.car.global_position = stage.rides.ride.passenger_stop().position
+	stage.rides.tick(0.1)
+	if stage.rides.state == RideManager.State.TO_PICKUP: stage.rides.tick(0.1)
+	stage.rides.tick(6.0)
+	await frames(2)
+	equal([f.hint, f.visible], ["otp", true], "the code, although the phone is open")
+	check(not f.get_global_rect().intersects(Rect2(hud.phone.position, hud.phone.size)), "beside the phone")
+	stage.rides.submit_otp(stage.rides.ride.otp)
+	stage.rides.boarding_finished()
+	await frames(50)
+	equal(f.hint, "drive", "rules of the road")
+	stage.car.global_position = stage.rides.ride.drop.position
+	stage.rides.tick(0.1)
+	stage.rides.tick(4.0)
+	stage.rides.collect_payment()
+	stage.rides.finish_rating(5)
+	hud.close_phone()
+	await frames(3)
+	equal(f.hint, "bye", "well done")
+	f._bye = 0.001
+	await frames(3)
+	check(hud.first_steps == null, "gone")
+	equal(stage.cfg.value("first_steps"), false, "and never again")
+	hud.teach()
+	check(hud.first_steps == null, "not even when asked")
+
 func test_home_with_a_level_fits() -> void:
 	for lang: String in UiText.LANGUAGES:
 		await open("home_on", lang)

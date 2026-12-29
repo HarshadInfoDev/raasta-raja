@@ -234,3 +234,12 @@ ui_title_7,Five Star Regular,ફાઇવ સ્ટારવાળો,फ़ा�
 ui_title_8,City Compass,શહેરનું હોકાયંત્ર,शहर का कंपास
 ui_title_9,Bhopu Master,ભોંપુ માસ્ટર,भोंपू मास्टर
 ui_title_10,King of the Road,રસ્તાનો રાજા,रास्ते का राजा
+ui_first_go,Hold Go to drive,ચલાવવા માટે રેસ દબાવી રાખો,चलाने के लिए रेस दबाए रखें
+ui_first_steer,Turn the wheel with your left thumb,ડાબા અંગૂઠાથી સ્ટિયરિંગ ફેરવો,बाएँ अँगूठे से स्टीयरिंग घुमाएँ
+ui_first_stop,Brake to stop,ઊભા રહેવા બ્રેક દબાવો,रुकने के लिए ब्रेक दबाएँ
+ui_first_horn,Now press the horn!,હવે ભોંપુ વગાડો!,अब भोंपू बजाइए!
+ui_first_wait,"Good! A ride request will come soon.","સરસ! હમણાં રાઇડ આવશે.","बढ़िया! अभी राइड आएगी।"
+ui_first_pickup,"Follow the arrow. Stop beside the passenger.","તીર પ્રમાણે જાઓ. પેસેન્જર પાસે ઊભા રહો.","तीर के हिसाब से चलिए। सवारी के पास रुकिए।"
+ui_first_otp,"Type the code the passenger tells you.","પેસેન્જર કહે તે કોડ લખો.","सवारी जो कोड बताए वह लिखिए।"
+ui_first_drive,"Keep left, stop at red, go easy over bumps.","ડાબી બાજુ ચલાવો, લાલ પર ઊભા રહો, ખાડામાં ધીમે.","बाएँ चलिए, लाल पर रुकिए, गड्ढों में धीरे।"
+ui_first_bye,"First ride done! Fuel, upgrades and goals are on the phone.","પહેલી રાઇડ પૂરી! બળતણ, સુધારા અને લક્ષ્ય ફોનમાં છે.","पहली राइड पूरी! ईंधन, सुधार और लक्ष्य फ़ोन में हैं।"

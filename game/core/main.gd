@@ -125,6 +125,7 @@ func start(kind: String) -> void:
 	add_child(career)
 	career.setup(rides)
 	hud.show_missions(special, career)
+	if rides.rides_done == 0: hud.teach()
 	voices = VoiceDirector.new()
 	voices.rng.seed = _rng.seed  # its own generator, so the weather and the rides stay as they were
 	add_child(voices)

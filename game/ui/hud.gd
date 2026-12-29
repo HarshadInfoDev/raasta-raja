@@ -28,6 +28,7 @@ var notices := Notices.new()
 var memo_slip := MemoSlip.new()
 var bubble := SpeechBubble.new()
 var wish := WishTag.new()
+var first_steps: FirstSteps      ## only during the very first ride
 var pause_menu := PauseMenu.new()
 var pause_button: KitButton
 var camera_button: KitButton
@@ -175,6 +176,19 @@ func show_garage(garage: Garage) -> void:
 	garage.fuel_low.connect(show_toast.bind("ui_fuel_low", {}))
 	garage.fuel_empty.connect(show_toast.bind("ui_fuel_empty", {}))
 	garage.worn.connect(show_toast.bind("ui_worn", {}))
+
+
+## Hints for somebody who has never driven before.
+func teach() -> void:
+	if first_steps != null or not settings.value("first_steps"): return
+	first_steps = FirstSteps.new()
+	_root.add_child(first_steps)
+	_root.move_child(first_steps, offer.get_index())
+	first_steps.begin(_vehicle, _rides)
+	first_steps.finished.connect(func() -> void:
+		settings.put("first_steps", false)
+		first_steps.queue_free()
+		first_steps = null)
 
 
 ## Special wishes of passengers, and the driver's level.
@@ -361,6 +375,10 @@ func _process(delta: float) -> void:
 		_linger -= delta
 		if _linger <= 0.0: _show_for_state()
 	meter.show_speed(absf(_vehicle.speed_mps) * 3.6)
+	if first_steps != null:
+		var middle := _root.size.x * (0.46 if settings.value("left_handed") else 0.54)
+		if phone.visible: middle = _root.size.x - middle if settings.value("left_handed") else _root.size.x * 0.40
+		first_steps.tick(delta, phone.visible or offer.visible, Vector2(middle, _root.size.y - 40.0))
 	_guide_in -= delta
 	_reroute_in -= delta
 	if _guide_in <= 0.0:
