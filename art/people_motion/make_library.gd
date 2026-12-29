@@ -1,8 +1,9 @@
 extends SceneTree
 ## Turns clips.json + clips.bin into one AnimationLibrary. Usage (from any project folder):
 ## godot --headless --path <project copy> --script <this file> -- <folder with clips.*> <out folder>
-const KEEP_DEG := 0.20    ## a key is dropped when the neighbours already give this bone within this angle
-const KEEP_M := 0.0012
+const KEEP_DEG := 0.18    ## a key is dropped when the neighbours already give this bone within this angle
+const KEEP_LEG_DEG := 0.05 ## legs are exact, or planted feet would tremble
+const KEEP_M := 0.0004
 const LONGEST := 10       ## frames between two keys at most
 
 func _init() -> void:
@@ -26,10 +27,11 @@ func _init() -> void:
 			for f in n:
 				var o := int(c.offset) + f * width + b * 4
 				q.append(Quaternion(raw[o], raw[o + 1], raw[o + 2], raw[o + 3]).normalized())
+			var near := deg_to_rad(KEEP_LEG_DEG if ["pelvis", "thigh_l", "thigh_r", "calf_l", "calf_r", "foot_l", "foot_r"].has(bones[b]) else KEEP_DEG)
 			var t := an.add_track(Animation.TYPE_ROTATION_3D)
 			an.track_set_path(t, NodePath(".:" + str(bones[b])))
 			an.track_set_interpolation_loop_wrap(t, true)
-			for f in _keys(n, func(i: int, j: int, k: int) -> bool: return q[i].slerp(q[k], float(j - i) / (k - i)).angle_to(q[j]) < deg_to_rad(KEEP_DEG)):
+			for f in _keys(n, func(i: int, j: int, k: int) -> bool: return q[i].slerp(q[k], float(j - i) / (k - i)).angle_to(q[j]) < near):
 				an.rotation_track_insert_key(t, f / float(facts.fps), q[f])
 				kept += 1
 			all += n

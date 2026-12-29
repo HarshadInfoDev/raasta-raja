@@ -70,7 +70,7 @@ def unwrap(v, t, label, up):
     for i, q in enumerate(t):
         for a, b in ((0, 1), (1, 2), (2, 0)): f.setdefault((min(q[a], q[b]), max(q[a], q[b])), []).append(i)
     for e in me.edges:
-        k = f.get((min(e.vertices), max(e.vertices)), []); e.use_seam = len(k) == 2 and label[k[0]] != label[k[1]]
+        k = f.get((min(e.vertices), max(e.vertices)), []); e.use_seam = bool(len(k) == 2 and label[k[0]] != label[k[1]])
     bpy.ops.object.select_all(action="DESELECT"); bpy.context.view_layer.objects.active = o; o.select_set(True); me.uv_layers.new(name="uv")
     bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.unwrap(method="ANGLE_BASED", margin=0); bpy.ops.object.mode_set(mode="OBJECT")
     uv = from_object(o)[2]; bpy.data.objects.remove(o); L = islands(uv, t)

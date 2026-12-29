@@ -10,7 +10,7 @@ signal play_pressed
 		resume_available = v
 		if play != null: play.text = "ui_continue" if v else "ui_play"
 
-## "auto" or "bike", the player's choice. Kept in the setting "vehicle".
+## "auto", "bike" or "car", the player's choice. Kept in the setting "vehicle".
 var vehicle: String:
 	get: return (settings if settings != null else UiSettings.shared()).value("vehicle")
 

@@ -218,11 +218,11 @@ func test_sitting_rests_on_the_seat() -> void:
 
 
 func test_hands_reach_their_targets() -> void:
-	for a: String in ["drive_bike", "drive_auto"]:
+	for a: String in ["drive_bike", "drive_auto", "drive_car"]:
 		var p := _person(5, 77, "driver")
 		p.play(a)
 		var s := p.seat_point(a)
-		var off := Vector3(0.302, 0.174, -0.437) if a == "drive_bike" else Vector3(0.334, 0.306, -0.434)
+		var off: Vector3 = {"drive_bike": Vector3(0.302, 0.174, -0.437), "drive_auto": Vector3(0.334, 0.306, -0.434), "drive_car": Vector3(0.177, 0.495, -0.334)}[a]
 		var t: Array[Node3D] = []
 		for g: float in [-1.0, 1.0]:
 			var n := Node3D.new()
@@ -248,18 +248,26 @@ func test_hands_reach_their_targets() -> void:
 
 ## The tallest version of every look, seated in the real auto: each head point must be under the hood above it.
 func test_heads_clear_the_auto_roof() -> void:
-	var auto := (load("res://assets/vehicles/auto_rickshaw.glb") as PackedScene).instantiate() as Node3D
+	_heads_under("res://assets/vehicles/auto_rickshaw.glb", "drive_auto", "sit_auto")
+
+
+func test_heads_clear_the_car_roof() -> void:
+	_heads_under("res://assets/vehicles/car.glb", "drive_car", "sit_car")
+
+
+func _heads_under(model: String, drive: String, sit: String) -> void:
+	var auto := (load(model) as PackedScene).instantiate() as Node3D
 	add_child(auto)
 	var body := auto.find_child("Body", true, false) as MeshInstance3D
 	var hood := body.mesh.generate_triangle_mesh()
 	var to_hood := body.global_transform.affine_inverse()
 	for i in Person.LOOKS.size():
-		for a: String in ["drive_auto", "sit_auto"]:
+		for a: String in [drive, sit]:
 			var p := _person(i)
 			p.height_scale = 1.045
 			(p.skeleton().get_parent() as Node3D).scale = Vector3.ONE * 1.045
 			p.play(a)
-			p.sit_at(auto.find_child("SeatDriver" if a == "drive_auto" else "SeatPassenger", true, false) as Node3D)
+			p.sit_at(auto.find_child("SeatDriver" if a == drive else "SeatPassenger", true, false) as Node3D)
 			var room := 9.0
 			for t: float in [0.0, 1.0, 2.0, 3.0]:
 				_pose(p, a, t)
@@ -273,3 +281,35 @@ func test_heads_clear_the_auto_roof() -> void:
 			check(room > 0.015 and room < 1.0, "%s %s: %.3f m between head and hood" % [Person.LOOKS[i], a, room])
 			p.free()
 	auto.free()
+
+
+## In the real car, with the wheel turned from lock to lock: both fists stay on the rim and the elbows stay inside.
+func test_hands_hold_the_steering_wheel() -> void:
+	var car := (load("res://vehicles/car.tscn") as PackedScene).instantiate() as RideVehicle
+	add_child(car)
+	car.freeze = true
+	var p := _person(5, 3, "driver")
+	p.play("drive_car")
+	p.sit_at(car.mount_point("SeatDriver"))
+	var t: Array[Node3D] = [car.mount_point("HandL"), car.mount_point("HandR")]
+	p.set_hand_targets(t[0], t[1])
+	for k in 30: await get_tree().process_frame
+	var ik := p.find_child("ArmIk", true, false) as PersonIk
+	var sk := p.skeleton()
+	var worst := 0.0
+	for lock: float in [0.0, 0.5, 1.0, 0.0, -0.5, -1.0]:
+		car.steer_angle = deg_to_rad(car.spec.max_steer_deg) * lock
+		car.visual.update_visual(0.0)
+		car.reset_physics_interpolation()
+		for f in 3: await get_tree().process_frame
+		await sk.skeleton_updated
+		for i in 2:
+			worst = maxf(worst, ik.arms[i].error)
+			var hand := sk.global_transform * sk.get_bone_global_pose(ik.arms[i].bones[2])
+			var fist := hand * ((ik.arms[i].hand_dir * PersonIk.PALM_REACH + ik.arms[i].palm * PersonIk.PALM_DEPTH) * ik.hand_scale)
+			check(fist.distance_to(t[i].global_position) < 0.02, "lock %.1f: fist %d is %.3f m off the rim" % [lock, i, fist.distance_to(t[i].global_position)])
+			var elbow := car.global_transform.affine_inverse() * (sk.global_transform * sk.get_bone_global_pose(ik.arms[i].bones[1]).origin)
+			check(elbow.x > -0.1 and elbow.x < 0.76, "lock %.1f: elbow %d at x %.2f is outside the driver's space" % [lock, i, elbow.x])
+	check(worst < 0.01, "a hand is %.3f m short" % worst)
+	await get_tree().process_frame     # not from inside the skeleton's own signal
+	car.free()

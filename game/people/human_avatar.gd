@@ -97,7 +97,8 @@ func _start(anim: String, id: String, fade: float = BLEND) -> void:
 	if f.has("speed"): _rate = WALK_SPEED / (float(f.speed) * size()) if anim == "walk" else 1.0 / sqrt(size())
 	_player.speed_scale = _rate
 	_player.play(id, 0.0 if first else fade)
-	if f.loop and not f.has("speed") and not f.has("seat"): _player.seek(_rng.randf() * float(f.seconds), false)
+	var at := _rng.randf() * float(f.seconds) if f.loop and not f.has("speed") and not f.has("seat") else 0.0
+	_player.seek(at, first)
 	_clip_t = _player.current_animation_position
 	_idle_left = _rng.randf_range(7.0, 16.0)
 	_ground_at = Vector3.INF
@@ -202,7 +203,6 @@ func alight(new_parent: Node, kind: String) -> void:
 	set_hand_targets(null, null)
 	_boarding = "off"
 	_start("idle", _climb("get_off_", kind), 0.18)
-	_from = Transform3D(Basis.IDENTITY, Vector3.ZERO)
 	set_meta("alight_to", new_parent)
 	_wake()
 
@@ -216,43 +216,43 @@ func _climb(prefix: String, kind: String) -> String:
 	return id + "_side" if kind == "bike" and _info.get("side_saddle", false) else id
 
 
-## While getting on, the clip carries the hips and feet; this only eases out the difference between where the
-## person stood and where the clip begins.
+## Where the person's origin is during a climb: from the road beside the vehicle to the seat, in the seat's space.
+func _on_path(f: Dictionary, t: float) -> Transform3D:
+	var u := t / float(f.seconds)
+	if f.get("off", false): u = 1.0 - u
+	var e := 1.0 - smoothstep(float(f.path[0]), float(f.path[1]), u)
+	var at := HumanClips.vec(f.start)
+	## the road is where it is, however tall the person: only the way sideways scales
+	at = Vector3(at.x * size(), at.y + float(f.seat[1]) * (size() - 1.0), at.z * size()) * e
+	return Transform3D(Basis.IDENTITY, -_seat_point(clip)) * Transform3D(Basis(Vector3.UP, deg_to_rad(float(f.start_yaw)) * e), Vector3(-at.x, at.y, -at.z))
+
+
 func _climb_step(_dt: float) -> void:
 	var f := HumanClips.facts(clip)
-	var on_seat := Transform3D(Basis.IDENTITY, -_seat_point(clip))
-	var u := clampf(_clip_t / (float(f.seconds) * 0.55), 0.0, 1.0)
-	if _boarding == "on":
-		var at := HumanClips.vec(f.start) * size()
-		var begin := on_seat * Transform3D(Basis(Vector3.UP, deg_to_rad(float(f.start_yaw))), Vector3(-at.x, at.y, -at.z))
-		## the start pose of the clip, moved to where the person really was
-		var fix := _from * begin.affine_inverse()
-		var w := 1.0 - smoothstep(0.0, 1.0, u)
-		var yaw := fix.basis.get_euler().y * w
-		var there := fix * begin.origin
-		var b := Basis(Vector3.UP, yaw)
-		transform = Transform3D(b, begin.origin.lerp(there, w) - b * begin.origin) * on_seat
-	else: transform = on_seat
+	transform = _on_path(f, _clip_t)
+	if _boarding != "on": return
+	## ease out the difference between where the person stood and where the clip begins
+	var begin := _on_path(f, 0.0)
+	var w := 1.0 - smoothstep(0.0, 0.5, _clip_t / float(f.seconds))
+	if w <= 0.0: return
+	var yaw := wrapf(_from.basis.get_euler().y - begin.basis.get_euler().y, -PI, PI) * w
+	transform = Transform3D(Basis(Vector3.UP, yaw) * transform.basis, transform.origin + (_from.origin - begin.origin) * w)
 
 
 func _finish_climb() -> void:
-	var f := HumanClips.facts(clip)
+	_clip_t = float(HumanClips.facts(clip).seconds)
+	_climb_step(0.0)
 	if _boarding == "on":
 		_boarding = ""
 		_start(current_anim, _choose(current_anim), 0.15)
 		boarded.emit()
 		return
-	## off: the origin moves from the seat to the feet in the same frame in which the standing clip takes over
-	var at := HumanClips.vec(f.start) * size()
-	var stand := global_transform.orthonormalized() * Transform3D(Basis(Vector3.UP, deg_to_rad(float(f.start_yaw))), Vector3(-at.x, at.y, -at.z))
-	stand.basis = Basis(Vector3.UP, atan2(stand.basis.z.x, stand.basis.z.z))
 	_boarding = ""
-	leave_seat(get_meta("alight_to") as Node, stand)
+	var where := global_transform.orthonormalized()
+	where.basis = Basis(Vector3.UP, atan2(where.basis.z.x, where.basis.z.z))
+	leave_seat(get_meta("alight_to") as Node, where)
 	remove_meta("alight_to")
-	clip = ""
-	_start("idle", _choose("idle"))
-	_player.advance(0.0)
-	_skeleton.advance(0.0)
+	_start("idle", _choose("idle"), 0.25)
 	alighted.emit()
 
 
@@ -272,7 +272,7 @@ func _place_on_seat() -> void:
 
 
 func wear_helmet(on: bool) -> void:
-	HumanBody.show_helmet(_rig, _helmet, on)
+	if _helmet != null: _helmet.visible = on
 
 
 func height() -> float:
@@ -302,7 +302,7 @@ func _build(rng_seed: int) -> void:
 	current_anim = ""; clip = ""
 	body_id = HumanBody.ids()[look_id]
 	_info = HumanBody.facts(body_id)
-	_rig = HumanBody.make(body_id, _rng)
+	_rig = HumanBody.make(body_id, _rng, role)
 	if _rig == null: return
 	add_child(_rig)
 	height_scale = _rng.randf_range(0.97, 1.035)
@@ -328,7 +328,7 @@ func _build(rng_seed: int) -> void:
 		var b := m.find_blend_shape_by_name("blink")
 		if b >= 0:
 			_faces.append(m); _blink_i = b; _mouth_i = m.find_blend_shape_by_name("mouth_open")
-	_helmet = HumanBody.add_helmet(_skeleton, _rng)
+	_helmet = HumanBody.add_helmet(_skeleton, _info, _rng)
 	_phone = HumanBody.add_phone(_skeleton)
 	var old_age: bool = _info.get("old", false)
 	var female: bool = _info.get("sex", "m") == "f"

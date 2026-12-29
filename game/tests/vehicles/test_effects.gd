@@ -36,7 +36,7 @@ func _rear_energy() -> float:
 	return (mats[0] as StandardMaterial3D).emission_energy_multiplier if not mats.is_empty() else 0.0
 
 func test_lamps_glow() -> void:
-	for path: String in [AUTO, BIKE]:
+	for path: String in [AUTO, BIKE, CAR]:
 		await spawn(path)
 		near(_rear_energy(), 0.0, 0.001, "rear lamp off")
 		car.input.headlight = true
@@ -77,7 +77,7 @@ func test_beams_switch_and_fog() -> void:
 	check(car.visual.beam.visible, "beam back on")
 
 func test_meshes_on_layer_two() -> void:
-	for path: String in [AUTO, BIKE]:
+	for path: String in [AUTO, BIKE, CAR]:
 		await spawn(path)
 		var n: int = 0
 		for m in car.find_children("*", "MeshInstance3D", true, false):

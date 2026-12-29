@@ -13,21 +13,21 @@ def cap(B, tie, grow=.007):
     ## The hairline as a height for every direction around the head: high at the forehead, in front of the ear, low at the nape.
     def line(x, y):
         t = abs(math.atan2(x, -(y - ec[1]))) / math.pi       # 0 front, .5 ear, 1 back
-        return float(np.interp(t, [0, .17, .27, .36, .44, .50, .56, .66, 1.0], [top - .062 * H, top - .066 * H, top - .084 * H, ec[2] + .020 * H, ec[2] - .002, ec[2] + .040 * H, ec[2] + .012 * H, ec[2] - .038 * H, ec[2] - .062 * H]))
-    d = np.array([p[2] - line(p[0], p[1]) for p in k]); sel = d > -.010
+        return float(np.interp(t, [0, .15, .27, .37, .44, .50, .56, .66, 1.0], [top - .040 * H, top - .045 * H, top - .070 * H, ec[2] + .036 * H, ec[2] + .012 * H, ec[2] + .040 * H, ec[2] + .012 * H, ec[2] - .038 * H, ec[2] - .062 * H]))
+    d = np.array([p[2] - line(p[0], p[1]) for p in k]); sel = d > -.014
     F = [f for f in B.skin_f if all(sel[i] for i in f) and B.w[f, hd].mean() > .35]
     ids = sorted({i for f in F for i in f}); m = {i: j for j, i in enumerate(ids)}
     from garments import to_bm, from_bm, subdivide, carve
     bm = to_bm(k[ids], [[m[i] for i in f] for f in F], B.w[ids]); bm.normal_update()
     ear_l = ec
     for q in bm.verts:
-        s = q.co.z - line(q.co.x, q.co.y); r = min(1.0, max(0.0, (s + .004) / .030)); q.co += q.normal * (.0012 + grow * r)
+        s = q.co.z - line(q.co.x, q.co.y); r = min(1.0, max(0.0, (s + .002) / .045)); q.co += q.normal * (.0012 + grow * r)
         if abs(abs(q.co.x) - ear_l[0]) < .02 and abs(q.co.y - ear_l[1]) < .035 and q.co.z < ear_l[2] + .03: q.co.x = math.copysign(min(abs(q.co.x), ear_l[0] - .012), q.co.x)
     g = from_bm(bm, len(B.bones)); v = g["v"]; T = np.array(tie); r = v - T; w = np.array([0, 1.0, .25]); w /= np.linalg.norm(w)
     ## Angle around the tie point gives the strand, distance gives the position on it.
     x = r[:, 0]; z = r @ np.cross([1.0, 0, 0], w); ang = np.arctan2(x, z); L = np.linalg.norm(r, axis=1)
     g["uv2"] = np.stack([ang / (2 * math.pi), L / .30], 1)
-    g["edge"] = np.array([np.clip((p[2] - line(p[0], p[1]) + .010) / .016, 0, 1) for p in v]); g["part"] = np.zeros(len(g["f"]), int)
+    g["edge"] = np.array([np.clip((p[2] - line(p[0], p[1]) + .012) / .022, 0, 1) for p in v]); g["part"] = np.zeros(len(g["f"]), int)
     return g
 
 
@@ -78,7 +78,7 @@ def style(B, name):
     return join([c, lathe(P, rad, 10 if name == "plait" else 12, bw, 1.0 if name == "plait" else .62)])
 
 
-MOUSTACHE = {"chevron": (.030, .011, .0045, 0.0), "walrus": (.034, .014, .0055, -.004)}
+MOUSTACHE = {"chevron": (.029, .0095, .0026, 0.0), "walrus": (.033, .0125, .0036, -.004)}
 
 
 def moustache(B, kind):

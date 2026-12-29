@@ -82,7 +82,7 @@ func test_charm_and_dust() -> void:
 	check(car.visual.charm == null, "no charm on the bike")
 
 func test_real_models_when_present() -> void:
-	for path: String in [AUTO, BIKE]:
+	for path: String in [AUTO, BIKE, CAR]:
 		await spawn(path)
 		if not ResourceLoader.exists(car.spec.model_path):
 			say("%s: GLB not there yet, drives without a visual" % kind_name(path))

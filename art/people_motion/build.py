@@ -6,7 +6,7 @@ import sys
 import numpy as np
 from scipy.spatial.transform import Rotation as R
 
-from mocap import (UE, DEF, bvh, close_loop, continuous, curl, face_forward, find_cycle, library, loop_on_ground, mirrored,
+from mocap import (UE, DEF, bvh, close_loop, continuous, cut_loop, curl, face_forward, find_cycle, library, loop_on_ground, mirrored,
                    plant_feet, relax_fingers, retarget, turned)
 from poses import animate, keyed
 from skel import FPS, Rig, solve_limb
@@ -50,7 +50,7 @@ def gait(name, f, lo, hi, first=0, last=None, edit=None, narrow=0.0, mirror=Fals
     q, p = capture(f, mirror=mirror)
     q, p = face_forward(rig, q, p)
     cost, a, n = find_cycle(rig, q, p, lo, hi, first=first, last=last)
-    q, p = q[a:a + n + 1], p[a:a + n + 1]
+    q, p = cut_loop(q, p, a, n, 7)
     d = p[-1] - p[0]
     q, p = turned(rig, q, p, -np.arctan2(d[0], d[2]))
     v = np.array([0, 0, (p[-1] - p[0])[2] / (n / FPS)])
@@ -72,7 +72,7 @@ def stand(name, f, a, b, lo, hi, edit=None, centre=True):
     q, p = capture(f, a, b)
     q, p = face_forward(rig, q, p)
     cost, s, n = find_cycle(rig, q, p, lo, hi, travel=False)
-    q, p = q[s:s + n + 1], p[s:s + n + 1]
+    q, p = cut_loop(q, p, s, n, 18)
     q, p = turned(rig, q, p, 0.0)
     q, p = face_forward(rig, q, p)
     q, p = close_loop(q, p)
@@ -134,9 +134,27 @@ SECONDS = (len(clips["idle_2"][0]) - 1) / FPS
 
 def hand_made(name, seconds, keys, loop, fist=(0, 0), **facts):
     q, p, err = animate(rig, seconds, keys, LIFE, fist)
+    if "start" in facts: q, p = on_a_path(q, p, facts)
     put(name, q, p, loop, "hand-made, sway from CMU 137_28", **facts)
     worst = max(err.values())
     print(f"{name}: {seconds:.2f} s, worst reach error {worst * 100:.1f} cm", {k: v for k, v in err.items() if v > 0.01} or "")
+
+
+PATH = (0.08, 0.72)                    # the part of a climb in which the person's origin moves from the road to the seat
+
+
+def on_a_path(q, p, f):
+    """Takes the way from the road to the seat out of the hips and leaves it to the person's origin, so that the first
+    and last pose stand and sit around the origin like every other clip. HumanAvatar moves the origin the same way."""
+    u = np.clip((np.linspace(0, 1, len(q)) - PATH[0]) / (PATH[1] - PATH[0]), 0, 1)
+    e = 1 - u * u * (3 - 2 * u)
+    at, yaw = np.array(f["start"]) * e[:, None], R.from_rotvec(np.radians(f["start_yaw"]) * e[:, None] * [0, 1, 0])
+    k = I["pelvis"]
+    root = R.from_quat(rig.rest_q[rig.parent[k]])
+    q = q.copy()
+    q[:, k] = (root.inv() * yaw.inv() * root * R.from_quat(q[:, k])).as_quat()
+    f["path"] = list(PATH)
+    return continuous(q), yaw.inv().apply(p - at)
 
 
 def on_top(name, base, arms, seconds=None, loop=True, extra=None, fist=(0, 0), **facts):
@@ -180,8 +198,8 @@ hand_made("idle", W, {
     "sp": [(0, [0, 2, -1.2]), (1.8, [0, 2, -1.4]), (2.9, [2, 3, 2.4]), (5.8, [3, 3, 2.6]), (W - 0.5, [0, 2, -1.0]), (W, [0, 2, -1.2])],
     "nk": [(0, [0, 0, 0]), (2.0, [5, 1, 0]), (3.4, [-7, 2, 0]), (5.4, [-4, 0, 0]), (W, [0, 0, 0])],
     "lf": [0.112, ANK, 0.012], "rf": [-0.108, ANK, -0.02], "lfr": [13, 0, 0], "rfr": [-10, 0, 0],
-    "lh": [(0, [0.232, 0.862, 0.035]), (2.7, [0.196, 0.858, 0.05]), (5.6, [0.192, 0.858, 0.048]), (W - 0.6, [0.232, 0.866, 0.035]), (W, [0.232, 0.866, 0.035])],
-    "rh": [(0, [-0.205, 0.866, 0.02]), (2.7, [-0.262, 0.862, 0.03]), (5.6, [-0.268, 0.858, 0.032]), (W - 0.6, [-0.205, 0.866, 0.02]), (W, [-0.205, 0.866, 0.02])],
+    "lh": [(0, [0.232, 0.866, 0.035]), (2.7, [0.196, 0.858, 0.05]), (5.6, [0.192, 0.858, 0.048]), (W - 0.6, [0.232, 0.866, 0.035]), (W, [0.232, 0.866, 0.035])],
+    "rh": [(0, [-0.205, 0.866, 0.02]), (2.7, [-0.262, 0.866, 0.03]), (5.6, [-0.268, 0.858, 0.032]), (W - 0.6, [-0.205, 0.866, 0.02]), (W, [-0.205, 0.866, 0.02])],
     "lha": [-0.06, -1, 0.16], "rha": [0.05, -1, 0.12], "lhp": [-1, 0, -0.25], "rhp": [1, 0, -0.3], "le": [0.5, -0.4, -1], "re": [-0.5, -0.4, -1]}, True)
 
 
@@ -218,11 +236,13 @@ def turning(name, f, mirror=False):
     cost, a, n = find_cycle(rig, continuous(qq), p * [0, 1, 0], 0.8, 1.9, travel=False, first=on[0], last=on[-1],
                             ok=lambda a, n: abs(yaw[a + n] - yaw[a]) / (n / FPS) > 0.8)
     w = (yaw[a + n] - yaw[a]) / (n / FPS)
-    q2 = q[a:a + n + 1].copy()
-    ang = yaw[a] + w * np.arange(n + 1) / FPS
+    K = min(12, a)
+    q2 = q[a - K:a + n + 1].copy()
+    ang = yaw[a] + w * np.arange(-K, n + 1) / FPS
     q2[:, k] = (root.inv() * R.from_rotvec(-ang[:, None] * [0, 1, 0]) * root * R.from_quat(q2[:, k])).as_quat()
-    pp = R.from_rotvec(-ang[:, None] * [0, 1, 0]).apply(p[a:a + n + 1] - p[a:a + n + 1].mean(0) * [1, 0, 1])
-    q2, pp = close_loop(continuous(q2), pp)
+    pp = R.from_rotvec(-ang[:, None] * [0, 1, 0]).apply(p[a - K:a + n + 1] - p[a:a + n + 1].mean(0) * [1, 0, 1])
+    q2, pp = cut_loop(q2, pp, K, n, K)
+    q2, pp = close_loop(q2, pp)
     q2, pp = centre_feet(q2, pp)
     q2, pp, _ = loop_on_ground(rig, q2, pp, yaw_rate=w, speed=0.5, height=0.035)
     put(name, q2, pp, True, f"CMU {f}", turn=round(float(np.degrees(w)), 1))
@@ -262,7 +282,7 @@ def shifted(name, seconds, keys, shift, times, **kw):
     put(name, q, p, False, "hand-made, sway from CMU 137_28", shift=shift, shift_time=times)
 
 
-ARMS = {"lh": [0.21, 0.862, 0.03], "rh": [-0.21, 0.862, 0.03], "lha": [0, -1, 0.12], "rha": [0, -1, 0.12]}
+ARMS = {"lh": [0.21, 0.866, 0.03], "rh": [-0.21, 0.866, 0.03], "lha": [0, -1, 0.12], "rha": [0, -1, 0.12]}
 b = -0.40
 shifted("startle", 1.7, {
     "pel": [(0, [0, H, 0]), (0.18, [0, H - 0.05, 0.0]), (0.42, [-0.03, H - 0.04, -0.20]), (0.72, [0.02, H - 0.03, b + 0.02]), (1.1, [0, H, b]), (1.7, [0, H, b])],
@@ -270,8 +290,8 @@ shifted("startle", 1.7, {
     "sp": [(0, [0, 2, 0]), (0.22, [4, -12, 0]), (0.6, [5, -7, 0]), (1.3, [0, 3, 0]), (1.7, [0, 2, 0])], "nk": [(0, [0, 0, 0]), (0.2, [0, 9, 0]), (0.8, [0, 5, 0]), (1.7, [0, 0, 0])],
     "rf": [(0, [-FX, ANK, 0]), (0.13, [-FX, ANK, 0]), (0.27, [-FX, ANK + 0.07, -0.20]), (0.42, [-FX - 0.02, ANK, b]), (1.7, [-FX - 0.02, ANK, b])],
     "lf": [(0, [FX, ANK, 0]), (0.45, [FX, ANK, 0]), (0.60, [FX, ANK + 0.06, b * 0.5]), (0.76, [FX, ANK, b - 0.03]), (1.7, [FX, ANK, b - 0.03])],
-    "lh": [(0, [0.21, 0.862, 0.03]), (0.28, [0.22, 1.24, 0.16]), (0.7, [0.21, 1.20, b + 0.32]), (1.5, [0.21, 0.862, b + 0.03])],
-    "rh": [(0, [-0.21, 0.862, 0.03]), (0.32, [-0.22, 1.18, 0.20]), (0.7, [-0.21, 1.12, b + 0.33]), (1.55, [-0.21, 0.862, b + 0.03])],
+    "lh": [(0, [0.21, 0.866, 0.03]), (0.28, [0.22, 1.24, 0.16]), (0.7, [0.21, 1.20, b + 0.32]), (1.5, [0.21, 0.866, b + 0.03])],
+    "rh": [(0, [-0.21, 0.866, 0.03]), (0.32, [-0.22, 1.18, 0.20]), (0.7, [-0.21, 1.12, b + 0.33]), (1.55, [-0.21, 0.866, b + 0.03])],
     "lha": [(0, [0, -1, 0.12]), (0.28, [0.1, 0.9, 0.5]), (0.8, [0.1, 0.7, 0.6]), (1.5, [0, -1, 0.12])], "rha": [(0, [0, -1, 0.12]), (0.32, [-0.1, 0.8, 0.6]), (0.8, [0, 0.5, 0.7]), (1.55, [0, -1, 0.12])],
     "lhp": [(0, [-1, 0, 0]), (0.28, [-0.2, -0.3, 1]), (0.8, [-0.2, -0.3, 1]), (1.5, [-1, 0, 0])], "rhp": [(0, [1, 0, 0]), (0.32, [0.2, -0.3, 1]), (0.8, [0.2, -0.3, 1]), (1.55, [1, 0, 0])]},
     [0, 0, b], [0.1, 0.8])
@@ -286,8 +306,8 @@ def side_step(name, x):
         "hip": [(0, [0, 0, 0]), (0.35, [12 * x, 3, -3 * x]), (1.0, [0, 0, 0])], "sp": [(0, [0, 2, 0]), (0.35, [-6 * x, 6, 4 * x]), (1.1, [0, 2, 0])], "nk": [(0, [0, 0, 0]), (0.25, [-14 * x, 3, 0]), (1.1, [0, 0, 0])],
         first + "f": [(0, [a, ANK, 0]), (0.08, [a, ANK, 0]), (0.25, [a + m * 0.55, ANK + 0.08, 0.02]), (0.42, [a + m, ANK, 0]), (1.15, [a + m, ANK, 0])],
         second + "f": [(0, [c, ANK, 0]), (0.45, [c, ANK, 0]), (0.62, [c + m * 0.5, ANK + 0.07, 0.03]), (0.80, [c + m, ANK, 0]), (1.15, [c + m, ANK, 0])],
-        "lh": [(0, ARMS["lh"]), (0.35, [0.27 + m * 0.4, 0.90, 0.07]), (0.8, [0.21 + m, 0.865, 0.04]), (1.15, [0.21 + m, 0.862, 0.03])],
-        "rh": [(0, ARMS["rh"]), (0.35, [-0.27 + m * 0.4, 0.90, 0.10]), (0.8, [-0.21 + m, 0.865, 0.04]), (1.15, [-0.21 + m, 0.862, 0.03])],
+        "lh": [(0, ARMS["lh"]), (0.35, [0.27 + m * 0.4, 0.90, 0.07]), (0.8, [0.21 + m, 0.865, 0.04]), (1.15, [0.21 + m, 0.866, 0.03])],
+        "rh": [(0, ARMS["rh"]), (0.35, [-0.27 + m * 0.4, 0.90, 0.10]), (0.8, [-0.21 + m, 0.865, 0.04]), (1.15, [-0.21 + m, 0.866, 0.03])],
         "lha": ARMS["lha"], "rha": ARMS["rha"]}, [m, 0, 0], [0.05, 0.8])
 
 
@@ -322,9 +342,9 @@ def grips(l, sp, along, palm, e=(0.8, -1, -0.2)):
 
 BAR = ((-0.18, -0.35, 1), (0, -1, -0.45))
 AUTO_D, AUTO_P, BIKE_D, BIKE_P, CAR_D, CAR_P = 0.373, 0.375, 0.478, 0.46, 0.22, 0.22
-hand_made("drive_auto", SECONDS, seat_keys(AUTO_D, -12, [0.17, ANK, 0.33], spine=16, neck=-2) | grips((0.334, 0.306, 0.434), AUTO_D, *BAR), True, (0.95, 0.95), seat=[0, AUTO_D, 0])
+hand_made("drive_auto", SECONDS, seat_keys(AUTO_D, -5, [0.17, ANK, 0.33], spine=17, neck=-9) | grips((0.334, 0.306, 0.434), AUTO_D, *BAR), True, (0.95, 0.95), seat=[0, AUTO_D, 0])
 hand_made("sit_auto", SECONDS, seat_keys(AUTO_P, -24, [0.115, ANK, 0.40], spine=6, neck=12) | on_lap(AUTO_P, 0.21), True, (0.15, 0.2), seat=[0, AUTO_P, 0])
-hand_made("drive_bike", SECONDS, seat_keys(BIKE_D, 2, [0.205, ANK, 0.12], foot=(12, 4, 0), knees=(0.2, 0.55, 1), spine=16, neck=-14) | grips((0.302, 0.174, 0.437), BIKE_D, *BAR), True, (0.95, 0.95), seat=[0, BIKE_D, 0])
+hand_made("drive_bike", SECONDS, seat_keys(BIKE_D, 2, [0.205, ANK, 0.12], foot=(12, 4, 0), knees=(0.2, 0.55, 1), spine=19, neck=-17) | grips((0.302, 0.174, 0.437), BIKE_D, *BAR), True, (0.95, 0.95), seat=[0, BIKE_D, 0])
 hand_made("sit_bike", SECONDS, seat_keys(BIKE_P, 0, [0.20, ANK - 0.01, 0.10], foot=(14, 4, 0), knees=(0.34, 0.6, 1), spine=10, neck=-8) | on_lap(BIKE_P, 0.30, 0.17, 0.15), True, (0.15, 0.2), seat=[0, BIKE_P, 0])
 hand_made("drive_car", SECONDS, seat_keys(CAR_D, -20, [[0.13, ANK, 0.60], [-0.10, ANK, 0.62]], foot=(6, -22, 0), spine=8, neck=11) | grips((0.177, 0.495, 0.334), CAR_D, (-0.12, 0.35, 1), (-1, 0.0, -0.12), (0.7, -1, -0.1)), True, (0.95, 0.95), seat=[0, CAR_D, 0])
 hand_made("sit_car", SECONDS, seat_keys(CAR_P, -20, [0.115, ANK, 0.47], foot=(6, -8, 0), spine=6, neck=11) | on_lap(CAR_P, 0.23), True, (0.15, 0.2), seat=[0, CAR_P, 0])
@@ -346,7 +366,7 @@ def merge(end, keys, at):
 
 def reverse(name, new, **facts):
     q, p, f = clips[name]
-    put(new, q[::-1].copy(), p[::-1].copy(), False, f["source"], **{**{k: v for k, v in f.items() if k not in ("loop", "source")}, **facts})
+    put(new, q[::-1].copy(), p[::-1].copy(), False, f["source"], **{**{k: v for k, v in f.items() if k not in ("loop", "source")}, "off": True, **facts})
 
 
 def climb_in(kind, sp, ground, x, z, end, head_low, floor_in, tall, T=2.2):
@@ -416,7 +436,8 @@ for n in order:
     q, p, f = clips[n]
     assert np.isfinite(q).all() and np.isfinite(p).all(), n
     if f["loop"]: q[-1] = q[0]; p[-1] = p[0]
-    a = np.concatenate([q[:, 1:].reshape(len(q), -1), p], 1).astype("<f4")
+    local = R.from_quat(rig.G[0]).inv().apply(p - rig.P[0])      # hips as the root bone sees them
+    a = np.concatenate([q[:, 1:].reshape(len(q), -1), local], 1).astype("<f4")
     facts[n] = {**f, "frames": len(q), "offset": at}
     blob.append(a.tobytes()); at += a.size
 json.dump({"fps": FPS, "bones": bones, "hips": float(STAND), "leg": float(rig.leg), "clips": facts}, open(OUT + "/clips.json", "w"), indent=1)

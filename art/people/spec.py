@@ -55,3 +55,14 @@ PEOPLE = [
       race=dict(african=.12, asian=.42, caucasian=.46)),
 ]
 BY_ID = {q["id"]: q for q in PEOPLE}
+
+
+def rgb(*h): return [[int(q[i:i + 2], 16) / 255 for i in (0, 2, 4)] for q in h]
+
+
+## Colour pairs (upper zone, lower zone) that suit each person; the first is the normal one. Printed and checked cloth ignores tints.
+LOOKS = dict(m1_driver=[("ffffff", "ffffff"), ("d8d4cc", "b8b4b0")], m2_office=[("ffffff", "6a6c78"), ("ffffff", "8a7a68")], m3_elder=[("ffffff", "ffffff"), ("c8d4e0", "ffffff"), ("e8c8a0", "ffffff")],
+             m4_student=[("2f7f86", "ffffff"), ("b8402e", "ffffff"), ("e8e4da", "ffffff"), ("3a3f58", "ffffff")], m5_shopkeeper=[("ffffff", "b0a08c"), ("ffffff", "6a6460")], m6_bearded=[("ffffff", "ffffff")],
+             w1_saree=[("ffffff", "8c1f34"), ("ffffff", "b8862c")], w2_salwar=[("ffffff", "f2e6dc"), ("ffffff", "2f8a90")], w3_kurti=[("ffffff", "8a8eb0"), ("ffffff", "a83a44")],
+             w4_office=[("ffffff", "70707c"), ("b8cce0", "70707c"), ("e0b8b4", "565660")], w5_elder=[("ffffff", "a8442f"), ("ffffff", "ffffff")], w6_tee=[("e0604c", "ffffff"), ("f0d060", "ffffff"), ("7a5aa0", "ffffff")])
+for q in PEOPLE: q["looks"] = [rgb(*k) for k in LOOKS[q["id"]]]

@@ -184,28 +184,30 @@ def hem(bm, inset=.006, up=.014, skip=lambda l: False):
             prev = new
 
 
-def collar(B, bm, stand=.026, fall=.040, point=.030):
-    """A shirt collar on the neck edge, open at the front."""
+def collar(B, bm, stand=.028, fall=.040, point=.026):
+    """A shirt collar on the neck edge, open at the front. A negative fall makes a plain stand-up band."""
     L = max(loops(bm), key=lambda l: sum(q.co.z for q in l) / len(l)); c = sum((q.co for q in L), Vector()) / len(L); dl = bm.verts.layers.deform.verify()
-    P = sorted(L, key=lambda q: math.atan2(q.co.x - c.x, (q.co.y - c.y)))      # starts and ends at the front (-y)
-    rows = []
+    P = sorted(L, key=lambda q: math.atan2(q.co.x - c.x, (q.co.y - c.y))); rows = []      # starts and ends at the front (-y)
+    def near_neck(p, o, gap):
+        h = B.skin.ray_cast(Vector((0, B.neck[1] + (p.z - B.neck[2]) * -.25, p.z)) + o * .16, -o, .16); return h[0] + o * gap if h[0] is not None else p
     for q in P:
-        o = Vector((q.co.x - c.x, q.co.y - c.y, 0)).normalized(); fr = max(0.0, -o.y); f = max(0.0, (fr - .72) / .28)
-        spread = Vector((math.copysign(1, q.co.x - c.x) if abs(q.co.x) > 1e-4 else 0, 0, 0))
-        a = q.co + o * .003; b = a + Vector((0, 0, stand * (1 - .35 * f))) - o * .004; t = b + o * .007 + Vector((0, 0, .002))
-        e = b + o * (.017 + .008 * f) + Vector((0, 0, -fall - point * f)) + spread * .020 * f
-        r = []
-        for s in (a, b, t, e, e - o * .003 + Vector((0, 0, .004))):
-            u = bm.verts.new(s)
+        o = Vector((q.co.x - c.x, q.co.y - c.y, 0)).normalized(); fr = max(0.0, -o.y); f = max(0.0, (fr - .70) / .30); side = Vector((math.copysign(1, q.co.x - c.x), 0, 0))
+        a = q.co.copy(); b = near_neck(a + Vector((0, 0, stand * (1 - .45 * f))), o, .007); r = [a, b]
+        if fall > 0: t = b + o * .006 + Vector((0, 0, .001)); m = t + o * .010 + Vector((0, 0, -fall * .5)); e = t + o * (.015 + .010 * f) + Vector((0, 0, -fall - point * f)) + side * .016 * f; r += [t, m, e]
+        else: r += [b + o * .004]
+        vs = []
+        for x in r:
+            u = bm.verts.new(x)
             for j, k in q[dl].items(): u[dl][j] = k
-            r.append(u)
-        rows.append(r)
+            vs.append(u)
+        rows.append((vs, o))
     fs = []
-    for x, y in zip(rows, rows[1:]):
-        for i in range(4): fs.append(bm.faces.new((x[i], x[i + 1], y[i + 1], y[i])))
+    for (x, o), (y, _) in zip(rows, rows[1:]):
+        for i in range(len(x) - 1): fs.append(bm.faces.new((x[i], x[i + 1], y[i + 1], y[i])))
+    ## What matters is that the visible outside looks outwards: the fall of a shirt collar, or the band itself.
+    k = sum(f.normal.dot(o) for f, o in ((fs[i * (len(rows[0][0]) - 1) + (len(rows[0][0]) - 2 if fall > 0 else 0)], rows[i][1]) for i in range(len(rows) - 1)) if f.normal_update() is None)
+    if k < 0: bmesh.ops.reverse_faces(bm, faces=fs)
     for f in fs: f.material_index = 1
-    c = sum((f.calc_center_median() for f in fs), Vector()) / len(fs); f = fs[len(fs) // 2]; f.normal_update()
-    if (f.calc_center_median() - c).dot(f.normal) > 0: bmesh.ops.reverse_faces(bm, faces=fs)
     return fs
 
 
@@ -226,7 +228,7 @@ def push_out(B, v, gap, extra=None):
     return v
 
 
-def drape(B, g, frames=26, stiff=8.0, pin=None, gap=.004, shrink=-.05, quality=4):
+def drape(B, g, frames=26, stiff=8.0, pin=None, gap=.004, shrink=-.07, quality=4):
     """Short cloth simulation against the body. `pin` is a weight per vertex that holds it in place."""
     sc = bpy.context.scene
     cv, cf = B.v[:13380], B.skin_f
@@ -275,7 +277,7 @@ def strip(B, path, width, across, n=44, m=9, gap=.012, ripple=0.0, waves=4, extr
 
 def two_sided(g, t=.0025):
     """Adds the back of a band as its own faces."""
-    n = len(g["v"]); bm = to_bm(g["v"], g["f"]); bm.normal_update(); N = np.array([q.normal[:] for q in bm.verts])
+    n = len(g["v"]); g["part"] = np.r_[np.ones(len(g["f"]), int), np.full(len(g["f"]), 3)]; bm = to_bm(g["v"], g["f"]); bm.normal_update(); N = np.array([q.normal[:] for q in bm.verts])
     g["f"] = g["f"] + [[i + n for i in q[::-1]] for q in g["f"]]; g["v"] = np.r_[g["v"], g["v"] - N * t]
     for k in ("uv2", "w", "edge"):
         if k in g: g[k] = np.r_[g[k], g[k]]
@@ -304,9 +306,9 @@ def make(B, name, o):
         rx = {"blouse": .088, "kameez": .085, "kurti": .080, "tee": .078}.get(name, .066) * H; base = B.neck[2] + (.010 if name in ("shirt", "kurta") else -.006) * H; ny = B.neck[1]
         carve(bm, lambda p: p.z - base + (dip * math.sqrt(max(0.0, 1 - (p.x / rx) ** 2)) * min(1.0, max(0.0, (ny - p.y) / .035)) if p.y < ny else 0) if abs(p.x) < .2 * H else -1.0)
         tight = name == "blouse"
-        hang(B, bm, .005 if tight else .013, 0 if tight else (o.get("fit") or (.93 if woman else .99)), arm=.004 if tight else (.010 if woman else .015))
+        hang(B, bm, .005 if tight else .013, 0 if tight else (o.get("fit") or (.92 if woman else .95)), arm=.004 if tight else (.010 if woman else .015))
         if o.get("tuck"): pass
-        elif name in ("shirt", "tee"): skirt(B, bm, B.hip - (.055 if name == "shirt" else .035) * H, .02, .016, .025)
+        elif name in ("shirt", "tee"): skirt(B, bm, B.hip - (.035 if name == "shirt" else .035) * H, .02, .016, .025)
         elif long_:
             end = B.hip - (B.hip - .02) * o["length"]
             skirt(B, bm, end, .16 if woman else .09, .020, .035, calf=False)
@@ -315,7 +317,7 @@ def make(B, name, o):
             up = np.clip((g["v"][:, 2] - (B.at["clavicle_l"][2] - .045 * H)) / (.05 * H), 0, 1)
             if o.get("tuck"): up = np.maximum(up, np.clip((B.waist - .01 - g["v"][:, 2]) / .03, 0, 1))
             g = drape(B, g, o.get("frames", 24), pin=np.minimum(up, 1) * .98)
-        bm = to_bm(g["v"], g["f"], g["w"]); smooth(bm, 1); rim = np.array([q.co[:] for l in loops(bm) for q in l])
+        bm = to_bm(g["v"], g["f"], g["w"]); smooth(bm, 1); tidy(bm); rim = np.array([q.co[:] for l in loops(bm) for q in l])
         hem(bm, skip=lambda l: sum(q.co.z for q in l) / len(l) > top - .06 * H and abs(sum(q.co.x for q in l) / len(l)) < .05)
         if o.get("collar"): collar(B, bm)
         elif name == "kurta": collar(B, bm, .030, -.024, 0)      # a stand-up band
@@ -343,7 +345,7 @@ def make(B, name, o):
             if name == "salwar": hold = np.maximum(hold, np.clip((.085 * H - z) / .02, 0, 1) * .98)
             else: hold = np.maximum(hold, np.clip((.07 * H - z) / .04, 0, 1) * .6)
             g = drape(B, g, 22, pin=hold)
-        bm = to_bm(g["v"], g["f"], g["w"]); smooth(bm, 1); rim = np.array([q.co[:] for l in loops(bm) for q in l])
+        bm = to_bm(g["v"], g["f"], g["w"]); smooth(bm, 1); tidy(bm); rim = np.array([q.co[:] for l in loops(bm) for q in l])
         hem(bm, skip=lambda l: not o.get("over") and l[0].co.z > B.hip); return dict(from_bm(bm, nb), rim=rim)
     if name == "saree": return saree(B)
     if name == "dupatta": return dupatta(B, o)
@@ -353,6 +355,14 @@ def make(B, name, o):
 
 def smooth(bm, n):
     for _ in range(n): bmesh.ops.smooth_vert(bm, verts=[q for q in bm.verts if not q.is_boundary], factor=.35, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+
+
+def tidy(bm, n=8):
+    """Evens out open edges, which the cloth solver leaves ragged."""
+    for L in loops(bm):
+        for _ in range(n):
+            P = [q.co.copy() for q in L]
+            for i, q in enumerate(L): q.co = P[i] * .4 + (P[i - 1] + P[(i + 1) % len(L)]) * .3
 
 
 def tube_uv(v, c): return np.stack([np.arctan2(v[:, 0], -(v[:, 1] - c)) * .17, v[:, 2]], 1)
@@ -380,7 +390,7 @@ def saree(B):
     pe, sp = B.bones.index("pelvis"), B.bones.index("spine_01"); k = np.clip((B.waist - s["v"][:, 2]) / .12, 0, 1)[:, None] * (s["v"][:, 1:2] > 0.02); q = np.zeros_like(s["w"]); q[:, pe] = .85; q[:, sp] = .15; s["w"] = s["w"] * (1 - k) + q * k
     s = two_sided(s); n = len(low["v"])
     return dict(v=np.r_[low["v"], s["v"]], f=low["f"] + [[i + n for i in q] for q in s["f"]], w=np.r_[low["w"], s["w"]], uv2=np.r_[low["uv2"], s["uv2"]], edge=np.r_[low["v"][:, 2] - low["v"][:, 2].min(), s["edge"]],
-                part=np.r_[np.zeros(len(low["f"]), int), np.ones(len(s["f"]), int)], length=s["length"], width=max(wid))
+                part=np.r_[np.zeros(len(low["f"]), int), s["part"]], length=s["length"], width=max(wid))
 
 
 def dupatta(B, o):

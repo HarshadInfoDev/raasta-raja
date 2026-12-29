@@ -37,12 +37,19 @@ var _pelvis := -1
 var _look := Vector2.ZERO
 var _t := 0.0
 var _rate := 1.0
+var _fist: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+var _ankle: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+var _facing := Vector3.BACK
+var _chest_rest := Basis.IDENTITY   ## from the bone's own axes to upright ones
+var _head_rest := Basis.IDENTITY
 
 
 func build(s: Skeleton3D, seed_value: int) -> void:
 	_t = float(seed_value % 1000) * 0.37
 	_rate = 1.35 + 0.35 * float(seed_value % 97) / 97.0      # radians per second: 13 to 16 breaths a minute
 	_neck = s.find_bone("neck_01"); _head = s.find_bone("head"); _chest = s.find_bone("spine_03"); _pelvis = s.find_bone("pelvis")
+	_chest_rest = s.get_bone_global_rest(_chest).basis.transposed()
+	_head_rest = s.get_bone_global_rest(_head).basis.transposed()
 	arms.clear(); legs.clear()
 	for side: String in ["_l", "_r"]:
 		var l := Limb.new()
@@ -78,6 +85,19 @@ func wanted() -> bool:
 		or _look.length_squared() > 1e-5 or breath > 0.0 or legs[0].goal != 0.0 or legs[1].goal != 0.0 or legs[0].off != 0.0 or legs[1].off != 0.0
 
 
+## After the last update, in the world: middle of a fist (0 left, 1 right), an ankle, and where the face points.
+func fist(side: int) -> Vector3:
+	return get_skeleton().global_transform * _fist[side]
+
+
+func ankle(side: int) -> Vector3:
+	return get_skeleton().global_transform * _ankle[side]
+
+
+func facing() -> Vector3:
+	return (get_skeleton().global_transform.basis * _facing).normalized()
+
+
 func _local(n: Node3D) -> Transform3D:
 	return get_skeleton().get_global_transform_interpolated().affine_inverse() * n.get_global_transform_interpolated()
 
@@ -91,12 +111,16 @@ func _process_modification_with_delta(dt: float) -> void:
 		var k := sin(_t) * 0.6 + sin(_t * 2.0 - 0.7) * 0.12
 		_turn(s, _chest, Vector3.RIGHT, -0.016 * k * breath)
 	if gaze != null or _look.length_squared() > 1e-5: _face(s, dt)
+	if arms[0].weight > 0.0 and arms[1].weight > 0.0: _follow_bars(s)
 	for i in 2:
 		var l := arms[i]
 		var on := l.target != null and is_instance_valid(l.target) and l.target.is_inside_tree()
 		l.weight = move_toward(l.weight, 1.0 if on else 0.0, dt / FADE)
 		if on: l.last = _local(l.target)
-		if l.weight > 0.0: error[i] = _reach(s, l, smoothstep(0.0, 1.0, l.weight))
+		if l.weight > 0.0:
+			error[i] = _reach(s, l, smoothstep(0.0, 1.0, l.weight))
+			var h := s.get_bone_global_pose(l.c)
+			_fist[i] = h.origin + h.basis.orthonormalized() * (l.along * PALM_REACH + l.palm * PALM_DEPTH) * s.motion_scale
 
 
 ## Turns a bone about an axis given in skeleton space.
@@ -105,23 +129,33 @@ func _turn(s: Skeleton3D, bone: int, axis: Vector3, angle: float) -> void:
 	s.set_bone_global_pose(bone, Transform3D(Basis(axis, angle) * p.basis, p.origin))
 
 
+## The shoulders go some of the way with the handlebar.
+func _follow_bars(s: Skeleton3D) -> void:
+	var v := arms[0].last.origin - arms[1].last.origin
+	var a := atan2(-v.z, v.x) * 0.5 * minf(arms[0].weight, arms[1].weight)
+	if absf(a) > 0.01: _turn(s, _chest, Vector3.UP, clampf(a, -0.35, 0.35))
+
+
 func _face(s: Skeleton3D, dt: float) -> void:
+	var up := s.get_bone_global_pose(_chest).basis * _chest_rest
+	var head := s.get_bone_global_pose(_head)
 	var goal := Vector2.ZERO
 	if gaze != null and is_instance_valid(gaze) and gaze.is_inside_tree():
-		var head := s.get_bone_global_pose(_head)
-		var d := _local(gaze) * gaze_offset - head.origin
-		var chest := s.get_bone_global_pose(_chest).basis * s.get_bone_global_rest(_chest).basis.transposed()
-		d = chest.transposed() * d
+		var d := up.transposed() * (_local(gaze) * gaze_offset - head.origin)
 		var yaw := atan2(d.x, d.z)
 		if absf(yaw) < NECK_LIMIT:
-			goal = Vector2(clampf(yaw, -LOOK_YAW, LOOK_YAW), clampf(-atan2(d.y, Vector2(d.x, d.z).length()), -LOOK_PITCH, LOOK_PITCH))
+			## what is missing between where the animation makes the face point and where it should point
+			var f := up.transposed() * (head.basis * (_head_rest * Vector3.BACK))
+			goal.x = clampf(yaw, -LOOK_YAW, LOOK_YAW) - atan2(f.x, f.z)
+			goal.y = clampf(-atan2(d.y, Vector2(d.x, d.z).length()), -LOOK_PITCH, LOOK_PITCH) + atan2(f.y, Vector2(f.x, f.z).length())
 	_look = _look.lerp(goal, 1.0 - exp(-LOOK_RATE * dt))
 	if goal == Vector2.ZERO and _look.length_squared() < 1e-5: _look = Vector2.ZERO
-	var up := s.get_bone_global_pose(_chest).basis * s.get_bone_global_rest(_chest).basis.transposed()
-	for k: Array in [[_neck, 0.4], [_head, 0.6]]:
-		var p := s.get_bone_global_pose(k[0])
-		var q := Basis(up.y, _look.x * k[1]) * Basis(up.x, _look.y * k[1])
-		s.set_bone_global_pose(k[0], Transform3D(q * p.basis, p.origin))
+	var share := 0.4
+	for bone: int in [_neck, _head]:
+		var p := s.get_bone_global_pose(bone)
+		s.set_bone_global_pose(bone, Transform3D(Basis(up.y, _look.x * share) * Basis(up.x, _look.y * share) * p.basis, p.origin))
+		share = 1.0 - share
+	_facing = s.get_bone_global_pose(_head).basis * (_head_rest * Vector3.BACK)
 
 
 func _reach(s: Skeleton3D, l: Limb, w: float) -> float:
@@ -172,4 +206,6 @@ func _stand(s: Skeleton3D, dt: float) -> void:
 	var feet: Array[Transform3D] = [s.get_bone_global_pose(legs[0].c), s.get_bone_global_pose(legs[1].c)]
 	var p := s.get_bone_global_pose(_pelvis)
 	s.set_bone_global_pose(_pelvis, Transform3D(p.basis, p.origin + Vector3.UP * low))
-	for i in 2: _bend(s, legs[i], feet[i].origin + Vector3.UP * legs[i].off, feet[i].basis)
+	for i in 2:
+		_bend(s, legs[i], feet[i].origin + Vector3.UP * legs[i].off, feet[i].basis)
+		_ankle[i] = s.get_bone_global_pose(legs[i].c).origin

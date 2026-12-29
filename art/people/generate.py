@@ -100,9 +100,15 @@ def make(id, out):
 
 def conform(D, M, bones, par):
     """Turns every bone to the shared rest direction and moves the meshes with it, so that clips fit everybody."""
-    R = M[:, :3, :3]
-    if not os.path.exists(REST): json.dump({b: R[i].round(6).tolist() for i, b in enumerate(bones)}, open(REST, "w"), indent=0)
-    C = np.array([json.load(open(REST))[b] for b in bones])
+    R = M[:, :3, :3].copy()
+    if not os.path.exists(REST):      # arms hang at 30 degrees from the body: close to every pose of the game, so cloth folds stay believable
+        for s, sg in (("l", 1), ("r", -1)):
+            d = R[bones.index("upperarm_" + s)][:, 1]; a = np.arctan2(abs(d[0]), -d[2]) - np.radians(30); c, q = np.cos(a), np.sin(a) * sg; Y = np.array([[c, 0, q], [0, 1, 0], [-q, 0, c]])
+            if abs((Y @ d)[0]) > abs(d[0]): Y = Y.T
+            for i, b in enumerate(bones):
+                if b.endswith("_" + s) and not b.startswith(("clavicle", "thigh", "calf", "foot", "ball")): R[i] = Y @ R[i]
+        json.dump({b: R[i].round(6).tolist() for i, b in enumerate(bones)}, open(REST, "w"), indent=0)
+    R = M[:, :3, :3]; C = np.array([json.load(open(REST))[b] for b in bones])
     C = np.array([np.linalg.qr(c)[0] * np.sign(np.diag(np.linalg.qr(c)[1])) for c in C])
     N = np.zeros_like(M); T = np.zeros_like(M)
     for i in range(len(bones)):

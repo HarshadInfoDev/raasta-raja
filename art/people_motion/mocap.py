@@ -223,6 +223,19 @@ def close_loop(q, pel, drift=None):
     return continuous(out), pel + e[None] * k[:, None]
 
 
+def cut_loop(q, pel, a, n, blend):
+    """Cuts frames a to a+n. The last frames turn into the ones that came before a, so pose and speed both match."""
+    K = min(blend, a, n // 2)
+    q2, p2 = continuous(q[a - K:a + n + 1]), pel[a - K:a + n + 1].copy()
+    gone = p2[-1] - p2[K]
+    for i in range(1, K + 1):
+        w = i / K; w = w * w * (3 - 2 * w)
+        x, y = R.from_quat(q2[n + i]), R.from_quat(q2[i])
+        q2[n + i] = (x * R.from_rotvec((x.inv() * y).as_rotvec() * w)).as_quat()
+        p2[n + i] = p2[n + i] * (1 - w) + (p2[i] + gone) * w
+    return continuous(q2[K:]), p2[K:]
+
+
 def pose_gap(q, a, b):
     d = np.clip(np.abs(np.sum(q[a] * q[b], -1)), 0, 1)
     return 2 * np.arccos(d)
@@ -265,14 +278,16 @@ def plant_feet(rig, q, pel, height=0.028, speed=0.55, force=None):
     base = min(level.values())
     pel = pel - [0, base, 0]
     p[:, 1:] -= [0, base, 0]
-    stance = {}
+    stance, goals = {}, {}
     for s in "lr":
         pts = rig.sole_points(g, p, s)
         vel = np.gradient(pts, dt, axis=0)
         h = pts[:, :, 1] - (level[s] - base)      # each foot against its own floor: captures are a little uneven
         k = h.argmin(1)
         v = vel[np.arange(N), k]
-        down = _tidy((h.min(1) < height) & (np.hypot(v[:, 0], v[:, 2]) < speed)) if force is None else force[s]
+        pace = np.hypot(v[:, 0], v[:, 2])
+        # the second part catches the rolling off over the toes, which captures often show a few centimetres too high
+        down = _tidy(((h.min(1) < height) & (pace < speed)) | ((h.min(1) < 0.075) & (pace < 0.28))) if force is None else force[s]
         corr = np.zeros((N, 3))
         for a, b in _runs(down):
             off = np.zeros((b, 3))
@@ -289,10 +304,26 @@ def plant_feet(rig, q, pel, height=0.028, speed=0.55, force=None):
             u = (np.arange(b) + 1) / (b + 1)
             u = (u * u * (3 - 2 * u))[:, None]
             corr[a:a + b] = pa * (1 - u) + pb * u
+            # a swinging foot clears the road
+            over = 0.022 * np.sqrt(np.sin(np.pi * (np.arange(b) + 1) / (b + 1)))
+            corr[a:a + b, 1] += np.maximum(0, over - (pts[a:a + b, :, 1].min(1) + corr[a:a + b, 1]))
         goal = p[:, rig.i["foot_" + s]] + corr
-        goal[:, 1] += np.maximum(0, 0.004 - (pts[:, :, 1].min(1) + corr[:, 1])) * ~down
-        solve_limb(rig, g, p, "thigh_" + s, "calf_" + s, "foot_" + s, goal)
-        stance[s] = down
+        goals[s], stance[s] = goal, down
+    # where a planted foot is out of reach the hips come down to it, smoothly
+    drop = np.zeros(N)
+    for s in "lr":
+        hip, d = p[:, rig.i["thigh_" + s]], goals[s]
+        flat = np.hypot(hip[:, 0] - d[:, 0], hip[:, 2] - d[:, 2])
+        need = hip[:, 1] - d[:, 1] - np.sqrt(np.maximum(0, (0.992 * rig.leg) ** 2 - flat ** 2))
+        drop = np.maximum(drop, np.where(stance[s], need, need - 0.02))
+    w = 5
+    drop = np.array([drop[max(0, i - w):i + w + 1].max() for i in range(N)])
+    k = np.hanning(2 * w + 3)[1:-1]
+    drop = np.convolve(np.pad(drop, w, "edge"), k / k.sum(), "valid")
+    pel = pel - np.outer(drop, [0, 1, 0])
+    p[:, 1:] -= np.outer(drop, [0, 1, 0])[:, None]
+    for s in "lr":
+        solve_limb(rig, g, p, "thigh_" + s, "calf_" + s, "foot_" + s, goals[s])
     return continuous(rig.to_local(g)), pel, stance
 
 

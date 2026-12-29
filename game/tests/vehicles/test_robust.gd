@@ -1,12 +1,12 @@
 extends VehicleRig
 
 func test_fuzz_60_s() -> void:
-	for path: String in [AUTO, BIKE]:
+	for path: String in [AUTO, BIKE, CAR]:
 		await _fuzz(path, at(0.0, 0.0), 370.0, 0.10, "open road")
 
 func test_fuzz_60_s_among_obstacles() -> void:
 	# Kerb, wall, breaker, pothole and ramp sides, sent back whenever it leaves that corner of the track.
-	for path: String in [AUTO, BIKE]:
+	for path: String in [AUTO, BIKE, CAR]:
 		await _fuzz(path, at(0.0, -40.0), 90.0, 0.25, "obstacles")
 
 func _fuzz(path: String, home: Transform3D, reach_m: float, brake_share: float, label: String) -> void:
@@ -50,7 +50,7 @@ func _fuzz(path: String, home: Transform3D, reach_m: float, brake_share: float, 
 		check(fast > 25.0, "fuzz never went fast")
 
 func test_speed_breaker_at_30() -> void:
-	for path: String in [AUTO, BIKE]:
+	for path: String in [AUTO, BIKE, CAR]:
 		await spawn(path, at(0.0, VehicleTestTrack.BREAKER_Z + 40.0))
 		var bumps: Array[float] = []
 		await reach(30.0)
@@ -70,7 +70,7 @@ func test_speed_breaker_at_30() -> void:
 		check(absf(car.global_position.x) < 0.4, "thrown sideways")
 
 func test_pothole_and_kerb() -> void:
-	for path: String in [AUTO, BIKE]:
+	for path: String in [AUTO, BIKE, CAR]:
 		await spawn(path, at(0.0, VehicleTestTrack.POTHOLE_Z + 20.0))
 		var bumps: Array[float] = []
 		car.bumped.connect(func(s: float) -> void: bumps.append(s))
@@ -94,7 +94,7 @@ func test_pothole_and_kerb() -> void:
 		check(worst < 25.0, "tilt %.1f" % worst)
 
 func test_wall_scrape_and_hit() -> void:
-	for path: String in [AUTO, BIKE]:
+	for path: String in [AUTO, BIKE, CAR]:
 		# Glancing, then head-on.
 		await spawn(path, at(VehicleTestTrack.WALL_X + 5.0, -20.0, 20.0))
 		var hits: Array[float] = []
@@ -131,7 +131,7 @@ func test_wet_patch_sets_grip() -> void:
 	near(car.grip_scale, 0.7, 0.001, "wet")
 
 func test_teleport() -> void:
-	for path: String in [AUTO, BIKE]:
+	for path: String in [AUTO, BIKE, CAR]:
 		await spawn(path)
 		await reach(35.0)
 		car.input.steer = 1.0

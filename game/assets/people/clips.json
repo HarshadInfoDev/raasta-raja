@@ -37,6 +37,11 @@
   },
   "get_off_auto": {
    "loop": false,
+   "off": true,
+   "path": [
+    0.08,
+    0.72
+   ],
    "seat": [
     0.0,
     0.375,
@@ -53,6 +58,11 @@
   },
   "get_off_bike": {
    "loop": false,
+   "off": true,
+   "path": [
+    0.08,
+    0.72
+   ],
    "seat": [
     0.0,
     0.46,
@@ -69,6 +79,11 @@
   },
   "get_off_bike_side": {
    "loop": false,
+   "off": true,
+   "path": [
+    0.08,
+    0.72
+   ],
    "seat": [
     0.0,
     0.46,
@@ -85,6 +100,11 @@
   },
   "get_off_car": {
    "loop": false,
+   "off": true,
+   "path": [
+    0.08,
+    0.72
+   ],
    "seat": [
     0.0,
     0.22,
@@ -101,6 +121,10 @@
   },
   "get_on_auto": {
    "loop": false,
+   "path": [
+    0.08,
+    0.72
+   ],
    "seat": [
     0.0,
     0.375,
@@ -117,6 +141,10 @@
   },
   "get_on_bike": {
    "loop": false,
+   "path": [
+    0.08,
+    0.72
+   ],
    "seat": [
     0.0,
     0.46,
@@ -133,6 +161,10 @@
   },
   "get_on_bike_side": {
    "loop": false,
+   "path": [
+    0.08,
+    0.72
+   ],
    "seat": [
     0.0,
     0.46,
@@ -149,6 +181,10 @@
   },
   "get_on_car": {
    "loop": false,
+   "path": [
+    0.08,
+    0.72
+   ],
    "seat": [
     0.0,
     0.22,
@@ -222,7 +258,7 @@
    "loop": true,
    "seconds": 0.767,
    "source": "CMU 35_17",
-   "speed": 2.998,
+   "speed": 3.093,
    "stance": [
     0.42,
     0.38
@@ -351,17 +387,17 @@
    "loop": true,
    "seconds": 1.233,
    "source": "CMU 104_19",
-   "speed": 1.165,
+   "speed": 1.202,
    "stance": [
-    0.55,
-    0.66
+    0.58,
+    0.63
    ]
   },
   "walk_f": {
    "loop": true,
    "seconds": 1.067,
    "source": "CMU 07_01",
-   "speed": 1.398,
+   "speed": 1.442,
    "stance": [
     0.61,
     0.64
@@ -371,19 +407,19 @@
    "loop": true,
    "seconds": 0.867,
    "source": "CMU 07_12",
-   "speed": 1.976,
+   "speed": 2.039,
    "stance": [
     0.59,
-    0.56
+    0.59
    ]
   },
   "walk_old": {
    "loop": true,
    "seconds": 1.433,
    "source": "CMU 07_04",
-   "speed": 0.981,
+   "speed": 1.012,
    "stance": [
-    0.66,
+    0.68,
     0.64
    ]
   },
@@ -394,6 +430,6 @@
   }
  },
  "fps": 30.0,
- "hips": 0.888672232627868,
- "leg": 0.817088246345621
+ "hips": 0.922258367820177,
+ "leg": 0.843023598194123
 }
