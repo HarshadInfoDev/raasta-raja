@@ -16,7 +16,7 @@ var traffic_rules: TrafficRules
 var quips: DriverQuips
 var camera: ChaseCamera
 var director: PassengerDirector
-var driver: Person
+var driver: HumanAvatar
 var governor: QualityGovernor
 var blur: MotionBlur
 var ambience: CityAmbience
@@ -57,6 +57,7 @@ func start(kind: String) -> void:
 	if world != null: return
 	await get_tree().process_frame
 	await get_tree().process_frame
+	CrowdLook.wanted = CrowdLook.HUMAN
 	world = CityWorld.new()
 	add_child(world)
 	world.build(load(CITY_PACK) as CityPack, 7)
@@ -67,7 +68,7 @@ func start(kind: String) -> void:
 	vehicle.teleport(world.spawn_transform())
 	world.set_player(vehicle)
 
-	driver = Person.new()
+	driver = HumanAvatar.new()
 	add_child(driver)
 	driver.setup(1, "driver")
 	driver.play("drive_" + kind)
