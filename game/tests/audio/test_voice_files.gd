@@ -1,6 +1,6 @@
 extends TestCase
 ## The recorded lines themselves, the settings that go with them, and the cost in the real game.
-const MAX_BYTES := 14 * 1024 * 1024
+const MAX_BYTES := 19 * 1024 * 1024      ## contract, second stage
 const MAX_INDEX := 300 * 1024
 const MAX_CLIP := 40 * 1024
 ## Second stage: their lines are written at the same time as this code.

@@ -124,8 +124,13 @@ func _call_for_help() -> void:
 
 func _enter(s: Stage) -> void:
 	stage = s; _t = 0.0
-	if _main.get("voices") != null: _main.voices.serious = s != Stage.OVER and incident.severity >= 2
+	_mind_the_mood()
 	stage_changed.emit(s, incident)
+
+
+## Jokes stop while somebody is hurt. Bent metal alone may be laughed at.
+func _mind_the_mood() -> void:
+	if _main.get("voices") != null: _main.voices.serious = stage != Stage.OVER and incident.severity >= 2 and not victims.is_empty()
 
 
 # ---- every tick ----
@@ -198,6 +203,7 @@ func _fall(k: CrowdField.Walker, v: float) -> void:
 	_world.crowd.take(g)
 	_borrow(k)
 	var a := SceneActor.of_walker(k, _world.crowd, "victim"); victims.append(a)
+	_mind_the_mood()
 	var aside := (_vehicle.global_transform.affine_inverse() * k.pos).x
 	var away := _vehicle.global_basis.x * (1.0 if aside >= 0.0 else -1.0)
 	var hurt := Incident.grade("person", v, v)
