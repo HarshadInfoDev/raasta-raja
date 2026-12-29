@@ -1,29 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="#2B2F77"/><path d="M0 0H281.6L0 317.44z" fill="#353A8A"/><path d="M512 512V179.2L153.6 512z" fill="#232766"/><path d="M512 0V179.2L281.6 0z" fill="#3D429A"/><g transform="translate(256 256) scale(1.02)">
-<g>
- <path d="M0 -232L212 -10 0 232 -212 -10z" fill="#C87E0A"/>
- <path d="M0 -232L212 -10H-212z" fill="#FFC657"/>
- <path d="M0 -232L212 -10 0 232z" fill="#F2A71B"/>
- <path d="M0 -232L0 232" stroke="#C87E0A" stroke-width="5" opacity=".7"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="#2B2F77"/><path d="M0 0H281.6L0 317.44z" fill="#353A8A"/><path d="M512 512V179.2L153.6 512z" fill="#232766"/><path d="M512 0V179.2L281.6 0z" fill="#3D429A"/><g transform="translate(250 262) scale(1.06)"><g fill="#F6F0E4" stroke="#1A1D50" stroke-width="8" stroke-linejoin="round"><path d="M176 -70L216 -112 204 -52z"/><path d="M197 8L236 -6 236 34z"/><path d="M182 88L224 112 176 132z"/></g>
+<g stroke="#1A1D50" stroke-width="12" stroke-linejoin="round">
+ <path d="M-108 74L-60 22 6 78 -52 134z" fill="#C87E0A"/>
+ <path transform="translate(-26 20) scale(.86)" d="M-96 58C-150 34 -206 72 -212 128C-218 186 -170 222 -118 208C-76 196 -52 158 -62 118z" fill="#C1244A"/>
+ <path d="M-122 50L-46 138" stroke-width="30"/><path d="M-120 53L-49 135" stroke="#FFC657" stroke-width="12"/>
+ <circle cx="44" cy="42" r="146" fill="#F2A71B"/>
 </g>
-<g>
- <!-- crown roof -->
- <path d="M-122 -52L-134 -146 -74 -104 0 -178 74 -104 134 -146 122 -52z" fill="#F6F0E4" stroke="#1A1D50" stroke-width="10" stroke-linejoin="miter"/>
- <path d="M-124 -72H124L122 -52H-122z" fill="#C1244A"/><path d="M0 -140l15 18-15 18-15-18z" fill="#C1244A"/>
- <path d="M-90 -106l10 12-10 12-10-12zM90 -106l10 12-10 12-10-12z" fill="#2B2F77"/>
- <!-- body -->
- <path d="M-116 -56H116L128 44 96 118H-96L-128 44z" fill="#2B2F77" stroke="#1A1D50" stroke-width="10"/>
- <!-- windscreen -->
- <path d="M-92 -40H92L100 30H-100z" fill="#F6F0E4"/>
- <path d="M10 -40H52L22 30H-20z" fill="#D9CDB2"/>
- <path d="M0 -40V30" stroke="#1A1D50" stroke-width="7"/>
- <!-- painted waist stripe -->
- <path d="M-126 44H126L121 56H-121z" fill="#C1244A"/>
- <!-- nose -->
- <path d="M-46 56H46L34 128H-34z" fill="#F6F0E4" stroke="#1A1D50" stroke-width="8"/>
- <circle cx="0" cy="84" r="19" fill="#F2A71B" stroke="#1A1D50" stroke-width="7"/>
- <!-- side lamps -->
- <path d="M-86 68l17 17-17 17-17-17zM86 68l17 17-17 17-17-17z" fill="#FFC657" stroke="#1A1D50" stroke-width="6"/>
- <!-- front wheel and mudguard -->
- <path d="M-20 128H20V170L12 182H-12L-20 170z" fill="#1A1D50"/>
- <path d="M-34 118H34L28 140H-28z" fill="#C1244A" stroke="#1A1D50" stroke-width="6"/>
-</g></g></svg>
+<path transform="translate(-26 20) scale(.86)" d="M-184 122C-180 92 -156 76 -132 78" fill="none" stroke="#DA4668" stroke-width="16" stroke-linecap="round"/>
+<path d="M-90 18A136 136 0 0 1 120 -72" fill="none" stroke="#FFC657" stroke-width="16" stroke-linecap="round"/>
+<circle cx="44" cy="58" r="104" fill="#1A1D50"/>
+<path d="M-40 6A98 98 0 0 1 128 6L118 34H-30z" fill="#F6F0E4"/><path d="M44 -36V34M8 -30V34M80 -30V34" stroke="#D9CDB2" stroke-width="5"/>
+<path d="M-32 116C-14 74 24 72 44 90C66 70 104 74 120 116A98 98 0 0 1 -32 116z" fill="#C1244A"/><path d="M44 94V138" stroke="#7E1230" stroke-width="7" stroke-linecap="round"/>
+<g stroke="#1A1D50" stroke-width="11"><circle cx="-14" cy="-118" r="55" fill="#F6F0E4"/><circle cx="100" cy="-122" r="63" fill="#F6F0E4"/></g>
+<circle cx="4" cy="-108" r="23" fill="#1A1D50"/><circle cx="118" cy="-110" r="26" fill="#1A1D50"/><circle cx="12" cy="-117" r="8" fill="#F6F0E4"/><circle cx="127" cy="-120" r="9" fill="#F6F0E4"/>
+<g fill="none" stroke-linecap="round"><path d="M-74 -158L22 -170M52 -194C84 -220 132 -218 160 -186" stroke="#F6F0E4" stroke-width="30"/><path d="M-74 -158L22 -170M52 -194C84 -220 132 -218 160 -186" stroke="#1A1D50" stroke-width="20"/></g>
+<path d="M44 -34C74 -66 118 -50 138 -30C158 -14 182 -24 178 -52C206 -22 186 24 140 20C100 16 70 2 44 -10C18 2 -12 16 -52 20C-98 24 -118 -22 -90 -52C-94 -24 -70 -14 -50 -30C-30 -50 14 -66 44 -34z" fill="#1A1D50" stroke="#F6F0E4" stroke-width="5"/></g></svg>

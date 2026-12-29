@@ -1,7 +1,7 @@
 #!/bin/bash
 # Saves the working tree to origin/wip/live without touching the index, the branch or any file others are editing.
 # Usage: autosave.sh once | loop
-R=/home/claude/raasta-raja
+R=$(cd "$(dirname "$0")/.." && pwd)
 export GIT_INDEX_FILE=/home/claude/run/autosave.index
 cd "$R" || exit 1
 save() {

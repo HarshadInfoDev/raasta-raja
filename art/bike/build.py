@@ -1,4 +1,4 @@
-"""Raasta Raja commuter motorcycle (original 110-125 cc design), built entirely in code.
+"""Bhopu commuter motorcycle (original 110-125 cc design), built entirely in code.
   python3 textures.py                                   # atlas (system python: Pillow)
   /home/claude/venvs/blender/bin/python art/bike/build.py
 Front is +Y, Z up, right is +X, metres, origin on the ground at the wheelbase centre."""

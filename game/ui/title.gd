@@ -1,6 +1,6 @@
 class_name TitleScreen
 extends Control
-## First screen: the painted name, the crowned rickshaw on its kite, and three languages in plain sight.
+## First screen: the painted name, a horn with a moustache that honks when touched, and three languages in plain sight.
 
 signal play_pressed
 
@@ -23,6 +23,8 @@ var settings_panel := Panel.new()
 var settings_view := SettingsView.new()
 var close: KitButton
 var _emblem := TextureRect.new()
+var _horn := AudioStreamPlayer.new()
+var _honk_tween: Tween
 var _kites: Array[TextureRect] = []
 var _strings: Array[Vector2] = []
 var _row := HBoxContainer.new()
@@ -39,7 +41,7 @@ func _ready() -> void:
 	if settings == null: settings = UiSettings.shared()
 	settings.apply(get_viewport())
 	settings.changed.connect(_on_setting)
-	for k: Array in [["kite_ivory", 0.62], ["kite_red", 0.95], ["kite_leaf", 0.5]]:
+	for k: Array in [["kite_ivory", 0.62], ["kite_leaf", 0.5]]:
 		var t := TextureRect.new()
 		t.texture = _art(k[0])
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -51,25 +53,30 @@ func _ready() -> void:
 	_emblem.texture = _art("emblem")
 	_emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_emblem.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventScreenTouch and (e as InputEventScreenTouch).pressed: honk())
 	add_child(_emblem)
+	_horn.stream = load("res://assets/audio/horn_auto.wav") as AudioStream
+	if _horn.stream == null: push_error("TitleScreen: horn sound missing")
+	_horn.bus = AudioServer.get_bus_name(UiSettings.bus_index("Vehicle"))
+	add_child(_horn)
 	play = KitButton.make("", "", "play")
 	resume_available = resume_available
 	play.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	play.custom_minimum_size = Vector2(340, 112)
-	play.add_theme_font_size_override("font_size", 40)
+	play.custom_minimum_size = Vector2(330, 112)
+	play.add_theme_font_size_override("font_size", 36)
 	play.focus_mode = Control.FOCUS_ALL
 	play.pressed.connect(func() -> void: play_pressed.emit())
 	settings_button = KitButton.make("", "HudButton", "settings")
 	settings_button.custom_minimum_size = Vector2(112, 112)
 	settings_button.add_theme_constant_override("icon_max_width", 56)
 	settings_button.pressed.connect(show_settings.bind(true))
-	_row.add_theme_constant_override("separation", 10)
+	_row.add_theme_constant_override("separation", 12)
 	_row.add_child(play)
 	for kind: String in UiSettings.VEHICLES:
 		var v := KitButton.make("", "HudButton", kind)
-		v.custom_minimum_size = Vector2(118, 112)  # three in a row, clear of the emblem
-		v.add_theme_constant_override("icon_max_width", 78)
+		v.custom_minimum_size = Vector2(128, 112)
+		v.add_theme_constant_override("icon_max_width", 92)
 		v.pressed.connect(func() -> void: settings.put("vehicle", kind))
 		vehicle_buttons[kind] = v
 		_row.add_child(v)
@@ -97,6 +104,18 @@ func _ready() -> void:
 	add_child(settings_panel)
 	resized.connect(_layout)
 	_layout()
+
+
+## Squash, stretch and a short toot.
+func honk() -> void:
+	Haptics.play("horn")
+	_horn.play()
+	if _honk_tween != null: _honk_tween.kill()
+	_honk_tween = create_tween()
+	for step: Array in [[Vector2(1.10, 0.90), 0.06], [Vector2(0.94, 1.07), 0.09], [Vector2.ONE, 0.09]]:
+		_honk_tween.tween_property(_emblem, "scale", step[0], step[1])
+	_honk_tween.tween_interval(0.16)
+	_honk_tween.tween_callback(_horn.stop)
 
 
 func _art(file: String) -> Texture2D:
@@ -143,10 +162,11 @@ func _layout() -> void:
 	_row.position = Vector2(left, size.y - m.w - 126.0)
 	var top := _langs.position.y + 96.0
 	_name_at = Vector2(left, (top + _row.position.y) * 0.5)
-	var h := minf(size.y - 60.0, 700.0)
-	_emblem.size = Vector2(h * 0.912, h)
-	_emblem.position = Vector2(size.x - m.z - _emblem.size.x - 40.0, (size.y - h) * 0.5)
-	_strings = [Vector2(size.x * 0.515, size.y * 0.10), Vector2(size.x * 0.88, size.y * 0.05), Vector2(size.x * 0.545, size.y * 0.66)]
+	var h := minf(size.y - 90.0, 610.0)
+	_emblem.size = Vector2(h, h)
+	_emblem.pivot_offset = _emblem.size * 0.5
+	_emblem.position = Vector2(size.x - m.z - _emblem.size.x + 8.0, (size.y - h) * 0.5)
+	_strings = [Vector2(size.x * 0.49, size.y * 0.06), Vector2(size.x * 0.575, size.y * 0.30)]
 	var w := minf(700.0, size.x - m.x - m.z)
 	settings_panel.size = Vector2(w, 610)
 	settings_panel.position = ((size - settings_panel.size) * 0.5).floor()
@@ -175,11 +195,13 @@ func _draw() -> void:
 	draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2(w * 0.40, 0), Vector2(0, h * 0.78)]), UiKit.INDIGO.lightened(0.05))
 	draw_colored_polygon(PackedVector2Array([Vector2(w * 0.40, 0), Vector2(w, 0), Vector2(w, h * 0.45)]), UiKit.INDIGO.lightened(0.09))
 	draw_colored_polygon(PackedVector2Array([Vector2(w, h * 0.45), Vector2(w, h), Vector2(w * 0.32, h)]), UiKit.INDIGO.darkened(0.16))
-	var a := tr("ui_title_line_1")
-	var b := tr("ui_title_line_2")
+	# the name leans upwards, like a horn being lifted
+	var name_text := tr("ui_app_name")
 	var font := UiKit.display_font()
-	var fs := mini(200, int((_row.position.y - _langs.position.y - 96.0) * 0.44))
-	var room := w * 0.52 - _name_at.x
-	while fs > 80 and maxf(font.get_string_size(a, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x, font.get_string_size(b, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 70.0) > room: fs -= 4
-	KiteBand.paint(self, _name_at + Vector2(0, -fs * 0.58), a, fs, UiKit.MARIGOLD, UiKit.INDIGO_DEEP)
-	KiteBand.paint(self, _name_at + Vector2(70, fs * 0.36), b, fs, UiKit.IVORY, UiKit.KITE)
+	var fs := mini(270, int((_row.position.y - _langs.position.y - 96.0) * 0.60))
+	var room := _emblem.position.x - _name_at.x - 30.0
+	while fs > 80 and font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room: fs -= 4
+	draw_set_transform(_name_at + Vector2(4, -fs * 0.16), deg_to_rad(-4.0))
+	KiteBand.paint(self, Vector2.ZERO, name_text, fs, UiKit.MARIGOLD, UiKit.KITE)
+	draw_set_transform(Vector2.ZERO)
+	KiteBand.paint(self, Vector2(_name_at.x, _row.position.y - 48.0), tr("ui_tagline"), 48, UiKit.IVORY, UiKit.INDIGO_DEEP, room)

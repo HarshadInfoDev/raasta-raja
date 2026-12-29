@@ -83,7 +83,7 @@ rough(768,0,256,192,.35); rough(782,34,228,72,.12)
 for i in range(16): d.rectangle((i*32,336,i*32+31,367),fill=(196,28,24) if i%2 else (238,238,232))
 rough(0,336,512,32,.25)
 # hood sign 512x96 at 0,376
-d.rectangle((0,376,511,471),fill=(24,26,33)); ctext((0,372,512,470),'RAASTA  RAJA',font('oswald',62),(244,190,46))
+d.rectangle((0,376,511,471),fill=(24,26,33)); ctext((0,372,512,470),'BHOPU',font('oswald',62),(244,190,46))
 for x in (26,486):
     for k in range(8):
         a=k*np.pi/4; d.line([(x,424),(x+16*np.cos(a),424+16*np.sin(a))],fill=(244,190,46),width=4)

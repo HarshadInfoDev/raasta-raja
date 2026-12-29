@@ -1,14 +1,15 @@
 # HANDOVER
 
 For the next Claude session (either account). Read this first, then `CONVENTIONS.md`, `GAME_DESIGN.md` and `TASKS.md`.
-Final version of this session: 29 December 2026, 21:00 IST. The session was stopped by the owner; nothing is running any more.
+Updated 29 December 2026, 22:55 IST, by the first account's session, which has taken over again. Version 0.2.0 is on `main`.
 
 ## Branches
 
 | Branch | Meaning |
 |---|---|
 | `main` | Tested work only |
-| `wip/live` | Everything, including unfinished work. Saved every 10 minutes while the last session ran |
+| `wip/live` | `main` plus unfinished work: the new pedestrian code and the new human bodies |
+| `old-session-wip` | Old work of the first account, before the two sessions diverged. Kept for reference, never merge it |
 
 **Start:** `git fetch origin`, compare the dates of `main` and `wip/live`, check out `wip/live`, run all tests, then go to "Next steps". Bring a part to `main` when it passes. Only one session may work at a time.
 
@@ -25,7 +26,7 @@ Final version of this session: 29 December 2026, 21:00 IST. The session was stop
 
 ## State of each part
 
-Test counts are what each part's own run reported. Together, only `tests/core` was run (without the new people and crowd): **16 passed, 1 failed** (fault 1), including one full car ride. After the stop, the whole tree still imported without script errors.
+All areas run together on `main`, 29 December 2026, 22:50: **243 passed, 0 failed** (core 17, rides 84, ui 44, vehicles 43, world 29, characters 10, people 16). The files inside the 0.2.0 APK start with all three vehicles and show 0 memory errors under valgrind. Not yet measured on the tablet.
 
 | Part | State | Tests | Where |
 |---|---|---|---|
@@ -38,22 +39,23 @@ Test counts are what each part's own run reported. Together, only `tests/core` w
 | Pedestrian behaviour | **unfinished**: the new code imports, but `test_crowd.gd` was never run and the cost was not measured. The last good version is `git show 7bd1e14:game/world/crowd_field.gd` | | `game/world/crowd_field.gd`, `crowd_paths.gd`, `crowd_look.gd` |
 
 ### Known faults
-1. `tests/core` `test_auto_third_day` fails: the autopilot hits something at 8.4 m/s. It passes on `7bd1e14` and fails without the car files too, so the change in `game/world/traffic_field.gd` (alternate ticks, or bodies only within 70 m) is the main suspect. Hits in that run: 3.8 m/s at (-0.5, 20.4), 2.3 at (200.1, 103.3), **8.4 at (23.0, 0.7)**, the cross road just east of the signalled junction `mc`. Day 12 also has hits (3.8 m/s) but passes the limit of 6. Fix the cause; do not loosen the test.
-2. Standstills over 25 s rose from 2 to 5 in 60 traffic runs.
-3. The title screen (`game/ui/title.gd`) and the auto's windscreen texture still say "Raasta Raja". The name is **Bhopu**.
+1. Fixed: `test_auto_third_day`. The traffic was right. The test driver looked ahead along one thin line and missed a scooter waiting at the side of the lane; it now looks over the vehicle's full width. The limit is unchanged.
+2. Fixed: endless jams at junctions. A vehicle further back could claim the junction before the one in front of it, and then both waited for each other for ever (seen: over 200 s). `TrafficField._may_enter` now lets vehicles claim in lane order. The 60-run standstill count was not repeated.
+3. Fixed: the name is Bhopu on the title screen, the icon and the auto's windscreen. The save file is still called `raasta_raja_save.json` on purpose.
 4. Faces, from the art review: grey moustache looks like teeth, hard hair shadow on the forehead, ragged hairline, clumped lashes, stiff collars, stretched saree border, kameez and shirt hems clip into the legs while walking.
 5. Ahmedabad zone: Riverfront is bare ground, bridges end at a junction because the engine has one road level, no landmarks. Gujarati and Hindi names of some streets are transliterated and need the owner's check.
 6. All test runs share `user://`. Set a different `XDG_DATA_HOME` for each parallel run, or they corrupt each other.
 
 ## Next steps, in order
 
-1. Fix fault 1, change the name (fault 3), run **all** tests together without the new people and crowd.
-2. Set version 0.2.0 (`project.godot`, `export_presets.cfg` version code 4), build the APK, check it, push to `main`, send it to the owner. Ask for: the line at the bottom of the screen (FPS, step, lines, script, draw, gpu), whether the voice speaks, and how the car feels.
+1. Done: faults 1 to 3, all tests together.
+2. Done: 0.2.0 built, pushed to `main` and sent. Waiting for the owner's answer: the line at the bottom of the screen (FPS, step, lines, script, draw, gpu), whether the voice speaks, how the car feels.
 3. Finish the bodies (fault 4), then run `art/people_motion/bake_crowd.gd` so each body has a crowd version.
 4. Connect `HumanAvatar` in place of `Person` in `core/main.gd`, `core/passenger_director.gd` and `world/crowd_field.gd`; use `board_from`, `board`, `boarded`, `alight`, `alighted`. Connect `HumanCrowd` for far people. Keep `assets/characters/helmet.*` and `person.gdshader`; remove the other old people only after everything passes. Put the CMU credit from `ASSET_LICENSES.md` into the game's credits.
 5. Version 0.3.0 with the new people.
-6. City choice on the title screen (Sabarpur, Ahmedabad), then Riverfront garden and promenade, landmarks, a second road level for bridges.
-7. Later: missions, garage, more vehicles, Play Store bundle.
+6. Remove `assets/people/*` from `exclude_filter` in `export_presets.cfg` when the new people are connected (they are left out of the APK until then).
+7. City choice on the title screen (Sabarpur, Ahmedabad), then Riverfront garden and promenade, landmarks, a second road level for bridges.
+8. Later: missions, garage, more vehicles, Play Store bundle.
 
 ## Setting up a new cloud workspace
 

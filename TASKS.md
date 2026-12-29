@@ -8,19 +8,20 @@ Status words: `todo`, `doing`, `done`, `blocked`. Done means it was run and chec
 - [x] Test APK built and signed in the cloud
 
 ## Phase 1: first playable APK
-- [ ] Vehicle physics and cameras, with tests
-- [ ] Auto-rickshaw and bike models
+- [x] Vehicle physics and cameras, with tests
+- [x] Auto-rickshaw and bike models
 - [ ] People, seated and walking
-- [ ] First street district with traffic, day, night and rain
-- [ ] Ride loop, fare, wallet, rating, save
-- [ ] HUD, in-game phone, touch controls, three languages
-- [ ] Engine, horn and city sounds
-- [ ] Joined together: one full ride from request to rating
+- [x] First street district with traffic, day, night and rain
+- [x] Ride loop, fare, wallet, rating, save
+- [x] HUD, in-game phone, touch controls, three languages
+- [x] Engine, horn and city sounds
+- [x] Joined together: one full ride from request to rating
 - [ ] APK on the owner's phone: does it start, frame rate, control feel, heat
 - [ ] Owner feedback round
 
 ## Phase 2: depth
 - [ ] Real map import for the first city from OpenStreetMap
+- [x] Car, traffic memos with fines, joking driver voice
 - [ ] More vehicles, garage, fuel and charging, service, fines
 - [ ] More passenger moods and dialogue
 

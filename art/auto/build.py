@@ -1,4 +1,4 @@
-"""Raasta Raja - original passenger auto-rickshaw.  Run: /home/claude/venvs/blender/bin/python art/auto/build.py
+"""Bhopu - original passenger auto-rickshaw.  Run: /home/claude/venvs/blender/bin/python art/auto/build.py
 Blender space: +Y front, +X right, Z up, origin on the ground at the wheelbase centre."""
 import sys, os
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)

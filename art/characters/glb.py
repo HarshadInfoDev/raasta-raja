@@ -18,7 +18,7 @@ def png(path, a):
 class Glb:
     def __init__(s):
         s.bin = bytearray(); s.views = []; s.acc = []
-        s.j = dict(asset=dict(version='2.0', generator='Raasta Raja people builder'), scene=0, scenes=[dict(nodes=[0])], nodes=[], meshes=[], skins=[], animations=[])
+        s.j = dict(asset=dict(version='2.0', generator='Bhopu people builder'), scene=0, scenes=[dict(nodes=[0])], nodes=[], meshes=[], skins=[], animations=[])
 
     def add(s, a, typ, ct, target=None, mm=False, norm=False):
         while len(s.bin) % 4: s.bin += b'\0'
