@@ -118,8 +118,8 @@
    ]
   },
   "sex": "f",
-  "triangles": 5003,
-  "triangles_lod": 1346,
+  "triangles": 4983,
+  "triangles_lod": 1280,
   "walk_speed": 1.2
  },
  "sari": {
@@ -160,7 +160,7 @@
   },
   "sex": "f",
   "triangles": 4828,
-  "triangles_lod": 1321,
+  "triangles_lod": 1299,
   "walk_speed": 1.2
  },
  "shirt": {
