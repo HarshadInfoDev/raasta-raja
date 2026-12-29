@@ -5,8 +5,8 @@ extends Node3D
 
 const DIR := "res://assets/characters/"
 const LOOKS: PackedStringArray = ["shirt", "kurta", "salwar", "sari", "student", "driver"]
-const ANIMS: PackedStringArray = ["idle", "walk", "wave", "phone", "sit_bike", "sit_auto", "drive_bike", "drive_auto"]
-const SEATED: PackedStringArray = ["sit_bike", "sit_auto", "drive_bike", "drive_auto"]
+const ANIMS: PackedStringArray = ["idle", "walk", "wave", "phone", "sit_bike", "sit_auto", "drive_bike", "drive_auto", "drive_car", "sit_car"]
+const SEATED: PackedStringArray = ["sit_bike", "sit_auto", "drive_bike", "drive_auto", "drive_car", "sit_car"]
 const DRIVER_LOOK := 5
 const BLEND_SECONDS := 0.30
 const WALK_SPEED := 1.20

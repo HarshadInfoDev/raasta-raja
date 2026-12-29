@@ -28,7 +28,7 @@ except Exception as x: print(x)
 sc.render.resolution_x,sc.render.resolution_y=(640,428) if HALF else (960,640); sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast' if 'AgX - Medium High Contrast' in [i.identifier for i in type(sc.view_settings).bl_rna.properties['look'].enum_items] else 'None'; sc.view_settings.exposure=.25
 cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); sc.collection.objects.link(co); sc.camera=co
 V={'front':((2.9,4.7,1.65),(0,.10,.70),42),'rear':((-3.0,-4.6,1.75),(0,-.05,.72),42),'side':((-9.0,0,1.15),(0,.05,.75),62),'eye':((.36,.12,1.22),(.30,.90,1.02),17),'cabin':((-.05,-1.05,1.36),(.05,.6,.90),17),
-'nose':((.9,3.9,.95),(0,1.4,.60),45),'top':((2.6,-3.0,3.4),(0,0,.9),42),'wheel':((-2.6,1.9,.6),(-.6,1.0,.45),45),'back':((-2.0,.4,1.25),(0,-.85,.75),35)}
+'nose':((.9,3.9,.95),(0,1.4,.60),45),'top':((2.6,-3.0,3.4),(0,0,.9),42),'wheel':((-2.6,1.9,.6),(-.6,1.0,.45),45),'cowl':((-1.9,2.4,1.35),(-.35,.95,.92),60),'back':((-2.0,.4,1.25),(0,-.85,.75),35)}
 for v in views:
     p,t,f=V[v]; co.location=p; co.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler(); cam.lens=f; cam.clip_start=.02
     bar=None

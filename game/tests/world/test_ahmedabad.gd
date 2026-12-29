@@ -13,6 +13,7 @@ func world() -> CityWorld:
 	return _w
 
 func test_build_time_and_geometry() -> void:
+	await get_tree().process_frame
 	var w := world(); print("      build ms ", w.build_ms, " tris ", w.stats, " lots ", w.builder.lots.size(), " stops ", w.builder.stops.size(), " static MB ", _bytes / 1048576, " bounds ", w.layout.bounds)
 	check(w.build_ms.total < 9000, "build took %d ms on this machine" % w.build_ms.total)
 	check(w.builder.lots.size() > 400, "only %d lots" % w.builder.lots.size())
@@ -23,7 +24,9 @@ func test_distances_match_openstreetmap() -> void:
 	var n := world().layout.nodes
 	for r: Array in KNOWN:
 		var d: float = n[r[0]].pos.distance_to(n[r[1]].pos)
-		check(absf(d - r[2]) < 8.0, "%s to %s is %.1f m, OSM says %.1f" % [r[0], r[1], d, r[2]])
+		check(absf(d - r[2]) < 1.0, "%s to %s is %.1f m, OSM says %.1f" % [r[0], r[1], d, r[2]])
+	var a: float = (n["a_140"].pos - n["a_nehru"].pos).angle_to(n["r_nehru"].pos - n["a_nehru"].pos)
+	near(absf(rad_to_deg(a)), 88.9, 3.0, "angle between Ashram Road and Nehru Bridge")
 const KNOWN: Array = [["a_nehru", "r_circle", 589.3], ["a_nehru", "w_station", 188.7], ["a_nehru", "s_malvankar", 671.7], ["m_180", "q_180_a", 119.9], ["m_270", "s_malvankar", 778.5], ["w_station", "q_circle_a", 169.8], ["m_north", "s_malvankar", 981.5], ["m_north", "a_nehru", 605.9], ["s_library", "s_malvankar", 190.8]]
 
 func test_every_lane_reaches_every_other() -> void:
@@ -44,12 +47,18 @@ func test_every_lane_reaches_every_other() -> void:
 				if not seen.has(o): seen[o] = true; todo.append(o)
 		equal(seen.size(), g.lanes.size(), "lanes reached, reversed=%s" % rev)
 
+## A lane that ends without a way on would strand traffic: the engine drops no lanes at corners.
+func test_no_lane_ends_in_nothing() -> void:
+	for l in world().graph.lanes: check(not l.outs.is_empty(), "%s lane %d stops dead at %s" % [w_name(l.edge), l.index, l.end_node])
+
 func test_junctions_leave_room_for_roads() -> void:
 	var worst := 0.0
 	for e in world().layout.edges:
 		worst = maxf(worst, maxf(e.cut_a, e.cut_b))
 		check(e.length - e.cut_a - e.cut_b > 6.0, "%s %s-%s: %.0f m long, junctions take %.0f + %.0f" % [world().pack.roads[e.road].id, e.a, e.b, e.length, e.cut_a, e.cut_b])
 	check(worst < 32.0, "a junction reaches %.0f m into a street" % worst); print("      longest reach of a junction ", worst)
+
+func w_name(e: RoadLayout.Edge) -> String: return "%s %s-%s" % [world().pack.roads[e.road].id, e.a, e.b]
 
 ## Checked against the plan, not against the lanes the route was made from.
 func test_routes_stay_left_and_never_go_wrong_way() -> void:
@@ -73,7 +82,7 @@ func test_routes_stay_left_and_never_go_wrong_way() -> void:
 			if hit[2] < e.cut_a + 0.5 or hit[2] > e.length - e.cut_b - 0.5: continue
 			var along := Vector2(step.x, step.z).normalized().dot(e.dir(hit[2]))
 			if absf(along) < 0.6: check(false, "route crosses the road sideways at %s" % p); break
-			if (p - e.at(hit[2])).dot(RoadLayout.left(e.dir(hit[2]) * signf(along))) < 0.8: check(false, "route drives on the right at %s" % p); break
+			if (p - e.at(hit[2])).dot(RoadLayout.left(e.dir(hit[2]) * signf(along))) < 0.8: check(false, "route drives on the right at %s, road %s station %.1f of %.1f cuts %.1f %.1f heading %s" % [p, w_name(e), hit[2], e.length, e.cut_a, e.cut_b, step]); break
 	print("      longest route ", longest); check(longest > 900.0 and longest < 6000.0, "longest route is %.0f m" % longest)
 
 func test_no_building_on_a_road_and_none_overlap() -> void:
@@ -97,7 +106,8 @@ func test_stops_are_reachable_and_named() -> void:
 		check(e != null and hit[0] < -0.5 and hit[0] > -1.6, "stop is not beside the kerb: %s" % hit[0])
 		var h := Vector2(-sin(s.heading), -cos(s.heading))
 		check((Vector2(p.x, p.z) - e.at(hit[2])).dot(RoadLayout.left(h)) > 0.0, "stop is on the right")
-		var r := w.graph.find_route(from, p); check(r.size() > 1 and r[-1].distance_to(p) < 3.5, "stop cannot be reached from %s" % from)
+		var r := w.graph.find_route(from, p); check(r.size() > 1, "stop cannot be reached from %s" % from)
+		if r.size() > 1: check(r[-1].distance_to(p) < 3.5, "route ends %.1f m from the stop on %s" % [r[-1].distance_to(p), w_name(e)])
 		for lang in ["en", "gu", "hi"]: check((w.pack.place_texts.get(s.name_key, {}) as Dictionary).has(lang), "no %s name for %s" % [lang, s.name_key])
 		names[s.name_key] = true; from = p
 	check(names.size() >= 10, "only %d different places" % names.size()); print("      places used ", names.keys())

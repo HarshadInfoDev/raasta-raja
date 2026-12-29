@@ -7,6 +7,7 @@ const DIR: String = "res://assets/audio/"
 const LOOPS: PackedStringArray = [
 	"engine_auto_idle", "engine_auto_low", "engine_auto_mid", "engine_auto_high",
 	"engine_bike_idle", "engine_bike_low", "engine_bike_mid", "engine_bike_high",
+	"engine_car_idle", "engine_car_low", "engine_car_mid", "engine_car_high", "horn_car",
 	"horn_auto", "horn_bike", "tyre_roll", "brake_squeal", "wind", "city_ambience", "ride_request",
 ]
 const SHOTS: PackedStringArray = [

@@ -210,7 +210,7 @@ def build(cfg, data):
                 deg, far = r['lead'][n]; q = (nodes[n][0] + math.cos(math.radians(deg)) * far, nodes[n][1] + math.sin(math.radians(deg)) * far)
                 rest = [v for v in part[1:-1] if dist(v, nodes[n]) > far + 12]
                 part = [part[0]] + rest + [q, nodes[n]] if end else [nodes[n], q] + rest + [part[-1]]
-            part = soften(part, half + c['pavement'] + 2.0)
+            part = soften(part, max(half + c['pavement'] + 2.0, cfg['rules']['bend_radius_m']))
             path.append(a); drawn += part
             keep = simplify(part, cfg['rules']['simplify_m'])
             for i in range(len(keep) - 1):       # extra points so that the spline stays on long straights

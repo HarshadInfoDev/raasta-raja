@@ -2,6 +2,7 @@
 """Synthesises every sound of the game. Python + numpy only, original work, no samples.
 
   python3 tools/make_audio.py            write all WAVs to game/assets/audio and check them
+  python3 tools/make_audio.py engine_car horn_car    write only the sounds whose names start like this, then check all
   python3 tools/make_audio.py --check    only check the files on disk
 
 Loops are seamless by construction: every loop is built on a circle. Pulses wrap around the end,
@@ -115,6 +116,16 @@ ENGINES = {
         "whine": 11.0, "noise": (800, 5200), "rattle": 0.02,
         "layers": {"idle": 1400, "low": 3200, "mid": 5400, "high": 7800},
     },
+    "car": {
+        # Three cylinders through a long pipe with two boxes: low, round and even, heard from behind a bonnet.
+        "cylinders": 3,
+        "pipe": [(96, 0.020, 0.7), (190, 0.016, 1.0), (340, 0.012, 0.9), (560, 0.009, 0.75), (930, 0.006, 0.4),
+                 (1500, 0.0036, 0.18)],
+        "body": [(150, 0.028, 0.2), (420, 0.020, 0.25)],
+        "tick": [(1900, 0.0020, 0.5), (3300, 0.0012, 0.3)],
+        "whine": 9.0, "noise": (350, 2200), "rattle": 0.015,
+        "layers": {"idle": 850, "low": 2000, "mid": 3500, "high": 5200},
+    },
 }
 
 
@@ -122,7 +133,7 @@ def engine(kind, layer, rng):
     e = ENGINES[kind]
     rpm = e["layers"][layer]
     step = {"idle": 0, "low": 1, "mid": 2, "high": 3}[layer]
-    fire_hz = rpm / 120.0                       # a four-stroke single fires every second turn
+    fire_hz = rpm / 120.0 * e.get("cylinders", 1)      # each four-stroke cylinder fires every second turn
     cycles = round(3.0 * fire_hz)
     n = round(cycles / fire_hz * SR)
     period = n / cycles
@@ -334,7 +345,7 @@ def indicator_tick(rng):
 # ---------------------------------------------------------------- files
 
 LOOPS = {}
-for _k in ENGINES:
+for _k in ("auto", "bike"):
     for _l in ENGINES[_k]["layers"]:
         LOOPS["engine_%s_%s" % (_k, _l)] = (SR, lambda rng, k=_k, l=_l: engine(k, l, rng))
 LOOPS.update({
@@ -343,10 +354,19 @@ LOOPS.update({
     "tyre_roll": (SR, tyre_roll), "brake_squeal": (SR, brake_squeal), "wind": (LOW_SR, wind),
     "city_ambience": (LOW_SR, city_ambience), "ride_request": (SR, ride_request),
 })
+# The random seed of a sound is its place in this order. New sounds go to the end, so that old ones never change.
+ORDER = list(LOOPS)
+for _l in ENGINES["car"]["layers"]:
+    LOOPS["engine_car_%s" % _l] = (SR, lambda rng, l=_l: engine("car", l, rng))
+# Two notes a third apart, the polite horn of a small car.
+LOOPS["horn_car"] = (SR, lambda rng: horn(415, 494, [(850, 320, 1.0), (1750, 450, .75), (2800, 650, .3)], 2.2))
 SHOTS = {
     "ui_tap": (SR, ui_tap), "payment_success": (SR, payment_success), "otp_ok": (SR, otp_ok),
     "otp_wrong": (SR, otp_wrong), "collision_thud": (SR, collision_thud), "indicator_tick": (SR, indicator_tick),
 }
+
+
+ORDER += list(SHOTS) + [n for n in LOOPS if n not in ORDER]
 
 
 def write(name, sr, x):
@@ -385,9 +405,9 @@ def join_report(x, near=400):
     return worst
 
 
-def firing_report(x, rpm):
+def firing_report(x, rpm, cylinders=1):
     """Depth of the putter at the firing rate (0 to 1) and the share of energy above 250 Hz."""
-    fire = rpm / 120.0
+    fire = rpm / 120.0 * cylinders
     n = len(x)
     env = circ_filter(np.abs(x), SR, lambda f: 1.0 / (1.0 + (f / 200.0) ** 4)) + np.mean(np.abs(x))
     spec = np.abs(np.fft.rfft(env)) / n
@@ -415,9 +435,10 @@ def check():
         print("%-20s %5.2f %6.3f %6.3f %6.1f %6.2f  %s%s" % (name, len(x) / sr, peak, rms, peak / rms, join, top, "" if good else "  <-- FAIL"))
     for kind in ENGINES:
         for layer, rpm in ENGINES[kind]["layers"].items():
-            depth, above = firing_report(read("engine_%s_%s" % (kind, layer))[0], rpm)
+            cyl = ENGINES[kind].get("cylinders", 1)
+            depth, above = firing_report(read("engine_%s_%s" % (kind, layer))[0], rpm, cyl)
             ok &= depth > 0.15 and above > 0.35
-            print("engine %-5s %-5s firing %5.1f Hz, pulse depth %.2f, %d%% of energy above 250 Hz" % (kind, layer, rpm / 120, depth, 100 * above))
+            print("engine %-5s %-5s firing %5.1f Hz, pulse depth %.2f, %d%% of energy above 250 Hz" % (kind, layer, rpm / 120 * cyl, depth, 100 * above))
     print("total %.2f MB" % (total / 1048576))
     return ok and total <= SIZE_LIMIT
 
@@ -425,6 +446,8 @@ def check():
 if __name__ == "__main__":
     if "--check" not in sys.argv:
         os.makedirs(OUT, exist_ok=True)
-        for i, (name, (rate, make)) in enumerate(list(LOOPS.items()) + list(SHOTS.items())):
+        for i, name in enumerate(ORDER):
+            if len(sys.argv) > 1 and not name.startswith(tuple(sys.argv[1:])): continue
+            rate, make = (LOOPS.get(name) or SHOTS.get(name))
             write(name, rate, make(np.random.default_rng(7000 + i)))
     sys.exit(0 if check() else 1)

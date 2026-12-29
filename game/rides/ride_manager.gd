@@ -18,7 +18,7 @@ signal otp_checked(ok: bool)
 const HISTORY_SIZE: int = 30
 const RATINGS_KEPT: int = 50
 const LANE_CHECK_S: float = 0.5
-const KIND_OF_SPEC: Dictionary = {"auto_rickshaw": "auto", "bike": "bike"}
+const KIND_OF_SPEC: Dictionary = {"auto_rickshaw": "auto", "bike": "bike", "car": "car"}
 
 ## Set these before setup() when the defaults are not wanted.
 var rules: RideRules = RideRules.new()

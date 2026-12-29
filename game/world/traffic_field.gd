@@ -45,7 +45,7 @@ class Agent:
 	var gap: float = 1e6
 	var lead_v: float
 	var odd: bool                ## which half looks around on this tick
-	var fresh := true
+	var eager := true            ## looks on every tick: just arrived, or waiting to enter a junction
 	var brake: bool
 	var solid := true            ## its body stands where it is drawn
 
@@ -143,7 +143,7 @@ func tick(dt: float) -> void:
 	## Everybody moves every tick, but looks around only every second one: half of them now, half next time.
 	_odd = not _odd
 	for a in agents:
-		if a.odd == _odd or a.fresh: a.fresh = false; _look(a)
+		if a.odd == _odd or a.eager: a.eager = false; _look(a)
 		_move(a, dt)
 	var at := focus()
 	for a in agents: _pose(a, at)
@@ -202,6 +202,7 @@ func _look(a: Agent) -> void:
 		var to_line := a.seg.stop_s - nose
 		if a.claim == null and to_line < 10.0 + a.v * a.v / (2.0 * BRAKE) + 3.0:
 			if to_line > -1.0 and _may_enter(a, to_line): a.claim = a.conn; _claim_list(a.conn.node).append(a)
+			a.eager = a.claim == null and not a.light_wait
 			if a.claim == null and to_line < gap: gap = maxf(to_line + 0.9, 0.05); lv = 0.0
 		elif a.claim != null and _g.light_for(a.seg) == 2 and to_line > 1.0 and to_line > a.v * a.v / (2.0 * 5.0): _drop_claim(a)
 	## Player, cows and vehicles that swing out.
@@ -367,8 +368,7 @@ func _at(a: Agent, s: float) -> Vector3:
 	var sg := a.seg; var q := s
 	if s < 0.0 and a.prev != null: sg = a.prev; q = sg.length + s
 	elif s > sg.length: q = s - sg.length; sg = a.conn if not sg.is_conn else sg.to_lane
-	var d := sg.dir(q)
-	return sg.at(q) + Vector3(-d.z, 0, d.x) * a.lat
+	return sg.beside(q, a.lat)
 
 func _pose(a: Agent, player_at: Vector3) -> void:
 	var f := _at(a, a.s + a.wb * 0.5); var r := _at(a, a.s - a.wb * 0.5)

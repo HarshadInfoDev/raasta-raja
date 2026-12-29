@@ -2,7 +2,7 @@ extends Node3D
 ## Joins the areas: title, city, vehicle, people, ride loop, HUD, sound, weather and automatic quality.
 
 const DAY_MINUTES := 48.0
-const VEHICLES := {"auto": "res://vehicles/auto_rickshaw.tscn", "bike": "res://vehicles/bike.tscn"}
+const VEHICLES := {"auto": "res://vehicles/auto_rickshaw.tscn", "bike": "res://vehicles/bike.tscn", "car": "res://vehicles/car.tscn"}
 const CITY_PACK := "res://world/packs/sabarpur.tres"
 const SAVE_PATH := "user://raasta_raja_save.json"
 const STUCK_S := 3.0
@@ -52,7 +52,7 @@ func show_title() -> void:
 	_title_layer.add_child(title)
 	title.play_pressed.connect(func() -> void: start(str(_settings.value("vehicle"))))
 
-## Builds the city and everything in it. `kind` is "auto" or "bike".
+## Builds the city and everything in it. `kind` is "auto", "bike" or "car".
 func start(kind: String) -> void:
 	if world != null: return
 	await get_tree().process_frame
@@ -85,7 +85,7 @@ func start(kind: String) -> void:
 
 	director = PassengerDirector.new()
 	add_child(director)
-	director.setup(vehicle, kind == "bike")
+	director.setup(vehicle, kind)
 	director.seated.connect(func() -> void: rides.boarding_finished())
 
 	rides = RideManager.new()

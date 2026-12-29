@@ -16,7 +16,7 @@ void fragment() {
 }"""
 const SKID_FROM: float = 0.35
 const WET_BELOW: float = 0.85     ## grip_scale
-const DOOR_OPEN_DEG: float = 62.0  ## car, rear left
+const DOOR_OPEN_DEG: float = 74.0  ## car, rear left
 const DOOR_SECONDS: float = 0.45
 const MESH_LAYERS: int = 1 | 2    ## render layer 2 marks the player's vehicle
 # Emission energies, all above 1 so that glow picks them up.

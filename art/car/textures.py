@@ -39,10 +39,10 @@ d.rectangle((6,134,121,150),fill=INDIGO); rough(0,128,128,232,.12)
 d.rectangle((136,128,455,247),fill=(26,27,31)); d.rounded_rectangle((176,140,415,188),5,fill=(10,30,38),outline=(74,76,80),width=2); text((176,140,415,188),'93.5   10:42',34,(120,214,220))
 for i,s in enumerate('123456'): d.rounded_rectangle((180+i*39,202,214+i*39,232),4,fill=(50,52,58),outline=(14,14,16),width=2); text((180+i*39,202,214+i*39,232),s,20,PALE)
 rough(136,128,320,120,.35)
-# temperature and fuel strip 192x64 at 768,328 ... kept beside the lens pattern
-d.rectangle((768,332,959,395),fill=(14,15,18)); text((772,336,806,392),'E',30,(238,92,60)); text((922,336,956,392),'F',30,PALE)
-for i in range(7): d.rectangle((812+i*16,352,822+i*16,378),fill=GOLD if i<5 else (50,50,52))
-rough(768,332,192,64,.2)
+# fuel strip 192x64 at 136,300
+d.rectangle((136,300,327,363),fill=(14,15,18)); text((140,304,174,360),'E',30,(238,92,60)); text((290,304,324,360),'F',30,PALE)
+for i in range(7): d.rectangle((180+i*16,320,190+i*16,346),fill=GOLD if i<5 else (50,50,52))
+rough(136,300,192,64,.2)
 # reflector 256x32 at 136,260
 yy,xx=np.mgrid[0:32,0:256]; p=.75+.25*np.abs(np.sin(xx*np.pi/8))*np.abs(np.sin(yy*np.pi/8)); A.paste(Image.fromarray((np.dstack([p*214,p*30,p*24])).astype('uint8')),(136,260)); rough(136,260,256,32,.2)
 # lens pattern 128 at 768,200

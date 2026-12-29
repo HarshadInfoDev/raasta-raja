@@ -21,19 +21,19 @@ def pchip(xs,ys):
 WB,TR,WR=1.20,.725,.29; AR=.345; NF,NR=2.9,3.2          # half wheelbase, half track, wheel and arch radius, corner roundness
 ins=pchip([.18,.26,.40,.55,.70,.80,.90,1.03],[.055,.030,.006,.0,.002,.010,.028,.062])
 plan=pchip([-1.2,-.6,.3,.8,1.2],[.985,1,1,.995,.985])
-yF=pchip([.18,.27,.38,.48,.545,.60,.70,.77],[1.800,1.868,1.896,1.900,1.880,1.862,1.845,1.812])
+yF=pchip([.18,.27,.38,.48,.545,.60,.70,.77],[1.800,1.856,1.880,1.884,1.872,1.858,1.842,1.812])
 yR=pchip([.20,.30,.44,.54,.60,.75,.90,1.04],[-1.740,-1.788,-1.800,-1.792,-1.766,-1.752,-1.735,-1.706])
 belt=pchip([-1.75,-1.2,-.5,.3,.80,1.2,1.55,1.80],[1.035,1.020,.985,.955,.932,.868,.806,.752])
 def P(y,z,e=0.,flare=True):
     """half-width point at y; e = inset (negative: outwards)"""
-    X=.825-ins(z)-e; q=0
+    X=.821-ins(z)-e; q=0
     if flare:
-        r=math.hypot(abs(y)-WB,z-WR); q=.011*math.exp(-((r-AR)/.035)**2)
+        r=math.hypot(abs(y)-WB,z-WR); q=.007*math.exp(-((r-AR)/.035)**2)
     if y>WB: t=min(1,(y-WB)/(yF(z)-e-WB)); return V3((X*.985+q)*(1-t**NF)**(1/NF),y,z)
     if y<-WB: t=min(1,(-y-WB)/(-yR(z)-e-WB)); return V3((X*.985+q)*(1-t**NR)**(1/NR),y,z)
     return V3(X*plan(y)+q,y,z)
-def FP(xf,z,e=0.): t=(1-abs(xf)**NF)**(1/NF); return V3((.825-ins(z)-e)*.985*xf,WB+t*(yF(z)-e-WB),z)
-def RP(xf,z,e=0.): t=(1-abs(xf)**NR)**(1/NR); return V3((.825-ins(z)-e)*.985*xf,-WB+t*(yR(z)+e+WB),z)
+def FP(xf,z,e=0.): t=(1-abs(xf)**NF)**(1/NF); return V3((.821-ins(z)-e)*.985*xf,WB+t*(yF(z)-e-WB),z)
+def RP(xf,z,e=0.): t=(1-abs(xf)**NR)**(1/NR); return V3((.821-ins(z)-e)*.985*xf,-WB+t*(yR(z)+e+WB),z)
 mir=lambda p,s: V3(p[0]*s,p[1],p[2])
 def ztop(y): return belt(y)
 TOPE=lambda f: .028*sstep(.90,1.0,f)                       # the shoulder rolls over into bonnet and glass
@@ -41,7 +41,7 @@ def arch(y,c): d=AR*AR-(abs(y)-WB)**2; return WR+math.sqrt(d) if d>0 else 0
 # ---------------------------------------------------------------- front: fender + bumper + nose as one skin
 FZ=[.200,.235,.275,.345,.410,.460,.545,.620,.690,.738,.765]; FF=[(z-.2)/(.765-.2) for z in FZ]; FFT=1.
 th=[8,20,34,50,68,90,112,130,146,160,172]
-XF=[.93,.885,.83,.76,.67,.56,.44,.30,.15]
+XF=[.905,.865,.81,.745,.66,.55,.43,.30,.15]
 def fcol(k,f,e=0.):
     kind,v=k; ee=e+TOPE(f)
     if kind=='x':
@@ -94,22 +94,22 @@ for s in (-1,1):
     add('Body','Rubber',*sweep([S(x,.475,-.002) for x in (.60,.72,.82,.90,.945)],rrect(.014,.030,.005,1)),col=RUB,sharp=60)
 def line(pts,w=.0055,node='Body',d=.004): add(node,'Trim',*sweep(pts,[(-w/2,-d),(w/2,-d),(w/2,.0004),(-w/2,.0004)],up=(1,0,0)),col=(.004,.004,.004),uv='mt',ao=False,wear=0,sharp=60)
 def groove(Q,node='Body',w=.0032): add(node,'Trim',*tube(Q,w,4),col=(.004,.004,.004),uv='mt',ao=False,sharp=80)
-qx=[.97,.93,.86,.76,.62,.45,.25,0]; groove([FP(x,.545,.0015) for x in qx]+[FP(-x,.545,.0015) for x in qx[-2::-1]])
-for s in (-1,1): groove([mir(P(y,lerp(.40,.545,t),.0015),s) for y,t in ((1.545,.0),(1.546,.5))]+[mir(FP(.955,.545,.0015),s)])
+qx=XF+[0]; groove([FP(x,.545,.0015) for x in qx]+[FP(-x,.545,.0015) for x in qx[-2::-1]])
+for s in (-1,1): groove([mir(P(y,lerp(.40,.545,t),.0015),s) for y,t in ((1.545,.0),(1.546,.5))]+[mir(FP(.90,.545,.0015),s)])
 # front plate
-add('Body','Trim',*box((0,yF(.475)+.004,.480),(.42,.022,.105),.006,1),col=BLK,uv='semi')
-decal('Body','Trim',V3(0,yF(.475)+.018,.480),(-1,0,0),(0,.0,1),.385,.090,rect(0,0,512,120),t=.005)
+add('Body','Trim',*box((0,yF(.475)+.001,.480),(.42,.022,.105),.006,1),col=BLK,uv='semi')
+decal('Body','Trim',V3(0,yF(.475)+.0155,.480),(-1,0,0),(0,.0,1),.385,.090,rect(0,0,512,120),t=.005)
 # ---------------------------------------------------------------- bonnet, cowl
 def wsb(p): return V3(.735*p,.935-.150*abs(p)**2.2,.968-.030*abs(p)**2)       # windscreen foot
 def wst(p): return V3(.590*p,.375-.085*abs(p)**2.2,1.412-.020*abs(p)**2.4)      # and head
 crown=pchip([.78,1.2,1.55,1.75,1.82],[.022,.044,.040,.018,.0])
-TT=[-1,-.9,-.7,-.45,0,.45,.7,.9,1]; stB=[('y',.79),('y',.88),('y',1.03)]+[('a',a) for a in th[::-1][1:-1:2]]+[('y',WB+AR)]+[('x',x) for x in XF]
+TT=[-1,-.9,-.7,-.45,0,.45,.7,.9,1]; stB=[('y',.79),('y',.876),('y',.978),('a',112),('a',90),('a',68),('a',50),('a',34),('y',WB+AR)]+[('x',x) for x in XF]
 rows=[]
 for k in stB:
     e=fcol(k,1.); bow=max(0,(1.10-e[1])/.31)*.150; rows.append([V3(e[0]*t,e[1]+bow*(1-abs(t)**2.2),e[2]+crown(e[1])*(1-abs(t)**2.4)) for t in TT])
-e=fcol(('x',0.),1.); add('Body','Paint',*merge(grid(rows),([rows[-1][i] for i in range(9)]+[e],[(i,i+1,9) for i in range(8)])),solid=.010,out=(0,1.1,.4),sharp=50,weld=3e-4)
+rows.insert(0,[p+V3(0,-.010,-.028) for p in rows[0]]); e=fcol(('x',0.),1.); add('Body','Paint',*merge(grid(rows),([rows[-1][i] for i in range(9)]+[e],[(i,i+1,9) for i in range(8)])),solid=.010,out=(0,1.1,.4),sharp=50,weld=3e-4)
 for s in (-1,1): groove([mir(fcol(k,1.,.001)+V3(0,0,-.004),s) for k in right[1:]]+([V3(0,e[1],e[2]-.004)] if s>0 else []))
-qp=[-1,-.85,-.6,-.3,0,.3,.6,.85,1]
+qp=[-.965,-.85,-.6,-.3,0,.3,.6,.85,.965]
 add('Body','Trim',*grid([[wsb(p)+V3(0,.055*(1-.5*abs(p)),-.020),wsb(p)+V3(0,.028,.004),wsb(p)+V3(0,-.012,.006),wsb(p)+V3(0,-.030,-.030)] for p in qp]),solid=.006,out=(0,.8,.5),col=BLK,uv='mt')
 for x0,x1,z1 in ((.10,.60,.022),(-.42,.08,.022)): # wipers, parked
     n_=V3(0,.63,.78); a=wsb(x0/.735)+V3(0,.012,.016); g=lambda p,t: lerp(wsb(p),wst(p),t)+n_*.012
@@ -117,7 +117,7 @@ for x0,x1,z1 in ((.10,.60,.022),(-.42,.08,.022)): # wipers, parked
     add('Body','Metal',*lathe([(0,.013),(.014,.013),(.018,.009)],8,a-V3(0,0,.012),(0,.4,1),cap=True),col=DARKM)
 # ---------------------------------------------------------------- side: rocker, doors, quarter, rear end
 RZ=[.235,.275,.330,.420,.485,.545,.640,.760,.880,.960,1.010,1.035]; RF=[(z-.235)/.8 for z in RZ]
-XR=[.955,.92,.87,.80,.70,.57,.40,.20]; DB=-.285; DR=-1.048; DF=.620; DZ=.305
+XR=[.885,.84,.78,.70,.60,.48,.33,.17]; DB=-.285; DR=-1.048; DF=.620; DZ=.305
 def rcol(k,f,e=0.):
     kind,v=k; ee=e+TOPE(f)
     if kind=='x':
@@ -134,7 +134,7 @@ rcols=[(1,k) for k in rq]+[(1,('x',0.))]+[(-1,k) for k in rq[::-1]]; nq=len(rq);
 G=[[mir(rcol(k,f),s) for f in RF] for s,k in rcols]
 low=lambda i,j: j<5 and min(wq(i),wq(i+1))<xq and j<2
 add('Body','Paint',*grid(G,skip=low),solid=.012,out=(0,-.9,.6),sharp=50,inner=('Trim',BLK)); add('Body','Trim',*grid(G,skip=lambda i,j: not low(i,j)),solid=.012,out=(0,-.9,.6),col=DGREY,uv='grain')
-qx=[.985,.955,.90,.80,.62,.40,.20,0]; groove([RP(x,.548,.0015) for x in qx]+[RP(-x,.548,.0015) for x in qx[-2::-1]])
+qx=XR+[0]; groove([RP(x,.545,.0012) for x in qx]+[RP(-x,.545,.0012) for x in qx[-2::-1]])
 hx=.800; HL=[RP(hx,z,.0015) for z in (.99,.90,.78,.66,.585)]+[RP(x,.575,.0015) for x in (.76,.5,.25,0)]; groove(HL+[mir(p,-1) for p in HL[-2::-1]])
 for s in (-1,1):
     # rocker with a black guard
@@ -142,7 +142,7 @@ for s in (-1,1):
     add('Body','Trim',*sweep([mir(P(y,.262,-.004),s) for y in (.845,.5,.1,-.3,-.65,-.850)],rrect(.022,.052,.008,1)),col=DGREY,uv='grain',sharp=60)
     for c in (WB,-WB): # arch edge and wheel house
         A=[(c+AR*math.cos(math.radians(a)),WR+AR*math.sin(math.radians(a))) for a in np.linspace(-6,186,17)]
-        add('Body','Trim',*tube([mir(P(y,max(z,.235),.003),s) for y,z in A],.0095,5),col=DGREY,uv='semi')
+        add('Body','Trim',*tube([mir(P(y,max(z,.235),.0095),s) for y,z in A],.0095,5),col=DGREY,uv='semi')
         x1=.44 if c>0 else .56
         add('Body','Trim',*grid([[V3(s*x,c+(y-c)*1.03,WR+(z-WR)*1.03) for y,z in A[::2]] for x in (.792,x1)]),solid=.006,out=lambda q,c=c:Vector((q[0],c,.25)),col=BLK,uv='matte')
         V=[V3(s*x1,c,.40)]+[V3(s*x1,c+(y-c)*1.04,WR+(z-WR)*1.04) for y,z in A[::2]]; add('Body','Trim',V,[(0,i,i+1) for i in range(1,len(V)-1)],solid=.006,out=(s*.8,c,.4),col=BLK,uv='matte')
@@ -167,19 +167,19 @@ def door(s,y0,y1,node,win):
     add(node,'Trim',*sweep([cx(y,.41,.010) for y in (y0-.10,ym,max(y1,-.80)+.06)],rrect(.030,.10,.010,1)),col=DGREY,uv='grain')              # pocket
     p=cx(y0-.14,.80,.012); add(node,'Metal',*box(p,(.012,.085,.020),.004,1),col=CHROME)
     # outside handle, near the rear edge
-    yh=y1+.13 if y1>-.8 else y1+.12; zh=ztop(yh)-.155; a=mir(P(yh+.06,zh,-.018),s); b=mir(P(yh-.06,zh,-.018),s)
-    add(node,'Trim',*box(mir(P(yh,zh,.000),s),(.008,.120,.036),.003,1),col=(.01,.01,.01),uv='mt'); add(node,'Trim',*sweep([mir(P(yh+.062,zh+.002,.0),s),a,b,mir(P(yh-.062,zh+.002,.0),s)],rrect(.012,.017,.005,1)),col=BLK,uv='semi')
+    yh=y1+.13 if y1>-.8 else y1+.12; zh=ztop(yh)-.155; a=mir(P(yh+.05,zh,-.011),s); b=mir(P(yh-.05,zh,-.011),s)
+    add(node,'Trim',*box(mir(P(yh,zh,.002),s),(.008,.120,.036),.003,1),col=(.01,.01,.01),uv='mt'); add(node,'Trim',*sweep([mir(P(yh+.062,zh+.002,.0),s),a,b,mir(P(yh-.062,zh+.002,.0),s)],rrect(.012,.017,.005,1)),col=BLK,uv='semi')
     goldline([y for y in np.linspace(y0-.008,y1+.008,5)],s,node)
     # window: belt strip, frame, glass
     W=[win(t,w) for w in (0,) for t in (0,.33,.67,1)]+[win(1,.33),win(1,.67)]+[win(t,1) for t in (1,.67,.33,0)]+[win(0,.67),win(0,.33)]
     add(node,'Trim',*tube([mir(p,s) for p in W],1,4,closed=True,flat=(.010,.019),up=(1,0,.35)),col=BLK,uv='semi',sharp=60)
     add(node,'Glass',*grid([[mir(win(t,w)-V3(.002,0,0),s) for w in (0,.5,1)] for t in (0,.33,.67,1)]),out=(0,ym,1.1),ao=False)
 # ---------------------------------------------------------------- upper body: pillars, rails, glass openings
-rail=pchip([.30,.0,-.4,-.9,-1.3,-1.52],[1.385,1.418,1.432,1.428,1.402,1.368]); railx=pchip([.30,-.2,-.9,-1.52],[.590,.612,.610,.555])
+rail=pchip([.30,.0,-.4,-.85,-1.15,-1.38],[1.385,1.418,1.432,1.428,1.408,1.372]); railx=pchip([.30,-.2,-.85,-1.38],[.590,.612,.610,.566])
 def SU(yb,yt,w,e=0.):
     """side surface over the belt line: w 0 belt .. 1 rail, slightly barrelled"""
     a=P(yb,ztop(yb),.028+e,False); b=V3(railx(yt)-e,yt,rail(yt)); q=lerp(a,b,w); q[0]+=.020*math.sin(pi*w); return q
-KY=[(.79,.30),(.705,.225),(.40,.06),(.08,-.09),(-.238,-.238),(-.330,-.330),(-.56,-.55),(-.80,-.78),(-1.035,-.985),(-1.24,-1.14),(-1.46,-1.32),(-1.655,-1.50)]
+KY=[(.79,.30),(.705,.225),(.40,.06),(.08,-.09),(-.238,-.238),(-.330,-.330),(-.56,-.55),(-.80,-.78),(-1.035,-.985),(-1.23,-1.12),(-1.40,-1.25),(-1.525,-1.36)]
 WR_=[0,.07,.5,.93,1]
 for s in (-1,1):
     hole=lambda i,j: (1<=i<4 or 5<=i<8) and j<3
@@ -190,32 +190,37 @@ for s in (-1,1):
     door(s,DF,DB+.004,'Body',fw); door(s,DB-.004,DR,'DoorRL' if s<0 else 'Body',rw)
     groove([mir(P(DF+.003,z,.002),s) for z in (.24,.45,.65,.80,.93)]); groove([mir(P(DB,z,.002),s) for z in (.31,.45,.65,.85,.96)])
     # roof gutter
-    add('Body','Rubber',*tube([mir(V3(railx(y)-.004,y,rail(y)+.004),s) for y in (.300,.15,0,-.2,-.5,-.9,-1.2,-1.40,-1.52)],.0085,5),col=RUB)
+    add('Body','Rubber',*tube([mir(V3(railx(y)-.004,y,rail(y)+.004),s) for y in (.300,.15,0,-.2,-.5,-.8,-1.05,-1.22,-1.36)],.0085,5),col=RUB)
     # mirrors, tucked inside the body width
     m=V3(s*.768,.600,1.030); R=rotz(-s*8); O=[(sg(math.cos(a),.6)*.054,sg(math.sin(a),.6)*.050) for a in np.linspace(0,2*pi,14,endpoint=False)]
     add('Body','Trim',*loft([[R@V3(x*k,y,z*k)+m for x,z in O] for y,k in ((.060,.35),(.052,.70),(.030,.95),(.0,1),(-.012,.95))]),col=IVORY,uv='gloss',sharp=50)
     add('Body','Metal',*loft([[R@V3(x*.88,y,z*.86)+m for x,z in O] for y in (-.008,-.0138)]),col=(.95,.96,.97),uv='mirror',ao=False)
     add('Body','Trim',*tube([V3(s*.715,.635,.965),V3(s*.735,.620,.985),V3(s*.752,.612,1.005)],.015,6),col=BLK,uv='semi')
 # ---------------------------------------------------------------- roof (ivory, stays ivory when the body is repainted)
-zc=pchip([.375,.15,-.45,-1.0,-1.50,-1.60],[1.412,1.455,1.500,1.482,1.425,1.408]); RT=[-1,-.985,-.92,-.80,-.6,-.3,0,.3,.6,.80,.92,.985,1]
+zc=pchip([.375,.15,-.42,-.92,-1.36,-1.46],[1.412,1.455,1.495,1.480,1.428,1.410]); RT=[-1,-.985,-.92,-.80,-.6,-.3,0,.3,.6,.80,.92,.985,1]
 def roof(y,t):
-    yy=y+(.085*(1-abs(t)**2.2) if y>.29 else 0)*sstep(.05,.30,y)-(.050*(1-abs(t)**3) if y<-1.45 else 0)
+    yy=y+(.085*(1-abs(t)**2.2) if y>.29 else 0)*sstep(.05,.30,y)-(.050*(1-abs(t)**3) if y<-1.32 else 0)
     zr=rail(y)+.002; return V3((railx(y)-.004)*t,yy,zr+(zc(yy)-zr)*(1-abs(t)**2.8)**(1/2.0))
-RY=[.300,.17,.0,-.2,-.45,-.75,-1.05,-1.32,-1.50]
-add('Body','Trim',*grid([[roof(y,t) for t in RT] for y in RY]),solid=.020,out=(0,-.5,1.1),col=IVORY,uv='gloss',inner=('Trim',LINING),sharp=50)
-for q in (-.36,.36): add('Body','Trim',*sweep([roof(y,q)+V3(0,0,.001) for y in (.17,.0,-.2,-.45,-.75,-1.05,-1.30)],rrect(.022,.010,.003,1)),col=IVORY,uv='gloss')
+RY=[.300,.17,.0,-.2,-.42,-.70,-.95,-1.18,-1.36]
+add('Body','Trim',*grid([[roof(y,t) for t in RT] for y in RY]),solid=.010,out=(0,-.5,1.1),col=IVORY,uv='gloss',sharp=50)
+add('Body','Trim',*grid([[roof(y,t)*V3(.985,1,1)-V3(0,0,.024) for t in RT] for y in RY]),solid=.004,out=(0,-.5,3),col=LINING,uv='grain',sharp=50)     # headliner
+for q in (-.36,.36): add('Body','Trim',*sweep([roof(y,q)+V3(0,0,.001) for y in (.17,.0,-.2,-.42,-.70,-.95,-1.16)],rrect(.022,.010,.003,1)),col=IVORY,uv='gloss')
 # spoiler lip with the high brake lamp, aerial
-add('Body','Trim',*loft([[roof(-1.50,t)+V3(0,.02,.006),roof(-1.50,t)+V3(0,-.075+.02*abs(t),.000),roof(-1.50,t)+V3(0,-.072+.02*abs(t),-.016),roof(-1.50,t)+V3(0,.01,-.010)] for t in (-.93,-.8,-.5,0,.5,.8,.93)]),col=IVORY,uv='gloss')
-add('Body','LightRear',*box((0,-1.598,1.412),(.22,.030,.012),.004,1),ao=False)
-add('Body','Rubber',*tube([V3(0,-1.28,1.45),V3(0,-1.30,1.478),V3(0,-1.42,1.499)],[.010,.006,.003],5),col=RUB)
+add('Body','Trim',*loft([[roof(-1.36,t)+V3(0,.02,.006),roof(-1.36,t)+V3(0,-.075+.02*abs(t),.000),roof(-1.36,t)+V3(0,-.072+.02*abs(t),-.016),roof(-1.36,t)+V3(0,.01,-.010)] for t in (-.93,-.8,-.5,0,.5,.8,.93)]),col=IVORY,uv='gloss')
+add('Body','LightRear',*box((0,-1.476,1.418),(.22,.030,.012),.004,1),ao=False)
+add('Body','Rubber',*tube([V3(0,-1.17,1.45),V3(0,-1.185,1.474),V3(0,-1.31,1.495)],[.010,.006,.003],5),col=RUB,tag='thin')
 # ---------------------------------------------------------------- windscreen
-WP=[-1,-.93,-.72,-.4,0,.4,.72,.93,1]; ws=lambda p,t: lerp(wsb(p),wst(p),t)+V3(0,.5,.6)*(.030*math.sin(pi*t)*(1-.6*abs(p)))
+WP=[-1,-.93,-.72,-.4,0,.4,.72,.93,1]; ws0=lambda p,t: lerp(wsb(p),wst(p),t)+V3(0,.5,.6)*(.030*math.sin(pi*t)*(1-.6*abs(p)))
+def hug(f,yb,yt):
+    return lambda p,t: f(p,t)+(mir(SU(yb,yt,t),1 if p>0 else -1)-f(math.copysign(1,p),t))*abs(p)**5
+ws=hug(ws0,.79,.30)
 add('Body','Paint',*grid([[ws(p,t) for t in (.955,1.0,1.03)] for p in WP]),solid=.016,out=(0,-.3,1.0),inner=('Trim',LINING))
 add('Body','Trim',*grid([[ws(p,t) for t in (-.01,.06,.35,.65,.905,.965)] for p in WP],skip=lambda i,j: 0<i<7 and 0<j<4),solid=.006,out=(0,-.3,1.0),col=(.006,.006,.007),uv='gloss')
 add('Body','Glass',*grid([[ws(p,t)-V3(0,.003,.003) for t in (.05,.35,.65,.91)] for p in WP[1:-1]]),out=(0,-.3,1.0),ao=False)
 # ---------------------------------------------------------------- tailgate glass
-def tg(p,t):
-    b=V3(.742*p,-1.700+.040*abs(p)**2.4,1.034); u=V3(.560*p,-1.548+.045*abs(p)**2.4,1.402-.034*abs(p)**2.4); return lerp(b,u,t)+V3(0,-.5,.3)*(.028*math.sin(pi*t))
+def tg0(p,t):
+    b=RP(.90*abs(p),1.035,.028)*V3(math.copysign(1,p),1,1); u=V3(.566*p,-1.432+.072*abs(p)**2.4,1.404-.032*abs(p)**2.4); return lerp(b,u,t)+V3(0,-.5,.4)*(.030*math.sin(pi*t)*(1-abs(p)**3))
+tg=hug(tg0,-1.525,-1.36)
 TP=[-1,-.86,-.6,-.3,0,.3,.6,.86,1]
 add('Body','Paint',*grid([[tg(p,t) for t in (-.02,.13,.5,.88,1.02)] for p in TP],skip=lambda i,j: 0<i<7 and 0<j<3),solid=.022,out=(0,-1.0,1.1),inner=('Trim',LINING),sharp=50)
 add('Body','Glass',*grid([[tg(p*.86,lerp(.12,.89,t))+V3(0,.004,0) for t in (0,.5,1)] for p in (-1,-.6,-.2,.2,.6,1)]),out=(0,-1.0,1.1),ao=False)
@@ -255,15 +260,15 @@ def seat(x,y,zt,w,hd=True):
     if hd:
         add('Body','Trim',*box((x,y+.02,FL+.085),(w*.82,.40,.16),.02,1),col=BLK,uv='matte'); t=R@V3(0,1,0)
         for q in (-.055,.055): add('Body','Metal',*tube([c0+R@V3(q,.58,.03),c0+R@V3(q,.665,.03)],.006,5),col=CHROME)
-        pad('Body',.27,.155,.085,1,c0+R@V3(0,.735,-.012),rot=R,rows=2,cols=4,col=SEATC,pipe=PIPE)
+        pad('Body',.245,.150,.085,1,c0+R@V3(0,.735,-.012),rot=R,rows=2,cols=4,edge=.055,col=SEATC,pipe=PIPE)
 DS=V3(.360,-.100,.500); PS=V3(-.360,-.850,.500)
 seat(DS[0],DS[1],DS[2],.50); seat(-.360,DS[1]+.130,DS[2],.50)
 add('Body','Trim',*box((0,PS[1]+.03,.325),(1.30,.46,.115),.01,1),col=DGREY,uv='grain')
 pad('Body',1.30,.50,.120,6,(0,PS[1]+.045,PS[2]-.118),rows=3,cols=2,col=SEATC,pipe=PIPE,groove=.010,puff=.008)
 R=rotz(180)@rotx(70); c0=V3(0,PS[1]-.190,PS[2]-.045); pad('Body',1.26,.60,.095,6,c0+R@V3(0,.30,-.014),rot=R,rows=3,cols=2,col=SEATC,pipe=PIPE,groove=.010,puff=.010,cross=[.72])
 add('Body','Trim',*grid([[c0+R@V3(q*.64,v,-.016) for v in (-.14,.3,.60)] for q in (-1,0,1)]),solid=.010,out=c0+R@V3(0,.3,.10),col=BLK,uv='matte')
-for x in (-.36,.36): pad('Body',.27,.150,.080,1,c0+R@V3(-x,.690,-.012),rot=R,rows=2,cols=4,col=SEATC,pipe=PIPE)
-add('Body','Trim',*grid([[V3(x*k,y,.965+.02*(y<-1.5)) for x in (-1,-.5,0,.5,1)] for y,k in ((-1.24,.70),(-1.45,.67),(-1.64,.58))]),solid=.012,out=(0,-1.4,.5),col=DGREY,uv='grain')     # parcel shelf
+for x in (-.36,.36): pad('Body',.245,.150,.080,1,c0+R@V3(-x,.690,-.012),rot=R,rows=2,cols=4,edge=.055,col=SEATC,pipe=PIPE)
+add('Body','Trim',*grid([[V3(x*k,y,.965+.02*(y<-1.5)) for x in (-1,-.5,0,.5,1)] for y,k in ((-1.24,.70),(-1.42,.67),(-1.58,.54))]),solid=.012,out=(0,-1.4,.5),col=DGREY,uv='grain')     # parcel shelf
 # ================================================================ DASHBOARD
 def dy(x): return lerp(wsb(min(1,abs(x)/.735)),wst(min(1,abs(x)/.735)),.02)[1]
 D=[]
@@ -281,7 +286,7 @@ def disc(o,R,r,rc,n=24,**k):
 # instrument pod behind the wheel: big speed dial, rev counter, fuel bar
 R=rotx(-20); po=V3(DS[0],.560,.985)
 add('Body','Trim',*loft([[R@V3(x*k,y,z*k)+po for x,z in rrect(.360,.150,.060,3)] for y,k in ((.11,.62),(.08,.92),(.02,1.0),(-.050,1.02),(-.058,.99),(-.056,.94),(-.030,.91))]),col=BLK,uv='mt',sharp=50)
-disc(R@V3(.058,-.034,.002)+po,R,.061,rect(514,2,252,252),ao=False); disc(R@V3(-.082,-.034,.012)+po,R,.046,rect(770,2,188,188),ao=False); plate('Body',R@V3(-.082,-.036,-.046)+po,R,.075,.020,rect(768,332,192,64),ao=False)
+disc(R@V3(.058,-.034,.002)+po,R,.061,rect(514,2,252,252),ao=False); disc(R@V3(-.082,-.034,.012)+po,R,.046,rect(770,2,188,188),ao=False); plate('Body',R@V3(-.082,-.036,-.046)+po,R,.075,.020,rect(136,300,192,64),ao=False)
 for r,q in ((.0635,.058),(.0485,-.082)): add('Body','Metal',*lathe([(0,r),(.006,r),(.007,r-.004),(0,r-.005)],24,R@V3(q,-.034,.002 if q>0 else .012)+po,R@V3(0,-1,0),closed_prof=True),col=CHROME)
 # middle: vents, radio, heater knobs, warning switch
 c=V3(0,.520,.845)

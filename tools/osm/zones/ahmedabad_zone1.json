@@ -8,7 +8,7 @@
  "bbox": [23.0195, 72.562, 23.0335, 72.579],
  "rules": {
   "snap_m": 14.0,
-  "simplify_m": 0.5,
+  "simplify_m": 0.35, "bend_radius_m": 12.0,
   "median_m": [1.2, 4.0], "carriageway_m": 6.6,
   "signal_radius_m": 30.0,
   "breaker_from_m": 70.0,
@@ -18,8 +18,8 @@
  },
  "classes": {
   "main": {"lanes": 2, "lane_w": 3.3, "shoulder": 1.9, "median": 0.0, "measure_median": true, "pavement": 3.0, "limit_kmh": 45.0, "rank": 4, "bus": true, "poles": false, "lamps": "median", "trees": 0.5, "parked": 0.5},
-  "riverfront": {"lanes": 1, "lane_w": 3.5, "shoulder": 3.1, "median": 0.0, "measure_median": true, "pavement": 3.0, "limit_kmh": 50.0, "rank": 4, "bus": true, "poles": false, "lamps": "median", "trees": 0.7, "parked": 0.0},
-  "collector": {"lanes": 1, "lane_w": 3.6, "shoulder": 2.6, "median": 0.0, "pavement": 2.4, "limit_kmh": 40.0, "rank": 3, "bus": true, "poles": true, "lamps": "pole", "trees": 0.45, "parked": 0.35},
+  "riverfront": {"lanes": 1, "lane_w": 4.2, "shoulder": 2.2, "median": 0.0, "measure_median": true, "pavement": 3.0, "limit_kmh": 50.0, "rank": 4, "bus": true, "poles": false, "lamps": "median", "trees": 0.7, "parked": 0.0},
+  "collector": {"lanes": 1, "lane_w": 4.0, "shoulder": 2.2, "median": 0.0, "pavement": 2.4, "limit_kmh": 40.0, "rank": 3, "bus": true, "poles": true, "lamps": "pole", "trees": 0.45, "parked": 0.35},
   "cross": {"lanes": 2, "lane_w": 3.1, "shoulder": 1.2, "median": 0.0, "pavement": 2.4, "limit_kmh": 40.0, "rank": 3, "bus": true, "poles": true, "lamps": "pole", "trees": 0.45, "parked": 0.3},
   "ring": {"lanes": 1, "lane_w": 3.5, "shoulder": 1.6, "median": 0.0, "pavement": 2.2, "limit_kmh": 35.0, "rank": 3, "bus": true, "poles": true, "lamps": "pole", "trees": 0.6, "parked": 0.45},
   "lane": {"lanes": 1, "lane_w": 2.8, "shoulder": 0.7, "median": 0.0, "pavement": 1.0, "limit_kmh": 22.0, "rank": 1, "bus": false, "poles": true, "lamps": "wall", "trees": 0.2, "parked": 0.4}
@@ -28,10 +28,10 @@
   {"id": "ashram", "cls": "main", "name": "PLACE_ASHRAM", "ways": [244327259, 1382479646, 1304821344, 1382479644, 1304821341], "back": [244329796, 1382479645, 1382479643]},
   {"id": "riverfront", "cls": "riverfront", "name": "PLACE_RIVERFRONT", "ways": [1287011161, 1287011160, 326198730, 326198749, 326198742], "back": [326198747, 1287011220, 326198744, 326198753, 326198735]},
   {"id": "north_w", "cls": "collector", "name": "PLACE_MITHAKHALI", "ways": [175184613, 175184616, 175184614, 175184629], "back": [175183622, 175183626]},
-  {"id": "north_e", "cls": "collector", "name": "PLACE_RF_APPROACH", "ways": [1096683708, 1255884876, 326197904]},
+  {"id": "north_e", "cls": "collector", "name": "PLACE_RF_APPROACH", "lead": {"a_north": [3, 24]}, "ways": [1096683708, 1255884876, 326197904]},
   {"id": "malvankar", "cls": "ring", "name": "PLACE_MALVANKAR", "ways": [36907635, 1257698836], "gap": 70.0},
   {"id": "sm", "cls": "collector", "name": "PLACE_SM", "ways": [1546722762, 1546722765, 172932752, 1258102003], "back": [1546722764, 1258101999], "back_gap": 220.0},
-  {"id": "ellis", "cls": "cross", "name": "PLACE_ELLIS", "ways": [173008338, 1201388425, 172926521], "back": [1055134023, 1201388426, 29376004]},
+  {"id": "ellis", "cls": "cross", "name": "PLACE_ELLIS", "lead": {"a_ellis": [-12, 30]}, "ways": [173008338, 1201388425, 172926521], "back": [1055134023, 1201388426, 29376004]},
   {"id": "circle_link", "cls": "ring", "name": "PLACE_FLOWER_PARK", "lead": {"a_ellis": [54, 26]}, "ways": [1258102006, 1258101997, 173008610, 1258101995]},
   {"id": "nehru", "cls": "cross", "name": "PLACE_NEHRU", "ways": [1304821342, 1201383428, 166835332, 326969599], "back": [1304821343, 1201383429, 166830334, 326969598]},
   {"id": "station_link", "cls": "ring", "name": "PLACE_GANDHIGRAM", "ways": [166835325, 166849264], "back": [166835321]},

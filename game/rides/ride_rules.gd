@@ -57,7 +57,7 @@ extends Resource
 
 @export_group("Estimates")
 ## Average moving speed used for time estimates, km/h (GAME_DESIGN.md, pace check).
-@export var average_kmh: Dictionary = {"bike": 26.0, "auto": 22.0, "hatchback": 22.0}
+@export var average_kmh: Dictionary = {"bike": 26.0, "auto": 22.0, "car": 22.0}
 @export var estimate_extra_s: float = 15.0
 ## The meter stops counting time here, so idling cannot farm money.
 @export var billed_time_cap: float = 1.5

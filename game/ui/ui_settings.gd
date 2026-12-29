@@ -5,7 +5,7 @@ extends RefCounted
 signal changed(key: String)
 
 const PATH := "user://settings.cfg"
-const VEHICLES: Array[String] = ["auto", "bike"]
+const VEHICLES: Array[String] = ["auto", "bike", "car"]
 const STEER_WHEEL := 0
 const STEER_BUTTONS := 1
 const STEER_TILT := 2

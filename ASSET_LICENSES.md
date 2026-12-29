@@ -28,6 +28,8 @@ Everything under `game/assets/` is made by scripts in this repository unless a r
 | `game/assets/world/tex/*` | `game/assets/world/src/` | This project | Our own | 2026-12-29 | Generated | none |
 | `game/assets/vehicles/*`, `game/assets/characters/*` | `art/` | This project | Our own | 2026-12-29 | Built in Blender | none |
 | `game/assets/fonts/*`, `game/assets/world/fonts/*` | npm @fontsource packages | See licence file beside each font | Open Font Licence 1.1 | 2026-12-29 | Some converted to TTF | Font names in credits |
+| `game/world/packs/ahmedabad_zone1.tres` | OpenStreetMap, https://www.openstreetmap.org, extract `gujarat-latest.osm.pbf` from download.openstreetmap.fr, MD5 99faeb7a0e6e35851801ee24c0570b2e | OpenStreetMap contributors | **ODbL 1.0, share-alike: this file only, kept apart from our own data** | 2026-12-29 | Streets selected, carriageways merged, lanes and buildings added by `tools/osm/import_city.py` | Map data (c) OpenStreetMap contributors |
+| `tools/osm/zones/ahmedabad_zone1.json` | Lists OSM way numbers and place positions | OpenStreetMap contributors, this project | ODbL 1.0 | 2026-12-29 | Our selection and rules | as above |
 
 ## Credits text to include at release
 
