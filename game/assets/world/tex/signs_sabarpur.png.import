@@ -1,0 +1,31 @@
+[remap]
+
+importer="2d_array_texture"
+type="CompressedTexture2DArray"
+uid="uid://3ws01y8g86dt"
+path.s3tc="res://.godot/imported/signs_sabarpur.png-688a759016e4347c9b5a9e53e3fe3c6d.s3tc.ctexarray"
+path.etc2="res://.godot/imported/signs_sabarpur.png-688a759016e4347c9b5a9e53e3fe3c6d.etc2.ctexarray"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/world/tex/signs_sabarpur.png"
+dest_files=["res://.godot/imported/signs_sabarpur.png-688a759016e4347c9b5a9e53e3fe3c6d.s3tc.ctexarray", "res://.godot/imported/signs_sabarpur.png-688a759016e4347c9b5a9e53e3fe3c6d.etc2.ctexarray"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/high_quality_mode=0
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+slices/horizontal=1
+slices/vertical=4

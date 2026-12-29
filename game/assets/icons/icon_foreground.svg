@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432"><g transform="translate(216 216) scale(.60)">
+<g>
+ <path d="M0 -232L212 -10 0 232 -212 -10z" fill="#C87E0A"/>
+ <path d="M0 -232L212 -10H-212z" fill="#FFC657"/>
+ <path d="M0 -232L212 -10 0 232z" fill="#F2A71B"/>
+ <path d="M0 -232L0 232" stroke="#C87E0A" stroke-width="5" opacity=".7"/>
+</g>
+<g>
+ <!-- crown roof -->
+ <path d="M-122 -52L-134 -146 -74 -104 0 -178 74 -104 134 -146 122 -52z" fill="#F6F0E4" stroke="#1A1D50" stroke-width="10" stroke-linejoin="miter"/>
+ <path d="M-124 -72H124L122 -52H-122z" fill="#C1244A"/><path d="M0 -140l15 18-15 18-15-18z" fill="#C1244A"/>
+ <path d="M-90 -106l10 12-10 12-10-12zM90 -106l10 12-10 12-10-12z" fill="#2B2F77"/>
+ <!-- body -->
+ <path d="M-116 -56H116L128 44 96 118H-96L-128 44z" fill="#2B2F77" stroke="#1A1D50" stroke-width="10"/>
+ <!-- windscreen -->
+ <path d="M-92 -40H92L100 30H-100z" fill="#F6F0E4"/>
+ <path d="M10 -40H52L22 30H-20z" fill="#D9CDB2"/>
+ <path d="M0 -40V30" stroke="#1A1D50" stroke-width="7"/>
+ <!-- painted waist stripe -->
+ <path d="M-126 44H126L121 56H-121z" fill="#C1244A"/>
+ <!-- nose -->
+ <path d="M-46 56H46L34 128H-34z" fill="#F6F0E4" stroke="#1A1D50" stroke-width="8"/>
+ <circle cx="0" cy="84" r="19" fill="#F2A71B" stroke="#1A1D50" stroke-width="7"/>
+ <!-- side lamps -->
+ <path d="M-86 68l17 17-17 17-17-17zM86 68l17 17-17 17-17-17z" fill="#FFC657" stroke="#1A1D50" stroke-width="6"/>
+ <!-- front wheel and mudguard -->
+ <path d="M-20 128H20V170L12 182H-12L-20 170z" fill="#1A1D50"/>
+ <path d="M-34 118H34L28 140H-28z" fill="#C1244A" stroke="#1A1D50" stroke-width="6"/>
+</g></g></svg>

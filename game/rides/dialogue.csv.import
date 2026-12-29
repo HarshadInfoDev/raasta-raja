@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://b0li0rdf4ygv7"
+
+[deps]
+
+files=["res://rides/dialogue.en.translation", "res://rides/dialogue.gu.translation", "res://rides/dialogue.hi.translation"]
+
+source_file="res://rides/dialogue.csv"
+dest_files=["res://rides/dialogue.en.translation", "res://rides/dialogue.gu.translation", "res://rides/dialogue.hi.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

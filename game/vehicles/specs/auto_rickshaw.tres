@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="VehicleSpec" format=3]
+
+[ext_resource type="Script" path="res://vehicles/vehicle_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "auto_rickshaw"
+kind = 0
+model_path = "res://assets/vehicles/auto_rickshaw.glb"

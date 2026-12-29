@@ -1,0 +1,97 @@
+keys,en,gu,hi
+ui_throttle,Go,રેસ,रेस
+ui_brake,Brake,બ્રેક,ब्रेक
+ui_kmh,km/h,કિમી/ક,किमी/घं
+ui_metres,{n} m,{n} મી,{n} मी
+ui_kilometres,{n} km,{n} કિમી,{n} किमी
+ui_minutes,{n} min,{n} મિનિટ,{n} मिनट
+ui_home,Home,હોમ,होम
+ui_go_online,Go online,ઓનલાઇન થાઓ,ऑनलाइन हों
+ui_go_offline,Go offline,ઓફલાઇન થાઓ,ऑफ़लाइन हों
+ui_stop_after,Stop after this ride,આ રાઇડ પછી બંધ,इस राइड के बाद बंद
+ui_keep_working,Keep taking rides,રાઇડ ચાલુ રાખો,राइड लेते रहें
+ui_flag_closed,Closed,બંધ,बंद
+ui_flag_free,For hire,ખાલી છે,खाली है
+ui_flag_booked,Booked,બુક થયેલ,बुक है
+ui_flag_hired,Hired,ભાડે છે,सवारी है
+ui_today,Earned today,આજની કમાણી,आज की कमाई
+ui_today_sum,Today: {sum},આજે: {sum},आज: {sum}
+ui_rides_done,Rides: {n},રાઇડ: {n},राइड: {n}
+ui_accept,Accept,સ્વીકારો,स्वीकारें
+ui_decline,Decline,ના પાડો,मना करें
+ui_trip_of,{d} ride,{d}ની રાઇડ,{d} की राइड
+ui_away,{d} away,{d} દૂર,{d} दूर
+ui_trip,Your ride,તમારી રાઇડ,आपकी राइड
+ui_cash,Cash,રોકડા,नकद
+ui_chukavi,ChukaviQR,ChukaviQR,ChukaviQR
+ui_cancel_ride,Cancel ride,રાઇડ રદ કરો,राइड रद्द करें
+ui_cancel_yes,"Yes, cancel","હા, રદ કરો","हाँ, रद्द करें"
+ui_keep_ride,Keep ride,"ના, ચાલુ રાખો","नहीं, जारी रखें"
+ui_otp_title,Ride code,રાઇડ કોડ,राइड कोड
+ui_otp_ask,Ask {name} for the 4-digit code,{name} પાસેથી 4 આંકડાનો કોડ લો,{name} से 4 अंकों का कोड लें
+ui_otp_wrong,"Wrong code, try again","કોડ ખોટો છે, ફરી નાખો","कोड गलत है, फिर डालें"
+ui_otp_right,Code is right,કોડ સાચો છે,कोड सही है
+ui_payment,Payment,ચુકવણી,भुगतान
+ui_pay_cash,{name} is paying in cash,{name} રોકડા આપે છે,{name} नकद दे रहे हैं
+ui_pay_qr,Show this to {name} to scan,{name}ને આ સ્કેન કરવા બતાવો,{name} को यह स्कैन करने दिखाएँ
+ui_got_cash,Cash received,રોકડા મળ્યા,नकद मिल गया
+ui_got_payment,Payment received,પૈસા મળી ગયા,पैसे मिल गए
+ui_bill,Fare bill,ભાડાનું બિલ,किराए का बिल
+ui_bill_base,Base fare,શરૂઆતનું ભાડું,शुरुआती किराया
+ui_bill_distance,Distance,અંતર,दूरी
+ui_bill_time,Time,સમય,समय
+ui_bill_surge,Busy hour,ભીડનો સમય,भीड़ का समय
+ui_bill_commission,Commission,કમિશન,कमीशन
+ui_bill_tip,Tip,ટિપ,टिप
+ui_bill_you_get,You get,તમને મળ્યા,आपको मिले
+ui_next,Next,આગળ,आगे
+ui_rating,Rating,રેટિંગ,रेटिंग
+ui_gave_you,{name} rated you,{name}એ તમને આપ્યા,{name} ने आपको दिए
+ui_rate_them,How was {name}?,{name} કેવા પેસેન્જર હતા?,{name} कैसे लगे?
+ui_save_rating,Save rating,રેટિંગ આપો,रेटिंग दें
+ui_skip_rating,Skip,રહેવા દો,रहने दें
+ui_earnings,Earnings,કમાણી,कमाई
+ui_balance,In your wallet,તમારા વોલેટમાં,आपके वॉलेट में
+ui_no_earnings,No earnings yet. Go online and finish a ride.,હજી કમાણી નથી. ઓનલાઇન થઈને એક રાઇડ પૂરી કરો.,अभी कमाई नहीं है। ऑनलाइन होकर एक राइड पूरी करें।
+ui_old_ride,Earlier ride,જૂની રાઇડ,पुरानी राइड
+ui_carried,Earlier balance,પહેલાંની બાકી રકમ,पहले की रकम
+ui_settings,Settings,સેટિંગ્સ,सेटिंग्स
+ui_set_controls,Controls,કંટ્રોલ,कंट्रोल
+ui_set_sound,Sound,અવાજ,आवाज़
+ui_set_screen,Screen,સ્ક્રીન,स्क्रीन
+ui_steering,Steering,સ્ટીયરિંગ,स्टीयरिंग
+ui_steer_wheel,Handlebar,હેન્ડલ,हैंडल
+ui_steer_buttons,Buttons,બટન,बटन
+ui_steer_tilt,Tilt,ફોન નમાવો,फ़ोन झुकाएँ
+ui_sensitivity,Sensitivity,સંવેદના,संवेदनशीलता
+ui_left_handed,Left-handed,ડાબોડી,बाएँ हाथ से
+ui_haptics,Vibration,વાઇબ્રેશન,वाइब्रेशन
+ui_volume_master,All sound,બધો અવાજ,सारी आवाज़
+ui_volume_vehicle,Vehicle,ગાડી,गाड़ी
+ui_volume_city,City,શહેર,शहर
+ui_language,Language,ભાષા,भाषा
+ui_graphics,Graphics,ગ્રાફિક્સ,ग्राफ़िक्स
+ui_low,Low,ઓછું,कम
+ui_medium,Medium,મધ્યમ,मध्यम
+ui_high,High,વધારે,ज़्यादा
+ui_camera_shake,Camera shake,કેમેરા ધ્રુજારી,कैमरा कंपन
+ui_paused,Paused,થોભાવ્યું,रुका हुआ
+ui_resume,Resume,ચાલુ કરો,जारी रखें
+ui_exit_title,Main menu,મુખ્ય મેનુ,मुख्य मेनू
+ui_play,Start driving,ચાલો શરૂ કરીએ,गाड़ी शुरू करें
+ui_continue,Continue,આગળ વધો,आगे बढ़ें
+ui_title_line_1,Raasta,રસ્તા,रास्ता
+ui_title_line_2,Raja,રાજા,राजा
+ui_st_offline,You are offline,તમે ઓફલાઇન છો,आप ऑफ़लाइन हैं
+ui_st_online,Looking for a ride,રાઇડ શોધીએ છીએ,राइड खोज रहे हैं
+ui_st_to_pickup,Pick up {name},{name}ને લેવા જાઓ,{name} को लेने जाएँ
+ui_st_waiting,{name} is on the way,{name} આવે છે,{name} आ रहे हैं
+ui_st_otp,Enter the ride code,રાઇડ કોડ નાખો,राइड कोड डालें
+ui_st_boarding,{name} is getting in,{name} બેસે છે,{name} बैठ रहे हैं
+ui_st_driving,Take {name} to,{name}ને ઉતારો,{name} को छोड़ें
+ui_st_arrived,You have arrived,પહોંચી ગયા,पहुँच गए
+ui_st_payment,Collect the fare,ભાડું લો,किराया लें
+ui_st_done,Ride finished,રાઇડ પૂરી,राइड पूरी
+ui_end_missed,Request missed,રિક્વેસ્ટ ચૂકી ગયા,रिक्वेस्ट छूट गई
+ui_end_passenger,The passenger cancelled,પેસેન્જરે રાઇડ રદ કરી,सवारी ने राइड रद्द की
+ui_end_driver,Ride cancelled,રાઇડ રદ થઈ,राइड रद्द हुई

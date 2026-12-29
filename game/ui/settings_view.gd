@@ -1,0 +1,128 @@
+class_name SettingsView
+extends VBoxContainer
+## Settings, used by the phone, the pause menu and the title. Three short pages, no scrolling.
+
+const PAGES: Array[String] = ["ui_set_controls", "ui_set_sound", "ui_set_screen"]
+var settings: UiSettings
+var page := 0
+var controls: Dictionary = {}  ## setting key -> the control that changes it (for tests)
+var tab_buttons: Array[KitButton] = []
+var _pages: Array[VBoxContainer] = []
+
+
+func _init() -> void:
+	add_theme_constant_override("separation", 12)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _ready() -> void:
+	if settings == null: settings = UiSettings.shared()
+	var tabs := PhoneScreen.row(10)
+	for i in PAGES.size():
+		var b := KitButton.make(PAGES[i], "QuietButton")
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 29)
+		b.pressed.connect(show_page.bind(i))
+		tab_buttons.append(b)
+		tabs.add_child(b)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 10)
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_pages.append(v)
+	add_child(tabs)
+	for v in _pages: add_child(v)
+	var steer: Array = [["ui_steer_wheel", UiSettings.STEER_WHEEL], ["ui_steer_buttons", UiSettings.STEER_BUTTONS]]
+	if UiSettings.tilt_available(): steer.append(["ui_steer_tilt", UiSettings.STEER_TILT])
+	_choice(_pages[0], "ui_steering", "steering", steer)
+	_slider(_pages[0], "ui_sensitivity", "sensitivity", 0.5, 1.5)
+	var pair := PhoneScreen.row(10)
+	_pages[0].add_child(pair)
+	_toggle(pair, "ui_left_handed", "left_handed")
+	_toggle(pair, "ui_haptics", "haptics")
+	_slider(_pages[1], "ui_volume_master", "volume_master", 0.0, 1.0)
+	_slider(_pages[1], "ui_volume_vehicle", "volume_vehicle", 0.0, 1.0)
+	_slider(_pages[1], "ui_volume_city", "volume_city", 0.0, 1.0)
+	var langs: Array = []
+	for code: String in UiText.LANGUAGES: langs.append([UiText.LANGUAGES[code], code])
+	_choice(_pages[2], "ui_language", "language", langs, false)
+	_choice(_pages[2], "ui_graphics", "graphics", [["ui_low", 0], ["ui_medium", 1], ["ui_high", 2]])
+	_toggle(_pages[2], "ui_camera_shake", "camera_shake")
+	settings.changed.connect(_on_changed)
+	show_page(0)
+
+
+func show_page(i: int) -> void:
+	page = i
+	for k in _pages.size():
+		_pages[k].visible = k == i
+		tab_buttons[k].theme_type_variation = "PickedButton" if k == i else "QuietButton"
+
+
+func _on_changed(key: String) -> void:
+	var c: Variant = controls.get(key)
+	if c is HSlider: (c as HSlider).set_value_no_signal(settings.value(key))
+	elif c is Array:
+		for b: KitButton in c: _mark(b, settings.value(key) == b.get_meta("value"))
+	elif c is KitButton: _mark_toggle(c, settings.value(key))
+
+
+func _choice(to: VBoxContainer, title: String, key: String, options: Array, translate: bool = true) -> void:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(UiKit.label(title, "StrongLabel"))
+	var h := PhoneScreen.row(10)
+	var made: Array = []
+	for o: Array in options:
+		var b := KitButton.make(o[0], "QuietButton")
+		if not translate: b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		b.set_meta("value", o[1])
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 29)
+		b.pressed.connect(func() -> void: settings.put(key, o[1]))
+		_mark(b, settings.value(key) == o[1])
+		made.append(b)
+		h.add_child(b)
+	controls[key] = made
+	v.add_child(h)
+	to.add_child(v)
+
+
+func _mark(b: KitButton, on: bool) -> void:
+	b.theme_type_variation = "PickedButton" if on else "QuietButton"
+
+
+func _toggle(to: Container, title: String, key: String) -> void:
+	var b := KitButton.make(title, "QuietButton", "check")
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.add_theme_font_size_override("font_size", 29)
+	b.pressed.connect(func() -> void: settings.put(key, not settings.value(key)))
+	controls[key] = b
+	_mark_toggle(b, settings.value(key))
+	to.add_child(b)
+
+
+func _mark_toggle(b: KitButton, on: bool) -> void:
+	_mark(b, on)
+	b.icon = UiKit.icon("check" if on else "close")
+
+
+func _slider(to: VBoxContainer, title: String, key: String, low: float, high: float) -> void:
+	var h := PhoneScreen.row(16)
+	h.custom_minimum_size.y = UiKit.TOUCH_MIN
+	var l := UiKit.label(title, "StrongLabel")
+	l.custom_minimum_size.x = 176
+	l.add_theme_font_size_override("font_size", 29)
+	h.add_child(l)
+	var s := HSlider.new()
+	s.min_value = low
+	s.max_value = high
+	s.step = 0.05
+	s.value = settings.value(key)
+	s.focus_mode = Control.FOCUS_NONE
+	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s.size_flags_vertical = Control.SIZE_FILL
+	s.value_changed.connect(func(v: float) -> void: settings.put(key, snappedf(v, 0.01)))
+	controls[key] = s
+	h.add_child(s)
+	to.add_child(h)

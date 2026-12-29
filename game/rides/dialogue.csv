@@ -1,0 +1,46 @@
+keys,en,gu,hi
+DLG_GREET_HURRY,I'm running late. Can we start quickly?,મારે મોડું થાય છે. જરા જલદી નીકળીએ?,मुझे देर हो रही है। ज़रा जल्दी चलें?
+DLG_GREET_TALKATIVE,Namaste! How is your day going?,નમસ્તે! કેવો જાય છે તમારો દિવસ?,नमस्ते! कैसा चल रहा है आपका दिन?
+DLG_GREET_STUDENT,"Hi! It's my exam today, wish me luck!","હાય! આજે મારી પરીક્ષા છે, શુભેચ્છા આપજો!","हाय! आज मेरी परीक्षा है, दुआ कीजिएगा!"
+DLG_GREET_FAMILY,"Namaste. We have some luggage, please give us a minute.","નમસ્તે. થોડો સામાન છે, એક મિનિટ આપજો.","नमस्ते। थोड़ा सामान है, एक मिनट दीजिए।"
+DLG_GREET_CALM,"Namaste. Take your time, there's no rush.","નમસ્તે. નિરાંતે, કોઈ ઉતાવળ નથી.","नमस्ते। आराम से, कोई जल्दी नहीं है।"
+DLG_OTP,My OTP is {otp}.,મારો OTP {otp} છે.,मेरा OTP {otp} है।
+DLG_OTP_WRONG,That's not it. The OTP is {otp}.,આ નંબર ખોટો છે. OTP {otp} છે.,यह नंबर गलत है। OTP {otp} है।
+DLG_START_HURRY,Please take the quickest road.,જે રસ્તો સૌથી ઝડપી હોય એ લેજો.,"जो रास्ता सबसे जल्दी पहुँचाए, वही लीजिए।"
+DLG_START_TALKATIVE,"So, how long have you been driving?","તો, કેટલા વખતથી ગાડી ચલાવો છો?","तो, गाड़ी चलाते कितना समय हो गया?"
+DLG_START_STUDENT,Please drop me near the main gate.,મને મેઇન ગેટ પાસે ઉતારજો.,मुझे मेन गेट के पास उतार दीजिएगा।
+DLG_START_FAMILY,"Please drive gently, there's a child with us.","જરા ધીમે ચલાવજો, સાથે બાળક છે.","ज़रा आराम से चलाइएगा, साथ में बच्चा है।"
+DLG_START_CALM,Take whichever road you think is best.,તમને ઠીક લાગે એ રસ્તે લઈ લો.,"जो रास्ता आपको ठीक लगे, वहीं से चलिए।"
+DLG_CHAT_HURRY_1,How many more minutes?,હજી કેટલી મિનિટ લાગશે?,अभी और कितने मिनट लगेंगे?
+DLG_CHAT_HURRY_2,My meeting is about to start.,મારી મિટિંગ બસ શરૂ થવાની જ છે.,मेरी मीटिंग बस शुरू होने वाली है।
+DLG_CHAT_TALKATIVE_1,Every new flyover brings a new traffic jam!,નવો ફ્લાયઓવર બને એટલે નવો ટ્રાફિક જામ!,"नया फ्लाईओवर बनता है, तो नया जाम भी लग जाता है!"
+DLG_CHAT_TALKATIVE_2,"A hot cup of tea in the evening, and life is good!",સાંજે ગરમાગરમ ચા મળી જાય એટલે બસ!,"शाम को गरमागरम चाय मिल जाए, तो बस!"
+DLG_CHAT_STUDENT_1,I still have the last chapter to read.,છેલ્લું પ્રકરણ વાંચવાનું હજી બાકી છે.,आख़िरी चैप्टर पढ़ना अभी बाकी है।
+DLG_CHAT_STUDENT_2,"Once the exams are over, I just want to sleep for two days.",પરીક્ષા પતે એટલે બે દિવસ બસ ઊંઘવું છે.,"परीक्षा ख़त्म हो, फिर दो दिन बस सोना है।"
+DLG_CHAT_FAMILY_1,"There's a function at my sister's house, that's where we're going.","મારી બહેનના ઘરે પ્રસંગ છે, ત્યાં જઈએ છીએ.","मेरी बहन के घर कार्यक्रम है, वहीं जाना है।"
+DLG_CHAT_FAMILY_2,Please go slowly over the speed breakers.,સ્પીડ બ્રેકર આવે ત્યારે ધીમું કરજો.,स्पीड ब्रेकर पर धीरे से निकालिएगा।
+DLG_CHAT_CALM_1,I like watching the city go by.,રસ્તામાં શહેર જોવાની મજા આવે છે.,रास्ते में शहर देखते हुए जाना अच्छा लगता है।
+DLG_CHAT_CALM_2,"No need to hurry, we'll get there.","ઉતાવળ ન કરશો, પહોંચી જઈશું.","जल्दी मत कीजिए, पहुँच जाएँगे।"
+DLG_BUMP_1,Ouch! Please watch out for the potholes.,અરે! ખાડા જોઈને ચલાવજો.,अरे! गड्ढे देखकर चलाइए।
+DLG_BUMP_2,"Slow down a little, please.",થોડું ધીમું કરજો ને.,थोड़ा धीरे कीजिए।
+DLG_SPEEDING,This is too fast. Please slow down.,"બહુ સ્પીડ છે, જરા ધીમે ચલાવો.","बहुत तेज़ है, ज़रा धीरे चलाइए।"
+DLG_WRONG_SIDE,We're on the wrong side of the road!,આપણે રોંગ સાઇડમાં છીએ!,हम रॉन्ग साइड में हैं!
+DLG_CRASH,Is everyone all right? Please be careful!,બધા બરાબર છે ને? સાચવીને ચલાવો!,सब ठीक हैं न? संभलकर चलाइए!
+DLG_PIN_1,"Sorry, the pin is wrong. I'm near {place}, about {metres} m away.","માફ કરજો, લોકેશન ખોટું પડ્યું છે. હું {place} પાસે છું, લગભગ {metres} મીટર દૂર.","माफ़ कीजिए, लोकेशन गलत लग गई है। मैं {place} के पास हूँ, लगभग {metres} मीटर दूर।"
+DLG_PIN_2,"I can't see your vehicle. Please come to {place}, {metres} m away.",તમારી ગાડી દેખાતી નથી. {place} પાસે આવશો? {metres} મીટર દૂર છે.,"आपकी गाड़ी दिख नहीं रही। {place} के पास आ जाइए, {metres} मीटर दूर है।"
+DLG_CANCEL_PLAN,"Sorry, my plan has changed. I'm cancelling the ride.","માફ કરજો, પ્લાન બદલાયો છે. રાઇડ કેન્સલ કરું છું.","माफ़ कीजिए, प्लान बदल गया है। राइड कैंसल करनी पड़ेगी।"
+DLG_CANCEL_LATE,"I've waited too long, so I'm cancelling the ride.","બહુ રાહ જોઈ, હવે રાઇડ કેન્સલ કરું છું.","बहुत इंतज़ार हो गया, अब राइड कैंसल कर दी है।"
+DLG_CANCEL_TRIP,Please stop here. I'll take another ride.,"અહીં જ ઉતારી દો, હું બીજી રાઇડ લઈ લઈશ.","यहीं उतार दीजिए, दूसरी राइड ले लेंगे।"
+DLG_ARRIVE,"Yes, right here is fine.","હા, બસ અહીં જ.","हाँ, बस यहीं।"
+DLG_ARRIVE_QUICK,"Wow, that was quick!","વાહ, જલદી પહોંચી ગયા!","वाह, जल्दी पहुँच गए!"
+DLG_PAY_CASH,"Here you go, cash.","આ લો, રોકડા.","ये लीजिए, कैश।"
+DLG_PAY_CHUKAVI_QR,Let me scan the ChukaviQR.,ChukaviQR સ્કેન કરી લઉં.,ChukaviQR स्कैन कर लेते हैं।
+DLG_THANKS_TIP,The extra is for you. Drive safely!,વધારાના તમારા માટે. સાચવીને ચલાવજો!,ऊपर के पैसे आपके लिए। संभलकर चलाइएगा!
+DLG_THANKS_GOOD,That was a lovely ride. Thank you!,સરસ રાઇડ રહી. આભાર!,बहुत बढ़िया सफ़र रहा। धन्यवाद!
+DLG_THANKS_OK,Thanks. See you again.,આભાર. ફરી મળીશું.,धन्यवाद। फिर मिलेंगे।
+DLG_THANKS_BAD,Please drive more carefully next time.,હવે પછી જરા સાચવીને ચલાવજો.,अगली बार ज़रा संभलकर चलाइएगा।
+MOOD_HURRY,In a hurry,ઉતાવળમાં,जल्दी में
+MOOD_TALKATIVE,Loves to chat,વાતોના શોખીન,बातों के शौकीन
+MOOD_STUDENT,Student,વિદ્યાર્થી,विद्यार्थी
+MOOD_FAMILY,Family,પરિવાર,परिवार
+MOOD_CALM,Calm,શાંત,शांत

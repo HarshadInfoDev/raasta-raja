@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="VehicleSpec" format=3]
+
+[ext_resource type="Script" path="res://vehicles/vehicle_spec.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "bike"
+kind = 1
+model_path = "res://assets/vehicles/bike.glb"
+mass_kg = 190.0
+wheelbase_m = 1.28
+rear_track_m = 0.0
+wheel_radius_m = 0.3
+com = Vector3(0, 0.6, 0.05)
+inertia = Vector3(50, 40, 28)
+hull_half_width_m = 0.3
+hull_front_m = 0.92
+hull_back_m = 0.95
+hull_bottom_m = 0.22
+hull_top_m = 1.45
+static_deflection_m = 0.045
+travel_up_m = 0.09
+damping_ratio = 0.6
+antiroll_n_per_m = 0.0
+roll_influence = 0.0
+pitch_influence = 0.65
+mu = 1.0
+slip_peak_deg = 5.5
+yaw_assist_rate = 7.0
+yaw_assist_max = 9.0
+max_steer_deg = 35.0
+steer_rate_low = 8.0
+steer_rate_high = 4.5
+lateral_g_assist = 0.78
+lateral_g_free = 0.78
+peak_torque_nm = 11.0
+torque_curve = PackedFloat32Array(0.6, 0.8, 0.92, 1, 1, 0.8, 0)
+idle_rpm = 1400.0
+clutch_rpm = 3600.0
+max_rpm = 9000.0
+gear_ratios = PackedFloat32Array(27, 18.5, 14, 11.4, 9.5)
+shift_time_s = 0.1
+engine_brake_mps2 = 0.8
+reverse_kmh = 4.0
+reverse_accel = 1.2
+top_speed_kmh = 90.0
+brake_mps2 = 7.6
+drag_area_m2 = 0.6
+headlight_pos = Vector3(0, 0.81, -0.55)
+indicator_front = Vector3(0.22, 0.82, -0.62)
+indicator_rear = Vector3(0.16, 0.7, 0.9)
+eye = Vector3(0, 1.42, 0.27)
+eye_down_deg = 12.0
+camera_distance = 3.7
+camera_height = 1.95

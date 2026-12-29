@@ -1,0 +1,27 @@
+class_name CityChunks
+extends RefCounted
+## Buckets geometry by place so the camera only draws what it can see. The far set is always there, the near
+## set (railings, shutters, parked scooters, small props) disappears with distance.
+
+class Bucket:
+	var city := MeshBuf.new()
+	var asphalt := MeshBuf.new()
+	var paint := MeshBuf.new()
+	var leaf := MeshBuf.new()
+
+const FAR_SIZE := 118.0
+const NEAR_SIZE := 59.0
+var far: Dictionary = {}
+var near: Dictionary = {}
+var solid := MeshBuf.new()                      ## drivable and walkable ground for collision
+var blocks: Array = []                          ## [Transform3D, size] static boxes
+var posts: Array = []                           ## [position, radius, height] static cylinders
+
+static func _get(d: Dictionary, p: Vector2, size: float) -> Bucket:
+	var k := Vector2i((p / size).floor())
+	if not d.has(k): d[k] = Bucket.new()
+	return d[k]
+func f(p: Vector2) -> Bucket: return _get(far, p, FAR_SIZE)
+func nr(p: Vector2) -> Bucket: return _get(near, p, NEAR_SIZE)
+func f3(p: Vector3) -> Bucket: return _get(far, Vector2(p.x, p.z), FAR_SIZE)
+func nr3(p: Vector3) -> Bucket: return _get(near, Vector2(p.x, p.z), NEAR_SIZE)
