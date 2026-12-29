@@ -27,6 +27,17 @@ func test_bend_is_not_a_turn_but_rounded_corner_is() -> void:
 	equal(i.turn, "right", "an 8 m corner made of points")
 	near(i.distance, 66.0, 6.0, "distance to the middle of the corner")
 
+func test_dense_straight_road_is_thinned_without_moving_the_corner() -> void:
+	var dense: Array = []
+	for k in 40: dense.append(Vector3(0, 0, -3.0 * k))
+	for k in range(1, 40): dense.append(Vector3(3.0 * k, 0, -117))
+	var g := _guide(dense)
+	check(g.route.size() < 10, "still %d points" % g.route.size())
+	near(g.length(), 234.0, 0.1, "same length")
+	var i := g.update(Vector3.ZERO)
+	equal(i.turn, "right", "same turn")
+	near(i.distance, 117.0, 5.0, "same place")
+
 func test_uturn_off_route_and_empty() -> void:
 	var g := _guide([Vector3(0, 0, 0), Vector3(0, 0, -90), Vector3(-5, 0, -90), Vector3(-5, 0, 0)])
 	equal(g.update(Vector3(0, 0, -5)).turn, "uturn", "there and back")

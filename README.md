@@ -1,4 +1,4 @@
-# Raasta Raja
+# Bhopu
 A multi-city Indian ride-hailing driver simulator for Android, made with Godot 4.8. Everything is fictional and built with free tools.
 
 - `GAME_DESIGN.md` design, `CONVENTIONS.md` technical contracts, `TASKS.md` progress, `ASSET_LICENSES.md` licences

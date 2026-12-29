@@ -109,6 +109,7 @@ func bind(vehicle: RideVehicle, rides: RideManager, world: Node) -> void:
 func layout() -> void:
 	if not is_inside_tree(): return
 	var m := UiKit.safe_margins(get_viewport())
+	UiMesh.px = 1.0 / maxf(get_viewport().get_screen_transform().get_scale().x, 0.1)
 	var vs := _root.size
 	var lefty: bool = settings.value("left_handed")
 	var put := func(c: Control, x: float, y: float) -> void:
@@ -286,8 +287,7 @@ func _process(delta: float) -> void:
 		_guide_in = GUIDE_EVERY
 		_guide()
 	if minimap.visible:
-		minimap.player = _vehicle.get_global_transform_interpolated()
-		minimap.queue_redraw()
+		minimap.follow(_vehicle.get_global_transform_interpolated())
 
 
 func _guide() -> void:

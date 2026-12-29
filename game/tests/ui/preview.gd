@@ -29,7 +29,13 @@ func _ready() -> void:
 			for i in 14: await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [out, s, lang])
+			print("CANVAS %s %s %d draws" % [s, lang, canvas_draws()])
 	get_tree().quit()
+
+## Draw calls of the 2D layer alone, in the last drawn frame.
+func canvas_draws() -> int:
+	return RenderingServer.viewport_get_render_info(get_viewport().get_viewport_rid(), RenderingServer.VIEWPORT_RENDER_INFO_TYPE_CANVAS,
+		RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
 
 func clear() -> void:
 	get_tree().paused = false

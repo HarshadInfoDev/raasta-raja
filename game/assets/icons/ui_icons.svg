@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="912" height="416" viewBox="0 0 912 416">
+<!-- auto --><g transform="translate(4 4) scale(2)"><g fill="#fff"><path fill-rule="evenodd" d="M7 36V14L13 5H40L49 9 47 12 57 28H61L64 33 60 34A7.500 7.500 0 0 0 49 36H26A7.500 7.500 0 0 0 11 36z M13 12V22H22V12z M26 11V30H41L44 25H50L42 11z"/><circle cx="18.500" cy="38" r="5.500"/><circle cx="56" cy="38.500" r="5"/></g></g>
+<!-- back --><g transform="translate(156 4) scale(2)"><path d="M29 5l7 7-12 12 12 12-7 7L10 24z" fill="#fff"/></g>
+<!-- bike --><g transform="translate(308 4) scale(2)"><g fill="none" stroke="#fff" stroke-width="4"><circle cx="16" cy="34" r="9"/><circle cx="57" cy="34" r="9"/><path d="M57 34L47 10H39"/></g><g fill="#fff"><path d="M10 17H31L36 13H46L50 21 43 25 41 36H27L24 29 16 36 14 32 22 23H12z"/><path d="M49 13L56 14V20L51 20z"/></g></g>
+<!-- camera --><g transform="translate(460 4) scale(2)"><path d="M4 14h9l4-6h14l4 6h9v26H4z M24 18a9 9 0 1 0 0 18a9 9 0 1 0 0-18z" fill="#fff" fill-rule="evenodd"/><circle cx="24" cy="27" r="4.5" fill="#fff"/></g>
+<!-- cash --><g transform="translate(612 4) scale(2)"><path d="M3 11h42v26H3z M24 16.500l-7 7.500 7 7.500 7-7.500z M8 16v5l5-5z M40 32v-5l-5 5z" fill="#fff" fill-rule="evenodd"/></g>
+<!-- chat --><g transform="translate(764 4) scale(2)"><path d="M4 6h40v28H22L11 44V34H4z M12 14v4h24v-4z M12 22v4h16v-4z" fill="#fff" fill-rule="evenodd"/></g>
+<!-- check --><g transform="translate(4 108) scale(2)"><path d="M4 26l7-7 8 8L37 8l7 7-25 26z" fill="#fff"/></g>
+<!-- close --><g transform="translate(156 108) scale(2)"><path d="M8 14l6-6 10 10L34 8l6 6-10 10 10 10-6 6-10-10-10 10-6-6 10-10z" fill="#fff"/></g>
+<!-- earnings --><g transform="translate(308 108) scale(2)"><path d="M9 6h30v5H27.500q3 2 3.700 6H39v5h-7.700q-1.500 8-10.300 9.200L34 43h-7.500L13 30v-4h5q6 0 7.200-4H9v-5h16q-1.200-6-7.200-6H9z" fill="#fff"/></g>
+<!-- erase --><g transform="translate(460 108) scale(2)"><path d="M16 8h30v32H16L2 24z M23 15l-4 4 5 5-5 5 4 4 5-5 5 5 4-4-5-5 5-5-4-4-5 5z" fill="#fff" fill-rule="evenodd"/></g>
+<!-- globe --><g transform="translate(612 108) scale(2)"><circle cx="24" cy="24" r="18.500" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M24 5.500q-15 18.500 0 37M24 5.500q15 18.500 0 37M6 24h36" fill="none" stroke="#fff" stroke-width="3.500" stroke-linejoin="miter" stroke-linecap="butt"/></g>
+<!-- grabber --><g transform="translate(764 108) scale(1)"><path d="M30 2L58 32 30 70 2 32z" fill="#7a4c04"/><path d="M30 2L58 30 30 64 2 30z" fill="#F2A71B"/><path d="M30 2L58 30H2z" fill="#FFCB5E"/></g>
+<!-- home --><g transform="translate(4 212) scale(2)"><path d="M24 4L44 22h-6v20H28V30h-8v12H10V22H4z" fill="#fff"/></g>
+<!-- horn --><g transform="translate(156 212) scale(2)"><path d="M4 18h9L30 7v34L13 30H4z" fill="#fff"/><path d="M35 17q5 7 0 14M40 11q9 13 0 26" fill="none" stroke="#fff" stroke-width="4"/></g>
+<!-- leave --><g transform="translate(308 212) scale(2)"><path d="M5 5h22v9h-6v-3H11v26h10v-3h6v9H5zM30 13l14 11-14 11v-7H17v-8h13z" fill="#fff"/></g>
+<!-- left --><g transform="translate(460 212) scale(2)"><path d="M4 24L23 6v10h21v16H23v10z" fill="#fff"/></g>
+<!-- pause --><g transform="translate(612 212) scale(2)"><path d="M11 8h9v32h-9zM28 8h9v32h-9z" fill="#fff"/></g>
+<!-- person --><g transform="translate(764 212) scale(2)"><path d="M24 4l10 9-3 11H17l-3-11zM6 44l6-15h24l6 15z" fill="#fff"/></g>
+<!-- phone --><g transform="translate(4 316) scale(2)"><path d="M13 3h22l3 3v36l-3 3H13l-3-3V6z M15 9v26h18V9z M21 38v3h6v-3z" fill="#fff" fill-rule="evenodd"/></g>
+<!-- play --><g transform="translate(156 316) scale(2)"><path d="M12 6l28 18-28 18z" fill="#fff"/></g>
+<!-- right --><g transform="translate(308 316) scale(2)"><path d="M44 24L25 6v10H4v16h21v10z" fill="#fff"/></g>
+<!-- settings --><g transform="translate(460 316) scale(2)"><path d="M20 3h8l1.500 6 4.300 2.500 6-1.800 4 7-4.500 4.300v5.500l4.500 4.300-4 7-6-1.800L29.500 39 28 45h-8l-1.500-6-4.300-2.500-6 1.800-4-7 4.500-4.300v-5.500L4.200 16.700l4-7 6 1.800L18.500 9z M24 16.500l-7.500 7.500 7.500 7.500 7.500-7.500z" fill="#fff" fill-rule="evenodd"/></g>
+<!-- star --><g transform="translate(612 316) scale(2)"><path d="M24 3l6.200 13.700 14.900 1.700-11 10.200 3 14.700L24 35.900 10.900 43.300l3-14.700-11-10.200 14.900-1.700z" fill="#fff"/></g>
+<!-- trip --><g transform="translate(764 316) scale(2)"><path d="M24 3L39 18 24 45 9 18z M24 11l-6.5 7 6.5 7 6.5-7z" fill="#fff" fill-rule="evenodd"/></g>
+</svg>

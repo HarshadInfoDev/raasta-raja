@@ -29,11 +29,16 @@ var _wheel_grab := 0.0
 var _button_steer := 0.0
 var _armed := false          ## indicator has seen its turn begin
 var _blink := 0.0
+var _bar := Control.new()
+var _look: Array = []
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bar.draw.connect(_draw_bar)
+	add_child(_bar)
 
 
 func _ready() -> void:
@@ -79,6 +84,7 @@ func layout() -> void:
 				_zones[twin] = Rect2(left + right - r.end.x, r2.position.y, r2.size.x, r2.size.y)
 			else: _zones[z] = Rect2(left + right - r.end.x, r.position.y, r.size.x, r.size.y)
 	queue_redraw()
+	_bar.queue_redraw()
 
 
 func zones() -> Dictionary:
@@ -101,10 +107,11 @@ func release_all() -> void:
 	driver_input.brake = 0.0
 	driver_input.steer = 0.0
 	_set_horn(false)
-	queue_redraw()
+	_refresh()
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED: queue_redraw()
 	# A call or the home gesture must never leave the throttle stuck open.
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
 		release_all()
@@ -204,7 +211,7 @@ func toggle_indicator(side: int) -> void:
 	_blink = 0.0
 	Haptics.play("tap")
 	indicator_changed.emit(driver_input.indicator)
-	queue_redraw()
+	_refresh()
 
 
 func _write() -> void:
@@ -212,7 +219,7 @@ func _write() -> void:
 	driver_input.brake = 1.0 if _is_held("brake") or _keys.has("down") else 0.0
 	_set_horn(_is_held("horn") or _keys.has("horn"))
 	driver_input.steer = _steer_now()
-	queue_redraw()
+	_refresh()
 
 
 func _set_horn(on: bool) -> void:
@@ -246,65 +253,87 @@ func _tilt() -> float:
 func _physics_process(delta: float) -> void:
 	if not active: return
 	var side := _button_side()
-	var before := driver_input.steer
 	if side != 0.0 or _button_steer != 0.0:
 		var gain: float = settings.value("sensitivity")
 		_button_steer = move_toward(_button_steer, side, BUTTON_RATE * gain * delta * (1.0 if side != 0.0 else 2.0))
 	driver_input.steer = _steer_now()
-	if not is_equal_approx(before, driver_input.steer): queue_redraw()
 	# The indicator cancels itself after the turn, like a real switch.
 	var ind := driver_input.indicator
 	if ind != 0:
 		if driver_input.steer * ind > 0.4: _armed = true
 		elif _armed and absf(driver_input.steer) < 0.08: toggle_indicator(ind)
-		var lit := fmod(_blink, 0.7) < 0.35
 		_blink += delta
-		if lit != (fmod(_blink, 0.7) < 0.35): queue_redraw()
+	_refresh()
 
 
+## Redraws only when a pad looks different, not on every movement of the handlebar.
+func _refresh() -> void:
+	var held := _is_held("steer")
+	_bar.rotation = deg_to_rad(_wheel_angle if held else driver_input.steer * 60.0)
+	var look := [_finger_zone.values(), _keys.keys(), driver_input.indicator, _lit()]
+	if look == _look: return
+	_look = look
+	queue_redraw()
+	_bar.queue_redraw()
+
+
+func _lit() -> bool:
+	return driver_input.indicator != 0 and fmod(_blink, 0.7) < 0.35
+
+
+## First every plate in one mesh, then every icon from one sheet, then the two words.
 func _draw() -> void:
+	var m := UiMesh.new()
+	_bar.visible = _zones.has("steer")
 	for z: String in _zones:
 		var r: Rect2 = _zones[z]
-		var held := _is_held(z)
 		match z:
-			"steer": _draw_wheel(r)
-			"throttle": _draw_pedal(r, held or _keys.has("up"), tr("ui_throttle"), 5)
-			"brake": _draw_pedal(r, held or _keys.has("down"), tr("ui_brake"), 3)
-			"horn": _draw_pad(r, "horn", held or _keys.has("horn"), UiKit.MARIGOLD)
-			"steer_left": _draw_pad(r, "left", held or _keys.has("left"), UiKit.MARIGOLD)
-			"steer_right": _draw_pad(r, "right", held or _keys.has("right"), UiKit.MARIGOLD)
-			"ind_left": _draw_indicator(r, -1)
-			"ind_right": _draw_indicator(r, 1)
+			"steer":
+				var c := r.get_center()
+				var rad := r.size.x * 0.5 - 14.0
+				m.disc(c, rad + 12.0, Color(UiKit.INDIGO_DEEP, 0.5))
+				m.arc(c, rad, 0, TAU, 72, 13.0, Color(UiKit.IVORY, 0.9))
+				_bar.position = c
+			"throttle": _add_pedal(m, r, _hot(z), 5)
+			"brake": _add_pedal(m, r, _hot(z), 3)
+			"ind_left": _add_indicator(m, r, -1)
+			"ind_right": _add_indicator(m, r, 1)
+			_: m.plate(r, UiKit.MARIGOLD if _hot(z) else Color(UiKit.INDIGO_DEEP, 0.78), 18, Color(UiKit.IVORY, 0.85), 3)
+	m.draw(self)
+	for pair: Array in [["horn", "horn"], ["steer_left", "left"], ["steer_right", "right"]]:
+		if not _zones.has(pair[0]): continue
+		var r: Rect2 = _zones[pair[0]]
+		var s := minf(r.size.x, r.size.y) * 0.52
+		draw_texture_rect(UiKit.icon(pair[1]), Rect2(r.get_center() - Vector2(s, s) * 0.5, Vector2(s, s)), false,
+			UiKit.INDIGO_DEEP if _hot(pair[0]) else UiKit.IVORY)
+	for pair: Array in [["throttle", "ui_throttle"], ["brake", "ui_brake"]]:
+		if _zones.has(pair[0]): _write_word(_zones[pair[0]], tr(pair[1]), UiKit.INDIGO_DEEP if _hot(pair[0]) else UiKit.IVORY)
 
 
-func _draw_pad(r: Rect2, icon_name: String, held: bool, hot: Color) -> void:
-	draw_style_box(UiKit.framed(hot if held else Color(UiKit.INDIGO_DEEP, 0.78), Color(UiKit.IVORY, 0.85), 3, 18), r)
-	var s := minf(r.size.x, r.size.y) * 0.52
-	draw_texture_rect(UiKit.icon(icon_name), Rect2(r.get_center() - Vector2(s, s) * 0.5, Vector2(s, s)), false,
-		UiKit.INDIGO_DEEP if held else UiKit.IVORY)
+func _hot(z: String) -> bool:
+	return _is_held(z) or _keys.has({"throttle": "up", "brake": "down", "horn": "horn", "steer_left": "left", "steer_right": "right"}.get(z, ""))
 
 
-func _draw_indicator(r: Rect2, side: int) -> void:
+func _add_indicator(m: UiMesh, r: Rect2, side: int) -> void:
 	var on := driver_input.indicator == side
-	var lit := on and fmod(_blink, 0.7) < 0.35
-	draw_style_box(UiKit.framed(UiKit.MARIGOLD if lit else Color(UiKit.INDIGO_DEEP, 0.78),
-		UiKit.MARIGOLD if on else Color(UiKit.IVORY, 0.55), 3, 18), r)
+	var lit := on and _lit()
+	m.plate(r, UiKit.MARIGOLD if lit else Color(UiKit.INDIGO_DEEP, 0.78), 18, UiKit.MARIGOLD if on else Color(UiKit.IVORY, 0.55), 3)
 	# An open chevron, so it is not mistaken for the solid steering arrows.
 	var c := r.get_center()
 	var d := float(side)
-	for off in [-13.0, 11.0]:
-		draw_polyline(PackedVector2Array([c + Vector2((off - 9.0) * d, -22), c + Vector2((off + 11.0) * d, 0), c + Vector2((off - 9.0) * d, 22)]),
-			UiKit.INDIGO_DEEP if lit else UiKit.MARIGOLD, 9.0, true)
+	for off: float in [-13.0, 11.0]:
+		m.stroke(PackedVector2Array([c + Vector2((off - 9.0) * d, -22), c + Vector2((off + 11.0) * d, 0), c + Vector2((off - 9.0) * d, 22)]),
+			9.0, UiKit.INDIGO_DEEP if lit else UiKit.MARIGOLD)
 
 
-func _draw_pedal(r: Rect2, held: bool, text: String, ribs: int) -> void:
-	var fill := UiKit.MARIGOLD if held else Color(UiKit.INDIGO_DEEP, 0.78)
-	var ink := UiKit.INDIGO_DEEP if held else UiKit.IVORY
-	draw_style_box(UiKit.framed(fill, Color(UiKit.IVORY, 0.85), 3, 22), r)
-	var gap := 22.0
-	var top := r.position.y + 28.0
+func _add_pedal(m: UiMesh, r: Rect2, held: bool, ribs: int) -> void:
+	m.plate(r, UiKit.MARIGOLD if held else Color(UiKit.INDIGO_DEEP, 0.78), 22, Color(UiKit.IVORY, 0.85), 3)
 	for i in ribs:
-		draw_line(Vector2(r.position.x + 32, top + i * gap), Vector2(r.end.x - 32, top + i * gap), Color(ink, 0.7), 8.0)
+		var y := r.position.y + 28.0 + i * 22.0
+		m.rect(Rect2(r.position.x + 32, y - 4, r.size.x - 64, 8), Color(UiKit.INDIGO_DEEP if held else UiKit.IVORY, 0.7))
+
+
+func _write_word(r: Rect2, text: String, ink: Color) -> void:
 	var font := UiKit.bold_font()
 	var fs := 32
 	while fs > 22 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 20: fs -= 1
@@ -312,20 +341,13 @@ func _draw_pedal(r: Rect2, held: bool, text: String, ribs: int) -> void:
 	draw_string(font, Vector2(r.get_center().x - w * 0.5, r.end.y - 32), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
 
 
-## A ring with a rickshaw handlebar across it, so the turn is easy to see at the edge of the eye.
-func _draw_wheel(r: Rect2) -> void:
-	var c := r.get_center()
-	var held := _is_held("steer")
-	var rad := r.size.x * 0.5 - 14.0
-	draw_circle(c, rad + 12.0, Color(UiKit.INDIGO_DEEP, 0.5), true, -1.0, true)
-	draw_arc(c, rad, 0, TAU, 72, Color(UiKit.IVORY, 0.9), 13.0, true)
-	var shown := _wheel_angle if held else driver_input.steer * 60.0
-	var a := deg_to_rad(shown)
-	var x := Vector2.RIGHT.rotated(a)
-	var y := Vector2.DOWN.rotated(a)
-	var bar := PackedVector2Array([c - x * rad + y * 14.0, c - x * 52.0 + y * 6.0, c - x * 26.0 - y * 12.0,
-		c + x * 26.0 - y * 12.0, c + x * 52.0 + y * 6.0, c + x * rad + y * 14.0])
-	draw_polyline(bar, UiKit.IVORY, 13.0, true)
+## A rickshaw handlebar across the ring, so the turn is easy to see at the edge of the eye. It only rotates.
+func _draw_bar() -> void:
+	if not _zones.has("steer"): return
+	var rad := (_zones["steer"] as Rect2).size.x * 0.5 - 14.0
+	var m := UiMesh.new()
+	m.stroke(PackedVector2Array([Vector2(-rad, 14), Vector2(-52, 6), Vector2(-26, -12), Vector2(26, -12), Vector2(52, 6), Vector2(rad, 14)]), 13.0, UiKit.IVORY)
 	for s: float in [-1.0, 1.0]:
-		draw_line(c + x * s * (rad - 50.0) + y * 13.0, c + x * s * (rad + 8.0) + y * 14.0, UiKit.MARIGOLD if held else UiKit.INDIGO_LIFT, 28.0, true)
-	draw_colored_polygon(PackedVector2Array([c - y * 42.0, c + x * 17.0 - y * 14.0, c + y * 14.0, c - x * 17.0 - y * 14.0]), UiKit.MARIGOLD)
+		m.line(Vector2(s * (rad - 50.0), 13), Vector2(s * (rad + 8.0), 14), 28.0, UiKit.MARIGOLD if _is_held("steer") else UiKit.INDIGO_LIFT)
+	m.poly(PackedVector2Array([Vector2(0, -42), Vector2(17, -14), Vector2(0, 14), Vector2(-17, -14)]), UiKit.MARIGOLD)
+	m.draw(_bar)

@@ -31,7 +31,16 @@ const SIZE_TITLE := 44
 const SIZE_BIG := 64
 
 const FONT_DIR := "res://assets/fonts/"
-const ICON_DIR := "res://assets/icons/ui/"
+## All icons live in one picture, so any number of them in a row is one draw call.
+const ICON_SHEET := "res://assets/icons/ui_icons.svg"
+const ICON_CELLS: Dictionary = {
+	"auto": Rect2(4,4,144,96), "back": Rect2(156,4,96,96), "bike": Rect2(308,4,144,96), "camera": Rect2(460,4,96,96),
+	"cash": Rect2(612,4,96,96), "chat": Rect2(764,4,96,96), "check": Rect2(4,108,96,96), "close": Rect2(156,108,96,96),
+	"earnings": Rect2(308,108,96,96), "erase": Rect2(460,108,96,96), "globe": Rect2(612,108,96,96), "grabber": Rect2(764,108,60,72),
+	"home": Rect2(4,212,96,96), "horn": Rect2(156,212,96,96), "leave": Rect2(308,212,96,96), "left": Rect2(460,212,96,96),
+	"pause": Rect2(612,212,96,96), "person": Rect2(764,212,96,96), "phone": Rect2(4,316,96,96), "play": Rect2(156,316,96,96),
+	"right": Rect2(308,316,96,96), "settings": Rect2(460,316,96,96), "star": Rect2(612,316,96,96), "trip": Rect2(764,316,96,96),
+}
 
 static var _theme: Theme
 static var _fonts: Dictionary = {}
@@ -71,8 +80,13 @@ static func _font(id: String, files: Array[String]) -> Font:
 
 static func icon(icon_name: String) -> Texture2D:
 	if _icons.has(icon_name): return _icons[icon_name]
-	var t := load(ICON_DIR + icon_name + ".svg") as Texture2D
-	if t == null: push_error("UiKit: icon missing " + icon_name)
+	var sheet := load(ICON_SHEET) as Texture2D
+	if sheet == null or not ICON_CELLS.has(icon_name):
+		push_error("UiKit: icon missing " + icon_name)
+		return null
+	var t := AtlasTexture.new()
+	t.atlas = sheet
+	t.region = ICON_CELLS[icon_name]
 	_icons[icon_name] = t
 	return t
 

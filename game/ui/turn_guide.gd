@@ -11,6 +11,7 @@ const OFF_ROUTE := 22.0
 const ARRIVE := 45.0      ## inside this with no turn left, show the stop instead of an arrow
 
 var route := PackedVector3Array()
+var version := 0          ## goes up with every new route
 var _cum := PackedFloat32Array()
 var _along := 0.0
 
@@ -19,12 +20,29 @@ func set_route(points: PackedVector3Array) -> void:
 	route = PackedVector3Array()
 	for p in points:  # drop repeated points, they have no direction
 		if route.is_empty() or _flat(p).distance_to(_flat(route[-1])) > 0.05: route.append(p)
+	route = _straighten(route)
+	version += 1
 	_cum = PackedFloat32Array()
 	var total := 0.0
 	for i in route.size():
 		if i > 0: total += _flat(route[i]).distance_to(_flat(route[i - 1]))
 		_cum.append(total)
 	_along = 0.0
+
+
+## Straight stretches keep only their ends. Roads give a point every 3 m, most of which say nothing.
+static func _straighten(r: PackedVector3Array) -> PackedVector3Array:
+	if r.size() < 3: return r
+	var out := PackedVector3Array([r[0]])
+	var first := (_flat(r[1]) - _flat(r[0])).normalized()
+	for i in range(1, r.size() - 1):
+		var here := _flat(r[i])
+		var step := (_flat(r[i + 1]) - here).normalized()
+		if absf(first.angle_to(step)) < 0.007 and here.distance_to(_flat(out[-1])) < 60.0: continue
+		out.append(r[i])
+		first = step
+	out.append(r[-1])
+	return out
 
 
 func length() -> float:

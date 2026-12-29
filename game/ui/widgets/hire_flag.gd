@@ -38,15 +38,17 @@ func _draw() -> void:
 	var on := up > 0.5
 	var hinge := Vector2(50, 50)
 	var length := size.x - 62.0
+	var m := UiMesh.new()
 	# the slot the flag lies in, so the folded shape reads as "down"
-	draw_style_box(UiKit.plate(UiKit.IVORY_SHADE, 14), Rect2(Vector2.ZERO, size))
-	draw_set_transform(hinge, deg_to_rad(lerpf(3.2, 0.0, up)))
+	m.plate(Rect2(Vector2.ZERO, size), UiKit.IVORY_SHADE, 14)
+	var swing := Transform2D(deg_to_rad(lerpf(3.2, 0.0, up)), hinge)
 	var h := 36.0
 	var tint := UiKit.KITE_DEEP.lerp(UiKit.KITE, up) if on else UiKit.INK_SOFT
-	draw_colored_polygon(PackedVector2Array([Vector2(0, -h), Vector2(length - 12, -h), Vector2(length - 44, 0), Vector2(length - 12, h), Vector2(0, h)]), tint)
-	draw_colored_polygon(PackedVector2Array([Vector2(0, -h), Vector2(length - 12, -h), Vector2(length - 21, -h + 11), Vector2(0, -h + 11)]), tint.lightened(0.18))
-	var text := tr(words)
-	KiteBand.paint(self, Vector2(38, 2), text, 46, UiKit.IVORY, UiKit.INK, length - 110)
-	draw_circle(Vector2.ZERO, 27, UiKit.INDIGO_DEEP, true, -1.0, true)
-	draw_circle(Vector2.ZERO, 13, UiKit.MARIGOLD, true, -1.0, true)
+	m.poly(swing * PackedVector2Array([Vector2(0, -h), Vector2(length - 12, -h), Vector2(length - 44, 0), Vector2(length - 12, h), Vector2(0, h)]), tint)
+	m.poly(swing * PackedVector2Array([Vector2(0, -h), Vector2(length - 12, -h), Vector2(length - 21, -h + 11), Vector2(0, -h + 11)]), tint.lightened(0.18))
+	m.disc(hinge, 27, UiKit.INDIGO_DEEP)
+	m.disc(hinge, 13, UiKit.MARIGOLD)
+	m.draw(self)
+	draw_set_transform_matrix(swing)
+	KiteBand.paint(self, Vector2(38, 2), tr(words), 46, UiKit.IVORY, UiKit.INK, length - 110)
 	draw_set_transform(Vector2.ZERO)

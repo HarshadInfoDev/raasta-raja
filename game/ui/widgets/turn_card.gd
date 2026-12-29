@@ -48,13 +48,15 @@ func show_state(new_turn: String, distance: String, status: String, place: Strin
 
 
 func _draw() -> void:
-	draw_style_box(UiKit.framed(UiKit.INDIGO_DEEP, UiKit.INDIGO_LIFT, 3, 20), Rect2(Vector2.ZERO, size))
-	if turn == "none": return
-	draw_style_box(UiKit.plate(UiKit.MARIGOLD, 14), Rect2(16, 16, 96, 82))
-	draw_arrow(self, Rect2(22, 18, 84, 78), turn, UiKit.INDIGO_DEEP)
+	var m := UiMesh.new()
+	m.plate(Rect2(Vector2.ZERO, size), UiKit.INDIGO_DEEP, 20, UiKit.INDIGO_LIFT, 3)
+	if turn != "none":
+		m.plate(Rect2(16, 16, 96, 82), UiKit.MARIGOLD, 14)
+		add_arrow(m, Rect2(22, 18, 84, 78), turn, UiKit.INDIGO_DEEP)
+	m.draw(self)
 
 
-static func draw_arrow(on: CanvasItem, r: Rect2, kind: String, color: Color) -> void:
+static func add_arrow(m: UiMesh, r: Rect2, kind: String, color: Color) -> void:
 	var u := minf(r.size.x, r.size.y) / 10.0
 	var o := r.get_center() - Vector2(5, 5) * u
 	var w := 1.9 * u
@@ -71,8 +73,8 @@ static func draw_arrow(on: CanvasItem, r: Rect2, kind: String, color: Color) -> 
 			tip = Vector2(3.0, 9.0)
 			dir = Vector2.DOWN
 		"arrive":
-			on.draw_colored_polygon(PackedVector2Array([o + Vector2(5, 0.4) * u, o + Vector2(8.4, 4) * u, o + Vector2(5, 9.7) * u, o + Vector2(1.6, 4) * u]), color)
-			on.draw_colored_polygon(PackedVector2Array([o + Vector2(5, 2.4) * u, o + Vector2(6.4, 3.9) * u, o + Vector2(5, 5.4) * u, o + Vector2(3.6, 3.9) * u]), UiKit.MARIGOLD)
+			m.poly(PackedVector2Array([o + Vector2(5, 0.4) * u, o + Vector2(8.4, 4) * u, o + Vector2(5, 9.7) * u, o + Vector2(1.6, 4) * u]), color)
+			m.poly(PackedVector2Array([o + Vector2(5, 2.4) * u, o + Vector2(6.4, 3.9) * u, o + Vector2(5, 5.4) * u, o + Vector2(3.6, 3.9) * u]), UiKit.MARIGOLD)
 			return
 		_:
 			pts = [Vector2(5, 9.3), Vector2(5, 4.0)]
@@ -84,6 +86,6 @@ static func draw_arrow(on: CanvasItem, r: Rect2, kind: String, color: Color) -> 
 	if flip:
 		tip.x = 10.0 - tip.x
 		dir.x = -dir.x
-	on.draw_polyline(out, color, w, true)
+	m.stroke(out, w, color)
 	var n := dir.orthogonal()
-	on.draw_colored_polygon(PackedVector2Array([o + tip * u, o + (tip - dir * 3.8 + n * 2.9) * u, o + (tip - dir * 3.8 - n * 2.9) * u]), color)
+	m.poly(PackedVector2Array([o + tip * u, o + (tip - dir * 3.8 + n * 2.9) * u, o + (tip - dir * 3.8 - n * 2.9) * u]), color)

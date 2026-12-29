@@ -10,41 +10,55 @@ var _cells: Array[Drum] = []
 
 
 class Drum extends Control:
+	signal stopped
 	var digit := 0
-	var turn := 0.0  ## 0 showing old digit, 1 showing new
+	var turn := 1.0  ## 0 showing old digit, 1 showing new
 	var old := 0
 	var red := false
 	var blank := false
 	var _tw: Tween
 
+	## Only a turning drum draws itself, cut to its window. Standing drums are drawn together by the counter.
 	func roll(to: int, animate: bool) -> void:
 		if to == digit: return
 		old = digit
 		digit = to
 		if _tw != null: _tw.kill()
 		if not animate or not is_inside_tree():
-			turn = 1.0
-			queue_redraw()
+			_stop()
 			return
 		turn = 0.0
+		visible = true
 		_tw = create_tween()
 		_tw.tween_method(func(v: float) -> void:
 			turn = v
 			queue_redraw(), 0.0, 1.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_tw.tween_callback(_stop)
+
+	func _stop() -> void:
+		turn = 1.0
+		visible = false
+		stopped.emit()
 
 	func _draw() -> void:
-		var back := UiKit.KITE_DEEP if red else UiKit.INK
-		draw_rect(Rect2(Vector2.ZERO, size), back)
-		draw_rect(Rect2(0, size.y * 0.26, size.x, size.y * 0.48), back.lightened(0.10))
+		var m := UiMesh.new()
+		add_back(m, Rect2(Vector2.ZERO, size), red)
+		m.draw(self)
+		draw_digit(self, Rect2(Vector2(0, -turn * size.y), size), old, blank)
+		draw_digit(self, Rect2(Vector2(0, (1.0 - turn) * size.y), size), digit, blank)
+
+	static func add_back(m: UiMesh, r: Rect2, is_red: bool) -> void:
+		var back := UiKit.KITE_DEEP if is_red else UiKit.INK
+		m.rect(r, back)
+		m.rect(Rect2(r.position + Vector2(0, r.size.y * 0.26), Vector2(r.size.x, r.size.y * 0.48)), back.lightened(0.10))
+
+	static func draw_digit(on: CanvasItem, r: Rect2, d: int, faint: bool) -> void:
 		var font := UiKit.bold_font()
-		var fs := int(size.y * 0.80)
-		var base := size.y * 0.5 + (font.get_ascent(fs) - font.get_descent(fs)) * 0.5
-		var tint := UiKit.IVORY if not blank else Color(UiKit.IVORY, 0.38)
-		for pair: Array in [[old, -turn], [digit, 1.0 - turn]]:
-			if absf(pair[1]) >= 1.0: continue
-			var s := str(pair[0])
-			var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-			draw_string(font, Vector2((size.x - w) * 0.5, base + pair[1] * size.y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, tint)
+		var fs := int(r.size.y * 0.80)
+		var base := r.size.y * 0.5 + (font.get_ascent(fs) - font.get_descent(fs)) * 0.5
+		var w := font.get_string_size(str(d), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		on.draw_string(font, r.position + Vector2((r.size.x - w) * 0.5, base), str(d), HORIZONTAL_ALIGNMENT_LEFT, -1, fs,
+			Color(UiKit.IVORY, 0.38) if faint else UiKit.IVORY)
 
 
 static func make(rupee_digits: int, cell_size: Vector2, show_paise: bool = true) -> DrumCounter:
@@ -65,8 +79,9 @@ func _build() -> void:
 		if i == digits: x += cell.x * 0.32
 		c.position = Vector2(x, 0)
 		c.size = cell
-		c.turn = 1.0
+		c.visible = false
 		c.clip_contents = true
+		c.stopped.connect(queue_redraw)
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(c)
 		_cells.append(c)
@@ -88,6 +103,7 @@ func _mark_blanks() -> void:
 	for i in _cells.size():
 		_cells[i].blank = i < lead
 		_cells[i].queue_redraw()
+	queue_redraw()
 
 
 func text() -> String:
@@ -97,10 +113,14 @@ func text() -> String:
 
 
 func _draw() -> void:
+	var tint := get_theme_color("font_color", "Label") if theme_type_variation == "" else UiKit.MARIGOLD
+	var m := UiMesh.new()
+	for c in _cells: Drum.add_back(m, Rect2(c.position, c.size), c.red)
+	if with_paise: m.disc(Vector2(_cells[digits].position.x - cell.x * 0.16 - 1.5, cell.y - 7), 3.5, tint)
+	m.draw(self)
 	var font := UiKit.bold_font()
 	var fs := int(cell.y * 0.80)
 	var base := cell.y * 0.5 + (font.get_ascent(fs) - font.get_descent(fs)) * 0.5
-	draw_string(font, Vector2(0, base), "₹", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, get_theme_color("font_color", "Label") if theme_type_variation == "" else UiKit.MARIGOLD)
-	if with_paise:
-		var dot := _cells[digits].position.x - cell.x * 0.16 - 1.5
-		draw_circle(Vector2(dot, cell.y - 7), 3.5, get_theme_color("font_color", "Label") if theme_type_variation == "" else UiKit.MARIGOLD, true, -1.0, true)
+	draw_string(font, Vector2(0, base), "₹", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, tint)
+	for c in _cells:
+		if not c.visible: Drum.draw_digit(self, Rect2(c.position, c.size), c.digit, c.blank)

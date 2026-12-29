@@ -21,8 +21,10 @@ func _draw() -> void:
 	var c := size * 0.5
 	var r := minf(size.x, size.y) * 0.5 - 8.0
 	var hot := left <= 5.0
-	draw_arc(c, r, 0, TAU, 64, UiKit.IVORY_LINE, 11.0, true)
-	if left > 0.0: draw_arc(c, r, -PI * 0.5, -PI * 0.5 + TAU * left / total, 64, UiKit.KITE if hot else UiKit.INDIGO, 11.0, true)
+	var m := UiMesh.new()
+	m.arc(c, r, 0, TAU, 64, 11.0, UiKit.IVORY_LINE)
+	if left > 0.0: m.arc(c, r, -PI * 0.5, -PI * 0.5 + TAU * minf(left / total, 0.9999), 64, 11.0, UiKit.KITE if hot else UiKit.INDIGO)
+	m.draw(self)
 	var font := UiKit.bold_font()
 	var s := str(ceili(left))
 	var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 50).x

@@ -16,7 +16,7 @@ A ride-hailing driver simulator set in compact, recognisable Indian cities. Ahme
 
 ## 2. Name and brand
 
-**Raasta Raja** ("king of the road"). Works in Gujarati, Hindi and Marathi and is not tied to one city. A quick web search showed no game with this exact name. A proper trademark and store search is still needed before release. "Meter Chalu" was rejected because it is close to the 2018 film title "Batti Gul Meter Chalu".
+**Bhopu** (ભોંપુ, भोंपू, "horn"), chosen on 29 December 2026 because the owner wanted something unique and funny. A quick web search showed no game with this name. A proper trademark and store search is still needed. Earlier ideas: Raasta Raja, Meter Chalu (too close to a 2018 film title).
 
 **Do not call the player "Captain".** Rapido uses that word for its real drivers and in the name of its driver app. The game will use **Saarthi** instead. This is the one change I recommend to the original brief on brand grounds.
 

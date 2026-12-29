@@ -95,6 +95,29 @@ func test_tilt() -> void:
 	await ticks(2)
 	near(t.driver_input.steer, -0.5, 0.01, "same to the left")
 
+## Rebuilding the pads on every movement of the handlebar would waste the frame on a phone.
+func test_steering_turns_the_bar_without_drawing_the_pads_again() -> void:
+	await open("pickup")
+	var t := stage.hud.controls
+	stage.hud.driver_input.indicator = 0
+	var at := zone("steer") + Vector2(0, -100)
+	finger(0, at, true)
+	await frames(3)
+	var drawn := [0]
+	t.draw.connect(func() -> void: drawn[0] += 1)
+	for i in 12:
+		var to := zone("steer") + Vector2(0, -100).rotated(deg_to_rad(4.0 * (i + 1)))
+		slide(0, at, to)
+		at = to
+		await frames(1)
+	near(rad_to_deg(t._bar.rotation), 48.0, 0.5, "bar follows the finger")
+	equal(drawn[0], 0, "pads drawn while steering")
+	finger(1, zone("horn"), true)
+	await frames(2)
+	equal(drawn[0], 1, "pads drawn once when a pad lights up")
+	finger(1, zone("horn"), false)
+	finger(0, at, false)
+
 func test_keyboard() -> void:
 	await open("pickup")
 	var d := stage.hud.driver_input

@@ -23,11 +23,13 @@ func _draw() -> void:
 	var w := size.x
 	var h := size.y
 	var cut := 18.0  # follows the cut corners of the panel frame
-	draw_colored_polygon(PackedVector2Array([Vector2(0, cut), Vector2(cut, 0), Vector2(w - cut, 0), Vector2(w, cut), Vector2(w, h), Vector2(0, h)]), fill)
+	var m := UiMesh.new()
+	m.poly(PackedVector2Array([Vector2(0, cut), Vector2(cut, 0), Vector2(w - cut, 0), Vector2(w, cut), Vector2(w, h), Vector2(0, h)]), fill)
 	var fold := fill.lightened(0.09)
-	draw_colored_polygon(PackedVector2Array([Vector2(w, cut), Vector2(w - cut, 0), Vector2(w - h * 1.6, 0), Vector2(w, h)]), fold)
-	draw_colored_polygon(PackedVector2Array([Vector2(w - h * 1.6, 0), Vector2(w - h * 2.7, h), Vector2(w - h * 0.62, h * 0.62)]), fill.lightened(0.045))
-	draw_rect(Rect2(0, h - 7, w, 7), UiKit.MARIGOLD)
+	m.poly(PackedVector2Array([Vector2(w, cut), Vector2(w - cut, 0), Vector2(w - h * 1.6, 0), Vector2(w, h)]), fold)
+	m.poly(PackedVector2Array([Vector2(w - h * 1.6, 0), Vector2(w - h * 2.7, h), Vector2(w - h * 0.62, h * 0.62)]), fill.lightened(0.045))
+	m.rect(Rect2(0, h - 7, w, 7), UiKit.MARIGOLD)
+	m.draw(self)
 	paint(self, Vector2(26, h * 0.5 - 4), tr(title), font_size, UiKit.MARIGOLD, UiKit.INDIGO_DEEP, w - 130)
 
 

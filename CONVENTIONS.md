@@ -62,3 +62,26 @@ If another area is not finished, build a small private mock in your own tests fo
 
 ## Git
 Do NOT run git. The lead commits. Report honestly: what you ran, what passed, what is weak, exact file list.
+
+---
+# Update, 29 December 2026 evening (owner's feedback after playing 0.1.1 on an Android tablet)
+
+**New name: Bhopu** (ભોંપુ, भोंपू, "horn"). It replaces "Raasta Raja" everywhere the player can see it. Tagline idea: "Horn vagado, side lo!". Package id `com.bhopu.game`. Folder and class names stay.
+
+**Tone:** funny. After a crash the driver says a short, original joke in the style of Indian social-media humour. Never copy a real meme line, film dialogue, song, creator's catchphrase or a real person's voice. No insults to any community, religion, caste, gender, region or profession, no politics, no swearing, nothing about injury or death.
+
+**Before you work, load the skills the owner added that fit your job** with the Skill tool: `anthropic-skills:game-scene-preservation`, `anthropic-skills:photorealistic-game-environment`, `anthropic-skills:pbr-material-optimization`, `anthropic-skills:realistic-road-and-building-textures`, `anthropic-skills:realistic-lighting-and-shadow-enhancement`, `anthropic-skills:mobile-game-performance-optimization`, `anthropic-skills:android-fps-and-memory-profiling`.
+
+**Usage is limited: work economically, few pictures, short reports.**
+
+## New contracts
+**Third vehicle, "car"**: an original Indian hatchback.
+- Model `assets/vehicles/car.glb`, same node and material contract as the bike and auto, plus wheels `WheelFL`, `WheelFR` (each under its own steer pivot `SteerFL`, `SteerFR`), `WheelRL`, `WheelRR`; `SteerPivot` holds the steering wheel `Handlebar` with `HandL`, `HandR`. RIGHT-hand drive: `SeatDriver` on the right front, `SeatPassenger` at the rear left. Wheelbase 2.40 m, track 1.45 m, wheel radius 0.29 m, overall 3.70 L x 1.65 W x 1.50 H. Max 32k triangles.
+- Scene `vehicles/car.tscn`; ride kind string `"car"`; person animations `drive_car`, `sit_car`; sounds `engine_car_{idle,low,mid,high}`, `horn_car`.
+- UiSettings key `vehicle` may be `"auto"`, `"bike"` or `"car"`.
+
+**rides/** `class_name TrafficRules extends Node`: `func setup(vehicle: Node3D, world: Node, wallet: Wallet) -> void`, `func tick(dt: float) -> void`, `signal memo_issued(memo: Memo)`. `class_name Memo extends RefCounted`: `kind: String` ("signal", "wrong_side", "speeding"), `fine_paise: int`, `number: int`, `title_key`, `joke_key`. A red light crossed gives a memo at once. The fine leaves the wallet through the ledger and may not push the balance below zero: the rest becomes `dues_paise`, taken from the next earnings. Fair play: no memo for yellow, for being pushed, for stopping just over the line, or twice for one crossing.
+
+**audio/** `class_name DriverQuips extends Node`: `func bind(vehicle: Node3D, rules: TrafficRules) -> void`, `signal said(text_key: String)`. Picks a line by event (`crash_small`, `crash_big`, `crash_animal_near`, `memo`, `near_miss`, `long_jam`, `pothole`), never the same twice in a row, minimum 6 s apart, and speaks it with the phone's own voice through DisplayServer.tts_* in the chosen language (fallback: Hindi voice for Gujarati text written in Devanagari, then text only). UiSettings key `voice_jokes` (default on).
+
+**ui/** `Hud.show_memo(memo: Memo)`: a funny official-looking slip that slides in with a camera flash and leaves by itself after about 4 s without covering the road or taking controls; `Hud.driver_says(text_key: String)`: a small speech bubble by the driver.

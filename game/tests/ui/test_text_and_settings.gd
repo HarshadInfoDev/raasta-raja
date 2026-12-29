@@ -126,6 +126,23 @@ func test_language_change_leaves_lowered_graphics_alone() -> void:
 	hud.settings.put("language", "en")
 	hud.queue_free()
 
+func test_icons_and_mesh() -> void:
+	var sheet := Rect2(Vector2.ZERO, (load(UiKit.ICON_SHEET) as Texture2D).get_size())
+	for n: String in UiKit.ICON_CELLS:
+		check(sheet.encloses(UiKit.ICON_CELLS[n]), "icon %s is outside the sheet" % n)
+	for flip in [false, true]:  # either winding must fill the same shape, not a swollen or missing one
+		var m := UiMesh.new()
+		var box := PackedVector2Array([Vector2(0, 0), Vector2(10, 0), Vector2(10, 10), Vector2(0, 10)])
+		if flip: box.reverse()
+		m.poly(box, Color.WHITE)
+		var solid := Rect2(5, 5, 0, 0)
+		var all := Rect2(5, 5, 0, 0)
+		for i in m._points.size():
+			all = all.expand(m._points[i])
+			if m._colors[i].a > 0.5: solid = solid.expand(m._points[i])
+		near(solid.size.x, 10.0 - UiMesh.px, 0.01, "solid part")
+		near(all.size.x, 10.0 + UiMesh.px, 0.01, "soft edge")
+
 func test_haptics() -> void:
 	var felt: Array = []
 	Haptics.motor = func(ms: int, strength: float) -> void: felt.append([ms, strength])
