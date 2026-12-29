@@ -40,8 +40,12 @@ class Walker:
 	var scan := 0                  ## steps until the next look around
 	var think := 0.0
 	var stuck := 0.0
+	var aim := -1.0                ## where across the pavement they are heading, follows the wish slowly
+	var detour := 0.0              ## seconds of walking along something that is in the way
+	var detour_yaw := 0.0
 	var wary := 0.0                ## seconds of keeping away from the kerb after a vehicle or a horn
 	var alarm := 0.0               ## seconds of stepping clear
+	var flee := 1.0                ## side of the vehicle's path they run to, 0 = no room
 	var slip := Vector2.ZERO       ## velocity while stepping clear
 	var cross_v := 0.0
 	var target := Vector2.ZERO     ## far side of a crossing
@@ -64,6 +68,7 @@ const TURN_RATE := 3.0             ## radians a second while walking
 const ALARM_TURN := 5.0
 const ALARM_SPEED := 4.2
 const ALARM_PUSH := 16.0           ## m/s2
+const TOUCH := 0.42                ## no step may bring two people closer than this
 const APART := 0.50                ## nobody walks closer than this to another party
 const FRONT := 0.62                ## closer than this sideways counts as in the way
 const HORN_RANGE := 15.0
@@ -221,7 +226,7 @@ func tick(dt: float) -> void:
 		if dx < CLOSE and dz < CLOSE:
 			if careful or k.alarm > 0.0: _guard(k, h)
 			if k.alarm > 0.0: _step_clear(k, h)
-			elif k.state != State.STAND or k.nr == 0: _step(k, h)
+			elif k.state != State.STAND or k.nr == 0: _step(k, h); if k.state <= State.TURN and k.v < 0.1: _part(k, h)
 		elif dx < FAR and dz < FAR:
 			if (i + _frame) & 3 == 0: _step(k, h * 4.0)
 		elif (i + _frame) & 15 == 0: _step_unseen(k, h * 16.0)
@@ -269,20 +274,24 @@ func _guard(k: Walker, h: float) -> void:
 	var d := Vector2(k.pos.x - _at.x, k.pos.z - _at.z); var f := _vel / _speed
 	var ahead := d.dot(f); var aside := d.x * -f.y + d.y * f.x      # positive is to the right of its path
 	if ahead < -_hl - 0.4 or ahead > _hl + 1.2 + _speed * 1.7: return
-	if absf(aside) > _hw + 0.42:
+	if absf(aside) > _hw + 0.52:
 		## It passes close: keep away from the kerb and watch it.
 		if absf(aside) < _hw + 1.6 and _speed > 4.0 and k.wary <= 0.0: k.wary = 1.6; look.look_at_node(k, player)
 		return
-	var right := Vector2(-f.y, f.x); var need := _hw + 0.60 - absf(aside)
-	var sign := 1.0 if aside >= 0.0 else -1.0; var go := right * sign
-	if k.state != State.CROSS:
+	var right := Vector2(-f.y, f.x)
+	## Which side to run to is decided once. Without room on either side they look again on every step.
+	if k.alarm <= 0.0 or k.flee == 0.0:
+		k.flee = 1.0 if aside >= 0.0 else -1.0
+		if k.state != State.CROSS:
+			var i := paths.index(k.party.way, k.s)
+			if not _room(i, k.lat, right * k.flee, _hw + 0.80 - aside * k.flee):
+				k.flee = -k.flee
+				if not _room(i, k.lat, right * k.flee, _hw + 0.80 - aside * k.flee): k.flee = 0.0
+	var go := right * k.flee
+	if k.flee == 0.0:
+		## No room to either side: run along the wall, ahead of it or past its corner.
 		var i := paths.index(k.party.way, k.s)
-		if not _room(i, k.lat, go, need):
-			if _room(i, k.lat, -go, _hw + 0.60 + absf(aside)): go = -go
-			else:
-				## No room to either side: run along the wall, ahead of it or past its corner.
-				var away := paths.t[i] * (1.0 if paths.t[i].dot(d) >= 0.0 else -1.0)
-				go = (away * 1.6 + paths.n[i]).normalized()
+		go = (paths.t[i] * (1.6 if paths.t[i].dot(d) >= 0.0 else -1.6) + paths.n[i]).normalized()
 	if k.alarm <= 0.0: k.slip = _facing(k) * k.v; look.look_at_node(k, player)
 	k.alarm = 0.35
 	k.slip = k.slip.move_toward(go * ALARM_SPEED, ALARM_PUSH * h)
@@ -290,7 +299,8 @@ func _guard(k: Walker, h: float) -> void:
 func _room(i: int, lat: float, go: Vector2, need: float) -> bool:
 	var side := go.dot(paths.n[i])
 	if absf(side) < 0.35: return false
-	return paths.is_free(i, lat + need * signf(side) / maxf(absf(side), 0.5))
+	for q: float in [0.35, 0.7, 1.0]: if not paths.is_free(i, lat + q * need * signf(side) / maxf(absf(side), 0.5)): return false
+	return true
 
 func _step_clear(k: Walker, h: float) -> void:
 	if k.alarm < 0.30: k.slip = k.slip.move_toward(Vector2.ZERO, ALARM_PUSH * h)
@@ -331,10 +341,11 @@ func _step_unseen(k: Walker, h: float) -> void:
 			var g := k.party
 			k.v = g.pace; k.s += g.dir * k.v * h; _wrap(k)
 			if k.nr == 0: _end_of_run(k, 2)
-			elif absf(_ahead(g.members[0], k)) > 4.0: k.s = g.members[0].s - g.dir * 0.9 * k.nr; _wrap(k)
+			elif g.members[0].state == State.WALK: k.s = g.members[0].s - g.dir * 0.9 * k.nr; _wrap(k)      # one behind the other
 			var i := paths.index(g.way, k.s)
 			if paths.valid[i] == 0: k.s -= g.dir * k.v * h; _wrap(k); i = paths.index(g.way, k.s)
-			var b := CrowdPaths.nearest(paths.valid[i], CrowdPaths.place(k.lat))
+			var n := paths.index(g.way, k.s + CrowdPaths.STEP); var both := paths.valid[i] & paths.valid[n]
+			var b := CrowdPaths.nearest(both if both != 0 else paths.valid[i], CrowdPaths.place(k.lat))
 			if b >= 0: k.lat = CrowdPaths.lat_of(b)
 			k.yaw = paths.yaw_at(i, g.dir, 0.0); _place(k)
 		_: for q in 4: _step(k, h * 0.25)
@@ -353,10 +364,19 @@ func _ahead(a: Walker, b: Walker) -> float:
 ## Turns towards a point and walks. The body always moves the way it faces, so feet never slide sideways.
 func _steer(k: Walker, to: Vector2, speed: float, h: float) -> void:
 	var d := Vector2(to.x - k.pos.x, to.y - k.pos.z); var want := atan2(-d.x, -d.y)
-	k.yaw = rotate_toward(k.yaw, want, TURN_RATE * h)
+	if k.detour > 0.0: k.detour -= h; want = k.detour_yaw
+	## Small corrections are made gently: a person does not twitch from side to side.
+	k.yaw += clampf(angle_difference(k.yaw, want) * minf(3.0 * h, 1.0), -TURN_RATE * h, TURN_RATE * h)
 	speed *= clampf(cos(angle_difference(k.yaw, want)) * 1.4 - 0.4, 0.0, 1.0)
 	k.v = move_toward(k.v, speed, (2.2 if speed > k.v else 4.5) * h)
-	if k.v > 0.01: _move(k, _facing(k) * minf(k.v * h, 0.45))
+	if k.v <= 0.01: return
+	var s := k.s; var lat := k.lat; var from := k.pos
+	_move(k, _facing(k) * minf(k.v * h, 0.45))
+	var m := Vector2(k.pos.x - from.x, k.pos.z - from.z)
+	if m.length_squared() < 1e-8 or absf(_facing(k).angle_to(m)) < 0.26: return
+	## The way ahead is blocked and only sideways is open: turn that way first, then walk.
+	k.s = s; k.lat = lat; k.pos = from; k.v = minf(k.v, 0.3)
+	k.detour = 0.8; k.detour_yaw = atan2(-m.x, -m.y)
 
 ## Moves over the pavement if there is room; along the obstacle if there is not.
 func _move(k: Walker, m: Vector2, alarmed: bool = false) -> void:
@@ -365,13 +385,31 @@ func _move(k: Walker, m: Vector2, alarmed: bool = false) -> void:
 	var l := g.way.length; var s := k.s + ds
 	if s < 0.0: s += l
 	elif s >= l: s -= l
-	var j := paths.index(g.way, s)
+	var j := paths.closest(g.way, s); i = paths.closest(g.way, k.s)
 	if not alarmed and player != null and _speed <= 0.8 and _in_player(paths.at(g.way, s, k.lat + dl)) and not _in_player(Vector2(k.pos.x, k.pos.z)): k.v = 0.0; k.stuck += 0.05; return
+	if not alarmed and _touches(k, paths.at(g.way, s, k.lat + dl)): k.v = 0.0; return
 	if paths.is_free(j, k.lat + dl): k.s = s; k.lat += dl
+	elif alarmed and k.lat + dl > 0.2 and k.lat + dl < paths.width[j] - 0.25: k.s = s; k.lat += dl      # brushes past small things to save their skin
 	elif paths.is_free(j, k.lat): k.s = s
 	elif paths.is_free(i, k.lat + dl): k.lat += dl
 	else: k.v *= 0.5
 	_place(k)
+
+## Two who came to stand in one place, for example when two parties step off a crossing: one eases aside.
+func _part(k: Walker, h: float) -> void:
+	for o: Walker in _on_way[k.party.way]:
+		if o.id >= k.id or not o.out_now or absf(o.pos.x - k.pos.x) > TOUCH or absf(o.pos.z - k.pos.z) > TOUCH: continue
+		var d := Vector2(k.pos.x - o.pos.x, k.pos.z - o.pos.z)
+		if d.length() < TOUCH: _move(k, (d.normalized() if d.length() > 0.02 else paths.n[paths.index(k.party.way, k.s)]) * 0.30 * h)
+
+## Would standing at q be closer to somebody than TOUCH, and closer than now?
+func _touches(k: Walker, q: Vector2) -> bool:
+	for o: Walker in _on_way[k.party.way]:
+		var x := o.pos.x - q.x; var z := o.pos.z - q.y
+		if x > TOUCH or x < -TOUCH or z > TOUCH or z < -TOUCH or o == k or not o.out_now: continue
+		var d := x * x + z * z
+		if d < TOUCH * TOUCH and d < Vector2(o.pos.x - k.pos.x, o.pos.z - k.pos.z).length_squared(): return true
+	return false
 
 func _in_player(q: Vector2) -> bool:
 	var d := q - Vector2(_at.x, _at.z)
@@ -421,10 +459,12 @@ func _walk(k: Walker, h: float) -> void:
 	for q in [1, 2]:
 		var c := w.first + posmod(i - w.first + step * q, w.count); var e := CrowdPaths.place(lerpf(k.lat, lat, q / 3.0))
 		if paths.valid[c] != 0 and not ((paths.valid[c] >> maxi(e, 0)) & 1): lat = CrowdPaths.lat_of(CrowdPaths.nearest(paths.valid[c], e)); aim = c; break
-	_steer(k, paths.p[aim] + paths.n[aim] * lat, speed, h)
+	k.aim = move_toward(k.aim, lat, 0.7 * h) if k.aim >= 0.0 and absf(k.aim - k.lat) < 1.2 else k.lat
+	if paths.valid[aim] != 0 and not ((paths.valid[aim] >> clampi(CrowdPaths.place(k.aim), 0, 61)) & 1): k.aim = lat
+	_steer(k, paths.p[aim] + paths.n[aim] * k.aim, speed, h)
 	if k.v < 0.1 and speed > 0.3 or k.want_v < 0.15: k.stuck += h
 	else: k.stuck = maxf(k.stuck - h, 0.0)
-	if k.stuck > 1.6 and (k.nr == 0): k.stuck = 0.0; _about_turn(g)
+	if k.stuck > (1.6 if k.nr == 0 else 4.0): k.stuck = 0.0; _about_turn(g)
 
 func _own_place(m: int, share: float) -> float:
 	if m == 0: return 0.6
@@ -472,7 +512,7 @@ func _decide(k: Walker, h: float) -> void:
 		var q: Array = paths.cross_at[i]
 		if q[0] != g.passed:
 			g.passed = q[0]
-			if g.members.size() < 3 and (q[0] as CrowdPaths.Crossing).waiting[q[1]] == 0 and _rng.randf() < 0.4 and _seen(k): _to_kerb(g, q[0], q[1]); return
+			if g.members.size() < 3 and (q[0] as CrowdPaths.Crossing).waiting[q[1]] == 0 and _rng.randf() < 0.9 and _seen(k): _to_kerb(g, q[0], q[1]); return
 	if k.think > 0.0 or g.timer > 0.0 or g.crossing != null: return
 	k.think = 0.5
 	## Stops at a free place a few steps ahead.
@@ -551,8 +591,10 @@ func _to_kerb(g: Party, c: CrowdPaths.Crossing, side: int) -> void:
 	var other := paths.index(c.way[1 - side], c.at[1 - side])
 	if paths.run_of[other] < 0: return
 	var spread := 0.35 if g.members.size() > 1 else 0.0
+	## Everybody keeps left on the crossing, so that people from the other side can pass.
+	var over := c.along if side == 0 else -c.along; var left := 0.65 * signf(Vector2(over.y, -over.x).dot(paths.t[paths.index(g.way, c.at[side])]))
 	for m in g.members:
-		var s := c.at[side] + (spread if m.nr == 0 else -spread); var i := paths.index(g.way, s)
+		var s := c.at[side] + left + (spread if m.nr == 0 else -spread); var i := paths.index(g.way, s)
 		var b := CrowdPaths.nearest(paths.free[i], 1)
 		if b < 0 or b > 6: return
 		var d := c.along if side == 0 else -c.along
@@ -569,13 +611,24 @@ func _wait(k: Walker, h: float) -> void:
 	for m in g.members: if m.state != State.WAIT or m.alarm > 0.0: return
 	var c := g.crossing
 	if g.timer < 0.0: _leave(g); return
+	if _world.graph.arm_light(c.node, c.arm) != 2: return
 	## Quick enough to be off the far lanes with time to spare?
 	var whole := (c.half * 2.0 + 0.8) / 1.5; var mid := (c.half + 0.5) / 1.5
 	var island := c.edge.median >= 1.0 and not c.edge.one_way
 	if not _clear_for(c, g.from == 0, mid + 1.4) or not island and not _clear_for(c, g.from == 1, whole + 1.4): return
+	## Others on their way already? Then land beside them.
+	var beside := 0.0
+	for q in parties: if q != g and q.crossing == c and q.from == g.from and q.members[0].state == State.CROSS: beside += 1.2
+	var over := c.along if g.from == 0 else -c.along
 	for m in g.members:
 		var far := c.mid + (c.along if g.from == 0 else -c.along) * (c.half + 0.55)
-		m.target = far + (Vector2(m.pos.x, m.pos.z) - c.mid).slide(c.along)
+		var land := far + (Vector2(m.pos.x, m.pos.z) - c.mid).slide(c.along) + Vector2(over.y, -over.x) * beside
+		for more: float in [0.0, 0.3, -0.3, 0.6, -0.6]:      # a place where nothing stands
+			m.target = land + Vector2(over.y, -over.x) * more
+			var q := paths.station(m.target)
+			if q[0] == null: continue
+			var i := paths.closest(q[0], q[1])
+			if paths.is_free(i, (m.target - paths.p[i]).dot(paths.n[i])): break
 		m.state = State.CROSS; m.cross_v = 1.5 + 0.04 * m.id / maxf(walkers.size(), 1.0)
 	c.waiting[g.from] = 0
 
@@ -596,6 +649,13 @@ func _cross(k: Walker, h: float) -> void:
 		elif done < c.half and not _clear_for(c, g.from == 1, (c.half - done + 0.3) / 1.6 + 0.3): k.cross_v = 3.0
 		elif k.cross_v == 0.0: k.cross_v = 1.5
 		speed = k.cross_v
+	## Behind somebody who crosses the same way: keep a step back, unless there is a reason to run.
+	if speed < 2.5:
+		for q in parties:
+			if q.crossing != c or q == g or q.from != g.from: continue
+			for o in q.members:
+				var r := Vector2(o.pos.x, o.pos.z) - here
+				if o.state == State.CROSS and r.length_squared() < 0.42 and (r.dot(way) > 0.05 or r.dot(way) > -0.05 and o.id > k.id): speed = 0.0
 	var d := k.target - here; var want := atan2(-d.x, -d.y)
 	k.yaw = rotate_toward(k.yaw, want, TURN_RATE * h); k.v = move_toward(k.v, speed * maxf(cos(angle_difference(k.yaw, want)), 0.0), (3.5 if speed > k.v else 6.0) * h)
 	var m := _facing(k) * minf(k.v * h, d.length()); k.pos.x += m.x; k.pos.z += m.y

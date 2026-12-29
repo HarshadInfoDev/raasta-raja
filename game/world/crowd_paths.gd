@@ -88,6 +88,8 @@ func _init(w: CityWorld, seed: int) -> void:
 static func place(lat: float) -> int: return roundi((lat - LAT0) / LAT)
 static func lat_of(bit: int) -> float: return LAT0 + bit * LAT
 func index(w: Way, s: float) -> int: return w.first + posmod(int(floorf(s / STEP)), w.count)
+## The station closest to s, for asking whether a place there is free.
+func closest(w: Way, s: float) -> int: return index(w, s + STEP * 0.5)
 func at(w: Way, s: float, lat: float) -> Vector2:
 	var f := s / STEP; var i := int(floorf(f)); f -= i
 	var a := w.first + posmod(i, w.count); var b := w.first + posmod(i + 1, w.count)
@@ -183,7 +185,8 @@ func _clear(m: PackedInt64Array, i: int, l0: float, l1: float) -> void: m[i] &= 
 ## A round thing: takes the places nearer than r.
 func _round(m: PackedInt64Array, c: Vector2, r: float) -> void:
 	for i in _around(c, r + 6.0):
-		var d := c - p[i]; var b := d.dot(n[i]); var q := r * r - d.length_squared() + b * b
+		## A station speaks for the quarter metre before and behind it, so count from there.
+		var d := c - p[i]; var b := d.dot(n[i]); var along := maxf(absf(d.dot(t[i])) - STEP * 0.5, 0.0); var q := r * r - along * along
 		if q > 0.0: var h := sqrt(q); _clear(m, i, b - h, b + h)
 
 func _box(x: Transform3D, size: Vector3) -> void:
@@ -191,15 +194,16 @@ func _box(x: Transform3D, size: Vector3) -> void:
 	if ux == Vector2.ZERO or uz == Vector2.ZERO: return
 	var h := Vector2(size.x * 0.5 + BODY, size.z * 0.5 + BODY)
 	for i in _around(c, h.length() + 6.0):
-		## The line from the kerb to the wall, cut by both pairs of sides.
-		var d := p[i] - c; var l0 := -1.0; var l1 := 99.0; var hit := true
-		for ax: Array in [[d.dot(ux), n[i].dot(ux), h.x], [d.dot(uz), n[i].dot(uz), h.y]]:
-			if absf(ax[1]) < 0.001:
-				if absf(ax[0]) > ax[2]: hit = false
-				continue
-			var a: float = (-ax[2] - ax[0]) / ax[1]; var b: float = (ax[2] - ax[0]) / ax[1]
-			l0 = maxf(l0, minf(a, b)); l1 = minf(l1, maxf(a, b))
-		if hit and l1 > l0: _clear(free, i, l0, l1)
+		## The line from the kerb to the wall, cut by both pairs of sides; also a quarter metre before and behind.
+		for shift: float in [-STEP * 0.5, 0.0, STEP * 0.5]:
+			var d := p[i] + t[i] * shift - c; var l0 := -1.0; var l1 := 99.0; var hit := true
+			for ax: Array in [[d.dot(ux), n[i].dot(ux), h.x], [d.dot(uz), n[i].dot(uz), h.y]]:
+				if absf(ax[1]) < 0.001:
+					if absf(ax[0]) > ax[2]: hit = false
+					continue
+				var a: float = (-ax[2] - ax[0]) / ax[1]; var b: float = (ax[2] - ax[0]) / ax[1]
+				l0 = maxf(l0, minf(a, b)); l1 = minf(l1, maxf(a, b))
+			if hit and l1 > l0: _clear(free, i, l0, l1)
 
 func _obstacles() -> void:
 	var b := _w.builder

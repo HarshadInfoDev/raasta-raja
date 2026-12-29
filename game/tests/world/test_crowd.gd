@@ -70,14 +70,15 @@ func _watch() -> Dictionary:
 				var p: Array = was[k]; var m := Vector2(k.pos.x - p[0].x, k.pos.z - p[0].z); var l := m.length()
 				o.jump = maxf(o.jump, l); o.max_v = maxf(o.max_v, l / DT)
 				var turn := angle_difference(p[1], k.yaw) / DT; o.max_turn = maxf(o.max_turn, absf(turn))
-				if absf(turn) > 1.5 and turn * float(turns.get(k, 0.0)) < 0.0: o.shake += 1      # swings left and right on neighbouring steps
+				if absf(turn) > 1.0 and absf(float(turns.get(k, 0.0))) > 1.0 and turn * float(turns.get(k, 0.0)) < 0.0: o.shake += 1      # swings left and right on neighbouring steps
 				turns[k] = turn
 				if l > 0.012: o.slide = maxf(o.slide, absf(CrowdField._facing(k).angle_to(m)))
 			if close: was[k] = [k.pos, k.yaw]
 			else: was.erase(k)
-			if n % 5 == 0:
+			## Beyond FAR nobody is drawn and people only take coarse steps, so manners count up to there.
+			if n % 5 == 0 and maxf(absf(k.pos.x), absf(k.pos.z)) < CrowdField.FAR:
 				if k.state != CrowdField.State.CROSS:
-					if _inside(k.pos): o.solid += 1; o.first += " solid %s %s" % [k.id, k.pos] if o.first.length() < 200 else ""
+					if _inside(k.pos): o.solid += 1; o.first += " solid %s %s state %d lat %.2f v %.1f place %s" % [k.id, k.pos, k.state, k.lat, k.v, f.paths.is_free(f.paths.closest(k.party.way, k.s), k.lat)] if o.first.length() < 200 else ""
 					var hit := w.layout.clearance(Vector2(k.pos.x, k.pos.z), 4.0)
 					if hit[0] < 0.0: o.road += 1; o.first += " road %s %s" % [k.id, k.pos] if o.first.length() < 200 else ""
 				var key := Vector2i(floori(k.pos.x), floori(k.pos.z))
@@ -148,19 +149,23 @@ func test_people_step_clear_of_the_player() -> void:
 			## Half on the pavement, straight at them from 25 m away.
 			var at := f.paths.p[i] + f.paths.n[i] * 0.35; var from := at - dir * 25.0
 			c.global_transform = Transform3D(Basis.looking_at(Vector3(dir.x, 0, dir.y), Vector3.UP), Vector3(from.x, 0, from.y)); c.linear_velocity = Vector3(dir.x, 0, dir.y) * speed
-			var since: Dictionary = {}; var before: Dictionary = {}
+			var seen: Dictionary = {}; var since: Dictionary = {}; var before: Dictionary = {}
+			## The vehicle is put down out of nowhere here, so whoever stands on that very spot does not count.
+			var under: Array = f.walkers.filter(func(o: CrowdField.Walker) -> bool: return Vector2(o.pos.x - from.x, o.pos.z - from.y).length() < 3.0)
 			for n in int(38.0 / speed / DT):
 				c.global_position += c.linear_velocity * DT; f.tick(DT)
 				var inv := c.global_transform.affine_inverse()
 				for o in f.walkers:
 					if not o.out_now or absf(o.pos.x - c.global_position.x) > 25.0 or absf(o.pos.z - c.global_position.z) > 25.0: continue
 					var r := inv * o.pos
+					## In its path and near enough to be noticed. Most have already moved when it is 1.4 s away.
+					if absf(r.x) < f._hw + 0.2 and -r.z > f._hl and -r.z < f._hl + speed * 2.5 and not seen.has(o): seen[o] = true; met += 1
 					## In its path and less than 1.4 s away: the clock runs until the person moves aside.
 					if absf(r.x) < f._hw + 0.2 and -r.z > f._hl and -r.z < f._hl + speed * 1.4:
-						if not since.has(o): since[o] = 0.0; before[o] = o.pos; met += 1
+						if not since.has(o): since[o] = 0.0; before[o] = o.pos
 						if o.alarm <= 0.0 and o.pos.distance_to(before[o]) < 0.05: since[o] += DT
 						worst = maxf(worst, since[o])
-					if absf(r.x) < f._hw and absf(r.z) < f._hl:
+					if absf(r.x) < f._hw and absf(r.z) < f._hl and not under.has(o):
 						hit += 1
 						if note.length() < 200: note += " #%d v%.0f lat %.2f of %.1f state %d (%.2f %.2f)" % [o.id, speed, o.lat, f.paths.width[f.paths.index(o.party.way, o.s)], o.state, r.x, r.z]
 					if o.alarm > 0.0: fast = maxf(fast, o.slip.length())
