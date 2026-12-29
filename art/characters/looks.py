@@ -63,7 +63,7 @@ def head_part(b, style):
         top = -.0688 + (.0078 if m else .0092) * (1 - t ** 1.7) * (1 - .22 * np.exp(-(ax / .0045) ** 2))
         bot = -.0692 - (.0092 if m else .0110) * (1 - t ** 2.2)
         lip = smoothstep(-.0008, .0010, top - z) * smoothstep(-.0010, .0012, z - bot) * (ax < w) * (y > .05)
-        px.mul(lip * (.75 if m else .9), (.86, .56, .54) if m else (.98, .47, .48))
+        px.mul(lip * (.75 if m else .9), (.86, .56, .54) if m else (.97, .64, .62))
         px.rough -= lip * .15
         px.mul(band(z, -.0690 + .0010 * t * t, .0007, .0007) * (ax < w * 1.03) * (y > .05), (.35, .22, .20))
         px.mul(np.exp(-((ax - w) ** 2 + (z + .0692) ** 2) / .000006) * (y > .05) * .5, (.6, .5, .5))
@@ -75,7 +75,7 @@ def head_part(b, style):
         vl = -.0050 * (1 - np.abs(tt) ** 2.3) + .0010 * tt
         inside = (np.abs(u) < L) * (y > .045)
         e = smoothstep(-.0003, .0004, vu - z) * smoothstep(-.0003, .0004, z - vl) * inside
-        px.put(e, (.88, .85, .81))
+        px.put(e, (.74, .71, .67))
         px.rough = px.rough * (1 - e) + .18 * e
         px.mul(e * smoothstep(.0035, .0, vu - z) * .55, (.45, .40, .40))
         px.mul(e * smoothstep(.55, 1.0, np.abs(tt)) * .45, (.75, .55, .52))
@@ -111,7 +111,7 @@ def head_part(b, style):
         hz = hairline(q, m)
         px.put(smoothstep(-.013, .002, z - hz + .002 * noise(p, 500, 7)) * .80, (.055, .040, .035))
         px.mul(smoothstep(-.105, -.135, z) * .35, (.72, .62, .60))   # shade under the chin
-    return Part('head', SKIN, f, (-.13, -.16, 1.41), (.13, .14, 1.76), .002, 1330, 215, paint, uv=2.35)
+    return Part('head', SKIN, f, (-.13, -.16, 1.41), (.13, .14, 1.76), .002, 1330 if m else 1250, 200, paint, uv=2.35)
 
 
 def hairline(q, m):
@@ -178,7 +178,7 @@ def hair_part(b, style):
         px.mul(smoothstep(.012, .0, z - hairline(q, m)) * .3, .75)
 
     hi = (.13, .12, 1.76); lo = (-.13, -.18, 1.46)
-    out = [Part('hair', HAIR, f, lo, hi,   .0028, 470, 105, paint, sym=False, uv=1.1, hide=.004)]
+    out = [Part('hair', HAIR, f, lo, hi,   .0028, 470 if m else 430, 95, paint, sym=False, uv=1.1, hide=.004)]
 
     def strand_paint(p, n, px):
         px.rough[:] = .5
@@ -200,7 +200,7 @@ def hair_part(b, style):
             ph = (1.6 - z) * 2 * np.pi / .052
             px.mul(1 - np.abs(np.sin(ph * .5 + np.where(p[:, 0] > 0, np.pi / 2, 0))) ** .5, .45)
             px.put(band(z, 1.088, .008), (.62, .06, .10))
-        out.append(Part('braid', FHAIR, g, (-.05, -.18, 1.0), (.05, -.08, 1.62), .003, 210, 50, gp, bones=('braid',), sym=False))
+        out.append(Part('braid', FHAIR, g, (-.05, -.18, 1.0), (.05, -.08, 1.62), .003, 160, 40, gp, bones=('braid',), sym=False))
     if kind == 'pony':
         pts = [(0, -.122, 1.590, .015), (0, -.150, 1.575, .022), (0, -.163, 1.52, .025), (0, -.160, 1.44, .023), (.004, -.150, 1.36, .016), (.006, -.145, 1.31, .005)]
 
@@ -211,7 +211,7 @@ def hair_part(b, style):
         def gp(p, n, px):
             strand_paint(p, n, px)
             px.put((length(p - V(0, -.124, 1.589)) < .0185) * 1.0, (.55, .10, .16))
-        out.append(Part('pony', FHAIR, g, (-.05, -.21, 1.27), (.05, -.09, 1.63), .003, 180, 44, gp, bones=('pony',), sym=False))
+        out.append(Part('pony', FHAIR, g, (-.05, -.21, 1.27), (.05, -.09, 1.63), .003, 170, 40, gp, bones=('pony',), sym=False))
     if style.get('moustache'):
         def g(p):
             q = b.fold(p) - HEAD_C; x, z = q[:, 0], q[:, 2]
@@ -234,7 +234,9 @@ def hands_part(b, start, bangles=None, watch=False):
     def f(p):
         q = b.fold(p)
         t = (q - b.el) @ b.fd
-        return smax(b.forearm_hand(p), start - t, .003)
+        d = b.forearm_hand(p)
+        if start < 0: d = smin(d, b.ua(q), .014)
+        return smax(d, start - np.where(t < 0, (q - b.el) @ b.ad, t), .003)
 
     def paint(p, n, px):
         px.rough[:] = .58
@@ -251,7 +253,7 @@ def hands_part(b, start, bangles=None, watch=False):
         px.mul(palm * .55, (1.22, 1.06, 1.02))
         for w0 in (.0198, .0003, -.0185):
             px.mul(np.exp(-((w - w0) / .0013) ** 2) * smoothstep(.088, .098, t) * .5, (.55, .42, .40))
-    parts = [Part('hands', SKIN, f, (-.78, -.09, .70), (.78, .12, 1.36), .0030, 720 if start > .1 else 800, 150, paint, uv=1.25)]
+    parts = [Part('hands', SKIN, f, (-.78, -.09, .70), (.78, .12, 1.36), .0030, (720 if start > .1 else 800) if b.sex == 'm' else (700 if start > 0 else 760), 130, paint, uv=1.25)]
     if bangles:
         def g(p):
             q = b.fold(p); t = (q - b.wr) @ b.fd
@@ -336,7 +338,7 @@ def shoe_part(b, kind):
             px.put(edge * 1.0, (.78, .56, .20))
             nn = np.exp(-((y - .135) / .012) ** 2 - (x / .012) ** 2) * (z > .03)
             px.put(nn * .9, (.80, .58, .22))
-    return Part('shoes', SHOES, f, (-.18, -.12, -.01), (.18, .23, .15), .0028, 400 if kind != 'sneaker' else 440, 90, paint, zone2=SKIN if kind == 'flat' else ACCENT, uv=.9, bones=('foot',), hide=.012)
+    return Part('shoes', SHOES, f, (-.18, -.12, -.01), (.18, .23, .15), .0028, 400 if kind != 'flat' else 340, 80, paint, zone2=SKIN if kind == 'flat' else ACCENT, uv=.9, bones=('foot',), hide=.012)
 
 
 # ------------------------------------------------------------------ cloth helpers
@@ -377,7 +379,7 @@ class Sleeve:
 def collar(b, p, h=.034, open_=.018):
     """Shirt collar: a stand hugging the neck and two pointed leaves."""
     q = b.fold(p)
-    nk = b.neck(p, .0045)
+    nk = b.neck(p, .0065)
     z = p[:, 2]; y = p[:, 1]
     base = 1.440 - .30 * (y + .03)
     d = smax(np.abs(nk - .004) - .0028, np.abs(z - base - h * .5) - h * .5, .003)
@@ -416,7 +418,7 @@ def shirt_part(b, style):
         lo = body(p, 0, cap=-1) if not kurti else b.torso(p, .013)
         d = smin(g, smax(lo, z - 1.36, .05), .02)
         if tuck:
-            d = d - .006 * np.exp(-((z - 1.035) / .030) ** 2) + .010 * smoothstep(1.02, .985, z)
+            d = d - .006 * np.exp(-((z - 1.035) / .030) ** 2) + .017 * smoothstep(1.018, .996, z)
         else:
             d = d - (.016 * smoothstep(1.02, out, z) if kurti else 0)
         d = d - creases(p, .0034, 31) * smoothstep(1.44, 1.36, z)
@@ -433,11 +435,11 @@ def shirt_part(b, style):
             hem = .972
         d = smax(d, hem - z, .003)
         if tee:
-            d = smax(d, -b.neck(p, .004), .003)
+            d = smax(d, -b.neck(p, -.012), .003)
             nk = smax(np.abs(b.neck(p, .007)) - .004, np.abs(z - 1.440 + .42 * (p[:, 1] + .03)) - .009, .003)
             d = smin(d, nk, .006)
         else:
-            d = smax(d, -b.neck(p, .003), .004)
+            d = smax(d, -b.neck(p, -.012), .004)
             d = smin(d, collar(b, p), .003)
         d = smax(d, z - 1.485, .003)
         q = p
@@ -499,7 +501,7 @@ def shirt_part(b, style):
         if tee or kurti:
             px.mul(band(b.neck(p, .007), 0, .0062) * band(z, 1.440 - .42 * (y + .03), .0100, .002) * .3, .75)
     lo = (-.52, -.20, out - .03 if not tuck else .95); hi = (.52, .22, 1.50)
-    return Part('top', TOP, f, lo, hi, .0042, style.get('tris', 1000), 300, paint, zone2=ACCENT, uv=.95, skirt=out < .85, sym=False, hide=.010)
+    return Part('top', TOP, f, lo, hi, .0042, style.get('tris', 1000), 270, paint, zone2=ACCENT, uv=.95, skirt=out < .85, sym=False, hide=.010)
 
 
 def tunic_part(b, style):
@@ -536,12 +538,12 @@ def tunic_part(b, style):
         d = smax(d, hem - z, .004)
         # hollow the hem so the legs come out of a tube, not a plug
         if m:
-            nk = smax(np.abs(b.neck(p, .008)) - .0036, np.abs(z - 1.452 + .28 * (p[:, 1] + .03)) - .018, .003)
-            d = smax(d, -b.neck(p, .003), .003)
+            nk = smax(np.abs(b.neck(p, .0095)) - .0036, np.abs(z - 1.452 + .28 * (p[:, 1] + .03)) - .018, .003)
+            d = smax(d, -b.neck(p, -.012), .003)
             d = smin(d, nk, .005)
             d = d - .0016 * smoothstep(.021, .019, np.abs(p[:, 0])) * (p[:, 1] > .03) * smoothstep(1.13, 1.135, z)
         else:
-            d = smax(d, -b.neck(p, .002), .003)
+            d = smax(d, -b.neck(p, -.012), .003)
         return smax(d, z - 1.485, .003)
 
     def paint(p, n, px):
@@ -584,7 +586,7 @@ def tunic_part(b, style):
             px.z2 = gold * (1 - skin)
             sk = skin[:, None]
             px.skin = skin
-    return Part('top', TOP, f, (-.62, -.24, hem - .03), (.62, .24, 1.50), .0046, style.get('tris', 1250), 380, paint, zone2=ACCENT, uv=.95, skirt=True, sym=False, hide=.010)
+    return Part('top', TOP, f, (-.62, -.24, hem - .03), (.62, .24, 1.50), .0046, style.get('tris', 1250), 320, paint, zone2=ACCENT, uv=.95, skirt=True, sym=False, hide=.010)
 
 
 # ------------------------------------------------------------------ lower garments
@@ -648,7 +650,7 @@ def trousers_part(b, style):
             px.mul(band(pk, 0, .0014) * (y > .02) * (z < top - .035) * (z > .86) * .8, .5)
         if kind == 'salwar':
             px.z2 = band(z, bottom + .018, .012)
-    return Part('bottom', BOTTOM, f, (-.24, -.20, bottom - .02), (.24, .20, top + .02), .0045, style.get('tris', 820), style.get('lod', 240), paint, zone2=ACCENT, uv=.8, sym=False, hide=.012)
+    return Part('bottom', BOTTOM, f, (-.24, -.20, bottom - .02), (.24, .20, top + .02), .0045, style.get('tris', 820), style.get('lod', 215), paint, zone2=ACCENT, uv=.8, sym=False, hide=.012)
 
 
 def sari_parts(b):
@@ -675,7 +677,7 @@ def sari_parts(b):
         z = p[:, 2]
         d = b.torso(p, .0080) - creases(p, .0025, 35)
         d = smin(d, sl(p), .035)
-        return smax(smax(smax(d, -b.neck(p, .002), .003), z - 1.48, .003), .97 - z, .003)
+        return smax(smax(smax(d, -b.neck(p, -.012), .003), z - 1.48, .003), .97 - z, .003)
 
     def blouse_paint(p, n, px):
         x, y, z = p.T
@@ -750,9 +752,9 @@ def sari_parts(b):
         g = .060; u = np.mod(x + z * .3, g) - g / 2; v = np.mod(z - x * .3, g) - g / 2
         px.z2 = np.clip(np.maximum(px.z2, (np.abs(u) + np.abs(v) * .7 < .0055) * .9), 0, 1)
         px.mul((n @ V(0, 1, 0) * np.where(f_, 1, -1) < -.3) * .5, .6)
-    return [Part('sari', BOTTOM, skirt, (-.27, -.24, 0), (.27, .24, 1.06), .0044, 980, 330, skirt_paint, zone2=ACCENT, uv=.9, skirt=True, sym=False, hide=.010),
-            Part('blouse', TOP, blouse, (-.42, -.18, .95), (.42, .20, 1.47), .0042, 560, 190, blouse_paint, zone2=ACCENT, uv=.95, sym=False, hide=.012),
-            Part('pallu', BOTTOM, pallu, (-.26, -.22, HB - .03), (.26, .22, 1.50), .0030, 620, 170, pallu_paint, zone2=ACCENT, uv=.95, sym=False, hide=.004)]
+    return [Part('sari', BOTTOM, skirt, (-.27, -.24, 0), (.27, .24, 1.06), .0044, 900, 290, skirt_paint, zone2=ACCENT, uv=.9, skirt=True, sym=False, hide=.010),
+            Part('blouse', TOP, blouse, (-.42, -.18, .95), (.42, .20, 1.47), .0042, 480, 150, blouse_paint, zone2=ACCENT, uv=.95, sym=False, hide=.012),
+            Part('pallu', BOTTOM, pallu, (-.26, -.22, HB - .03), (.26, .22, 1.50), .0030, 520, 110, pallu_paint, zone2=ACCENT, uv=.95, sym=False, hide=.004)]
 
 
 def dupatta_part(b, top_f):
@@ -788,7 +790,7 @@ def dupatta_part(b, top_f):
         px.z2 = band(e, .008, .0042, .001)
         px.z2 = np.maximum(px.z2, (~fr) * (band(z, HB + .025, .020) + band(z, HB + .062, .004)))
         px.z2 = np.clip(px.z2, 0, 1)
-    return Part('dupatta', ACCENT, f, (-.20, -.21, HB - .03), (.20, .22, 1.50), .0030, 640, 160, paint, zone2=TOP, uv=.95, sym=False, hide=.004)
+    return Part('dupatta', ACCENT, f, (-.20, -.21, HB - .03), (.20, .22, 1.50), .0030, 500, 110, paint, zone2=TOP, uv=.95, sym=False, hide=.004)
 
 
 def backpack_parts(b, top_f):
@@ -827,8 +829,8 @@ def backpack_parts(b, top_f):
         xb = .098 + .012 * smoothstep(1.35, 1.1, z)
         px.mul(band(np.abs(x - xb), .021, .0010), .5)
         px.put(band(z, 1.115, .010) * (y > 0), (.08, .08, .09))
-    return [Part('bag', EXTRA, bag, (-.17, -.33, .97), (.17, -.10, 1.45), .005, 300, 90, bp, zone2=ACCENT, uv=.8, bones=('chest',), sym=False, hide=.012),
-            Part('straps', EXTRA, straps, (-.20, -.19, .98), (.20, .20, 1.48), .0040, 340, 90, sp, uv=.8, bones=('torso',), sym=False, hide=.005)]
+    return [Part('bag', EXTRA, bag, (-.17, -.33, .97), (.17, -.10, 1.45), .005, 240, 70, bp, zone2=ACCENT, uv=.8, bones=('chest',), sym=False, hide=.012),
+            Part('straps', EXTRA, straps, (-.20, -.19, .98), (.20, .20, 1.48), .0040, 260, 60, sp, uv=.8, bones=('torso',), sym=False, hide=.005)]
 
 
 def helmet_parts(b):
@@ -887,16 +889,16 @@ def make(look):
                    trousers_part(m, dict(top=1.005, belt=True)), *hands_part(m, -.115, watch=True), shoe_part(m, 'oxford')]
     if look == 'kurta':
         return m, [head_part(m, dict(stubble=.55)), *hair_part(m, dict(vol=.010, side=-1, quiff=.004, moustache=True)), tunic_part(m, dict(hem=.52, sleeve=.505, flare=.006)),
-                   trousers_part(m, dict(top=.80, cut='straight', slim=.012, tris=560, lod=170)), *hands_part(m, .185), shoe_part(m, 'flat')]
+                   trousers_part(m, dict(top=.80, cut='straight', slim=.012, tris=560, lod=150)), *hands_part(m, .185), shoe_part(m, 'flat')]
     if look == 'salwar':
-        t = tunic_part(w, dict(hem=.49, sleeve=.40, flare=.004, tris=1180))
-        return w, [head_part(w, dict(bindi=(.45, .03, .06))), *hair_part(w, dict(vol=.010, hair='braid')), t, trousers_part(w, dict(top=.78, cut='salwar', slim=.014, tris=520, lod=170)),
+        t = tunic_part(w, dict(hem=.49, sleeve=.40, flare=.004, tris=1010))
+        return w, [head_part(w, dict(bindi=(.45, .03, .06))), *hair_part(w, dict(vol=.010, hair='braid')), t, trousers_part(w, dict(top=.78, cut='salwar', slim=.014, tris=460, lod=150)),
                    dupatta_part(w, t.f), *hands_part(w, .085, bangles=(.55, .05, .10)), shoe_part(w, 'flat')]
     if look == 'sari':
         return w, [head_part(w, dict(bindi=(.55, .03, .05))), *hair_part(w, dict(vol=.011, hair='bun')), *sari_parts(w), *hands_part(w, -.150, bangles=(.10, .35, .20)), shoe_part(w, 'flat')]
     if look == 'student':
-        t = shirt_part(w, dict(tee=True, kurti=True, hem=.84, sleeve=.190, flare=.009, pattern='chest', pocket=False, tris=880))
-        return w, [head_part(w, {}), *hair_part(w, dict(vol=.011, hair='pony')), t, trousers_part(w, dict(top=.90, cut='jeans', slim=.008, tris=640, lod=220)),
+        t = shirt_part(w, dict(tee=True, kurti=True, hem=.84, sleeve=.190, flare=.009, pattern='chest', pocket=False, tris=820))
+        return w, [head_part(w, {}), *hair_part(w, dict(vol=.011, hair='pony')), t, trousers_part(w, dict(top=.90, cut='jeans', slim=.008, tris=590, lod=190)),
                    *backpack_parts(w, t.f), *hands_part(w, -.120), shoe_part(w, 'sneaker')]
     if look == 'driver':
         return m, [head_part(m, dict(stubble=.75)), *hair_part(m, dict(vol=.008, side=1, quiff=.003, moustache=True)), shirt_part(m, dict(khaki=True, hem=.80, sleeve=.215, flare=.014, tris=1060)),

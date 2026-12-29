@@ -11,8 +11,9 @@ const STEEL := Color(0.42, 0.43, 0.42)
 const TYRE := Color(0.07, 0.07, 0.07)
 var rng: RandomNumberGenerator
 var pack: CityPack
+var leaf_rng := RandomNumberGenerator.new()
 
-func _init(pk: CityPack, r: RandomNumberGenerator) -> void: pack = pk; rng = r
+func _init(pk: CityPack, r: RandomNumberGenerator) -> void: pack = pk; rng = r; leaf_rng.seed = 77
 
 func card(b: MeshBuf, c: Vector3, right: Vector3, up: Vector3, cell: int, col: Color, sway: float) -> void:
 	var u := Vector2(cell % 4, cell / 4) * 0.25 + Vector2(0.002, 0.002); var s := 0.246
@@ -60,7 +61,13 @@ func tree(kind: String) -> Prop:
 		var up := Vector3(-sin(a) * rng.randf_range(-0.6, 0.6), 1, cos(a) * rng.randf_range(-0.6, 0.6)).normalized()
 		var lum := lerpf(0.62, 1.12, clampf((c.y - h * 0.5) / (h * 0.6), 0, 1)) * rng.randf_range(0.88, 1.08)
 		var from := o.leaf.n.size()
-		card(o.leaf, c, rt * s, up * s, cell if kind != "neem" or i % 3 else 1, Color(lum * 0.86, lum * 0.80, lum * 0.80), 0.8)
+		## Two small clusters per spot. The extra scatter has its own random source: the main one also places the
+		## buildings, and nothing may move.
+		for q in 2:
+			var j := Vector3(leaf_rng.randf_range(-1, 1), leaf_rng.randf_range(-0.8, 0.8), leaf_rng.randf_range(-1, 1)) * s * (0.55 if kind != "ashoka" else 0.15)
+			var a2 := leaf_rng.randf() * TAU; var r2 := Vector3(cos(a2), leaf_rng.randf_range(-0.35, 0.35), sin(a2)); var s2 := s * leaf_rng.randf_range(0.50, 0.72)
+			var warm := leaf_rng.randf(); var l2 := lum * leaf_rng.randf_range(0.80, 1.12)
+			card(o.leaf, c + j, r2 * s2, up * s2, cell if kind != "neem" or (i + q) % 3 else 1, Color(l2 * lerpf(0.78, 1.12, warm * warm), l2 * lerpf(0.86, 0.96, warm), l2 * lerpf(0.80, 0.55, warm)), 0.8)
 		## Bent normals: light the crown as one round volume, not as single cards.
 		var nn := (c - Vector3(0, h * 0.62, 0)).normalized().lerp(Vector3.UP, 0.35).normalized()
 		for q in range(from, o.leaf.n.size()): o.leaf.n[q] = nn

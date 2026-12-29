@@ -4,25 +4,25 @@ extends Node3D
 
 ## hour: [sky top, horizon, sun colour, sun energy, ambient colour, ambient energy, fog density, night, grade]
 const KEYS: Array = [
-	[0.0, Color(0.020, 0.040, 0.115), Color(0.055, 0.090, 0.190), Color(0.50, 0.64, 1.0), 0.30, Color(0.20, 0.31, 0.62), 0.42, 0.0030, 1.0, 3],
-	[5.0, Color(0.030, 0.055, 0.150), Color(0.110, 0.130, 0.230), Color(0.50, 0.64, 1.0), 0.26, Color(0.22, 0.32, 0.60), 0.44, 0.0040, 1.0, 3],
-	[6.3, Color(0.230, 0.330, 0.540), Color(0.860, 0.580, 0.390), Color(1.0, 0.58, 0.30), 0.55, Color(0.50, 0.50, 0.62), 0.55, 0.0052, 0.40, 2],
-	[7.5, Color(0.260, 0.430, 0.680), Color(0.850, 0.740, 0.580), Color(1.0, 0.80, 0.56), 1.55, Color(0.56, 0.58, 0.66), 0.62, 0.0042, 0.0, 0],
-	[10.0, Color(0.230, 0.420, 0.700), Color(0.780, 0.780, 0.720), Color(1.0, 0.93, 0.80), 2.05, Color(0.62, 0.65, 0.70), 0.62, 0.0030, 0.0, 0],
-	[13.0, Color(0.240, 0.430, 0.700), Color(0.800, 0.790, 0.730), Color(1.0, 0.96, 0.88), 2.20, Color(0.66, 0.68, 0.70), 0.62, 0.0028, 0.0, 1],
-	[16.0, Color(0.260, 0.420, 0.660), Color(0.840, 0.770, 0.640), Color(1.0, 0.88, 0.68), 1.95, Color(0.62, 0.62, 0.65), 0.60, 0.0032, 0.0, 1],
-	[17.8, Color(0.270, 0.350, 0.560), Color(0.930, 0.640, 0.380), Color(1.0, 0.64, 0.32), 1.70, Color(0.55, 0.50, 0.56), 0.58, 0.0044, 0.05, 2],
-	[18.7, Color(0.160, 0.200, 0.400), Color(0.820, 0.440, 0.280), Color(1.0, 0.46, 0.22), 0.50, Color(0.40, 0.38, 0.54), 0.52, 0.0046, 0.55, 2],
-	[19.6, Color(0.030, 0.055, 0.150), Color(0.130, 0.140, 0.260), Color(0.50, 0.64, 1.0), 0.22, Color(0.22, 0.31, 0.60), 0.46, 0.0034, 1.0, 3],
-	[24.0, Color(0.020, 0.040, 0.115), Color(0.055, 0.090, 0.190), Color(0.50, 0.64, 1.0), 0.30, Color(0.20, 0.31, 0.62), 0.42, 0.0030, 1.0, 3]]
+	[0.0, Color(0.035, 0.065, 0.170), Color(0.090, 0.140, 0.270), Color(0.55, 0.68, 1.0), 0.50, Color(0.30, 0.41, 0.70), 0.95, 0.0026, 1.0, 3],
+	[5.0, Color(0.045, 0.080, 0.200), Color(0.130, 0.170, 0.300), Color(0.55, 0.68, 1.0), 0.45, Color(0.32, 0.42, 0.68), 0.95, 0.0034, 1.0, 3],
+	[6.3, Color(0.230, 0.330, 0.540), Color(0.860, 0.660, 0.480), Color(1.0, 0.66, 0.40), 0.80, Color(0.60, 0.60, 0.68), 0.85, 0.0046, 0.40, 2],
+	[7.5, Color(0.250, 0.430, 0.700), Color(0.840, 0.760, 0.620), Color(1.0, 0.84, 0.64), 1.75, Color(0.64, 0.68, 0.76), 0.86, 0.0038, 0.0, 0],
+	[10.0, Color(0.200, 0.400, 0.720), Color(0.740, 0.770, 0.760), Color(1.0, 0.94, 0.83), 2.00, Color(0.66, 0.71, 0.80), 0.82, 0.0027, 0.0, 0],
+	[13.0, Color(0.200, 0.400, 0.720), Color(0.740, 0.770, 0.750), Color(1.0, 0.96, 0.90), 2.05, Color(0.68, 0.73, 0.80), 0.80, 0.0025, 0.0, 1],
+	[16.0, Color(0.230, 0.400, 0.680), Color(0.800, 0.770, 0.680), Color(1.0, 0.90, 0.73), 1.95, Color(0.67, 0.69, 0.75), 0.82, 0.0029, 0.0, 1],
+	[17.8, Color(0.260, 0.350, 0.560), Color(0.900, 0.690, 0.470), Color(1.0, 0.73, 0.44), 1.90, Color(0.64, 0.60, 0.64), 0.84, 0.0038, 0.05, 2],
+	[18.7, Color(0.170, 0.220, 0.420), Color(0.800, 0.520, 0.360), Color(1.0, 0.60, 0.34), 0.80, Color(0.52, 0.50, 0.60), 0.90, 0.0038, 0.55, 2],
+	[19.6, Color(0.045, 0.080, 0.210), Color(0.150, 0.180, 0.320), Color(0.55, 0.68, 1.0), 0.42, Color(0.32, 0.42, 0.70), 0.95, 0.0030, 1.0, 3],
+	[24.0, Color(0.035, 0.065, 0.170), Color(0.090, 0.140, 0.270), Color(0.55, 0.68, 1.0), 0.50, Color(0.30, 0.41, 0.70), 0.95, 0.0026, 1.0, 3]]
 enum Grade {MORNING, NOON, GOLDEN, NIGHT, RAIN}
 ## lift, gain, saturation, contrast for each grade
 const GRADES: Array = [
-	[Vector3(0.010, 0.008, 0.012), Vector3(1.03, 1.00, 0.95), 1.02, 1.05],
-	[Vector3(0.014, 0.010, 0.004), Vector3(1.04, 1.00, 0.92), 0.96, 1.08],
-	[Vector3(0.012, 0.004, 0.014), Vector3(1.08, 0.98, 0.86), 1.10, 1.06],
-	[Vector3(0.000, 0.004, 0.018), Vector3(0.98, 1.00, 1.07), 1.10, 1.06],
-	[Vector3(0.004, 0.008, 0.012), Vector3(0.95, 0.99, 1.02), 0.86, 1.04]]
+	[Vector3(0.020, 0.020, 0.026), Vector3(1.02, 1.00, 0.97), 1.04, 1.00],
+	[Vector3(0.022, 0.020, 0.018), Vector3(1.02, 1.00, 0.96), 1.00, 1.02],
+	[Vector3(0.022, 0.018, 0.018), Vector3(1.04, 1.00, 0.92), 1.04, 1.00],
+	[Vector3(0.012, 0.018, 0.038), Vector3(1.00, 1.00, 1.04), 1.06, 0.98],
+	[Vector3(0.016, 0.022, 0.028), Vector3(0.97, 1.00, 1.02), 0.92, 1.00]]
 const LUT := 16
 const SUNRISE := 6.0
 const SUNSET := 18.9
@@ -53,7 +53,7 @@ func setup(noise: Texture2D) -> void:
 	env = Environment.new()
 	env.background_mode = Environment.BG_SKY; env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES; env.tonemap_exposure = 0.95; env.tonemap_white = 5.0
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES; env.tonemap_exposure = 1.0; env.tonemap_white = 6.0
 	env.fog_enabled = true; env.fog_sky_affect = 0.0
 	env.glow_enabled = true; env.glow_intensity = 0.55; env.glow_strength = 1.0; env.glow_bloom = 0.0; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE; env.glow_hdr_threshold = 1.05; env.glow_hdr_scale = 1.6
 	for i in 7: env.set_glow_level(i, [0.0, 0.8, 1.0, 0.7, 0.35, 0.0, 0.0][i])
@@ -140,7 +140,7 @@ func _make_rain() -> void:
 	rain_mat = ShaderMaterial.new(); rain_mat.shader = load("res://world/shaders/rain.gdshader")
 	var rng := RandomNumberGenerator.new(); rng.seed = 5
 	for kind in 2:      # 0 falling streaks, 1 splashes on the ground
-		var m := QuadMesh.new(); m.size = Vector2(0.012, 0.55) if kind == 0 else Vector2(0.16, 0.10)
+		var m := QuadMesh.new(); m.size = Vector2(0.012, 0.34) if kind == 0 else Vector2(0.13, 0.13)
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = m; mm.instance_count = 1000 if kind == 0 else 420
 		for i in mm.instance_count: mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(rng.randf_range(0, 22), rng.randf_range(0, 12) if kind == 0 else -50.0, rng.randf_range(0, 22))))
 		var n := MultiMeshInstance3D.new(); n.multimesh = mm; n.material_override = rain_mat; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.custom_aabb = AABB(Vector3(-3000, -200, -3000), Vector3(6000, 400, 6000)); n.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF

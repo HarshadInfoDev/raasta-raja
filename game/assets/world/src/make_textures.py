@@ -256,12 +256,27 @@ save = lambda x, f: Image.fromarray((np.clip(x, 0, 1) * 255 + .5).astype(np.uint
 save(al, 'city_albedo.png'); save(nr, 'city_nr.png')
 print({n: i for i, (n, _, _) in enumerate(L)})
 
-# asphalt 1024 px = 4 m
-N = 1024; agg = noise(N, beta=.2, lo=60, hi=330); mid = noise(N, beta=1.6, lo=6); big = noise(N, beta=2.6, lo=1)
-stones = ss(.60, .72, agg); holes = ss(.36, .26, agg); c = cracks(N, 5, 2)
-a = solid('#5b5852', N) * (.80 + .55 * (agg - .5) + .28 * (mid - .5) + .22 * (big - .5))[..., None]
-a = mix(a, solid('#8f8a80', N), stones * .45); a = mix(a, solid('#33312e', N), holes * .5); a = mix(a, solid('#2c2a27', N), np.clip(c * 1.1, 0, 1) * .75)
-h = blur(agg, .8) * 1.1 + mid * .4 - c * .8; q = pack(h, 1.9, .88 - .1 * stones + .08 * holes)
+# asphalt 1024 px = 3 m: mid grey, stones of 6 to 20 mm, no brown
+N = 1024; agg = noise(N, beta=.1, lo=150, hi=480); mid = noise(N, beta=1.4, lo=8); big = noise(N, beta=2.4, lo=2)
+stones = ss(.58, .72, agg); holes = ss(.38, .26, agg)
+a = solid('#6c6b68', N) * (.90 + .34 * (agg - .5) + .16 * (mid - .5) + .10 * (big - .5))[..., None]
+a = mix(a, solid('#98958e', N), stones * .38); a = mix(a, solid('#474644', N), holes * .45)
+q = pack(blur(agg, .8) * 1.0 + mid * .3, 1.5, .86 - .10 * stones + .08 * holes)
 save(a, 'asphalt_albedo.png'); save(q, 'asphalt_nr.png')
+# road wear masks, 1024 px = 17 m: R cracks, G repaired patches, B oil and water stains
+from scipy.spatial import cKDTree
+def cells(n_pts, seed):
+    r = np.random.default_rng(seed); pts = r.random((n_pts, 2)); warp = [blur((noise(N, 3.4, 3) - .5) * .06, 2) + blur(noise(N, 1.2, 40) - .5, 2) * .006 for _ in (0, 1)]
+    g = np.stack([(np.arange(N)[None, :] / N + warp[0]) % 1, (np.arange(N)[:, None] / N + warp[1]) % 1], -1).reshape(-1, 2)
+    d, _ = cKDTree(pts, boxsize=1).query(g, k=2); return (d[:, 1] - d[:, 0]).reshape(N, N)
+fine_c = 1 - ss(.0010, .0030, cells(1700, 3)); wide_c = 1 - ss(.0008, .0028, cells(22, 4))
+where = ss(.62, .70, noise(N, 3.0, 2)); cr = np.maximum(fine_c * where, wide_c * ss(.40, .55, noise(N, 3.0, 3)))
+pt = Image.new('L', (N, N), 0); d = ImageDraw.Draw(pt); r = np.random.default_rng(12)
+for _ in range(9):
+    x, y = r.random(2) * N; w, h = r.uniform(50, 150), r.uniform(60, 260)
+    for ox in (-N, 0, N):
+        for oy in (-N, 0, N): d.rectangle([x+ox, y+oy, x+w+ox, y+h+oy], fill=int(r.uniform(120, 255)))
+pt = np.asarray(pt.filter(ImageFilter.GaussianBlur(1.5)), float) / 255
+save(np.stack([np.clip(cr, 0, 1), pt, ss(.52, .85, noise(N, 2.7, 3))], -1), 'road_wear.png')
 # four independent tileable noises for shader variation
 save(np.stack([noise(256, 2.2, 1), noise(256, 1.2, 4), noise(256, 2.8, 1)], -1), 'noise.png')

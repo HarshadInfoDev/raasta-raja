@@ -6,8 +6,6 @@ func _ready() -> void:
 	w.build(load("res://world/packs/sabarpur.tres"), 7)
 	print("BUILD ms ", w.build_ms, " stops ", w.builder.stops.size(), " lots ", w.builder.lots.size(), " traffic wanted ", w.traffic.wanted(), " person ", w.crowd.uses_person)
 	print("BUILD tris ", w.stats, " far ", w.get_children().size())
-	var pk := w.builder.props
-	for q: Array in [["car", pk.car(false)], ["auto", pk.auto()], ["bike+rider", pk.bike(true)], ["bike", pk.bike(false)], ["scooter", pk.scooter(false)], ["bus", pk.bus()], ["tempo", pk.tempo()], ["cow", pk.cow()], ["walker", pk.walker(0)], ["cart", pk.cart().solid], ["tea", pk.tea_stall().solid], ["pole", pk.pole(true).solid], ["neem", pk.tree("neem").solid], ["neem_leaf", pk.tree("neem").leaf], ["bin", pk.bin()], ["rubble", pk.rubble()], ["twin", pk.twin_lamp()], ["temple", pk.temple().solid]]: print("BUILD tri ", q[0], " ", (q[1] as MeshBuf).quads() * 2)
 	print("BUILD signs ", w.pack.sign_sheet, " n ", w.pack.shop_signs.size(), " neon ", w.pack.neon_signs.size())
 	var me := Node3D.new(); add_child(me); w.set_player(me)
 	var cam := Camera3D.new(); cam.fov = 62; cam.far = 700; cam.near = 0.1; add_child(cam); cam.current = true

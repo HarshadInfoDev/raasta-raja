@@ -174,8 +174,8 @@ func _shop(x0: float, x1: float, plinth: float, top: float) -> void:
 	if open:
 		var dz := -1.3
 		var dk := MeshBuf.lay(Color(0.42, 0.38, 0.33), MeshBuf.PLASTER)
-		b.quad(Vector3(a, plinth, dz), Vector3(a, plinth, 0), Vector3(a, top, 0), Vector3(a, top, dz), Vector2.ZERO, Vector2(0.4, 0), Vector2(0.4, 0.8), Vector2(0, 0.8), dk, dk)
-		b.quad(Vector3(z, plinth, 0), Vector3(z, plinth, dz), Vector3(z, top, dz), Vector3(z, top, 0), Vector2.ZERO, Vector2(0.4, 0), Vector2(0.4, 0.8), Vector2(0, 0.8), dk, dk)
+		b.quad(Vector3(a, plinth, dz), Vector3(a, plinth, 0), Vector3(a, top, 0), Vector3(a, top, dz), Vector2.ZERO, Vector2(0.4, 0), Vector2(0.4, 0.8), Vector2(0, 0.8), MeshBuf.shade(dk, 0.55), dk)
+		b.quad(Vector3(z, plinth, 0), Vector3(z, plinth, dz), Vector3(z, top, dz), Vector3(z, top, 0), Vector2.ZERO, Vector2(0.4, 0), Vector2(0.4, 0.8), Vector2(0, 0.8), MeshBuf.shade(dk, 0.55), dk)
 		b.quad(Vector3(a, plinth, 0), Vector3(z, plinth, 0), Vector3(z, plinth, dz), Vector3(a, plinth, dz), Vector2.ZERO, Vector2(1, 0), Vector2(1, 0.5), Vector2(0, 0.5), dk, MeshBuf.shade(dk, 0.6))
 		b.quad(Vector3(a, top, dz), Vector3(z, top, dz), Vector3(z, top, 0), Vector3(a, top, 0), Vector2.ZERO, Vector2(1, 0), Vector2(1, 0.5), Vector2(0, 0.5), MeshBuf.shade(dk, 0.7), MeshBuf.shade(dk, 0.7))
 		var lay: int = {"grocery": MeshBuf.GROCERY, "cloth": MeshBuf.CLOTH_SHOP, "medical": MeshBuf.MEDICAL}[tr]
@@ -224,8 +224,14 @@ func _doorway(x: float, w: float, h: float, y: float, old: bool) -> void:
 	p.core.pic(Vector3(x, y, 0.03), Vector3(x + w, y, 0.03), Vector3(x + w, y + h, 0.03), Vector3(x, y + h, 0.03), MeshBuf.lay(Color(1, 1, 1) if old else Color(0.55, 0.45, 0.4), MeshBuf.CARVED if old else MeshBuf.DOOR))
 	p.trim.box(Vector3(x - 0.1, y + h, 0), Vector3(x + w + 0.1, y + h + 0.14, 0.14), Color(0.85, 0.8, 0.75), MeshBuf.WOOD if old else MeshBuf.CONCRETE, "b")
 
-func _open_front(y0: float, y1: float, x0: float, x1: float) -> void:
-	p.core.wall(x0, x1, y0, y1, 0.0, wall_col, skin, 0.86)
+func _open_front(y0: float, y1: float, x0: float, x1: float, z: float = 0.0, col: Color = wall_col) -> void:
+	## Baked occlusion: dark under the slab above, a little dark where the wall meets the floor band.
+	if y1 - y0 < 1.6 or x1 - x0 < 0.01: p.core.wall(x0, x1, y0, y1, z, col, skin, 0.80); return
+	_shaded(x0, x1, y0, y1 - 0.75, z, col, 0.78, 1.0); _shaded(x0, x1, y1 - 0.75, y1, z, col, 1.0, 0.56)
+
+func _shaded(x0: float, x1: float, y0: float, y1: float, z: float, col: Color, low: float, high: float) -> void:
+	var t := MeshBuf.TILE[skin]; var k := MeshBuf.lay(col, skin)
+	p.core.quad(Vector3(x0, y0, z), Vector3(x1, y0, z), Vector3(x1, y1, z), Vector3(x0, y1, z), Vector2(x0, -y0) / t, Vector2(x1, -y0) / t, Vector2(x1, -y1) / t, Vector2(x0, -y1) / t, MeshBuf.shade(k, low), MeshBuf.shade(k, high))
 
 # ---- whole buildings ----
 
@@ -318,7 +324,7 @@ func _pol(w: float) -> void:
 		var y := pl + g + f * 2.8
 		p.core.box(Vector3(-0.02, y - 0.25, 0), Vector3(w + 0.02, y, out + 0.12), tim, MeshBuf.WOOD, "b")
 		## Projecting timber bay with a carved apron, shuttered openings and posts.
-		p.core.wall(0, w, y, y + 2.8, out, wall_col if f % 2 else wall_col * 0.95, skin, 0.9)
+		_open_front(y, y + 2.8, 0, w, out, wall_col if f % 2 else wall_col * 0.95)
 		var sk := MeshBuf.lay(wall_col, skin)
 		p.core.quad(Vector3(0, y, 0), Vector3(0, y, out), Vector3(0, y + 2.8, out), Vector3(0, y + 2.8, 0), Vector2.ZERO, Vector2(0.2, 0), Vector2(0.2, 0.9), Vector2(0, 0.9), sk, sk); p.core.quad(Vector3(w, y, out), Vector3(w, y, 0), Vector3(w, y + 2.8, 0), Vector3(w, y + 2.8, out), Vector2.ZERO, Vector2(0.2, 0), Vector2(0.2, 0.9), Vector2(0, 0.9), sk, sk)
 		var n := maxi(2, int(roundf(w / 1.5)))
@@ -367,7 +373,7 @@ func _flats(w: float) -> void:
 		_band(y, 0.06)
 		for i in bays:
 			var a := w * i / bays; var b := w * (i + 1) / bays
-			p.core.wall(a, b, y, y + FLOOR, 0.0, alt if i % 2 == 0 else wall_col, skin, 0.9)
+			_open_front(y, y + FLOOR, a, b, 0.0, alt if i % 2 == 0 else wall_col)
 			if i % 2 == 0: _balcony(a + 0.15, b - 0.15, y + 0.02, 1.3)
 			else:
 				_window(a + (b - a) * 0.5 - 0.7, y + 0.95, 1.4, 1.3)

@@ -265,6 +265,9 @@ func _put(o: PropKit.Prop, t: Transform3D) -> void:
 func _put_buf(b: MeshBuf, t: Transform3D) -> void: ch.f3(t.origin).city.add(b, t)
 func _block(t: Transform3D, size: Vector3, y: float) -> void:
 	var b := [t * Transform3D(Basis.IDENTITY, Vector3(0, y, 0)), size]; ch.blocks.append(b); parked_boxes.append(b)
+	## Contact shadow: a soft dark patch, a little larger than the thing standing on it.
+	var h := Vector3(size.x * 0.5 + 0.28, 0, size.z * 0.5 + 0.28); var c := Color(0.012, 0.012, 0.015, 0.78); var g := ch.f3(t.origin).paint; var o := Vector3(0, 0.017, 0)
+	g.quad(t * (Vector3(-h.x, 0, h.z) + o), t * (Vector3(h.x, 0, h.z) + o), t * (Vector3(h.x, 0, -h.z) + o), t * (Vector3(-h.x, 0, -h.z) + o), Vector2(-3, -1), Vector2(-1, -1), Vector2(-1, 1), Vector2(-3, 1), c, c)
 
 var _trees: Dictionary = {}
 func _tree(kind: String, at: Vector3) -> void:

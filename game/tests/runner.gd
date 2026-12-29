@@ -14,6 +14,7 @@ func _ready() -> void:
 				failed += 1; print("FAIL  %s/%s does not compile" % [area, f]); continue
 			for m in script.get_script_method_list():
 				if not str(m.name).begins_with("test_"): continue
+				if args.size() > 1 and not str(m.name).contains(args[1]): continue
 				var t: TestCase = script.new()
 				add_child(t)
 				await t.call(m.name)

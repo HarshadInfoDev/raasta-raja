@@ -21,6 +21,7 @@ var crowd: CrowdField
 var is_night: bool = false
 var quality: int = 1
 var build_ms: Dictionary = {}
+var layout_print: Dictionary = {}    ## see _fingerprint, debug builds only
 var stats: Dictionary = {}           ## triangles in the whole district by group
 var _rng := RandomNumberGenerator.new()
 var _mats: Dictionary = {}
@@ -54,7 +55,7 @@ func build(p: CityPack, seed: int) -> void:
 	t = _lap("buildings", t)
 	builder.street(); builder.median(roads.median_spots); builder.far_bank()
 	t = _lap("street", t)
-	if OS.is_debug_build(): _count(ch)
+	if OS.is_debug_build(): _count(ch); layout_print = _fingerprint(ch)
 	_make_materials(); _make_meshes(ch); _make_water(); _make_ropes(); _make_beams(); _make_signals()
 	t = _lap("meshes", t)
 	_make_collision(ch)
@@ -117,9 +118,9 @@ func _refresh_sky() -> void:
 ## 0 low, 1 medium, 2 high. Only flips switches on things that already exist, so it can be called while driving.
 func set_quality(level: int) -> void:
 	quality = clampi(level, 0, 2)
-	sky.set_shadow_quality(quality > 0, 48.0 if quality == 2 else 36.0)
+	sky.set_shadow_quality(quality > 0, 46.0 if quality == 2 else 32.0)
 	sky.env.glow_enabled = quality > 0
-	for n in _near: n.visibility_range_end = [50.0, 68.0, 82.0][quality]
+	for n in _near: n.visibility_range_end = [48.0, 60.0, 80.0][quality]
 	ropes.live = quality > 0
 	traffic.set_limit([0.6, 1.0, 1.15][quality]); crowd.set_limit([0.35, 0.8, 1.0][quality])
 	set_volumetrics(quality > 0); set_reflections(quality == 2)
@@ -149,7 +150,7 @@ func _make_materials() -> void:
 	for k: String in ["city", "moving"]:
 		_mats[k].set_shader_parameter("albedo_tex", _tex("city_albedo.png")); _mats[k].set_shader_parameter("nr_tex", _tex("city_nr.png")); _mats[k].set_shader_parameter("sign_tex", pack.sign_sheet)
 	_mats.moving.set_shader_parameter("moving", true)
-	_mats.asphalt.set_shader_parameter("albedo_tex", _tex("asphalt_albedo.png")); _mats.asphalt.set_shader_parameter("nr_tex", _tex("asphalt_nr.png"))
+	_mats.asphalt.set_shader_parameter("albedo_tex", _tex("asphalt_albedo.png")); _mats.asphalt.set_shader_parameter("nr_tex", _tex("asphalt_nr.png")); _mats.asphalt.set_shader_parameter("wear_tex", _tex("road_wear.png"))
 	_mats.leaf.set_shader_parameter("albedo_tex", _tex("cutout.png"))
 	_mats.water = ShaderMaterial.new(); _mats.water.shader = load(SHADERS + "water.gdshader"); _mats.water.set_shader_parameter("noise_tex", _mats.noise)
 
@@ -160,7 +161,7 @@ func _lamp_image() -> Image:
 	var stamps: Dictionary = {}
 	for l: Array in builder.lamps:
 		var c: Color = l[1]; var s: float = l[2]; var key := [c, snappedf(s, 0.05)]
-		var r := int((6.0 + 7.0 * s) * k)
+		var r := int((5.0 + 13.0 * s) * k)
 		if not stamps.has(key):
 			var st := Image.create(r * 2 + 1, r * 2 + 1, false, Image.FORMAT_RGBA8)
 			for x in r * 2 + 1:
@@ -197,6 +198,22 @@ func _garland(ch: CityChunks, a: Vector3, b: Vector3) -> void:
 	for i in n:
 		var p := a.lerp(b, float(i) / n); var q := a.lerp(b, float(i + 1) / n); var dn := Vector3(0, -0.62, 0)
 		ch.nr3(p).leaf.quad(p + dn, q + dn, q, p, u + Vector2(0, 0.246), u + Vector2(0.246, 0.246), u + Vector2(0.246, 0), u, Color(1, 1, 1, 0.35), Color(1, 1, 1, 0.0))
+
+## Numbers that change if any building, road, kerb, prop, stop or lamp moves. Colours and textures do not matter.
+func _fingerprint(ch: CityChunks) -> Dictionary:
+	var boxes: Array = []; var lots: Array = []; var stops: Array = []; var lamps: Array = []
+	for b: Array in ch.blocks: boxes.append([(b[0] as Transform3D).origin.snappedf(0.001), (b[0] as Transform3D).basis.x.snappedf(0.001), (b[1] as Vector3).snappedf(0.001)])
+	for l in builder.lots: lots.append([l.center.snappedf(0.001), l.half.snappedf(0.001)])
+	for s in builder.stops: stops.append([(s.position as Vector3).snappedf(0.001), s.name_key])
+	for l: Array in builder.lamps: lamps.append((l[0] as Vector3).snappedf(0.001))
+	var hull: Array = []
+	for k: Vector2i in ch.far:
+		var v: PackedVector3Array = ch.far[k].city.v
+		if v.is_empty(): continue
+		var lo := v[0]; var hi := v[0]
+		for q in v: lo = lo.min(q); hi = hi.max(q)
+		hull.append([k, lo.snappedf(0.01), hi.snappedf(0.01)])
+	return {"boxes": boxes.size(), "boxes_hash": hash(boxes), "posts_hash": hash(ch.posts), "ground_hash": hash(ch.solid.v), "lots_hash": hash(lots), "stops_hash": hash(stops), "lamps_hash": hash(lamps), "hull_hash": hash(hull)}
 
 func _count(ch: CityChunks) -> void:
 	var o := {"far_city": 0, "far_asphalt": 0, "far_leaf": 0, "far_paint": 0, "near_city": 0, "near_trim": 0, "near_leaf": 0}

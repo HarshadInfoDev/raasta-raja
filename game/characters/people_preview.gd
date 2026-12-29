@@ -39,7 +39,7 @@ func aim(from: Vector3, at: Vector3, fov: float) -> void:
 
 
 func _line(yaw: float) -> void:
-	for i in 6: person(i, 11 + i, Vector3((i - 2.5) * 0.82, 0, 0), 180.0 + yaw + (12.0 if i < 3 else -12.0), "idle", 0.4)
+	for i in 6: person(i, 11 + i, Vector3((i - 2.5) * 0.74, 0, 0), 180.0 + yaw + (12.0 if i < 3 else -12.0), "idle", 0.4)
 	aim(Vector3(0, 1.35, 7.2), Vector3(0, 0.86, 0), 17.5)
 
 

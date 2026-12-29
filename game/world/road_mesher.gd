@@ -35,9 +35,16 @@ func _up(b: MeshBuf, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, u0: Vec
 	else:
 		b.quad(p0, p1, p2, p3, u0, u1, u2, u3, c0, c2); b.c[i + 1] = c1; b.c[i + 2] = c2; b.c[i + 3] = c3
 
+## Lane width and half median packed into one byte, so the shader can bleach the wheel tracks.
+static func lane_code(e: RoadLayout.Edge) -> float:
+	var w := clampi(roundi((e.lane_w - 2.6) * 10.0), 0, 15)
+	return (w * 16 + (15 if e.one_way else clampi(roundi(e.median * 2.5), 0, 13))) / 255.0
+const NO_LANES := 14.0 / 255.0
+
 ## A patch of surface sampled over station s and offset x (right of the centreline).
 func _patch(e: RoadLayout.Edge, s0: float, s1: float, xs: PackedFloat32Array, rows: int, height: Callable) -> void:
 	var prev: Array = []
+	var code := lane_code(e)
 	for r in rows + 1:
 		var s := lerpf(s0, s1, float(r) / rows)
 		var o := e.at(s); var d := e.dir(s); var rt := RoadLayout.right(d)
@@ -46,7 +53,7 @@ func _patch(e: RoadLayout.Edge, s0: float, s1: float, xs: PackedFloat32Array, ro
 			var h: Vector3 = height.call(s, x) if height.is_valid() else Vector3.ZERO     # y, pothole, breaker
 			var edge := clampf(1.0 - (e.half - absf(x)) / 1.3, 0.0, 1.0)
 			if e.median > 0.0: edge = maxf(edge, clampf(1.0 - (absf(x) - e.median * 0.5) / 0.7, 0.0, 1.0) * 0.8)
-			row.append([v3(o + rt * x, h.x), Vector2(x, s), Color(edge, h.y, h.z)])
+			row.append([v3(o + rt * x, h.x), Vector2(x, s), Color(edge, h.y, h.z, code)])
 		if r > 0:
 			var b := ch.f(o).asphalt
 			for i in xs.size() - 1:
@@ -112,10 +119,10 @@ func _ribbon(inner: PackedVector2Array, outer: PackedVector2Array, painted: bool
 		var lay_k := MeshBuf.KERB if painted else MeshBuf.CONCRETE
 		var kc := MeshBuf.lay(Color(1, 1, 1) if painted else Color(1.1, 1.06, 0.98), lay_k)
 		var t := 1.0 if painted else 3.0
-		buf.quad_to(to_road, v3(a, -0.02), v3(b, -0.02), v3(b, KERB_H), v3(a, KERB_H), Vector2(along / t, 1.0), Vector2((along + l) / t, 1.0), Vector2((along + l) / t, 0.2), Vector2(along / t, 0.2), MeshBuf.shade(kc, 0.8), kc)
+		buf.quad_to(to_road, v3(a, -0.02), v3(b, -0.02), v3(b, KERB_H), v3(a, KERB_H), Vector2(along / t, 1.0), Vector2((along + l) / t, 1.0), Vector2((along + l) / t, 0.2), Vector2(along / t, 0.2), MeshBuf.shade(kc, 0.55), kc)
 		_up(buf, v3(a, KERB_H), v3(b, KERB_H), v3(kb, KERB_H), v3(ka, KERB_H), Vector2(along / t, 0.2), Vector2((along + l) / t, 0.2), Vector2((along + l) / t, 0.0), Vector2(along / t, 0.0), kc, kc, kc, kc)
 		var pc := MeshBuf.lay(Color(1, 1, 1), MeshBuf.PAVER)
-		var pd := MeshBuf.lay(Color(0.72, 0.70, 0.66), MeshBuf.PAVER)
+		var pd := MeshBuf.lay(Color(0.60, 0.58, 0.55), MeshBuf.PAVER)
 		_up(buf, v3(ka, KERB_H), v3(kb, KERB_H), v3(bo, KERB_H), v3(ao, KERB_H), ka * 0.5, kb * 0.5, bo * 0.5, ao * 0.5, pc, pc, pd, pd)
 		_up(ch.solid, v3(a, KERB_H), v3(b, KERB_H), v3(bo, KERB_H), v3(ao, KERB_H), a, b, bo, ao, pc, pc, pc, pc)
 		ch.solid.quad_to(to_road, v3(a, -0.02), v3(b, -0.02), v3(b, KERB_H), v3(a, KERB_H), a, b, b, a, pc, pc)
@@ -150,7 +157,7 @@ func _junction(j: RoadLayout.JNode) -> void:
 			acc += c.pts.size()
 			if i == acc - 1: mouth = true
 		var pi := p + (j.pos - p).limit_length(1.6); var qi := q + (j.pos - q).limit_length(1.6)
-		var cp := Color(0.0 if mouth else 0.8, 0, 0); var c0 := Color(0, 0, 0)
+		var cp := Color(0.0 if mouth else 0.8, 0, 0, NO_LANES); var c0 := Color(0, 0, 0, NO_LANES)
 		if mouth:
 			_up(b, v3(p), v3(q), v3(j.pos), v3(j.pos.lerp(p, 0.001)), p, q, j.pos, j.pos, c0, c0, c0, c0)
 			_up(ch.solid, v3(p), v3(q), v3(j.pos), v3(j.pos.lerp(p, 0.001)), p, q, j.pos, j.pos, c0, c0, c0, c0)
@@ -180,8 +187,26 @@ func _dashes(e: RoadLayout.Edge, x: float, w: float, on: float, off: float, col:
 		var clear := true
 		for br: float in lay.pack.roads[e.road].get("breakers", []):
 			if absf(br - e.road_s - mid) < on * 0.5 + 1.1: clear = false
-		if clear: stripe(e.off(s, x), e.off(t, x), w, col)
+		if clear: _line(e, s, t, x, w, col)
 		s += on + off
+
+## A painted line that follows the curve: neighbouring pieces share their corners, so no facets or gaps show.
+func _line(e: RoadLayout.Edge, s0: float, s1: float, x: float, w: float, col: Color) -> void:
+	var bend := absf(e.dir(s0).angle_to(e.dir(s1)))
+	var n := maxi(1, int(ceilf((s1 - s0) / 0.9))) if bend > 0.012 else 1
+	var u := Vector2(10, 0); var b := ch.f(e.at((s0 + s1) * 0.5)).paint
+	var a0 := _smooth(e, s0, x - w * 0.5); var b0 := _smooth(e, s0, x + w * 0.5)
+	for i in n:
+		var t := lerpf(s0, s1, float(i + 1) / n); var a1 := _smooth(e, t, x - w * 0.5); var b1 := _smooth(e, t, x + w * 0.5)
+		_up(b, v3(a0, PAINT_Y), v3(b0, PAINT_Y), v3(b1, PAINT_Y), v3(a1, PAINT_Y), u, u, u, u, col, col, col, col)
+		a0 = a1; b0 = b1
+
+## The centreline is made of 3 m chords; averaging a few of its points takes the corners out of thin lines.
+func _smooth(e: RoadLayout.Edge, s: float, x: float) -> Vector2:
+	var r := minf(2.0, minf(s, e.length - s))
+	var p := Vector2.ZERO; var d := Vector2.ZERO
+	for k: Array in [[-1.0, 1.0], [-0.5, 2.0], [0.0, 2.0], [0.5, 2.0], [1.0, 1.0]]: p += e.at(s + k[0] * r) * k[1]; d += e.dir(s + k[0] * r) * k[1]
+	return p / 8.0 + RoadLayout.right(d.normalized()) * x
 
 func _marks(e: RoadLayout.Edge) -> void:
 	var a := e.cut_a + (7.0 if _zebra(lay.nodes[e.a]) else 1.5); var b := e.length - e.cut_b - (7.0 if _zebra(lay.nodes[e.b]) else 1.5)
@@ -284,7 +309,7 @@ func _median(e: RoadLayout.Edge) -> void:
 			var p := e.off(s0, side * w0); var q := e.off(s1, side * w1)
 			var face := v3(e.off(s0, side) - e.at(s0))
 			if absf(w1 - w0) > 0.05: face += v3(e.dir(s0)) * (-1.0 if w1 > w0 else 1.0)
-			buf.quad_to(face, v3(p, -0.02), v3(q, -0.02), v3(q, h), v3(p, h), Vector2(s0, 1), Vector2(s1, 1), Vector2(s1, 0.05), Vector2(s0, 0.05), MeshBuf.shade(k, 0.75), k)
+			buf.quad_to(face, v3(p, -0.02), v3(q, -0.02), v3(q, h), v3(p, h), Vector2(s0, 1), Vector2(s1, 1), Vector2(s1, 0.05), Vector2(s0, 0.05), MeshBuf.shade(k, 0.55), k)
 			ch.solid.quad_to(face, v3(p, -0.02), v3(q, -0.02), v3(q, h), v3(p, h), p, q, q, p, k, k)
 			var pi := e.off(s0, side * maxf(w0 - 0.18, 0.0)); var qi := e.off(s1, side * maxf(w1 - 0.18, 0.0))
 			_up(buf, v3(p, h), v3(q, h), v3(qi, h), v3(pi, h), Vector2(s0, 0) / 3.0, Vector2(s1, 0) / 3.0, Vector2(s1, 0.2) / 3.0, Vector2(s0, 0.2) / 3.0, cc, cc, cc, cc)

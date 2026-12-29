@@ -36,8 +36,8 @@
    ]
   },
   "sex": "m",
-  "triangles": 4906,
-  "triangles_lod": 1260,
+  "triangles": 4904,
+  "triangles_lod": 1163,
   "walk_speed": 1.2
  },
  "kurta": {
@@ -77,8 +77,8 @@
    ]
   },
   "sex": "m",
-  "triangles": 4825,
-  "triangles_lod": 1308,
+  "triangles": 4764,
+  "triangles_lod": 1165,
   "walk_speed": 1.2
  },
  "salwar": {
@@ -118,8 +118,8 @@
    ]
   },
   "sex": "f",
-  "triangles": 5692,
-  "triangles_lod": 1460,
+  "triangles": 4992,
+  "triangles_lod": 1336,
   "walk_speed": 1.2
  },
  "sari": {
@@ -159,8 +159,8 @@
    ]
   },
   "sex": "f",
-  "triangles": 5301,
-  "triangles_lod": 1425,
+  "triangles": 4825,
+  "triangles_lod": 1344,
   "walk_speed": 1.2
  },
  "shirt": {
@@ -200,8 +200,8 @@
    ]
   },
   "sex": "m",
-  "triangles": 4886,
-  "triangles_lod": 1314,
+  "triangles": 4883,
+  "triangles_lod": 1205,
   "walk_speed": 1.2
  },
  "student": {
@@ -241,8 +241,8 @@
    ]
   },
   "sex": "f",
-  "triangles": 5374,
-  "triangles_lod": 1361,
+  "triangles": 4915,
+  "triangles_lod": 1227,
   "walk_speed": 1.2
  }
 }

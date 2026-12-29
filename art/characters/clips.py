@@ -185,7 +185,8 @@ def all_clips(b, look):
     # ------------------------------------------------------------ walk
     cyc = {'sari': .90, 'salwar': .98, 'student': .98}.get(look, 1.04)
     v = SPEED / sc; stride = v * cyc; ST = .62
-    ball = J['ToeR'] - J['FootR']; ball = np.array([0, ball[1] + .012, -J['FootR'][2]])
+    ball = J['ToeR'] - J['FootR']; ball = np.array([0, ball[1], ball[2]])     # the toe joint itself, so the flat toes stay put
+    tip = np.array([0, .185 - J['ToeR'][1], -J['ToeR'][2]])
     heel = np.array([0, -.052, -J['FootR'][2]])
     y0 = stride * (.236 if not sari else .232)
 
@@ -212,10 +213,11 @@ def all_clips(b, look):
         q = h00 * pA + h10 * L * vA + h01 * pB + h11 * L * vB
         a = h00 * aA + h10 * L * np.clip(dA, -60, 0) * .3 + h01 * aB + h11 * L * dB * .15 + 8 * np.sin(np.pi * u) ** 2 * (u > .3)
         q = q + [0, 0, (.012 if not sari else .008) * np.sin(np.pi * u) ** 2]
-        # the ball may not dip under the ground
-        low = min((q + Rx(a) @ ball)[2], (q + Rx(a) @ heel)[2])
-        q[2] += max(0, .008 * np.sin(np.pi * u) - low)
-        return q, a, max(0, -aA * (1 - u * 2.2))
+        # nothing may drag: toes, ball and heel all clear the ground as soon as the foot has left it
+        toe = max(0, -aA * (1 - u * 2.2)); F = Rx(a)
+        low = min((q + F @ (ball + Rx(toe) @ tip))[2], (q + F @ (ball - [0, 0, J['ToeR'][2]]))[2], (q + F @ heel)[2])
+        q[2] += max(0, .024 * (1 - np.exp(-u / .05)) * min(1, (1 - u) * 6) - low)
+        return q, a, toe
     fx = hipx * (.80 if m else .66)
     L1 = np.linalg.norm(b.kn - b.hip); L2 = np.linalg.norm(b.an - b.kn)
 
@@ -291,13 +293,13 @@ def all_clips(b, look):
 
     def drive_bike(t):
         H = PEG_B['H']; s = S1(t)
-        p = seated(H, 4, 0, lambda g: np.array([g * (PEG_B['x'] - .020), PEG_B['y'] - .085, J['FootR'][2] + .010]), lambda g: Rz(-g * 8) @ Rx(-2), -9 + .4 * s, lambda g: unit([g * .30, 1, .4]), head=3, t=t)
+        p = seated(H, 4, 0, lambda g: np.array([g * (PEG_B['x'] - .020), PEG_B['y'] - .085, J['FootR'][2] + .010]), lambda g: Rz(-g * 8) @ Rx(-2), -17 + .4 * s, lambda g: unit([g * .30, 1, .4]), head=3, t=t, dy=0.0)
         for S, g in (('L', -1), ('R', 1)): grip(p, S, g, [g * .302 / sc, .437 / sc, H + .174 / sc] if False else [g * .302, .437, H + .174], wr=6)
         return p
 
     def drive_auto(t):
         H = .373; s = S1(t)
-        p = seated(H, 12, 0, lambda g: np.array([g * .17 + .01, .350 + (.04 if g > 0 else 0) - .06, J['FootR'][2]]), lambda g: Rz(-g * 10), -3 + .4 * s, lambda g: unit([g * .28, .5, 1]), head=0, t=t)
+        p = seated(H, 12, 0, lambda g: np.array([g * .17 + .01, .350 + (.04 if g > 0 else 0) - .06, J['FootR'][2]]), lambda g: Rz(-g * 10), -7 + .4 * s, lambda g: unit([g * .28, .5, 1]), head=0, t=t, dy=0.0)
         for S, g in (('L', -1), ('R', 1)): grip(p, S, g, [g * .334, .434, H + .306], wr=10)
         return p
 

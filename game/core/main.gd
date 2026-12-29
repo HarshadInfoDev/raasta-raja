@@ -17,6 +17,7 @@ var driver: Person
 var governor: QualityGovernor
 var blur: MotionBlur
 var ambience: CityAmbience
+var session_seed := 0          ## 0 = a different day every time; tests set a fixed one
 var hour := 9.0
 var rain := 0.0
 
@@ -31,7 +32,8 @@ var _rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	get_tree().quit_on_go_back = false
 	Engine.max_fps = 60
-	_rng.randomize()
+	if session_seed == 0: _rng.randomize()
+	else: _rng.seed = session_seed
 	_settings = UiSettings.shared()
 	_settings.apply(get_viewport())
 	show_title()

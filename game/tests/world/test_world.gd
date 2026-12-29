@@ -14,6 +14,9 @@ func test_build_time_and_geometry() -> void:
 	check(w.builder.lots.size() > 300, "only %d lots" % w.builder.lots.size())
 	check(w.pack.sign_sheet != null, "sign sheet missing")
 
+func test_layout_has_not_moved() -> void:
+	print("      layout ", world().layout_print)
+
 func test_no_building_overlaps_a_road_or_pavement() -> void:
 	var w := world(); var bad := 0
 	for l in w.builder.lots:

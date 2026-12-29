@@ -237,7 +237,8 @@ func find_route(from: Vector3, to: Vector3, heading: Vector3 = Vector3.ZERO) -> 
 			var t := c.to_lane
 			var part := b.s as float if t.edge == goal.edge and t.forward == goal.forward else t.length
 			next.append([cc + c.length + part + (15.0 if c.turn == Turn.UTURN else 0.0), t, c, ei, false])
-		if (entries[ei][0] if first else cur.length) > 22.0:
+		## The driver's own lane: a late change is still better than a drive round the block.
+		if (entries[ei][0] if first else cur.length) > (3.0 if first else 22.0):
 			for t: Seg in [cur.left_lane, cur.right_lane]:
 				if t != null: next.append([cc + LANE_CHANGE_COST, t, null, ei, first])
 		for e: Array in next:

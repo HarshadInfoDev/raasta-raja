@@ -4,6 +4,7 @@ extends SkeletonModifier3D
 
 const FADE_SECONDS := 0.25
 const PALM_REACH := 0.082   ## wrist to the middle of the closed fist, along the hand
+const SHOULDER_TRAVEL := 0.08
 const PALM_DEPTH := 0.029   ## and from the palm to the bar's centre
 
 class Arm:
@@ -18,7 +19,6 @@ class Arm:
 
 var arms: Array[Arm] = []
 var hand_scale: float = 1.0
-var _delta: float = 0.0
 
 
 func build(skeleton: Skeleton3D, hand_dir: Vector3, palm: Vector3, p_hand_scale: float) -> void:
@@ -60,6 +60,7 @@ func _process_modification_with_delta(delta: float) -> void:
 
 
 func _solve(sk: Skeleton3D, a: Arm, w: float) -> void:
+	_lean_shoulder(sk, a, w)
 	var up := sk.get_bone_global_pose(a.bones[0])
 	var fore := sk.get_bone_global_pose(a.bones[1])
 	var hand := sk.get_bone_global_pose(a.bones[2])
@@ -86,3 +87,19 @@ func _solve(sk: Skeleton3D, a: Arm, w: float) -> void:
 	sk.set_bone_global_pose(a.bones[0], Transform3D(Basis(q1) * up.basis, up.origin))
 	sk.set_bone_global_pose(a.bones[1], Transform3D(Basis(q2) * fore.basis, elbow))
 	sk.set_bone_global_pose(a.bones[2], Transform3D(hand_basis, wrist))
+
+
+## When the arm alone is too short (full lock on the handlebar) the shoulder moves towards the grip, as people do.
+func _lean_shoulder(sk: Skeleton3D, a: Arm, w: float) -> void:
+	var clav := sk.get_bone_parent(a.bones[0])
+	var pose := sk.get_bone_global_pose(clav)
+	var shoulder := sk.get_bone_global_pose(a.bones[0]).origin
+	var hand := sk.get_bone_global_pose(a.bones[2])
+	var elbow := sk.get_bone_global_pose(a.bones[1]).origin
+	var turn := a.last.basis.orthonormalized() * a.rest_target.transposed()
+	var wrist := a.last.origin - turn * hand.basis.orthonormalized() * (a.hand_dir * PALM_REACH + a.palm * PALM_DEPTH) * hand_scale
+	var short := shoulder.distance_to(wrist) - (shoulder.distance_to(elbow) + elbow.distance_to(hand.origin)) * 0.985
+	if short <= 0.0: return
+	var moved := shoulder + (wrist - shoulder).normalized() * minf(short, SHOULDER_TRAVEL) * 1.25 * w
+	var q := Quaternion((shoulder - pose.origin).normalized(), (moved - pose.origin).normalized())
+	sk.set_bone_global_pose(clav, Transform3D(Basis(q) * pose.basis, pose.origin))

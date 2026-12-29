@@ -10,12 +10,17 @@ var hardest := 0.0
 var _route := PackedVector3Array()
 var _age := 99.0
 var _still := 0.0
+var _trace := 0.0
+var want_cap := 9.0
+var trail: PackedStringArray = []
+var blocked_by := ""
+var log_lines: PackedStringArray = []
 var _reverse := 0.0
 
 func begin(m: Node) -> void:
 	main = m
 	m.vehicle.input = input
-	m.vehicle.collided.connect(func(s: float) -> void: hits += 1; hardest = maxf(hardest, s))
+	m.vehicle.collided.connect(func(s: float) -> void: hits += 1; hardest = maxf(hardest, s); log_lines.append("hit %.1f at %s" % [s, m.vehicle.global_position.snappedf(0.1)]))
 
 func set_goal(p: Vector3) -> void:
 	goal = p
@@ -29,12 +34,17 @@ func _physics_process(dt: float) -> void:
 		input.brake = 0.7 if v.speed_mps > 0.3 else 0.0
 		return
 	_age += dt
+	_trace += dt
+	if _trace > 10.0:
+		_trace = 0.0
+		trail.append("%s v%.1f d%.0f %s" % [v.global_position.snappedf(0.1), v.speed_mps, v.global_position.distance_to(goal), blocked_by])
 	var fwd := -v.global_basis.z
-	if _age > 1.0:
+	# plan again only when lost, as a driver would; planning every second would push each lane change ahead for ever
+	if _age > 12.0 or (_age > 1.0 and _off_route(v.global_position) > 5.0):
 		_age = 0.0
 		_route = main.world.graph.find_route(v.global_position, goal, fwd)
 	var pos := v.global_position
-	var ahead := clampf(3.5 + absf(v.speed_mps) * 0.7, 4.0, 11.0)
+	var ahead := clampf(2.6 + absf(v.speed_mps) * 0.42, 3.0, 7.0)
 	var aim := goal
 	var best := INF
 	var bi := 0
@@ -48,19 +58,47 @@ func _physics_process(dt: float) -> void:
 	var local := v.global_transform.affine_inverse() * aim
 	var angle := atan2(local.x, -local.z)
 	input.steer = clampf(angle * 1.9, -1.0, 1.0)
+	want_cap = _corner_speed(bi)
 	var to_goal := Vector2(goal.x - pos.x, goal.z - pos.z).length()
 	var want := clampf(9.0 - absf(angle) * 9.0, 2.6, 9.0)
+	want = minf(want, want_cap)
 	if to_goal < 22.0: want = minf(want, maxf(0.0, (to_goal - 4.0) * 0.55))
 	# give way to whatever stands in front
 	var space := v.get_world_3d().direct_space_state
 	var q := PhysicsRayQueryParameters3D.create(pos + Vector3.UP * 0.6 + fwd * 1.5, pos + Vector3.UP * 0.6 + fwd * (3.5 + v.speed_mps * 1.3), 0b11010)
 	q.exclude = [v.get_rid()]
-	if not space.intersect_ray(q).is_empty(): want = 0.0
+	var seen := space.intersect_ray(q)
+	blocked_by = ""
+	if not seen.is_empty():
+		want = 0.0
+		blocked_by = str(seen["collider"].name)
 	_still = _still + dt if absf(v.speed_mps) < 0.3 and to_goal > 9.0 else 0.0
-	if _still > 14.0: _reverse = 1.6; _still = 0.0
+	if _still > 14.0:
+		log_lines.append("stuck at %s heading %.0f lane %.1f m goal %.0f m blocked by '%s'" % [pos.snappedf(0.1), rad_to_deg(v.rotation.y), main.world.graph.nearest_lane(pos)["distance"], to_goal, blocked_by])
+		_reverse = 1.6; _still = 0.0
 	if _reverse > 0.0:
 		_reverse -= dt
 		input.throttle = 0.0; input.brake = 0.8; input.steer = -input.steer
 		return
 	input.throttle = clampf((want - v.speed_mps) * 0.5, 0.0, 1.0)
 	input.brake = clampf((v.speed_mps - want) * 0.4, 0.0, 1.0) if v.speed_mps > 0.4 else 0.0
+
+func _off_route(p: Vector3) -> float:
+	var best := INF
+	for q in _route: best = minf(best, Vector2(q.x - p.x, q.z - p.z).length())
+	return best
+
+## Slows down before a bend: speed for about 0.22 g sideways, plus room to brake.
+func _corner_speed(from: int) -> float:
+	var cap := 9.0
+	var run := 0.0
+	for i in range(maxi(from, 1), _route.size() - 1):
+		run += _route[i].distance_to(_route[i - 1])
+		if run > 26.0: break
+		var a := _route[i] - _route[i - 1]
+		var b := _route[i + 1] - _route[i]
+		var bend := absf(Vector2(a.x, a.z).angle_to(Vector2(b.x, b.z)))
+		if bend < 0.05: continue
+		var radius := (a.length() + b.length()) * 0.5 / bend
+		cap = minf(cap, sqrt(maxf(radius, 3.0) * 2.2 + 2.0 * 1.6 * maxf(run - 3.0, 0.0)))
+	return maxf(cap, 2.2)

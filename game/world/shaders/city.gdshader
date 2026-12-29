@@ -47,6 +47,15 @@ void fragment() {
 		rough = nr.b;
 		if (layer == 30) { base *= inst.rgb; rough = 0.32; porous = 0.0; }
 		base *= a;
+		if (!moving && (layer == 1 || layer == 2)) {
+			// Buildings age differently: some freshly painted, some streaked where water runs down.
+			float age = texture(noise_tex, wp.xz / 37.0).b;
+			float run = texture(noise_tex, vec2((wp.x + wp.z) * 0.42, wp.y * 0.035)).g;
+			float g = dot(a, vec3(0.333));
+			vec3 tint = pow(COLOR.rgb, vec3(1.9));       // wall paint is given as screen colour
+			a = mix(a, vec3(0.80), smoothstep(0.62, 0.38, age) * 0.65);
+			base = tint * a * (1.0 - 0.42 * smoothstep(0.54, 0.72, run) * smoothstep(0.40, 0.62, age)) * mix(1.0, g * 1.25, 0.2);
+		}
 		if (layer < 24) {
 			// Tangent frame for faces that are mapped along the horizontal and up.
 			vec3 t = abs(n.y) < 0.7 ? normalize(cross(vec3(0.0, 1.0, 0.0), n)) : vec3(1.0, 0.0, 0.0);
@@ -56,7 +65,7 @@ void fragment() {
 				// Peeling only where damp gathers: patches a few metres wide, more of them low down.
 				vec3 whole = texture(albedo_tex, vec3(UV, 1.0)).rgb;
 				float damp = texture(noise_tex, vec2(wp.x + wp.z, wp.y * 1.4) * 0.043 + 0.17).r + smoothstep(3.5, 0.0, wp.y) * 0.12;
-				base = COLOR.rgb * mix(whole, a, smoothstep(0.50, 0.66, damp));
+				base = pow(COLOR.rgb, vec3(1.9)) * mix(whole, a, smoothstep(0.56, 0.68, damp));
 			}
 			n = normalize(n * max(0.35, 1.0 - dot(nt, nt) * 0.5) + t * nt.x + b * nt.y);
 		}
