@@ -118,25 +118,11 @@ func start(kind: String) -> void:
 	_title_layer = null
 	print("READY ", kind, " after ", Time.get_ticks_msec(), " ms")
 
-## Test builds only: frame rate, and how many effects the automatic control has switched off.
+## Test builds only: frame rate and a speed test that finds what slows this phone down.
 func _add_fps_label() -> void:
-	var layer := CanvasLayer.new()
-	layer.layer = 50
-	var label := Label.new()
-	label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	label.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	label.add_theme_font_size_override("font_size", 20)
-	label.add_theme_constant_override("outline_size", 6)
-	label.add_theme_color_override("font_outline_color", Color.BLACK)
-	layer.add_child(label)
-	add_child(layer)
-	var timer := Timer.new()
-	timer.wait_time = 1.0
-	timer.autostart = true
-	timer.timeout.connect(func() -> void:
-		label.text = "v%s  %d FPS  step %d" % [ProjectSettings.get_setting("application/config/version"), Engine.get_frames_per_second(), governor.step])
-	add_child(timer)
+	var t := SpeedTest.new()
+	t.main = self
+	add_child(t)
 
 func _physics_process(dt: float) -> void:
 	if rides == null: return
@@ -180,7 +166,8 @@ func apply_quality() -> void:
 	VehicleVisual.set_beams(governor.volumetrics_on(preset))
 	VehicleVisual.high_detail = governor.level(preset) > 0
 	blur.enabled = governor.motion_blur_on(preset) and bool(_settings.value("motion_blur"))
-	get_viewport().scaling_3d_scale = governor.render_scale(preset)
+	get_viewport().scaling_3d_scale = governor.render_scale(preset, DisplayServer.window_get_size())
+	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if governor.level(preset) == 0 else Viewport.MSAA_2X
 
 func _on_setting(key: String) -> void:
 	if not key in ["graphics", "auto_quality", "motion_blur"]: return
