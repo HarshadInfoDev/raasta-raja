@@ -17,7 +17,7 @@ const SMOKE_FROM: float = 0.6     ## level
 const SMOKE_PUFFS: int = 14
 const LIFT: float = 0.0025        ## of the skin above the paint
 const MASK := "res://assets/props/damage_mask.png"
-## r scratch cover, g its brightness, b cracks. COLOR.r says which of the two, COLOR.a how strong.
+## r scratch cover, g its brightness, b cracks. COLOR.r says which of the two, gb where down is in the picture, a how strong.
 const SKIN_SHADER: String = """shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
 uniform sampler2D mask : filter_linear_mipmap, repeat_disable;
@@ -25,8 +25,18 @@ void fragment() {
 	vec3 t = texture(mask, UV).rgb;
 	vec2 e = step(abs(UV - 0.5), vec2(0.5));
 	float crack = step(0.5, COLOR.r);
-	ALBEDO = mix(mix(vec3(0.035), vec3(0.50, 0.50, 0.49), t.g), vec3(0.80, 0.86, 0.86), crack);
-	ALPHA = mix(t.r, t.b, crack) * COLOR.a * e.x * e.y;
+	// The hollow: dark under its upper rim, light on the lower one. The models are too coarse to show it by themselves.
+	vec2 q = UV * 2.0 - 1.0;
+	float low = dot(q, COLOR.gb * 2.0 - 1.0);
+	float bowl = max(1.0 - dot(q, q) * 1.9, 0.0);
+	float shade = bowl * smoothstep(0.30, -0.40, low) * 0.60;
+	float shine = bowl * bowl * (1.0 - bowl) * smoothstep(0.0, 0.5, low) * 1.5;
+	float base = shade + shine;
+	float a = t.r + base * (1.0 - t.r);
+	vec3 metal = mix(vec3(0.035), vec3(0.50, 0.50, 0.49), t.g);
+	vec3 hollow = vec3(shine / max(base, 0.001) * 0.75);
+	ALBEDO = mix(mix(hollow, metal, t.r / max(a, 0.001)), vec3(0.80, 0.86, 0.86), crack);
+	ALPHA = mix(a, t.b, crack) * COLOR.a * e.x * e.y;
 	ROUGHNESS = mix(0.75, 0.25, crack);
 }"""
 
@@ -95,7 +105,7 @@ func add(at: Vector3, strength: float) -> void:
 	var t: float = clampf(inverse_lerp(2.0, 12.0, strength), 0.0, 1.0)
 	var small: float = 0.6 if _vehicle.spec.kind == VehicleSpec.Kind.BIKE else 1.0
 	var radius: float = lerpf(0.26, 0.62, t) * small
-	var depth: float = lerpf(0.010, 0.105, t) * small
+	var depth: float = lerpf(0.012, 0.125, t) * small
 	# The contact point can be a little off the skin: the nearest vertex of all parts is the middle of the dent.
 	var best: float = INF
 	var middle: Vector3 = at
@@ -249,6 +259,7 @@ func _make_skin() -> void:
 			var side: Vector3 = out.cross(Vector3.UP if absf(out.y) < 0.9 else Vector3.RIGHT).normalized().rotated(out, h.turn)
 			var up: Vector3 = side.cross(out)
 			var size: float = h.size
+			var down := Vector2(-side.y, -up.y).limit_length(1.0) * 0.5 + Vector2(0.5, 0.5)
 			for i in body.surfs.size():
 				var s: Surf = body.surfs[i]
 				if crack != (s.name == "Glass") or (not crack and NO_SCRATCH.has(s.name)): continue
@@ -272,7 +283,7 @@ func _make_skin() -> void:
 						v.append(pos[j] + nrm[j] * LIFT)
 						n.append(nrm[j])
 						uv.append(Vector2(d.dot(side), d.dot(up)) / (2.0 * size) + Vector2(0.5, 0.5))
-						col.append(Color(1.0 if crack else 0.0, 0.0, 0.0, h.force))
+						col.append(Color(1.0 if crack else 0.0, down.x, down.y, h.force))
 	if v.is_empty(): return
 	if not is_instance_valid(_skin):
 		_skin = MeshInstance3D.new()

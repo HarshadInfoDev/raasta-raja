@@ -106,7 +106,7 @@ def ambulance():
     n=7 if HI else 3; pic('Body',grid([[S.front(u,z,-.004) for z in (.52,.70)] for u in np.linspace(.50,-.50,n)]),n,2,(700,334,300,120),out=(0,0,.5),ao=False)
     pic('Body',grid([[S.front(u,z,-.005) for z in (.745,.925)] for u in np.linspace(.54,-.54,n)]),n,2,(0,220,620,110),col=WHITE,out=(0,0,.8),ao=False)
     for s in (-1,1):
-        for z in (.93,1.80): c=V3(s*.862,Yr-.010,z); A('Body',box(c,(.10,.03,.22),.008 if HI else 0),(1,1,1),'glass',mat='LightRear',ao=False)
+        for z in (.93,1.80): c=V3(s*.838,Yr-.010,z); A('Body',box(c,(.085,.03,.22),.008 if HI else 0),(1,1,1),'glass',mat='LightRear',ao=False)
     plates(S,(192,424,356,80),.42,.40); lightbar(2.30,.75,.62)
     U=lambda y,z,e: C.flat(y,z,e)
     sidepic(U,.45,-1.13,1.255,1.535,(0,110,620,110),n=3,e=-.004); sidepic(U,-1.24,-1.56,1.235,1.555,(4,334,172,172),n=2,e=-.004); sidepic(U,-1.66,-2.36,1.30,1.49,(620,110,400,110),n=2,e=-.004)

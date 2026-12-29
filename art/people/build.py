@@ -327,6 +327,8 @@ def skin(B, P, raw, p, pos, nrm, suv, H, hc):
     ## Hair roots on the scalp so that no bald gap shows at the hairline.
     ix = np.nonzero(z > B.mouth + .025 * H)[0]; img = np.zeros((SIZE, SIZE)); my, mx = raw["mask"]; img[my[ix], mx[ix]] = [B.covered(pos[i], nrm[i]) for i in ix]; own = np.zeros((SIZE, SIZE)); own[my, mx] = 1
     px = .0075 * raw["ppm"]; r = (gaussian_filter(img, px) / np.maximum(gaussian_filter(own, px), .05))[my, mx]; r = smoothstep(.05, .85, r + .14 * F.noise(u, w, .003, 36)); lin = F.mix(lin, F.lin(hc) * 1.2 + .004, r * (.90 if not P.get("grey") else .6))
+    if P["sex"] == "f" and any(w == "topi" for w, _ in P["wear"]):      # hair combed back from the temples, seen below a cap
+        yc = B.section(G.hat_line(B)(0), .010)[0][1]; ez = ey[:, 2].mean(); q = smoothstep(-.004 * H, .010 * H, z - ez - .10 * (yc - .05 * H - y)) * smoothstep(-.056 * H, -.044 * H, y - yc + .0035 * F.noise(u, w, .003, 47)) * (np.abs(x) < .0745 * H); lin = F.mix(lin, F.lin(hc) * 1.2 + .004, q * .92)
     if P.get("bindi"):
         c0 = np.array([0, z.max() * 0 + B.mouth + .083 * H]); d = np.hypot(x, z - c0[1]); lin = F.mix(lin, np.tile(F.lin(np.array(P["bindi"]) / 255.0), (len(x), 1)), smoothstep(.0052, .0040, d) * front)
     if P["hair"][0] in ("bun",) and P["age"] > 35 and P["sex"] == "f": pass
@@ -397,7 +399,7 @@ def insignia(B, duty, c, ro, al, pos, nrm, H, front):
         a = np.maximum(np.abs(x + .088 * H) - .034 * H, np.abs(z - top - .012 * H) - .0075 * H); q = smoothstep(.0008, -.0008, a) * front; c = put(c, (24, 24, 28), q); c = put(c, (226, 224, 214), q * (np.abs(z - top - .012 * H) < .0014) * (np.abs(x + .088 * H) < .024 * H)); ro = np.where(q > .5, .3, ro)
         t = np.clip((x - .066 * H) / (.040 * H), 0, 1); cord = np.abs(z - (top - .026 * H + .150 * H * t ** 1.6)) / np.sqrt(1 + (6 * t ** .6) ** 2); q = smoothstep(.0034, .0024, cord) * front * (x > .064 * H) * (x < .110 * H); c = put(c, (40, 44, 78), q)
     else:
-        for z0 in (B.chest - .085 * H,): d = np.abs(z - z0); q = smoothstep(.0275, .0265, d) * (k < .15); c = put(c, (196, 40, 40), q); g = smoothstep(.0145, .0135, d) * (k < .15); c = put(c, (214, 218, 220), g); ro = np.where(g > .5, .35, ro); al = al * (1 - q)
+        for z0 in (B.chest - .085 * H,): d = np.abs(z - z0); q = smoothstep(.0275, .0265, d) * (k < .15); c = put(c, (72, 92, 132), q); g = smoothstep(.0190, .0180, d) * (k < .15); c = put(c, (214, 218, 220), g); ro = np.where(g > .5, .35, ro); al = al * (1 - q)
         q = star(x - .084 * H, z - B.chest - .040 * H, .028 * H) * front; c = put(c, (190, 34, 36), q); q = star(x, z - B.chest - .055 * H, .062 * H) * (nrm[:, 1] > .2) * (k < .3); c = put(c, (190, 34, 36), q)
         d = np.hypot(y - yc, (k - .42) * ln); q = out * (np.abs(x) > sh[0]); c = put(c, (238, 240, 240), q * smoothstep(.0255, .0245, d)); c = put(c, (190, 34, 36), q * star(y - yc, (k - .42) * ln, .019))
         a = np.maximum(np.abs(x + .084 * H) - .030 * H, np.abs(z - B.chest - .046 * H) - .010 * H); q = smoothstep(.0008, -.0008, a) * front; c = put(c, (238, 240, 240), q); c = put(c, (60, 70, 96), q * (np.abs(z - B.chest - .046 * H) < .0018 * H) * (np.abs(x + .084 * H) < .022 * H))

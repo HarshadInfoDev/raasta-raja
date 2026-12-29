@@ -3,7 +3,7 @@ import os,sys
 HERE=os.path.dirname(os.path.abspath(__file__)); __name__='props'
 exec(open(HERE+'/build.py').read())
 OUT=ROOT+'/game/assets/props'; os.makedirs(OUT,exist_ok=True)
-ORANGE=lin(226,84,20); WHT=lin(236,236,230); PAD=lin(34,74,132); SHEET=lin(222,228,230)
+ORANGE=lin(226,84,20); WHT=lin(236,236,230); PAD=lin(34,74,132); SHEET=lin(222,228,230); RED=lin(214,38,30)
 def prop(name,make):
     CH.clear(); origins,points=make(); shade(CH,(),md=.4,n=24); begin(); tot={}
     obs={}

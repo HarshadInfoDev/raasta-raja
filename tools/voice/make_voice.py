@@ -177,6 +177,7 @@ def encode(key, rate=os.environ.get("BHOPU_KBPS", "24")):
                     "-maxrate", "48k", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-threads", "1", f"{OUT}/{key}.ogg"], check=True)
 
 
+BUDGET = 13.8e6     # bytes for all voice files; the contract says 14 MB
 MEN = ("driver", "amit", "dada", "jay", "mansukh", "raghu", "vikas", "police_m", "medic_m")
 
 
@@ -251,6 +252,8 @@ def main():
         todo.sort(key=lambda j: (use[j[0]].index(j[2]) > 0, LANGS.index(j[1])))     # one voice for every line first, Gujarati first
         st = Studio(); t0 = time.time(); print(len(todo), "to do", flush=True)
         for n, j in enumerate(todo):
+            if use[j[0]].index(j[2]) and sum(done[key(q)]["bytes"] for q in jobs if key(q) in done) > BUDGET:
+                print("budget reached, the remaining extra voices are left out"); break
             l = byid[j[0]]; old = done.get(key(j)) if ok(j) else None
             x, s, heard = st.clip(l[j[1]], j[1], j[2], l["mood"], AGAIN if mode == "redo" else FIRST)
             better = not old or s > old["score"] + .01
@@ -269,7 +272,7 @@ def main():
             open(log, "a").write(json.dumps(r, ensure_ascii=False) + "\n")
             if n % 20 == 0:
                 print(f"{n} {time.time() - t0:.0f}s {key(j)} {s:.2f}", flush=True)
-            if n % 60 == 59:
+            if n % 30 == 29:
                 pack()
     if mode == "encode":
         for j in jobs:

@@ -11,7 +11,7 @@ signal hit(kind: String, strength: float, at: Vector3)   ## for the sounds
 
 enum Stage {NONE, IMPACT, REACTION, CALLED, RESPONSE, ON_SCENE, CLEARING, OVER}
 
-const HEAR_M := 30.0
+const HEAR_M := 38.0
 const LEAVE_M := 55.0
 const REPAIR_S := 10.0
 const MAX_S := 160.0
@@ -25,6 +25,7 @@ var crew: Array[SceneActor] = []                   ## officers and paramedics
 var police: EmergencyVehicle
 var ambulance: EmergencyVehicle
 var damage: Node                                   ## DamageLook, when that part exists
+var sounds: IncidentSounds
 var low := false                                   ## a slow phone: fewer people, no lights
 var rng := RandomNumberGenerator.new()
 
@@ -52,6 +53,7 @@ func bind(main: Node) -> void:
 	_main = main; _world = main.world; _vehicle = main.vehicle
 	_vehicle.collided.connect(_on_collided)
 	speaks.connect(_voice)
+	sounds = IncidentSounds.new(); add_child(sounds); sounds.bind(self)
 	_world.crowd.touched.connect(_on_touched)
 	for c in ProjectSettings.get_global_class_list():
 		if c["class"] == &"DamageLook": damage = (load(c.path) as GDScript).new(); add_child(damage); damage.call("bind", _vehicle)
@@ -205,6 +207,7 @@ func _fall(k: CrowdField.Walker, v: float) -> void:
 		if hurt == 2: a.act("lie", 3.5).sit_up().act("sit_hurt", 14.0).get_up().act("idle", 2.0)
 	for m in g.members: if m != k: _add(m, "helper", 0.2)
 	speaks.emit("acc_victim_ok" if hurt < 3 else "acc_victim_hurt", a)
+	a.then(func() -> void: if _main.get("voices") != null: _main.voices.happen("acc_driver_sorry"))
 
 
 ## Makes sure that somebody important is shown by a full figure.
@@ -225,7 +228,7 @@ func _add(k: CrowdField.Walker, role: String, delay: float) -> SceneActor:
 func _gather() -> void:
 	var room := 5 if low else 10; var parties := _world.crowd.parties.duplicate()
 	parties.sort_custom(func(a: CrowdField.Party, b: CrowdField.Party) -> bool: return a.members[0].pos.distance_squared_to(incident.at) < b.members[0].pos.distance_squared_to(incident.at))
-	var slots := _slots(); var caller := false; var helpers := 0
+	var slots := _slots(); var caller := false; var helpers := 0; var scared := 0; var films := 0
 	for g: CrowdField.Party in parties:
 		var k := g.members[0]; var d := k.pos.distance_to(incident.at)
 		if d > HEAR_M or people.size() >= room: break
@@ -236,15 +239,16 @@ func _gather() -> void:
 		var here := (k.pos - incident.lane_point).dot(incident.left) > 0.0
 		for m in g.members:
 			var role := "curious"
-			if luck < 0.30: role = "scared"
+			## Whoever is close helps, somebody phones; only a few are too frightened to come near.
+			if helpers < 2 and here and not victims.is_empty() and incident.severity >= 2 and m.pos.distance_to(incident.at) < 24.0: role = "helper"; helpers += 1
 			elif not caller and incident.severity >= 2: role = "caller"; caller = true
-			elif helpers < 2 and here and not victims.is_empty() and m.pos.distance_to(incident.at) < 18.0: role = "helper"; helpers += 1
-			elif rng.randf() < 0.34: role = "filmer"
+			elif luck < 0.34 and scared < 2: role = "scared"; scared += 1
+			elif films < 3 and rng.randf() < 0.4: role = "filmer"; films += 1
 			var a := _add(m, role, m.pos.distance_to(incident.at) / 18.0 + rng.randf_range(0.05, 0.9))
 			a.act(["shock", "point", "startle", "shock"][rng.randi() % 4], rng.randf_range(1.6, 3.2))
 			match role:
 				"scared": a.go(m.pos + (m.pos - incident.at).normalized() * rng.randf_range(1.5, 3.0), SceneActor.WALK) if _open(m.pos + (m.pos - incident.at).normalized() * 3.0) else a
-				"helper": a.go(_near_victim(helpers), SceneActor.RUN).face(victims[0].pos)
+				"helper": a.stop().act("shock", rng.randf_range(0.5, 1.0)).go(_near_victim(helpers), SceneActor.RUN).face(victims[0].pos)
 				_:
 					if here and not slots.is_empty():
 						var spot: Vector3 = _closest(slots, m.pos); slots.erase(spot)
@@ -329,6 +333,7 @@ func _send() -> void:
 	_world.traffic.sirens.append(e.siren); _world.traffic.marks.append(e.obstacle)
 	if kind == "police": police = e; _police_done = false; e.arrived.connect(_police_here)
 	else: ambulance = e; _medics_done = false; e.arrived.connect(_medics_here)
+	sounds.siren(e)
 	_crew(kind, e)
 
 
@@ -381,7 +386,7 @@ func _police_here() -> void:
 	o[0].then(func() -> void: _police_done = true)
 	var post := police.global_position - incident.dir * 5.5 - incident.left * 0.4; post.y = 0.0
 	o[1].go(police.global_transform * Vector3(police.size.x * 0.5 + 0.5, 0.0, police.size.z * 0.5 + 0.8), 1.6).go(post, 1.6).face(post - incident.dir * 10.0)
-	o[1].then(_cones).act("stop_hand", 1.5)
+	o[1].then(_cones).act("stop_hand", 1.5).then(func() -> void: speaks.emit("police_move", o[1]))
 	for i in 14: o[1].act("wave_on", 4.0).act("stop_hand", 1.2)
 
 
@@ -545,7 +550,7 @@ func _clear() -> void:
 		a.stop()
 		if police != null: _walk_to(a, police.global_transform * Vector3(-(police.size.x * 0.5 + 0.4), 0.0, -0.6), 1.7)
 		a.then(func() -> void: a.body.visible = false; a.role = "gone")
-	if not _of("officer").is_empty(): speaks.emit("acc_over", _of("officer")[0])
+	if incident.severity >= 2 and not people.is_empty(): speaks.emit("acc_over", people[rng.randi() % people.size()])
 
 
 func _home(a: SceneActor) -> void:

@@ -100,7 +100,7 @@ func test_feet_keep_up_with_the_ground() -> void:
 
 func test_a_hundred_people_are_few_draws() -> void:
 	var c := HumanCrowd.new(); add_child(c); c.setup(30)
-	var bodies := HumanBody.ids().size()
+	var bodies := HumanCrowd.bodies().size()
 	var rng := RandomNumberGenerator.new(); rng.seed = 4
 	var t := 1 << 30
 	var shown := 0

@@ -14,11 +14,11 @@ enum {CHAT, RIDE, MISS, MEMO, CRASH}
 ## keep     seconds a line may wait for its turn; 0 = say it now or never
 const TABLE: Dictionary = {
 	"acc_gasp": {"p": CRASH, "chance": 1.0, "again": 8.0, "roles": {"pedestrian": 1.0}, "react": [0.2, 0.6]},
-	"acc_shout": {"p": RIDE, "chance": 0.8, "again": 6.0, "roles": {"pedestrian": 1.0}, "react": [0.1, 0.5]},
-	"acc_help": {"p": RIDE, "chance": 1.0, "again": 10.0, "roles": {"pedestrian": 1.0}, "react": [0.1, 0.4]},
+	"acc_shout": {"p": RIDE, "chance": 0.8, "again": 6.0, "roles": {"pedestrian": 1.0, "traffic": 0.2}, "react": [0.1, 0.5]},
+	"acc_help": {"p": RIDE, "chance": 1.0, "again": 10.0, "roles": {"pedestrian": 1.0, "shopkeeper": 0.2}, "react": [0.1, 0.4]},
 	"acc_call": {"p": RIDE, "chance": 1.0, "again": 10.0, "roles": {"pedestrian": 1.0}, "react": [0.6, 1.2]},
 	"acc_crowd": {"p": CHAT, "chance": 0.8, "again": 6.0, "roles": {"pedestrian": 1.0}, "react": [0.1, 0.6]},
-	"acc_blame": {"p": CHAT, "chance": 0.8, "again": 9.0, "roles": {"pedestrian": 1.0}, "react": [0.1, 0.6]},
+	"acc_blame": {"p": CHAT, "chance": 0.8, "again": 9.0, "roles": {"traffic": 1.0, "pedestrian": 0.5}, "react": [0.1, 0.6]},
 	"acc_victim_ok": {"p": CRASH, "chance": 1.0, "again": 5.0, "roles": {"pedestrian": 1.0}, "react": [2.6, 3.4]},
 	"acc_victim_hurt": {"p": CRASH, "chance": 1.0, "again": 5.0, "roles": {"pedestrian": 1.0}, "react": [2.6, 3.4]},
 	"acc_driver_sorry": {"p": RIDE, "chance": 1.0, "again": 10.0, "roles": {"driver": 1.0}, "react": [0.5, 1.0]},
@@ -31,7 +31,7 @@ const TABLE: Dictionary = {
 	"medic_ask": {"p": MEMO, "chance": 1.0, "again": 5.0, "roles": {"medic": 1.0}, "react": [0.6, 1.2]},
 	"medic_calm": {"p": MEMO, "chance": 1.0, "again": 5.0, "roles": {"medic": 1.0}, "react": [0.1, 0.4]},
 	"medic_go": {"p": MEMO, "chance": 1.0, "again": 5.0, "roles": {"medic": 1.0}, "react": [0.1, 0.4]},
-	"acc_over": {"p": RIDE, "chance": 1.0, "again": 9.0, "roles": {"police": 1.0}, "react": [0.3, 0.8]},
+	"acc_over": {"p": RIDE, "chance": 1.0, "again": 9.0, "roles": {"pedestrian": 1.0, "driver": 0.3, "traffic": 0.3}, "react": [0.3, 0.8]},
 	"offer_accept": {"p": RIDE, "chance": 0.7, "again": 20.0, "roles": {"driver": 1.0}, "react": [0.4, 0.8]},
 	"greet_passenger": {"p": RIDE, "chance": 1.0, "again": 10.0, "roles": {"driver": 1.0, "passenger": 1.0}, "react": [0.05, 0.2], "keep": 7.0},
 	"otp_wrong": {"p": RIDE, "chance": 0.8, "again": 5.0, "roles": {"passenger": 2.0, "driver": 1.0}, "react": [0.5, 0.8]},

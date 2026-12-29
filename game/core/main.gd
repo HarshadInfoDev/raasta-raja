@@ -208,6 +208,7 @@ func apply_quality() -> void:
 	VehicleVisual.high_detail = governor.level(preset) > 0
 	blur.enabled = governor.motion_blur_on(preset) and bool(_settings.value("motion_blur"))
 	world.set_fine(governor.fine_surfaces_on(preset))
+	incidents.low = governor.level(preset) == 0 or governor.step >= 5
 	var vp := get_viewport()
 	vp.scaling_3d_scale = governor.render_scale(preset, get_window().size.y)
 	vp.msaa_3d = UiSettings.GRAPHICS[preset].msaa if governor.msaa_on(preset) else Viewport.MSAA_DISABLED

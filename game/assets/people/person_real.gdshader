@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
+render_mode blend_mix, depth_draw_opaque, cull_disabled, diffuse_burley, specular_schlick_ggx;
 // Solid surface of a person: skin, eyes, clothes and shoes in one draw. Texture alpha says how far a spot may be tinted;
 // vertex colour red marks the upper garment, green the lower one. Skin has neither and is never tinted.
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap;
@@ -29,4 +29,6 @@ void fragment() {
 		float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 		ALBEDO *= mix(vec3(1.0), vec3(1.18, 0.96, 0.90), rim * skin * step(0.3, n.b));
 	}
+	// Inside of a skirt or kurta, seen when a knee is up.
+	if (!FRONT_FACING) { NORMAL = -NORMAL; ALBEDO *= 0.6; }
 }

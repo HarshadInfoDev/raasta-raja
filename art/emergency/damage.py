@@ -12,7 +12,7 @@ for i in range(120):      # the strokes run mostly one way, as when something sl
     P=[tuple((p+.5)*n) for p in (c-d,m,c+d)]; g=int(255*(rg.random()<.62)*(.55+.45*rg.random())); a.line(P,fill=int(130+125*rg.random()),width=w,joint='curve'); b.line(P,fill=g,width=w+2*K,joint='curve')
 cov,bri=np.asarray(cov)/255.,np.asarray(bri)/255.
 f=lambda s: (lambda q: q/q.std())(gaussian_filter(rg.normal(size=(n,n)),s*K,mode='wrap'))
-chip=np.clip((f(2.2)*.8+f(12)*.7-1.0-rad*4.0)*2.2,0,1)*(rad<.36); scuff=np.clip(f(9)*.5+gaussian_filter(rg.normal(size=(n,n)),(1.2*K,16*K))*9+.4-rad*3.2,0,1)*.42
+chip=np.clip((f(2.2)*.8+f(12)*.7-1.55-rad*5.0)*2.2,0,1)*(rad<.26); scuff=np.clip(f(9)*.5+gaussian_filter(rg.normal(size=(n,n)),(1.2*K,16*K))*9+.4-rad*3.2,0,1)*.42
 r=np.maximum(np.maximum(cov,chip*.95),scuff); g=np.where(chip>.25,.80,np.where(cov>.05,bri,.12)); r=r*fade
 ck=L(); d=ImageDraw.Draw(ck); m=17; ang=np.sort(np.linspace(0,2*np.pi,m,endpoint=False)+rg.normal(0,.10,m)); ln=.22+.25*rg.random(m); pts=[]
 for t,l in zip(ang,ln):

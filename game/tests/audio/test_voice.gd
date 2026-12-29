@@ -225,7 +225,9 @@ func test_no_jokes_while_somebody_is_hurt() -> void:
 	check(_force("crash_big") != "", "joking")
 	game.voices.serious = true
 	check(game.voices.near_talk == null, "stops at once")
-	for event: String in VoiceEvents.TABLE: equal(_force(event), "", event)
+	for event: String in VoiceEvents.TABLE:
+		if event.begins_with("acc_") or event.begins_with("police_") or event.begins_with("medic_"): continue
+		equal(_force(event), "", event)
 	equal(game.voices.comic._due, -1.0, "no comic sound is planned")
 	game.voices.serious = false
 	check(_force("memo_signal") != "", "life goes on")

@@ -83,6 +83,12 @@ func test_serious_crash_brings_an_ambulance() -> void:
 	_m.incidents.report("person", k.pos, 9.0, k)
 	equal(_m.incidents.incident.severity, 3, "severity"); check(_m.vehicle.stalled, "the engine has died")
 	check(await _until(func() -> bool: return not _m.vehicle.stalled, 14.0), "the vehicle is repaired in time")
+	var close := 0; var roles: Dictionary = {}
+	for a: SceneActor in _m.incidents.people:
+		roles[a.role] = roles.get(a.role, 0) + 1
+		if a.pos.distance_to(_m.incidents.incident.at) < 9.0: close += 1
+		for b: SceneActor in _m.incidents.people: check(a == b or a.pos.distance_to(b.pos) > 0.3, "two people in one place")
+	say("after 14 s: %d of %d stand close, roles %s" % [close, _m.incidents.people.size(), roles]); check(close >= 2, "nobody came near"); check(roles.has("helper") and roles.has("caller"), "nobody helps or phones: %s" % roles)
 	check(await _until(func() -> bool: return _events.has("medic_arrive"), 110.0), "no ambulance:" + _log)
 	check(await _until(func() -> bool: return _events.has("medic_go"), 60.0), "the person was never put into the ambulance: %s %s" % [_log, _events])
 	check(not k.out_now, "the person has been driven away")

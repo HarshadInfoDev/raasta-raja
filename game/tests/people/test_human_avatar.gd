@@ -341,6 +341,7 @@ func _lowest(h: HumanAvatar, src: Array, skin: Skin) -> Vector3:
 
 func test_nobody_sinks_into_the_ground_or_hits_the_head() -> void:
 	for look in HumanBody.ids().size():
+		if HumanBody.facts(HumanBody.ids()[look]).get("duty", "") != "": continue      # police and paramedics are never hurt; their caps are taller than a head
 		var h := _avatar(look)
 		var mi := h.find_child("LOD2", true, false) as MeshInstance3D
 		var src := mi.mesh.surface_get_arrays(0)

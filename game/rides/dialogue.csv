@@ -60,10 +60,10 @@ MEMO_ACCIDENT_TITLE,Careless driving,બેદરકારીથી ડ્રા
 MEMO_ACCIDENT_JOKE_1,Two seconds of distance save two hours of trouble.,બે સેકન્ડનું અંતર રાખો તો બે કલાકની માથાકૂટ બચે.,दो सेकंड की दूरी दो घंटे की परेशानी बचाती है।
 MEMO_ACCIDENT_JOKE_2,The road belongs to everybody. Slow down near people.,રસ્તો બધાનો છે. લોકો હોય ત્યાં ધીમે ચલાવો.,सड़क सबकी है। लोगों के पास धीरे चलाइए।
 MEMO_ACCIDENT_JOKE_3,"Thank you for waiting. Next time, brake a little earlier.",ઊભા રહ્યા એ સારું કર્યું. હવે બ્રેક થોડી વહેલી મારજો.,रुकने के लिए धन्यवाद। अगली बार ब्रेक थोड़ा पहले।
-MEMO_LEFT_SCENE_TITLE,Left the scene of a crash,અકસ્માત કરીને જતા રહ્યા,दुर्घटना के बाद चले गए
-MEMO_LEFT_SCENE_JOKE_1,Always stop and help. It is also the law.,હંમેશા ઊભા રહો અને મદદ કરો. કાયદો પણ એ જ કહે છે.,हमेशा रुकिए और मदद कीजिए। कानून भी यही कहता है।
-MEMO_LEFT_SCENE_JOKE_2,Your number plate stayed in many memories.,તમારી નંબર પ્લેટ ઘણાને યાદ રહી ગઈ.,आपकी नंबर प्लेट बहुतों को याद रह गई।
-MEMO_LEFT_SCENE_JOKE_3,Stopping costs a minute. Leaving costs this.,ઊભા રહો તો એક મિનિટ જાય. ભાગો તો આટલા જાય.,रुकने में एक मिनट लगता है। भागने में इतना।
+MEMO_LEFT_SCENE_TITLE,Drove off,ભાગી ગયા,भाग गए
+MEMO_LEFT_SCENE_JOKE_1,Always stop and help.,હંમેશા ઊભા રહો અને મદદ કરો.,हमेशा रुकिए और मदद कीजिए।
+MEMO_LEFT_SCENE_JOKE_2,People noted your number plate.,તમારી નંબર પ્લેટ બધાએ જોઈ છે.,आपकी नंबर प्लेट सबने देखी है।
+MEMO_LEFT_SCENE_JOKE_3,Stopping takes only a minute.,ઊભા રહેવામાં એક મિનિટ જાય.,रुकने में बस एक मिनट लगता है।
 INCIDENT_POLICE_COMING,Police are coming. Please wait here.,પોલીસ આવે છે. અહીં ઊભા રહો.,पुलिस आ रही है। यहीं रुकिए।
 INCIDENT_AMBULANCE_COMING,An ambulance is on its way.,એમ્બ્યુલન્સ આવે છે.,एम्बुलेंस आ रही है।
 INCIDENT_WARNING,The police leave you with a warning.,પોલીસે આ વખતે ચેતવણી આપી.,पुलिस ने इस बार चेतावनी दी।

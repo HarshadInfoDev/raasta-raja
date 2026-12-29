@@ -650,9 +650,9 @@
  },
  "m7_police": {
   "tris": [
-   9458,
-   2933,
-   761
+   9966,
+   3066,
+   815
   ],
   "surfaces": [
    2,
@@ -680,6 +680,7 @@
   "wear": [
    "shirt",
    "trousers",
+   "belt",
    "shoes04",
    "topi"
   ],
@@ -690,9 +691,9 @@
  },
  "w7_police": {
   "tris": [
-   9196,
-   2733,
-   726
+   9466,
+   2809,
+   754
   ],
   "surfaces": [
    2,
@@ -720,6 +721,7 @@
   "wear": [
    "shirt",
    "trousers",
+   "belt",
    "shoes04",
    "topi"
   ],
