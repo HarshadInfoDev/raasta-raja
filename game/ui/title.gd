@@ -226,3 +226,7 @@ func _draw() -> void:
 	KiteBand.paint(self, Vector2.ZERO, name_text, fs, UiKit.MARIGOLD, UiKit.KITE)
 	draw_set_transform(Vector2.ZERO)
 	KiteBand.paint(self, Vector2(_name_at.x, _row.position.y - 48.0), tr("ui_tagline"), 48, UiKit.IVORY, UiKit.INDIGO_DEEP, room)
+	## The licences of the map and of the motion data ask for these words.
+	var thanks := "Map data © OpenStreetMap contributors (ODbL)   ·   Motion data: mocap.cs.cmu.edu"
+	var f := get_theme_default_font()
+	draw_string(f, Vector2(w - UiKit.safe_margins(get_viewport()).z - f.get_string_size(thanks, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x - 24.0, h - 14.0), thanks, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(1, 1, 1, 0.62))
