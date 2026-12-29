@@ -192,7 +192,7 @@ def build(cfg, data):
         ids = [r['id'] for r in cfg['roads'] if r['cls'] == k and r['id'] in seps]
         if v.pop('measure_median', False):
             sep = sum(seps[i] for i in ids) / len(ids); lo, hi = cfg['rules']['median_m']
-            v['median'] = round(min(hi, max(lo, sep - v['lanes'] * v['lane_w'])), 1)
+            v['median'] = round(min(hi, max(lo, sep - cfg['rules']['carriageway_m'])), 1)
             log.append(f'{k}: carriageways {sep:.1f} m apart, median {v["median"]} m')
 
     roads = []
