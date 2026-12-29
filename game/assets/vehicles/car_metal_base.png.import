@@ -2,16 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d36y20m5e4swa"
-path="res://.godot/imported/kite_red.svg-fa1c04892b6d0610084fd64597d42d4f.ctex"
+uid="uid://1xsi10v1n5ym"
+path="res://.godot/imported/car_metal_base.png-7fc321ae0ea1e0fc8485abf2ee9f217a.ctex"
 metadata={
 "vram_texture": false
+}
+generator_parameters={
+"md5": "37f66e98f96e8865e4e7a15bc8c475ea"
 }
 
 [deps]
 
-source_file="res://ui/art/kite_red.svg"
-dest_files=["res://.godot/imported/kite_red.svg-fa1c04892b6d0610084fd64597d42d4f.ctex"]
+source_file="res://assets/vehicles/car_metal_base.png"
+dest_files=["res://.godot/imported/car_metal_base.png-7fc321ae0ea1e0fc8485abf2ee9f217a.ctex"]
 
 [params]
 
@@ -24,7 +27,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
@@ -41,6 +44,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

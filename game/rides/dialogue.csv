@@ -44,3 +44,15 @@ MOOD_TALKATIVE,Loves to chat,વાતોના શોખીન,बातों 
 MOOD_STUDENT,Student,વિદ્યાર્થી,विद्यार्थी
 MOOD_FAMILY,Family,પરિવાર,परिवार
 MOOD_CALM,Calm,શાંત,शांत
+MEMO_TITLE_SIGNAL,Red light jumped,લાલ સિગ્નલ તોડ્યું,लाल बत्ती पार की
+MEMO_TITLE_WRONG_SIDE,Driving on the wrong side,રોંગ સાઇડ ડ્રાઇવિંગ,रॉन्ग साइड ड्राइविंग
+MEMO_TITLE_SPEEDING,Well over the speed limit,સ્પીડ લિમિટ કરતાં ઘણી વધારે,स्पीड लिमिट से बहुत ज़्यादा
+MEMO_JOKE_SIGNAL_1,"Red means stop, not ""now or never"".","લાલ એટલે ઊભા રહો, ""હમણાં નહીં તો ક્યારેય નહીં"" એવું નહીં.","लाल मतलब रुको, ""अभी नहीं तो कभी नहीं"" ऐसा नहीं।"
+MEMO_JOKE_SIGNAL_2,The signal waited for you. You didn't wait for it.,"સિગ્નલે તમારી રાહ જોઈ, તમે એની નહીં.","सिग्नल ने आपका इंतज़ार किया, आपने उसका नहीं।"
+MEMO_JOKE_SIGNAL_3,Smile! The camera got your good side.,જરા હસો! કેમેરામાં સરસ ફોટો આવ્યો છે.,ज़रा मुस्कुराइए! कैमरे में बढ़िया फ़ोटो आई है।
+MEMO_JOKE_WRONG_SIDE_1,Everyone was coming towards you. That was the hint.,"સામેથી બધા આવતા હતા, એ જ ઇશારો હતો.","सामने से सब आ रहे थे, वही इशारा था।"
+MEMO_JOKE_WRONG_SIDE_2,"Right intention, wrong side.","ઇરાદો સાચો, સાઇડ ખોટી.","इरादा सही, साइड गलत।"
+MEMO_JOKE_WRONG_SIDE_3,"Short cut, long bill.","શોર્ટકટ ટૂંકો, બિલ લાંબું.","शॉर्टकट छोटा, बिल लंबा।"
+MEMO_JOKE_SPEEDING_1,"This is a road, not a runway.","આ રોડ છે, રનવે નથી.","ये सड़क है, रनवे नहीं।"
+MEMO_JOKE_SPEEDING_2,"Fast vehicle, even faster memo.","ગાડી ફાસ્ટ, મેમો એનાથી પણ ફાસ્ટ.","गाड़ी फ़ास्ट, मेमो उससे भी फ़ास्ट।"
+MEMO_JOKE_SPEEDING_3,Even your shadow couldn't keep up.,તમારો પડછાયો પણ પાછળ રહી ગયો.,आपकी परछाई भी पीछे रह गई।

@@ -81,8 +81,16 @@ ui_resume,Resume,ચાલુ કરો,जारी रखें
 ui_exit_title,Main menu,મુખ્ય મેનુ,मुख्य मेनू
 ui_play,Start driving,ચાલો શરૂ કરીએ,गाड़ी शुरू करें
 ui_continue,Continue,આગળ વધો,आगे बढ़ें
-ui_title_line_1,Raasta,રસ્તા,रास्ता
-ui_title_line_2,Raja,રાજા,राजा
+ui_app_name,Bhopu,ભોંપુ,भोंपू
+ui_tagline,"Honk, grin, squeeze through!","હોર્ન વગાડો, સાઇડ લો!","हॉर्न बजाओ, साइड लो!"
+ui_voice_jokes,Driver cracks jokes aloud,ડ્રાઇવર બોલીને મજાક કરે,ड्राइवर बोलकर मज़ाक करे
+ui_memo,e-Memo,ઈ-મેમો,ई-मेमो
+ui_memo_number,No. {n},નં. {n},नं. {n}
+ui_memo_fine,Fine {sum},દંડ {sum},जुर्माना {sum}
+ui_dues,Memo money still to pay,મેમોના બાકી પૈસા,मेमो के बाकी पैसे
+ui_dues_note,Will be cut from your next earnings,આગલી કમાણીમાંથી કપાશે,अगली कमाई से कटेंगे
+ui_dues_paid,Memo dues paid,મેમોની બાકી ચૂકવી,मेमो का बकाया चुकाया
+ui_other_money,Other,અન્ય,अन्य
 ui_st_offline,You are offline,તમે ઓફલાઇન છો,आप ऑफ़लाइन हैं
 ui_st_online,Looking for a ride,રાઇડ શોધીએ છીએ,राइड खोज रहे हैं
 ui_st_to_pickup,Pick up {name},{name}ને લેવા જાઓ,{name} को लेने जाएँ

@@ -28,10 +28,36 @@ var _lot_grid: Dictionary = {}
 var _busy: Dictionary = {}         ## [edge id, side, "road"|"path"] -> Array of Vector2(s0, s1)
 var _near_places: Array = []       ## [Vector2, name_key]
 const LG := 16.0
+## Streamed city: this builder makes one square piece. `edges` are the streets it owns, `rect` its ground.
+var net: RoadNet
+var rect: Rect2
+var edges: Array[RoadLayout.Edge] = []
+var nodes: Array[RoadLayout.JNode] = []
+
+## Every prefab a piece may need, made once. Afterwards the lists are only read, also from threads.
+static func library(pk: CityPack, seed: int) -> CityBuilder:
+	var r := RandomNumberGenerator.new(); r.seed = seed
+	var b := CityBuilder.new(pk, null, CityChunks.new(), r)
+	for kind: String in WIDTHS: for w: float in WIDTHS[kind]: b._choose(kind, w)
+	for l: Array in b._prefabs.values(): for pf: BuildingKit.Prefab in l: b._mass(pf)
+	for k: String in ["neem", "peepal", "ashoka", "palm"]: b._tree(k, Vector3.ZERO)
+	b._shrubs(Transform3D.IDENTITY, 0)
+	for k: String in ["scooter", "bike", "car", "car_tall", "auto", "tempo"]: b._vehicle(k)
+	b.ch = CityChunks.new()
+	return b
+
+func use_library(l: CityBuilder) -> void:
+	_prefabs = l._prefabs; _mass_cache = l._mass_cache; _trees = l._trees; _shrub = l._shrub; _parked = l._parked
+
+## Stable random number 0..1 for a street, independent of the order pieces are built in.
+static func dice(id: int, salt: int) -> float: return float(absi(hash(Vector2i(id, salt))) % 10007) / 10007.0
 
 func _init(pk: CityPack, l: RoadLayout, c: CityChunks, r: RandomNumberGenerator) -> void:
 	pack = pk; lay = l; ch = c; rng = r
 	kit = BuildingKit.new(pk, r); props = PropKit.new(pk, r)
+	if l == null: return
+	edges = l.edges
+	for n: String in l.nodes: nodes.append(l.nodes[n])
 
 # ---- frames ----
 
@@ -53,6 +79,7 @@ func _take(e: RoadLayout.Edge, side: float, what: String, a: float, b: float) ->
 	_busy[k].append(Vector2(a, b))
 
 func waterside(e: RoadLayout.Edge, s: float, side: float) -> bool:
+	if net != null: return net.is_water(e.off(s, side * (e.half + e.pavement + 16.0)))
 	if pack.river.is_empty(): return false
 	var p := e.off(s, side * (e.half + e.pavement)); var wd: Vector2 = pack.river.water_dir
 	if (RoadLayout.right(e.dir(s)) * side).dot(wd) < 0.6: return false
@@ -61,11 +88,16 @@ func waterside(e: RoadLayout.Edge, s: float, side: float) -> bool:
 		if Geometry2D.segment_intersects_segment(p, p + wd * 34.0, bank[i], bank[i + 1]) != null: return true
 	return false
 
-func _zone(p: Vector2) -> Dictionary:
+func _zone(p: Vector2, cls: String = "") -> Dictionary:
+	if net != null:
+		var code := net.land_at(p); var kind: String = pack.zone_by_land[code] if code < pack.zone_by_land.size() else ""
+		if kind == "": kind = pack.zone_by_class.get(cls, "residential")
+		return {"kind": kind, "backdrop": 0 if kind in ["park", "water", "rail"] else 1}
 	for z in pack.zones: if (z.rect as Rect2).has_point(p): return z
 	return pack.default_zone
 
 func _over_water(p: Vector2) -> bool:
+	if net != null: return net.is_water(p)
 	if pack.river.is_empty(): return false
 	var wd: Vector2 = pack.river.water_dir; var bank: PackedVector2Array = pack.river.bank
 	for i in bank.size() - 1:
@@ -83,7 +115,7 @@ static func overlap(a: Lot, b: Lot, gap: float = 0.0) -> bool:
 		if absf(d.dot(ax)) > ra + rb + gap: return false
 	return true
 
-func fits(l: Lot, gap: float, road_gap: float) -> bool:
+func fits(l: Lot, gap: float, road_gap: float, owner: RoadLayout.Edge = null) -> bool:
 	var c := Vector2i((l.center / LG).floor())
 	for x in range(-2, 3):
 		for y in range(-2, 3):
@@ -93,6 +125,8 @@ func fits(l: Lot, gap: float, road_gap: float) -> bool:
 		var p := l.center + l.x * l.half.x * q.x + yy * l.half.y * q.y
 		var hit := lay.clearance(p, 5.0 + road_gap)
 		if hit[1] != null and hit[0] < (hit[1] as RoadLayout.Edge).pavement + road_gap - 0.1: return false
+		## Ground belongs to the nearest street. That keeps plots of neighbouring pieces apart without asking them.
+		if owner != null and hit[1] != null and hit[1] != owner: return false
 		if _over_water(p): return false
 	return true
 
@@ -128,11 +162,12 @@ func _pick_type(mix: Array) -> String:
 	return mix[-1][0]
 
 func buildings() -> void:
-	for e in lay.edges:
-		for side: float in [-1.0, 1.0]:
+	for e in edges:
+		if e.bridge: continue
+		for side: float in ([-1.0, 1.0] if not e.round_ else [-1.0]):
 			var s := e.cut_a - 3.0; var end := e.length - e.cut_b + 3.0
 			while s < end - 4.0:
-				var z := _zone(e.off(s + 4.0, side * (e.half + e.pavement + 1.0)))
+				var z := _zone(e.off(s + 4.0, side * (e.half + e.pavement + 1.0)), e.cls)
 				var mix: Array = pack.building_mix.get(z.kind, [])
 				if mix.is_empty(): s += 6.0; continue
 				var kind := _pick_type(mix)
@@ -147,7 +182,7 @@ func buildings() -> void:
 						var t := front(e, clampf(mid, 0.0, e.length), side, pf.setback + 0.08)
 						t.origin -= t.basis.x * (w * 0.5)
 						var l := lot_at(t, w, -pf.d, pf.setback, pf.h)
-						if fits(l, 0.05, 0.0):
+						if fits(l, 0.05, 0.0, e if net != null else null):
 							claim(l); _stamp(pf, t); s += w + (rng.randf_range(0.02, 0.12) if rng.randf() < 0.7 else rng.randf_range(0.6, 1.6)); done = true
 							break
 					i -= 1
@@ -194,23 +229,24 @@ func _neon(b: MeshBuf, t: Transform3D, r: Rect2, z: float) -> void:
 	lamps.append([t * Vector3(x, y, z + 1.4), Color(1.0, 0.45, 0.55) if rng.randf() < 0.5 else Color(0.4, 0.8, 1.0), 0.45])
 
 func _second_row() -> void:
-	var g := lay.bounds.grow(26.0); var made := 0
-	for tries in 900:
+	var g := lay.bounds.grow(26.0) if net == null else rect; var made := 0
+	for tries in (900 if net == null else 46):
 		var p := Vector2(rng.randf_range(g.position.x, g.end.x), rng.randf_range(g.position.y, g.end.y))
 		if _over_water(p): continue
 		var z := _zone(p)
 		if z.get("backdrop", 0) <= 0: continue
 		var hit := lay.clearance(p, 48.0)
-		if hit[1] == null or hit[0] < 16.0: continue
+		if hit[0] < (16.0 if net == null else 21.0) or hit[1] == null: continue
 		var e: RoadLayout.Edge = hit[1]
 		var pf := _choose("backdrop", [11.0, 15.0][rng.randi() % 2])
 		var side := signf((p - e.at(hit[2])).dot(RoadLayout.right(e.dir(hit[2]))))
 		var t := front(e, hit[2], side, hit[0] - e.pavement, -0.14); t.origin -= t.basis.x * pf.w * 0.5
 		var l := lot_at(t, pf.w, -pf.d, 0.0, pf.h)
+		if net != null and not (rect.has_point(l.center + l.half.length() * Vector2.ONE) and rect.has_point(l.center - l.half.length() * Vector2.ONE) and rect.has_point(l.center + l.half.length() * Vector2(1, -1)) and rect.has_point(l.center + l.half.length() * Vector2(-1, 1))): continue
 		if not fits(l, 1.4, 6.0): continue
 		claim(l); _stamp(pf, t); made += 1
 		if made > 95: break
-	for tries in 260:       # trees in the yards between
+	for tries in (260 if net == null else (22 if _zone(rect.get_center()).kind != "park" else 70)):       # trees in the yards between
 		var p := Vector2(rng.randf_range(g.position.x, g.end.x), rng.randf_range(g.position.y, g.end.y))
 		if _over_water(p): continue
 		var l := Lot.new(); l.center = p; l.x = Vector2.RIGHT; l.half = Vector2(1.2, 1.2); l.h = 5.0
@@ -219,8 +255,27 @@ func _second_row() -> void:
 # ---- landmarks and signals, placed before the buildings ----
 
 func landmarks() -> void:
-	for lm in pack.landmarks:
-		var loc := lay.locate(lm.road, lm.at); var e: RoadLayout.Edge = loc[0]; var s: float = loc[1]; var side: float = lm.side
+	if net != null: _auto_landmarks()
+	else:
+		for lm in pack.landmarks: var loc := lay.locate(lm.road, lm.at); _landmark(lm, loc[0], loc[1], lm.side)
+	_signal_posts()
+
+## Stalls, carts and hoardings of an imported street, always at the same spot.
+func _auto_landmarks() -> void:
+	for e in edges:
+		if e.bridge or e.round_ or e.length < 70.0: continue
+		var big := e.half > 4.6; var k := 0
+		for q: Array in [["hoarding", 0.16 if big else 0.0], ["tea_stall", 0.10], ["cart", 0.22], ["cart", 0.12], ["temple", 0.03 if big else 0.06], ["transformer", 0.12], ["bus_stop", 0.10 if e.pavement >= 2.2 and big else 0.0]]:
+			k += 1
+			if dice(e.id, k) >= q[1]: continue
+			var s := lerpf(e.cut_a + 12.0, e.length - e.cut_b - 12.0, dice(e.id, k + 20)); var side := -1.0 if dice(e.id, k + 40) < 0.5 or e.one_way else 1.0
+			if waterside(e, s, side) or not _free(e, side, "road", s - 7.5, s + 7.5): continue
+			var lot := lot_at(front(e, s, side, 0.1), 7.4, -4.6, 0.0, 4.0, -3.7)
+			if q[0] in ["hoarding", "tea_stall", "temple"] and not fits(lot, 0.2, 0.0, e): continue
+			_landmark({"type": q[0], "sign": int(dice(e.id, k + 60) * 8.0)}, e, s, side)
+
+func _landmark(lm: Dictionary, e: RoadLayout.Edge, s: float, side: float) -> void:
+	if true:
 		var fr := front(e, s, side, 0.1)
 		if lm.has("name_key"): _near_places.append([e.at(s), lm.name_key])
 		match lm.type:
@@ -249,8 +304,9 @@ func landmarks() -> void:
 			"direction":
 				var t := kerb(e, s, side, 0.55, 0.15); _put_buf(props.direction(lm.board), _face_traffic(t)); _take(e, side, "path", s - 1.0, s + 1.0)
 			_: push_error("Unknown landmark type %s" % lm.type)
-	for n: String in lay.nodes:
-		var j: RoadLayout.JNode = lay.nodes[n]
+
+func _signal_posts() -> void:
+	for j in nodes:
 		if not j.signalled: continue
 		for i in j.arms.size():
 			var a := j.arms[i]; var e := a.edge
@@ -258,8 +314,8 @@ func landmarks() -> void:
 			var side := 1.0 if a.starts else -1.0; var s := a.s(a.cut + 3.9)
 			var p := e.off(s, side * (e.half + 0.45)); var z := Vector3(a.out.x, 0, a.out.y)
 			var t := Transform3D(Basis(Vector3.UP.cross(z), Vector3.UP, z), Vector3(p.x, 0.15, p.y))
-			_put_buf(props.signal_post(), t); signal_heads.append([t, n, i]); ch.posts.append([t.origin, 0.12, 5.0]); _take(e, side, "path", s - 1.2, s + 1.2)
-			_near_places.append([j.pos, "PLACE_CIRCLE"])
+			_put_buf(props.signal_post(), t); signal_heads.append([t, j.name, i]); ch.posts.append([t.origin, 0.12, 5.0]); _take(e, side, "path", s - 1.2, s + 1.2)
+			if net == null: _near_places.append([j.pos, "PLACE_CIRCLE"])
 
 ## Turns a kerb-side frame so its board looks at the traffic on this side. In left-hand traffic the kerb is on
 ## the left of arriving drivers, which is local +X here on both sides of the road.
@@ -295,8 +351,12 @@ func _shrubs(t: Transform3D, n: int) -> void:
 # ---- stops ----
 
 func make_stops() -> void:
-	for e in lay.edges:
-		var r: Dictionary = pack.roads[e.road]
+	if net != null:
+		for e in edges:
+			for q in RoadLayout.net_stops(e, net): stops.append(q); _take(e, q.side, "road", q.s - 5.0, q.s + 5.0); _take(e, q.side, "path", q.s - 1.3, q.s + 1.3)
+		return
+	for e in edges:
+		var r := e.info
 		for side: float in ([-1.0] if e.one_way else [-1.0, 1.0]):
 			var s := e.cut_a + 16.0
 			while s < e.length - e.cut_b - 16.0:
@@ -318,11 +378,13 @@ func street() -> void:
 	var pole := [props.pole(true), props.pole(false)]
 	var rl := props.river_lamp()
 	var bin := props.bin(); var rub := [props.rubble(), props.rubble()]; var tufts := [props.tuft(), props.tuft()]
-	for e in lay.edges:
+	for e in edges:
+		if e.bridge or e.length - e.cut_a - e.cut_b < 9.0: continue
 		var c: Dictionary = pack.road_classes[e.cls]
 		for side: float in [-1.0, 1.0]:
 			var a := e.cut_a + 1.0; var b := e.length - e.cut_b - 1.0
 			var water := waterside(e, e.length * 0.5, side)
+			if e.round_ and side > 0.0: continue
 			if c.poles and side > 0.0 and not water: _pole_line(e, side, a + 1.5, b, pole)
 			if water: _promenade(e, side, a, b, rl)
 			var s := a + 2.0
@@ -389,9 +451,9 @@ func _promenade(e: RoadLayout.Edge, side: float, a: float, b: float, rl: MeshBuf
 	while s < b - 2.0:
 		if _free(e, side, "path", s - 0.8, s + 0.8):
 			var t := kerb(e, s, side, 0.6, 0.15)
-			if i % 2 == 0: ch.f3(t.origin).city.add(rl, t); lamps.append([t * Vector3(0, 4.0, 0), Color(1.0, 0.80, 0.50), 1.0]); ch.posts.append([t.origin, 0.14, 4.0])
+			if i % 2 == 0 or net != null and net.is_water(Vector2((t * Vector3(0, 0, -2.6)).x, (t * Vector3(0, 0, -2.6)).z)): ch.f3(t.origin).city.add(rl, t); lamps.append([t * Vector3(0, 4.0, 0), Color(1.0, 0.80, 0.50), 1.0]); ch.posts.append([t.origin, 0.14, 4.0])
 			else: _tree(["palm", "neem", "ashoka", "palm"][rng.randi() % 4], t * Vector3(0, -0.02, -2.6))
-			if i % 4 == 1:      # bench looking at the water
+			if i % 4 == 1 and net == null:      # bench looking at the water
 				var q := t * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, -5.4))
 				ch.nr3(q.origin).city.add(bench, q); ch.blocks.append([q * Transform3D(Basis.IDENTITY, Vector3(0, 0.4, 0)), Vector3(1.8, 0.9, 0.5)])
 			_take(e, side, "path", s - 0.8, s + 0.8)

@@ -17,6 +17,7 @@ var graph: RoadGraph
 var builder: CityBuilder
 var sky: SkyRig
 var ropes: RopeField
+var stream: CityStream                ## only for imported cities
 var traffic: TrafficField
 var crowd: CrowdField
 var is_night: bool = false
@@ -46,6 +47,7 @@ func build(p: CityPack, seed: int) -> void:
 	pack = p; _rng.seed = seed
 	var t := Time.get_ticks_msec(); var t0 := t
 	_register_texts()
+	if p.net != null: _build_streamed(seed, t0); return
 	layout = RoadLayout.new(p); graph = RoadGraph.new(layout)
 	t = _lap("roads", t)
 	var ch := CityChunks.new()
@@ -70,6 +72,54 @@ func build(p: CityPack, seed: int) -> void:
 	t = _lap("life", t)
 	build_ms["total"] = Time.get_ticks_msec() - t0
 
+## Imported city: only the surroundings are built now, CityStream does the rest while driving.
+func _build_streamed(seed: int, t0: int) -> void:
+	var t := t0
+	MeshBuf.pattern(200000)               # shared by all threads, so it must not grow later
+	pack.net.prepare(pack)
+	t = _lap("city_net", t)
+	builder = CityBuilder.library(pack, seed)
+	t = _lap("library", t)
+	_spawn_net()
+	var at := Vector2(_spawn.origin.x, _spawn.origin.z)
+	graph = CityGraph.new(pack, pack.net, at, CityStream.REGION); layout = graph.layout
+	t = _lap("roads", t)
+	_make_materials(); _make_beams_material(); ropes = RopeField.new(); add_child(ropes)
+	sky = SkyRig.new(); add_child(sky); sky.setup(_mats.noise); sky.view_limit = CityPiece.SIZE * (CityStream.RINGS + 0.4)
+	_mats.bulb = ShaderMaterial.new(); _mats.bulb.shader = load(SHADERS + "bulb.gdshader")
+	for k: String in ["city", "moving", "asphalt", "paint", "leaf", "water", "bulb"]: sky.materials.append(_mats[k])
+	_make_mirror()
+	stream = CityStream.new(); add_child(stream); stream.setup(self, pack.net, builder, seed); stream.fill_now(at)
+	t = _lap("pieces", t)
+	traffic = TrafficField.new(); add_child(traffic); traffic.setup(self, _mats.moving, _rng.randi())
+	crowd = CrowdField.new(); add_child(crowd); crowd.setup(self, _mats.moving, _rng.randi())
+	set_quality(quality); set_time(pack.start_hour)
+	t = _lap("life", t)
+	build_ms["total"] = Time.get_ticks_msec() - t0
+
+var _spawn: Transform3D
+func _spawn_net() -> void:
+	var want: Vector2 = pack.spawn.get("pos", Vector2.ZERO); var net := pack.net
+	for r: float in [300.0, 1200.0, net.half_size * 3.0]:
+		var best := INF
+		for e in net.edges_near(want, r):
+			var d := net.middle(e).distance_to(want)
+			if d < best and net.length_of(e) > 70.0 and net.edge_flags[e] & (RoadNet.BRIDGE | RoadNet.ROUND) == 0:
+				best = d; var q := RoadLayout.net_edge(net, e); var s := q.length * 0.5; var o := q.half - q.shoulder - q.lane_w * 0.5 if not q.one_way else 0.0
+				var p := q.off(s, -o); var f := q.dir(s); _spawn = Transform3D(Basis.looking_at(Vector3(f.x, 0, f.y), Vector3.UP), Vector3(p.x, 0, p.y))
+		if best < INF: return
+	push_error("The imported city has no street to start on")
+
+## Where the map data comes from. Must be readable on the map screen and in the credits; empty for our own packs.
+func map_credit() -> String: return pack.net.credit if pack != null and pack.net != null else ""
+
+func mats() -> Dictionary: return _mats
+func near_range() -> float: return [58.0, 66.0, 84.0][quality]      # a quarter piece is 64 m wide
+
+func swap_graph(g: CityGraph) -> void:
+	g.signal_time = graph.signal_time; graph = g; layout = g.layout
+	traffic.set_graph(g); crowd.set_layout(layout)
+
 func _lap(k: String, t: int) -> int:
 	var n := Time.get_ticks_msec(); build_ms[k] = n - t
 	return n
@@ -79,11 +129,15 @@ func _register_texts() -> void:
 		var tr_ := Translation.new(); tr_.locale = lang
 		for k: String in pack.place_texts:
 			if (pack.place_texts[k] as Dictionary).has(lang): tr_.add_message(k, pack.place_texts[k][lang])
+		if pack.net != null:
+			var c := ["en", "gu", "hi"].find(lang)
+			for i in pack.net.names.size(): if c >= 0: tr_.add_message("ROAD_%s_%d" % [pack.net.id, i], pack.net.names[i][c])
 		TranslationServer.add_translation(tr_)
 
 # ---- contract ----
 
 func spawn_transform() -> Transform3D:
+	if stream != null or pack.net != null: return _spawn
 	var loc := layout.locate(pack.spawn.road, pack.spawn.at); var e: RoadLayout.Edge = loc[0]
 	var fwd: bool = pack.spawn.dir > 0
 	var m := e.off(loc[1], (-1.0 if fwd else 1.0) * (e.half - e.shoulder - e.lane_w * 0.5)); var d := e.dir(loc[1]) * (1.0 if fwd else -1.0)
@@ -92,6 +146,7 @@ func spawn_transform() -> Transform3D:
 ## A place to pick up or drop somebody. Distances are straight-line from `near`. If nothing lies in the band,
 ## the stop closest to the band is returned, so callers always get a valid one.
 func random_stop(rng: RandomNumberGenerator, near: Vector3, min_d: float, max_d: float) -> Dictionary:
+	if pack.net != null: return _net_stop(rng, near, min_d, max_d)
 	var fit: Array[Dictionary] = []; var best: Dictionary = {}; var miss := INF
 	for s in builder.stops:
 		var d := near.distance_to(s.position)
@@ -101,7 +156,24 @@ func random_stop(rng: RandomNumberGenerator, near: Vector3, min_d: float, max_d:
 			if m < miss: miss = m; best = s
 	return (fit[rng.randi() % fit.size()] if not fit.is_empty() else best).duplicate()
 
+func _net_stop(rng: RandomNumberGenerator, near: Vector3, min_d: float, max_d: float) -> Dictionary:
+	var net := pack.net; var best: Dictionary = {}; var miss := INF; var from := Vector2(near.x, near.z)
+	for tries in 160:
+		## Even over the area of the ring, not over its width.
+		var r := sqrt(lerpf(min_d * min_d, max_d * max_d, rng.randf())); var p := from + Vector2.from_angle(rng.randf() * TAU) * r
+		var list := net.edges_in(CityStream.key_of(p))
+		if list.is_empty(): continue
+		var stops := RoadLayout.net_stops(RoadLayout.net_edge(net, list[rng.randi() % list.size()]), net)
+		if stops.is_empty(): continue
+		var s: Dictionary = stops[rng.randi() % stops.size()]; var d := near.distance_to(s.position)
+		if d >= min_d and d <= max_d: return s
+		var m := min_d - d if d < min_d else d - max_d
+		if m < miss: miss = m; best = s
+	return best
+
 func set_player(p: Node3D) -> void:
+	if stream != null:
+		for q: CityPiece in stream.pieces.values(): if q.ropes != null: q.ropes.target = p
 	_player = p; ropes.target = p; traffic.player = p; crowd.player = p
 
 func set_time(hours: float) -> void:
@@ -123,6 +195,10 @@ func set_quality(level: int) -> void:
 	sky.env.glow_enabled = quality > 0
 	for n in _near: n.visibility_range_end = [48.0, 60.0, 80.0][quality]
 	ropes.live = quality > 0
+	if stream != null:
+		for p: CityPiece in stream.pieces.values():
+			for n in p.nears: n.visibility_range_end = near_range()
+			if p.ropes != null: p.ropes.live = quality > 0
 	traffic.set_limit([0.6, 1.0, 1.15][quality]); crowd.set_limit([0.35, 0.8, 1.0][quality]); crowd.set_shadows(quality == 2)
 	set_volumetrics(quality > 0); set_reflections(quality == 2)
 
@@ -142,11 +218,9 @@ func _tex(f: String) -> Texture:
 
 func _make_materials() -> void:
 	_mats.noise = _tex("noise.png")
-	var lamp_tex := ImageTexture.create_from_image(_lamp_image())
-	var g := layout.bounds.grow(25.0); var side := maxf(g.size.x, g.size.y); var rect := Vector4(g.position.x, g.position.y, side, side)
 	for k: String in ["city", "moving", "asphalt", "paint", "leaf"]:
 		var m := ShaderMaterial.new(); m.shader = load(SHADERS + {"city": "city", "moving": "city", "asphalt": "asphalt", "paint": "paint", "leaf": "cutout"}[k] + ".gdshader")
-		m.set_shader_parameter("noise_tex", _mats.noise); m.set_shader_parameter("lamp_map", lamp_tex); m.set_shader_parameter("map_rect", rect); m.set_shader_parameter("dust", pack.dust)
+		m.set_shader_parameter("noise_tex", _mats.noise); m.set_shader_parameter("dust", pack.dust)
 		_mats[k] = m
 	for k: String in ["city", "moving"]:
 		_mats[k].set_shader_parameter("albedo_tex", _tex("city_albedo.png")); _mats[k].set_shader_parameter("nr_tex", _tex("city_nr.png")); _mats[k].set_shader_parameter("sign_tex", pack.sign_sheet)
@@ -154,15 +228,18 @@ func _make_materials() -> void:
 	_mats.asphalt.set_shader_parameter("albedo_tex", _tex("asphalt_albedo.png")); _mats.asphalt.set_shader_parameter("nr_tex", _tex("asphalt_nr.png")); _mats.asphalt.set_shader_parameter("wear_tex", _tex("road_wear.png"))
 	_mats.leaf.set_shader_parameter("albedo_tex", _tex("cutout.png"))
 	_mats.water = ShaderMaterial.new(); _mats.water.shader = load(SHADERS + "water.gdshader"); _mats.water.set_shader_parameter("noise_tex", _mats.noise)
+	if pack.net == null: var g := layout.bounds.grow(25.0); var a := Rect2(g.position, Vector2.ONE * maxf(g.size.x, g.size.y)); set_lamp_picture(lamp_picture(builder.lamps, a), a)
 
 ## Every lamp is painted into one top-down picture that all ground and wall shaders read. No real lights needed.
-func _lamp_image() -> Image:
-	var g := layout.bounds.grow(25.0); var side := maxf(g.size.x, g.size.y); var k := MAP_SIZE / side
+func lamp_picture(lamps: Array, area: Rect2) -> Image:
+	var k := MAP_SIZE / area.size.x
 	var img := Image.create(MAP_SIZE, MAP_SIZE, false, Image.FORMAT_RGBA8); img.fill(Color(0, 0, 0, 1))
 	var stamps: Dictionary = {}
-	for l: Array in builder.lamps:
+	for l: Array in lamps:
 		var c: Color = l[1]; var s: float = l[2]; var key := [c, snappedf(s, 0.05)]
 		var r := int((5.0 + 13.0 * s) * k)
+		var p := (Vector2(l[0].x, l[0].z) - area.position) * k
+		if p.x < -r or p.y < -r or p.x > MAP_SIZE + r or p.y > MAP_SIZE + r: continue
 		if not stamps.has(key):
 			var st := Image.create(r * 2 + 1, r * 2 + 1, false, Image.FORMAT_RGBA8)
 			for x in r * 2 + 1:
@@ -170,10 +247,16 @@ func _lamp_image() -> Image:
 					var d := Vector2(x - r, y - r).length() / r; var a := clampf(1.0 - d, 0.0, 1.0)
 					st.set_pixel(x, y, Color(c.r, c.g, c.b, clampf(a * a * (0.35 + 0.65 * a) * minf(s, 1.25) * 0.8, 0.0, 1.0)))
 			stamps[key] = st
-		var p := (Vector2(l[0].x, l[0].z) - g.position) * k
 		img.blend_rect(stamps[key], Rect2i(0, 0, r * 2 + 1, r * 2 + 1), Vector2i(p) - Vector2i(r, r))
 	img.convert(Image.FORMAT_RGB8)
 	return img
+
+var _lamp_tex: ImageTexture
+func set_lamp_picture(img: Image, area: Rect2) -> void:
+	if _lamp_tex == null: _lamp_tex = ImageTexture.create_from_image(img)
+	else: _lamp_tex.update(img)
+	for k: String in ["city", "moving", "asphalt", "paint", "leaf"]:
+		_mats[k].set_shader_parameter("lamp_map", _lamp_tex); _mats[k].set_shader_parameter("map_rect", Vector4(area.position.x, area.position.y, area.size.x, area.size.y))
 
 func _instance(m: Mesh, shadow: bool, layers_: int = 1) -> MeshInstance3D:
 	var n := MeshInstance3D.new(); n.mesh = m; n.layers = layers_
@@ -183,7 +266,7 @@ func _instance(m: Mesh, shadow: bool, layers_: int = 1) -> MeshInstance3D:
 	return n
 
 func _make_meshes(ch: CityChunks) -> void:
-	for l: Array in builder.garlands: _garland(ch, l[0], l[1])
+	for l: Array in builder.garlands: garland(ch, l[0], l[1])
 	## Buildings are cut into 118 m pieces. Road, paint and leaves are light, so four pieces share one draw.
 	var wide: Dictionary = {}
 	for k: Vector2i in ch.far:
@@ -207,27 +290,38 @@ func _make_meshes(ch: CityChunks) -> void:
 
 ## A light copy of the street: whatever shines, windows, trunks, and one plain block per building. It stands in
 ## for the full facades in the haze, and it is all the mirror camera draws.
+static func light_city(b: CityChunks.Bucket) -> MeshBuf:
+	var m := MeshBuf.new(); m.add(b.masses, Transform3D.IDENTITY)
+	var src := b.city
+	for i in range(0, src.v.size(), 4):
+		var l := roundi(src.c[i].a * 255.0 / MeshBuf.STEP)
+		if l < MeshBuf.WINDOW or (l > MeshBuf.MEDICAL and l < MeshBuf.SIGNS and l != MeshBuf.BARK): continue
+		for k in 4: m.v.append(src.v[i + k]); m.n.append(src.n[i + k]); m.uv.append(src.uv[i + k]); m.c.append(src.c[i + k])
+	return m
+
 func _make_light_city(ch: CityChunks) -> void:
 	for b: CityChunks.Bucket in ch.far.values():
-		var m := MeshBuf.new(); m.add(b.masses, Transform3D.IDENTITY)
-		var src := b.city
-		for i in range(0, src.v.size(), 4):
-			var l := roundi(src.c[i].a * 255.0 / MeshBuf.STEP)
-			if l < MeshBuf.WINDOW or (l > MeshBuf.MEDICAL and l < MeshBuf.SIGNS and l != MeshBuf.BARK): continue
-			for k in 4: m.v.append(src.v[i + k]); m.n.append(src.n[i + k]); m.uv.append(src.uv[i + k]); m.c.append(src.c[i + k])
+		var m := light_city(b)
 		if m.quads() == 0: continue
 		var a := ArrayMesh.new(); m.surface(a, _mats.city)
 		_instance(a, false, MIRROR_LAYER); _instance(a, false).visibility_range_begin = LOD_AT
 
 ## Buildings, poles and walls throw their shadows through plain blocks: same outline, a fraction of the triangles.
+static func shadow_block(b: Array) -> MeshBuf:
+	var h: Vector3 = (b[1] as Vector3) * 0.5
+	if h.y < 0.7 or h.x * h.z < 0.35: return null
+	var q := MeshBuf.new(); q.box(-h, h, Color.WHITE, MeshBuf.PLAIN, "d"); return q
+static func shadow_post(m: MeshBuf, p: Array) -> void: m.tube(p[0], (p[0] as Vector3) + Vector3(0, p[2] * 1.5, 0), p[1] * 0.6, p[1] * 0.5, 4, Color.WHITE, MeshBuf.PLAIN)
+static func shadow_blocks(blocks: Array, posts: Array) -> MeshBuf:
+	var m := MeshBuf.new()
+	for b: Array in blocks: var q := shadow_block(b); if q != null: m.add(q, b[0])
+	for p: Array in posts: shadow_post(m, p)
+	return m
+
 func _make_shadow_blocks(ch: CityChunks) -> void:
 	var out: Dictionary = {}
-	for b: Array in ch.blocks:
-		var t: Transform3D = b[0]; var h: Vector3 = (b[1] as Vector3) * 0.5
-		if h.y < 0.7 or h.x * h.z < 0.35: continue
-		var m := _bucket(out, t.origin); var q := MeshBuf.new(); q.box(-h, h, Color.WHITE, MeshBuf.PLAIN, "d"); m.add(q, t)
-	for p: Array in ch.posts:
-		var m := _bucket(out, p[0]); m.tube(p[0], (p[0] as Vector3) + Vector3(0, p[2] * 1.5, 0), p[1] * 0.6, p[1] * 0.5, 4, Color.WHITE, MeshBuf.PLAIN)
+	for b: Array in ch.blocks: var q := shadow_block(b); if q != null: _bucket(out, (b[0] as Transform3D).origin).add(q, b[0])
+	for p: Array in ch.posts: shadow_post(_bucket(out, p[0]), p)
 	for m: MeshBuf in out.values():
 		var a := ArrayMesh.new(); m.surface(a, _mats.city); _instance(a, true).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 
@@ -236,7 +330,7 @@ func _bucket(d: Dictionary, p: Vector3) -> MeshBuf:
 	if not d.has(k): d[k] = MeshBuf.new()
 	return d[k]
 
-func _garland(ch: CityChunks, a: Vector3, b: Vector3) -> void:
+static func garland(ch: CityChunks, a: Vector3, b: Vector3) -> void:
 	var l := a.distance_to(b); var n := maxi(1, int(roundf(l / 1.1))); var u := Vector2(0.002, 0.752)
 	for i in n:
 		var p := a.lerp(b, float(i) / n); var q := a.lerp(b, float(i + 1) / n); var dn := Vector3(0, -0.62, 0)
@@ -277,14 +371,13 @@ func _make_water() -> void:
 	b.quad_to(Vector3.UP, RoadMesher.v3(p, wy), RoadMesher.v3(q, wy), RoadMesher.v3(q + f, wy), RoadMesher.v3(p + f, wy), Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Color.WHITE, Color.WHITE)
 	var m := ArrayMesh.new(); b.surface(m, _mats.water); _instance(m, false)
 
-func _make_ropes() -> void:
-	ropes = RopeField.new(); add_child(ropes)
+var _rope_mesh: Array = []       ## [mesh, material, looseness, layers] for wires, flags, bulbs
+func _rope_kinds() -> void:
 	var line := ArrayMesh.new(); var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3(0, 0, 1)]); line.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, a)
 	var wm := StandardMaterial3D.new(); wm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; wm.albedo_color = Color(0.035, 0.035, 0.04)
-	ropes.add(builder.wires, line, wm, 0.8)
 	var fl := MeshBuf.new(); var u := Vector2(0.252, 0.752); var k := Color(1, 1, 1, 0)
 	fl.quad(Vector3(0, -0.42, 0), Vector3(0, -0.42, 1), Vector3(0, 0, 1), Vector3.ZERO, u + Vector2(0, 0.16), u + Vector2(0.246, 0.16), u + Vector2(0.246, 0), u, k, k)
-	var fm := ArrayMesh.new(); fl.surface(fm, _mats.leaf); ropes.add(builder.bunting, fm, _mats.leaf, 5.0)
+	var fm := ArrayMesh.new(); fl.surface(fm, _mats.leaf)
 	var bl := MeshBuf.new(); var cols := [Color(1.0, 0.28, 0.12), Color(1.0, 0.78, 0.25), Color(0.25, 0.95, 0.40), Color(0.30, 0.55, 1.0)]
 	var wk := Color(0.03, 0.03, 0.03, 0.0)
 	bl.quad(Vector3(0.008, 0, 0), Vector3(0.008, 0, 1), Vector3(-0.008, 0.008, 1), Vector3(-0.008, 0.008, 0), Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, wk, wk)
@@ -292,7 +385,18 @@ func _make_ropes() -> void:
 		var o := Vector3(0, -0.10, 0.12 + i * 0.25); var d := Vector3(0.022, 0, 0.022); var up := Vector3(0, 0.085, 0); var lk := Color(cols[i], 1.0)
 		bl.quad(o - d, o + d, o + d + up, o - d + up, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, lk, lk)
 	## The segment is stretched along z only, so bulbs widen a little on long strings; not visible from the road.
-	var bm := ArrayMesh.new(); _mats.bulb = ShaderMaterial.new(); _mats.bulb.shader = load(SHADERS + "bulb.gdshader"); bl.surface(bm, _mats.bulb); ropes.add(builder.lights, bm, _mats.bulb, 3.0, 1 | MIRROR_LAYER)
+	var bm := ArrayMesh.new(); if not _mats.has("bulb"): _mats.bulb = ShaderMaterial.new(); _mats.bulb.shader = load(SHADERS + "bulb.gdshader")
+	bl.surface(bm, _mats.bulb)
+
+	_rope_mesh = [[line, wm, 0.8, 1], [fm, _mats.leaf, 5.0, 1], [bm, _mats.bulb, 3.0, 1 | MIRROR_LAYER]]
+
+func add_ropes(to: RopeField, kind: int, list: Array) -> void:
+	if _rope_mesh.is_empty(): _rope_kinds()
+	var k: Array = _rope_mesh[kind]; to.add(list, k[0], k[1], k[2], k[3])
+
+func _make_ropes() -> void:
+	ropes = RopeField.new(); add_child(ropes)
+	add_ropes(ropes, 0, builder.wires); add_ropes(ropes, 1, builder.bunting); add_ropes(ropes, 2, builder.lights)
 
 func _make_beams() -> void:
 	_beam_mat = ShaderMaterial.new(); _beam_mat.shader = load(SHADERS + "additive.gdshader")

@@ -6,6 +6,7 @@ extends RefCounted
 class Bucket:
 	var city := MeshBuf.new()
 	var ground := MeshBuf.new()   ## pavements, kerbs, medians, embankment, earth
+	var water := MeshBuf.new()
 	var masses := MeshBuf.new()   ## one plain block per building for the far haze
 	var asphalt := MeshBuf.new()
 	var paint := MeshBuf.new()

@@ -31,14 +31,17 @@ func test_skid_smoke_and_spray() -> void:
 	check(car.visual.smoke.amount + car.visual.spray.amount <= 40, "over the particle cap")
 
 func _rear_energy() -> float:
+	if car.visual.model == null: return -1.0
 	var mats: Array = car.visual._light_mats.get("LightRear", [])
 	check(not mats.is_empty(), "model has no LightRear material")
 	return (mats[0] as StandardMaterial3D).emission_energy_multiplier if not mats.is_empty() else 0.0
 
 func test_lamps_glow() -> void:
-	for path: String in [AUTO, BIKE]:
+	for path: String in [AUTO, BIKE, CAR]:
 		await spawn(path)
-		near(_rear_energy(), 0.0, 0.001, "rear lamp off")
+		var shown: bool = ResourceLoader.exists(car.spec.model_path)
+		if not shown: say("%s: no GLB yet, only its bulbs are checked" % kind_name(path))
+		if shown: near(_rear_energy(), 0.0, 0.001, "rear lamp off")
 		car.input.headlight = true
 		await ticks(2)
 		var tail: float = _rear_energy()
@@ -47,13 +50,13 @@ func test_lamps_glow() -> void:
 		car.input.brake = 1.0
 		await ticks(6)
 		var brake: float = _rear_energy()
-		check(tail > 1.0, "tail lamp too dim for glow")
-		check(brake > tail * 2.0, "brake lamp not brighter")
+		if shown: check(tail > 1.0, "tail lamp too dim for glow")
+		if shown: check(brake > tail * 2.0, "brake lamp not brighter")
 		for m in car.visual.reverse_lamps: check(not m.visible, "reverse lamp while braking")
 		await ticks(240)
 		check(car.gear == -1, "not reversing")
 		for m in car.visual.reverse_lamps: check(m.visible, "reverse lamp off")
-		near(_rear_energy(), tail, 0.001, "brake lamp must be off in reverse")
+		if shown: near(_rear_energy(), tail, 0.001, "brake lamp must be off in reverse")
 	await spawn(AUTO)
 	equal(car.visual.reverse_lamps.size(), 2, "auto reverse lamps")
 	var bulb: StandardMaterial3D = (car.visual.indicators_left[0].mesh as SphereMesh).material as StandardMaterial3D
@@ -77,11 +80,11 @@ func test_beams_switch_and_fog() -> void:
 	check(car.visual.beam.visible, "beam back on")
 
 func test_meshes_on_layer_two() -> void:
-	for path: String in [AUTO, BIKE]:
+	for path: String in [AUTO, BIKE, CAR]:
 		await spawn(path)
 		var n: int = 0
 		for m in car.find_children("*", "MeshInstance3D", true, false):
-			if m == car.visual.beam: continue
+			if car.visual.beams.has(m): continue
 			n += 1
 			equal((m as MeshInstance3D).layers, 3, "layers of %s" % m.name)
 		check(n > 5, "found only %d meshes" % n)

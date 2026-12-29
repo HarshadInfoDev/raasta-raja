@@ -9,7 +9,7 @@ func test_worked_example() -> void:
 	equal(b.player_paise, 3985, "player")
 	equal(b.running_cost_paise, 440, "running cost")
 	equal(FareCalculator.compute("auto", 2000, 300, 100, 0).gross_paise, 3000 + 2800 + 750, "auto gross")
-	equal(FareCalculator.compute("hatchback", 1000, 60, 100, 0).commission_paise, 1350, "hatchback commission 18%")
+	equal(FareCalculator.compute("car", 1000, 60, 100, 0).commission_paise, 1350, "car commission 18%")
 
 
 func test_surge_and_rounding() -> void:
@@ -70,6 +70,27 @@ func test_wallet_invariant_over_many_changes() -> void:
 	equal(typeof(copy.ledger()[0].amount), TYPE_INT, "amount type after JSON")
 	check(copy.post(1, "x"), "restored wallet works")
 	equal(copy.ledger()[-1].seq, w.ledger()[-1].seq + 1, "sequence goes on")
+
+
+func test_fine_never_goes_below_zero() -> void:
+	var w := Wallet.new()
+	equal(w.post_fine(5000, "signal", "memo-1"), 0, "nothing to pay with")
+	equal([w.balance_paise, w.dues_paise, w.ledger().size()], [0, 5000, 0], "all of it is owed")
+	w.post(2000, "gift")
+	equal([w.balance_paise, w.dues_paise], [0, 3000], "small earnings go to the dues")
+	var b := FareCalculator.compute("bike", 2000, 300, 100, 500)
+	w.post_ride(b, Q, "ride-1")
+	equal([w.balance_paise, w.dues_paise], [985, 0], "the rest comes out of the next ride")
+	equal(w.post_fine(4000, "speeding", "memo-2"), 985, "part paid")
+	equal([w.balance_paise, w.dues_paise, w.ledger_sum()], [0, 3015, 0], "part owed")
+	var copy := Wallet.new()
+	copy.restore(JSON.parse_string(JSON.stringify(w.to_dict())))
+	equal([copy.dues_paise, copy.balance_paise], [3015, 0], "dues after JSON")
+	var old: Dictionary = w.to_dict()
+	old.erase("dues")
+	old.erase("memos")
+	copy.restore(old)
+	equal(copy.dues_paise, 0, "a save from before memos still loads")
 
 
 func test_big_amounts_survive_json() -> void:

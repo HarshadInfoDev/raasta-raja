@@ -11,21 +11,25 @@ const YELLOW := Color(0.80, 0.60, 0.16)
 var lay: RoadLayout
 var ch: CityChunks
 var rng: RandomNumberGenerator
+var edges: Array[RoadLayout.Edge]      ## what this mesher draws; the layout may know more
+var nodes: Array[RoadLayout.JNode] = []
+var piece := false                     ## part of a streamed city: other pieces draw the neighbours
 var median_spots: Array = []     ## [Vector2 position, Vector2 direction, kind] for lamps and plants
 
 func _init(l: RoadLayout, c: CityChunks, r: RandomNumberGenerator) -> void:
-	lay = l; ch = c; rng = r
+	lay = l; ch = c; rng = r; edges = l.edges
+	for n: String in l.nodes: nodes.append(l.nodes[n])
 
 static func v3(p: Vector2, y: float = 0.0) -> Vector3: return Vector3(p.x, y, p.y)
 
 func build() -> void:
-	for e in lay.edges:
+	for e in edges:
 		_surface(e)
 		_marks(e)
 		for side: float in [-1.0, 1.0]: _pavement_line(e, side)
 		if e.median > 0.0: _median(e)
 		_wear(e)
-	for n: String in lay.nodes: _junction(lay.nodes[n])
+	for n in nodes: _junction(n)
 
 func _up(b: MeshBuf, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, u0: Vector2, u1: Vector2, u2: Vector2, u3: Vector2, c0: Color, c1: Color, c2: Color, c3: Color) -> void:
 	## Any winding in, facing up out.
@@ -59,11 +63,14 @@ func _patch(e: RoadLayout.Edge, s0: float, s1: float, xs: PackedFloat32Array, ro
 			for i in xs.size() - 1:
 				var p: Array = prev[i]; var q: Array = prev[i + 1]; var t: Array = row[i + 1]; var u: Array = row[i]
 				_up(b, p[0], q[0], t[0], u[0], p[1], q[1], t[1], u[1], p[2], q[2], t[2], u[2])
-				_up(ch.solid, p[0], q[0], t[0], u[0], p[1], q[1], t[1], u[1], p[2], q[2], t[2], u[2])
+				if not piece or height.is_valid(): _up(ch.solid, p[0], q[0], t[0], u[0], p[1], q[1], t[1], u[1], p[2], q[2], t[2], u[2])
+			if piece and not height.is_valid():
+				var l := xs.size() - 1; var z := Color.BLACK
+				_up(ch.solid, prev[0][0], prev[l][0], row[l][0], row[0][0], Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, z, z, z, z)
 		prev = row
 
 func _surface(e: RoadLayout.Edge) -> void:
-	var r: Dictionary = lay.pack.roads[e.road]
+	var r := e.info
 	var h := e.half
 	var xs: PackedFloat32Array = [-h, -h + 0.55, -h + 1.4, 0.0, h - 1.4, h - 0.55, h]
 	if e.median > 0.0: xs = [-h, -h + 0.55, -h + 1.4, -e.median * 0.5 - 0.7, -e.median * 0.5 + 0.2, e.median * 0.5 - 0.2, e.median * 0.5 + 0.7, h - 1.4, h - 0.55, h]
@@ -113,6 +120,7 @@ func _ribbon(inner: PackedVector2Array, outer: PackedVector2Array, painted: bool
 		var a := inner[i]; var b := inner[i + 1]; var ao := outer[i]; var bo := outer[i + 1]
 		var l := a.distance_to(b)
 		if l < 0.02 and ao.distance_to(bo) < 0.02: continue
+		if piece and _blocked((a + b + ao + bo) * 0.25, (ao + bo) * 0.5): along += l; continue
 		var to_road := v3(((a + b) - (ao + bo)).normalized())
 		var ka := a + (ao - a).normalized() * 0.16; var kb := b + (bo - b).normalized() * 0.16
 		var buf := ch.f((a + b) * 0.5).ground
@@ -128,6 +136,10 @@ func _ribbon(inner: PackedVector2Array, outer: PackedVector2Array, painted: bool
 		ch.solid.quad_to(to_road, v3(a, -0.02), v3(b, -0.02), v3(b, KERB_H), v3(a, KERB_H), a, b, b, a, pc, pc)
 		if back_wall: buf.quad_to(-to_road, v3(ao, BASE_Y), v3(bo, BASE_Y), v3(bo, KERB_H), v3(ao, KERB_H), Vector2(along / 3.0, 0.1), Vector2((along + l) / 3.0, 0.1), Vector2((along + l) / 3.0, 0), Vector2(along / 3.0, 0), pd, pd)
 		along += l
+
+## In a real street plan pavements of sharp forks would run across the neighbour road. Those bits are left out.
+func _blocked(m: Vector2, o: Vector2) -> bool:
+	return lay.clearance(m, 6.0)[0] < -0.05 or lay.clearance(o, 6.0)[0] < -0.3
 
 func _pavement_line(e: RoadLayout.Edge, side: float) -> void:
 	var s0 := e.cut_a; var s1 := e.length - e.cut_b
@@ -185,7 +197,7 @@ func _dashes(e: RoadLayout.Edge, x: float, w: float, on: float, off: float, col:
 		var t := minf(s + on, b)
 		var mid := (s + t) * 0.5
 		var clear := true
-		for br: float in lay.pack.roads[e.road].get("breakers", []):
+		for br: float in e.info.get("breakers", []):
 			if absf(br - e.road_s - mid) < on * 0.5 + 1.1: clear = false
 		if clear: _line(e, s, t, x, w, col)
 		s += on + off
@@ -209,7 +221,8 @@ func _smooth(e: RoadLayout.Edge, s: float, x: float) -> Vector2:
 	return p / 8.0 + RoadLayout.right(d.normalized()) * x
 
 func _marks(e: RoadLayout.Edge) -> void:
-	var a := e.cut_a + (7.0 if _zebra(lay.nodes[e.a]) else 1.5); var b := e.length - e.cut_b - (7.0 if _zebra(lay.nodes[e.b]) else 1.5)
+	var ja: RoadLayout.JNode = lay.nodes[e.a]; var jb: RoadLayout.JNode = lay.nodes[e.b]
+	var a := (e.cut_a + (7.0 if _zebra(ja) else 1.5)) if not ja.joint else 0.0; var b := e.length - ((e.cut_b + (7.0 if _zebra(jb) else 1.5)) if not jb.joint else 0.0)
 	var w := WHITE; w.a = 0.86
 	var y := YELLOW; y.a = 0.85
 	var fade := WHITE; fade.a = 0.5
@@ -236,7 +249,7 @@ func _zebra(j: RoadLayout.JNode) -> bool:
 func _arm_marks(j: RoadLayout.JNode, a: RoadLayout.Arm) -> void:
 	var e := a.edge
 	var w := WHITE; w.a = 0.9
-	if j.uturn: return
+	if j.uturn or j.joint or j.arms.size() < 3: return
 	var zebra := _zebra(j)
 	if zebra:
 		var x := -e.half + 0.5
@@ -345,6 +358,79 @@ func land() -> void:
 		var pp := p - wd * 520.0; var qq := q - wd * 520.0
 		_up(ch.f(p - wd * 200.0).ground, v3(p, BASE_Y), v3(q, BASE_Y), v3(qq, BASE_Y), v3(pp, BASE_Y), p / 3.0, q / 3.0, qq / 3.0, pp / 3.0, soil, soil, soil, soil)
 	_river_edge(bank, wd, r.water_y)
+
+## Earth, water, embankments and bridge sides for one square piece of an imported city.
+func land_piece(rect: Rect2, net: RoadNet, water_y: float) -> void:
+	var soil := MeshBuf.lay(Color.WHITE, MeshBuf.DIRT); var c := ch.f(rect.get_center()); var near: Array[PackedVector2Array] = []
+	for w in net.water: if Geometry2D.intersect_polygons(_square(rect), w).size() > 0: near.append(w)
+	if near.is_empty(): _fill(c.ground, _square(rect), BASE_Y, soil); return
+	## Small cells, so that a pond never lies wholly inside one: polygons with holes cannot be triangulated.
+	var k := rect.size / 5.0
+	for x in 5:
+		for y in 5:
+			var land_: Array[PackedVector2Array] = [_square(Rect2(rect.position + k * Vector2(x, y), k))]
+			for w in near:
+				for q in Geometry2D.intersect_polygons(land_[0] if land_.size() == 1 else _square(Rect2(rect.position + k * Vector2(x, y), k)), w): _fill(c.water, q, water_y, soil)
+				var next: Array[PackedVector2Array] = []
+				for g in land_: next.append_array(Geometry2D.clip_polygons(g, w))
+				land_ = next
+				if land_.is_empty(): break
+			for g in land_: _fill(c.ground, g, BASE_Y, soil)
+	for w in near:
+		var n := w.size()
+		for i in n:
+			var hit := _inside(rect, w[i], w[(i + 1) % n])
+			if hit.size() == 2: _bank(hit[0], hit[1], w, water_y)
+
+static func _square(r: Rect2) -> PackedVector2Array:
+	return [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+
+func _fill(b: MeshBuf, poly: PackedVector2Array, y: float, k: Color) -> void:
+	var t := Geometry2D.triangulate_polygon(poly)
+	for i in range(0, t.size(), 3):
+		var p := poly[t[i]]; var q := poly[t[i + 1]]; var r := poly[t[i + 2]]
+		_up(b, v3(p, y), v3(q, y), v3(r, y), v3(r, y), p / 3.0, q / 3.0, r / 3.0, r / 3.0, k, k, k, k)
+
+static func _inside(r: Rect2, a: Vector2, b: Vector2) -> PackedVector2Array:
+	var t0 := 0.0; var t1 := 1.0; var d := b - a
+	for k: Array in [[-d.x, a.x - r.position.x], [d.x, r.end.x - a.x], [-d.y, a.y - r.position.y], [d.y, r.end.y - a.y]]:
+		if absf(k[0]) < 1e-6:
+			if k[1] < 0.0: return []
+		elif k[0] < 0.0: t0 = maxf(t0, k[1] / k[0])
+		else: t1 = minf(t1, k[1] / k[0])
+	return [a + d * t0, a + d * t1] if t1 - t0 > 1e-4 else []
+
+func _bank(a: Vector2, b: Vector2, w: PackedVector2Array, wy: float) -> void:
+	var l := a.distance_to(b); var d := (b - a) / maxf(l, 0.001); var out := RoadLayout.right(d)
+	if Geometry2D.is_point_in_polygon((a + b) * 0.5 + out * 0.4, w): out = -out       # out points to the land
+	var st := MeshBuf.lay(Color.WHITE, MeshBuf.STONE); var cc := MeshBuf.lay(Color(1.12, 1.08, 1.0), MeshBuf.CONCRETE); var n := maxi(1, int(l / 5.0))
+	for i in n:
+		var p := a.lerp(b, float(i) / n); var q := a.lerp(b, float(i + 1) / n); var m := (p + q) * 0.5
+		var g := ch.f(m).ground; var u0 := i * l / n / 2.4; var u1 := (i + 1) * l / n / 2.4; var under: bool = lay.clearance(m, 6.0)[0] < 2.6
+		var top := BASE_Y if under else 0.55
+		g.quad_to(-v3(out), v3(p, wy - 0.6), v3(q, wy - 0.6), v3(q, top), v3(p, top), Vector2(u0, 1.6), Vector2(u1, 1.6), Vector2(u1, 0), Vector2(u0, 0), MeshBuf.shade(st, 0.5), st)
+		if under: continue
+		var i0 := p + out * 0.3; var i1 := q + out * 0.3
+		g.quad_to(v3(out), v3(i0, BASE_Y), v3(i1, BASE_Y), v3(i1, top), v3(i0, top), Vector2(u0, 0.2), Vector2(u1, 0.2), Vector2(u1, 0), Vector2(u0, 0), MeshBuf.shade(cc, 0.6), cc)
+		_up(g, v3(p, top), v3(q, top), v3(i1, top), v3(i0, top), Vector2(u0, 0), Vector2(u1, 0), Vector2(u1, 0.1), Vector2(u0, 0.1), cc, cc, cc, cc)
+		var dx := v3(d); ch.blocks.append([Transform3D(Basis(dx, Vector3.UP, dx.cross(Vector3.UP)), v3(m + out * 0.15, 0.6)), Vector3(l / n + 0.05, 3.0, 0.35)])
+
+## Deck sides and parapets where a street crosses water.
+func bridges() -> void:
+	for e in edges:
+		if not e.bridge: continue
+		var n := maxi(1, int(e.length / 5.0)); var cc := MeshBuf.lay(Color(1.05, 1.02, 0.96), MeshBuf.CONCRETE); var w := e.half + e.pavement
+		for side: float in [-1.0, 1.0]:
+			for i in n:
+				var s0 := e.length * i / n; var s1 := e.length * (i + 1) / n
+				var p := e.off(s0, side * w); var q := e.off(s1, side * w); var ip := e.off(s0, side * (w - 0.25)); var iq := e.off(s1, side * (w - 0.25)); var o := v3(e.off(s0, side) - e.at(s0)); var g := ch.f(p).ground
+				g.quad_to(o, v3(p, -1.3), v3(q, -1.3), v3(q, 1.05), v3(p, 1.05), Vector2(s0, 2.3) / 3.0, Vector2(s1, 2.3) / 3.0, Vector2(s1, 0) / 3.0, Vector2(s0, 0) / 3.0, MeshBuf.shade(cc, 0.6), cc)
+				g.quad_to(-o, v3(ip, KERB_H), v3(iq, KERB_H), v3(iq, 1.05), v3(ip, 1.05), Vector2(s0, 0.9) / 3.0, Vector2(s1, 0.9) / 3.0, Vector2(s1, 0) / 3.0, Vector2(s0, 0) / 3.0, MeshBuf.shade(cc, 0.6), cc)
+				_up(g, v3(p, 1.05), v3(q, 1.05), v3(iq, 1.05), v3(ip, 1.05), Vector2.ZERO, Vector2(1, 0), Vector2(1, 0.1), Vector2(0, 0.1), cc, cc, cc, cc)
+				var d := v3((q - p).normalized()); ch.blocks.append([Transform3D(Basis(d, Vector3.UP, d.cross(Vector3.UP)), v3((p + ip + q + iq) * 0.25, 0.9)), Vector3(p.distance_to(q) + 0.05, 1.9, 0.25)])
+				if i % 5 == 2 and side > 0.0:
+					var c := e.at(s0); var x := v3(RoadLayout.right(e.dir(s0))); var t := Transform3D(Basis(x, Vector3.UP, x.cross(Vector3.UP)), v3(c)); var pier := MeshBuf.new()
+					pier.box(Vector3(-w * 0.7, -6.0, -0.7), Vector3(w * 0.7, -1.2, 0.7), Color(0.9, 0.88, 0.82), MeshBuf.CONCRETE, "ud"); g.add(pier, t)
 
 func bank_x(bank: PackedVector2Array, wd: Vector2, p: Vector2) -> Vector2:
 	## Where the line from p towards the water meets the bank.

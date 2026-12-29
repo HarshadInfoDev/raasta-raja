@@ -39,7 +39,7 @@ func test_shots_do_not_loop() -> void:
 
 
 func test_engine_layers_crossfade() -> void:
-	for kind: String in ["auto", "bike"]:
+	for kind: String in ["auto", "bike", "car"]:
 		var pair := _bound(kind)
 		var car: FakeVehicle = pair[0]
 		var a: VehicleAudio = pair[1]

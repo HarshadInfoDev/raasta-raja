@@ -7,6 +7,11 @@ func _said_keys() -> PackedStringArray:
 		"DLG_CRASH", "DLG_PIN_1", "DLG_PIN_2", "DLG_CANCEL_PLAN", "DLG_CANCEL_LATE", "DLG_CANCEL_TRIP", "DLG_ARRIVE",
 		"DLG_ARRIVE_QUICK", "DLG_PAY_" + Ride.CASH.to_upper(), "DLG_PAY_" + Ride.CHUKAVI_QR.to_upper(),
 		"DLG_THANKS_TIP", "DLG_THANKS_GOOD", "DLG_THANKS_OK", "DLG_THANKS_BAD"]
+	for kind in Memo.KINDS:
+		for n in Memo.JOKES_PER_KIND:
+			var m := Memo.make(kind, 100, n)
+			for key: String in [m.title_key, m.joke_key]:
+				if not keys.has(key): keys.append(key)
 	for mood in PassengerGenerator.MOODS:
 		keys.append(RideDialogue.mood_line("GREET", mood))
 		keys.append(RideDialogue.mood_line("START", mood))

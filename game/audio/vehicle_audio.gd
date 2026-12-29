@@ -34,7 +34,7 @@ func _ready() -> void:
 	set_process(_v != null)
 
 
-## v is a RideVehicle. kind is "auto" or "bike".
+## v is a RideVehicle. kind is "auto", "bike" or "car".
 func bind(v: Node3D, kind: String) -> void:
 	_release()
 	spec = VehicleAudioSpec.for_kind(kind)

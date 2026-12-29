@@ -42,6 +42,7 @@ func _ready() -> void:
 	_slider(_pages[1], "ui_volume_master", "volume_master", 0.0, 1.0)
 	_slider(_pages[1], "ui_volume_vehicle", "volume_vehicle", 0.0, 1.0)
 	_slider(_pages[1], "ui_volume_city", "volume_city", 0.0, 1.0)
+	_toggle(_pages[1], "ui_voice_jokes", "voice_jokes")
 	var langs: Array = []
 	for code: String in UiText.LANGUAGES: langs.append([UiText.LANGUAGES[code], code])
 	_choice(_pages[2], "ui_graphics", "graphics", [["ui_low", 0], ["ui_medium", 1], ["ui_high", 2]])

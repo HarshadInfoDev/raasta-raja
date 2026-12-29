@@ -9,6 +9,8 @@ func open(screen: String, lang: String = "en") -> void:
 		stage = Preview.new()
 		stage.manual = true
 		add_child(stage)
+	get_window().size = Vector2i(1280, 576)  # 20:9, the tightest height; headless starts taller
+	await frames(1)
 	await stage.show_screen(screen, lang)
 	await frames(16)
 

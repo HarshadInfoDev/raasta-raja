@@ -17,6 +17,8 @@ const GRAVITY: Vector3 = Vector3(0.0, -9.81, 0.0) ## solved here together with t
 class Wheel:
 	var node_name: String
 	var front: bool
+	var driven: bool
+	var mate: Wheel               ## other wheel of the same axle, or null
 	var pos: Vector3              ## hub at rest, vehicle space
 	var stiffness: float
 	var damping: float
@@ -24,11 +26,13 @@ class Wheel:
 	var x: float = 0.0            ## compression from full droop, metres
 	var x_cast: float = 0.0       ## the same as last measured by the rays
 	var load: float = 0.0         ## newtons
+	var bar: float = 0.0          ## anti-roll force, newtons
 	var grounded: bool = false
 	var contact: Vector3
 	var normal: Vector3 = Vector3.UP
 	var skid: float = 0.0         ## 0 gripping, 1 sliding
 	var spin: float = 0.0         ## radians turned
+	var steer: float = 0.0        ## this wheel's own angle, positive right
 
 @export var spec: VehicleSpec
 @export var assist: bool = true   ## auto: tip-over assist. Balance of the bike is always on.
@@ -49,6 +53,9 @@ var tip_warning: float = 0.0      ## 0..1, auto inner rear wheel going light
 var skid: float = 0.0             ## 0..1, worst wheel
 var wheels: Array[Wheel] = []
 var visual: VehicleVisual
+## True for a moment after a spawn or teleport. collided and bumped stay silent meanwhile.
+var just_reset: bool:
+	get: return _settling > 0.0
 
 var _steer: float = 0.0
 var _throttle: float = 0.0
@@ -107,18 +114,32 @@ func _ready() -> void:
 func _build_wheels() -> void:
 	wheels.clear()
 	var half: float = spec.wheelbase_m * 0.5
-	_add_wheel("WheelF", true, Vector3(0.0, spec.wheel_radius_m, -half))
+	if spec.front_track_m > 0.0:
+		_add_wheel("WheelFL", true, Vector3(-spec.front_track_m * 0.5, spec.wheel_radius_m, -half))
+		_add_wheel("WheelFR", true, Vector3(spec.front_track_m * 0.5, spec.wheel_radius_m, -half))
+		_pair_last_two()
+	else:
+		_add_wheel("WheelF", true, Vector3(0.0, spec.wheel_radius_m, -half))
 	if spec.rear_track_m > 0.0:
 		_add_wheel("WheelRL", false, Vector3(-spec.rear_track_m * 0.5, spec.wheel_radius_m, half))
 		_add_wheel("WheelRR", false, Vector3(spec.rear_track_m * 0.5, spec.wheel_radius_m, half))
+		_pair_last_two()
 	else:
 		_add_wheel("WheelR", false, Vector3(0.0, spec.wheel_radius_m, half))
+
+
+func _pair_last_two() -> void:
+	var a: Wheel = wheels[wheels.size() - 2]
+	var b: Wheel = wheels[wheels.size() - 1]
+	a.mate = b
+	b.mate = a
 
 
 func _add_wheel(node_name: String, front: bool, pos: Vector3) -> void:
 	var w := Wheel.new()
 	w.node_name = node_name
 	w.front = front
+	w.driven = front == spec.front_drive
 	w.pos = pos
 	w.static_load = spec.static_load(front)
 	w.stiffness = w.static_load / spec.static_deflection_m
@@ -136,8 +157,8 @@ func _build_hull() -> void:
 	var y1: float = spec.hull_top_m
 	for sx: float in [-1.0, 1.0]:
 		for y: float in [y0 + 0.18, y1]:
-			pts.append(Vector3(sx * hw * 0.35, y, f))
-			pts.append(Vector3(sx * hw, y, f * 0.45))
+			pts.append(Vector3(sx * hw * spec.hull_nose, y, f))
+			pts.append(Vector3(sx * hw, y, f * spec.hull_shoulder))
 			pts.append(Vector3(sx * hw, y, b * 0.85))
 			pts.append(Vector3(sx * hw * 0.7, y, b))
 		pts.append(Vector3(sx * hw * 0.8, y0, f * 0.4))
@@ -151,7 +172,7 @@ func _build_hull() -> void:
 	add_child(node)
 
 
-## Puts the vehicle at t (origin on the ground) at a standstill.
+## Puts the vehicle at t (origin on the ground) at a standstill. Never causes collided or bumped.
 func teleport(t: Transform3D) -> void:
 	var clean := t.orthonormalized()
 	global_transform = clean
@@ -203,6 +224,7 @@ func _reset_state() -> void:
 		w.x_cast = w.x
 		w.load = w.static_load
 		w.grounded = false
+		w.steer = 0.0
 
 
 func _physics_process(dt: float) -> void:
@@ -242,11 +264,9 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		var v0: Vector3 = v
 		var w0: Vector3 = w
 		v += GRAVITY * h
-		var bar: float = 0.0
-		if wheels.size() == 3:
-			bar = (wheels[1].x - wheels[2].x) * spec.antiroll_n_per_m
-		for i in wheels.size():
-			var wh: Wheel = wheels[i]
+		for wh in wheels: # the bars need every spring as it was before this step
+			wh.bar = (wh.x - wh.mate.x) * spec.antiroll_n_per_m if wh.mate != null else 0.0
+		for wh in wheels:
 			if not wh.grounded:
 				wh.load = 0.0
 				continue
@@ -256,31 +276,29 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			var force: float = wh.stiffness * wh.x + wh.damping * closing
 			var stop: float = wh.x - (spec.static_deflection_m + spec.travel_up_m * 0.6)
 			if stop > 0.0: force += stop * wh.stiffness * 5.0
-			if i == 1: force += bar
-			elif i == 2: force -= bar
+			force += wh.bar
 			wh.load = clampf(force, 0.0, wh.static_load * spec.max_load_factor) if wh.x > 0.0 else 0.0
 			var j: Vector3 = wh.normal * wh.load * h
 			v += j / spec.mass_kg
 			w += inv_i * r.cross(j)
 		# Tyres.
 		var load_sum: float = 0.0
-		var rear_sum: float = 0.0
+		var driven_sum: float = 0.0
 		for wh in wheels:
 			load_sum += wh.load
-			if not wh.front: rear_sum += wh.load
-		var pair: float = 0.5 if wheels.size() == 3 else 1.0
+			if wh.driven: driven_sum += wh.load
 		var v1: Vector3 = v
 		var w1: Vector3 = w
 		for i in wheels.size():
 			var wh: Wheel = wheels[i]
-			# Both rear wheels of the auto answer the same motion, so neither side is favoured.
-			if i == 1:
+			# Both wheels of an axle answer the same motion, so neither side is favoured.
+			if wh.mate == null or wheels[i - 1] != wh.mate or i == 0:
 				v1 = v
 				w1 = w
-			var relax: float = 1.0 if wh.front else pair
+			var relax: float = 0.5 if wh.mate != null else 1.0
 			if wh.load <= 0.0: continue
 			var dir: Vector3 = fwd
-			if wh.front: dir = fwd * cos(steer_angle) + right * sin(steer_angle)
+			if wh.front: dir = fwd * cos(wh.steer) + right * sin(wh.steer)
 			dir = (dir - wh.normal * dir.dot(wh.normal)).normalized()
 			var side: Vector3 = dir.cross(wh.normal)
 			var arm: Vector3 = wh.contact - com
@@ -289,7 +307,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			var arm_y: Vector3 = arm - height * (1.0 - spec.roll_influence)
 			var limit: float = spec.mu * grip_scale * wh.load * h
 			# Side force: slip curve at speed, plain static friction near standstill.
-			var vp: Vector3 = (v if wh.front else v1) + (w if wh.front else w1).cross(arm_y)
+			var vp: Vector3 = v1 + w1.cross(arm_y)
 			var v_side: float = vp.dot(side)
 			var v_long: float = vp.dot(dir)
 			var slip: float = atan2(absf(v_side), maxf(absf(v_long), 1.5)) / deg_to_rad(spec.slip_peak_deg)
@@ -304,12 +322,12 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			var share: float = wh.load / load_sum
 			var j_drive: float = 0.0
 			var j_brake: float = _brake_force() * share * h + spec.rolling_resistance * wh.load * h
-			if not wh.front:
-				j_drive = _drive * wh.load / rear_sum * h
+			if wh.driven:
+				j_drive = _drive * wh.load / driven_sum * h
 				if _drive == 0.0:
-					j_brake += spec.engine_brake_mps2 * spec.mass_kg * wh.load / rear_sum * h * clampf(absf(speed_mps) / 6.0, 0.3, 1.0)
+					j_brake += spec.engine_brake_mps2 * spec.mass_kg * wh.load / driven_sum * h * clampf(absf(speed_mps) / 6.0, 0.3, 1.0)
 			var m_eff: float = _eff_mass(arm_x, dir, inv_i)
-			v_long = ((v if wh.front else v1) + (w if wh.front else w1).cross(arm_x)).dot(dir) + j_drive / m_eff
+			v_long = (v1 + w1.cross(arm_x)).dot(dir) + j_drive / m_eff
 			if _drive > 0.0 and v_long < 0.0 or _drive < 0.0 and v_long > 0.0:
 				j_brake += spec.brake_mps2 * spec.mass_kg * share * h # no rolling back on a hill start
 			var want: float = j_drive + clampf(-v_long * relax * m_eff, -j_brake, j_brake)
@@ -401,6 +419,9 @@ func _update_steering(dt: float) -> void:
 	else:
 		_kappa = k_want
 	steer_angle = atan(spec.wheelbase_m * _kappa)
+	# Both front wheels point around one centre, so the inner one turns further.
+	for wh in wheels:
+		if wh.front: wh.steer = atan(spec.wheelbase_m * _kappa / (1.0 - _kappa * wh.pos.x))
 
 
 func _update_engine(dt: float) -> void:
@@ -454,7 +475,7 @@ func _cast_wheels(state: PhysicsDirectBodyState3D, xf: Transform3D, com: Vector3
 	_bump_quiet = maxf(0.0, _bump_quiet - dt)
 	for wh in wheels:
 		var roll_dir: Vector3 = -xf.basis.z
-		if wh.front: roll_dir = roll_dir.rotated(up, -steer_angle)
+		if wh.front: roll_dir = roll_dir.rotated(up, -wh.steer)
 		var base: Vector3 = xf * Vector3(wh.pos.x, 0.0, wh.pos.z)
 		var best: float = -1.0
 		for share in RAY_OFFSETS:
@@ -542,8 +563,8 @@ func _roll_of(up: Vector3, right: Vector3) -> float:
 func _after_step(up: Vector3, right: Vector3, dt: float) -> void:
 	skid = 0.0
 	for wh in wheels: skid = maxf(skid, wh.skid)
+	if spec.kind != VehicleSpec.Kind.BIKE: lean = _roll_of(up, right)
 	if spec.kind == VehicleSpec.Kind.AUTO:
-		lean = _roll_of(up, right)
 		var light: float = minf(wheels[1].load, wheels[2].load) / wheels[1].static_load
 		var warn: float = (1.0 - smoothstep(0.05, 0.45, light)) if absf(speed_mps) > 2.0 else 0.0
 		tip_warning = lerpf(tip_warning, warn, 1.0 - exp(-10.0 * dt))

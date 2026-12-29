@@ -33,6 +33,13 @@ static func for_kind(kind: String) -> VehicleAudioSpec:
 			s.wind_db = -8.0
 			s.tyre_db = -14.0
 			s.squeal_db = -20.0
+		"car":
+			s.layer_rpm = [850.0, 2000.0, 3500.0, 5200.0]
+			s.engine_db = -8.0
+			s.load_shift = 0.12
+			s.tyre_db = -10.0
+			s.wind_db = -15.0
+			s.squeal_db = -24.0  # discs, not drums
 		_:
 			push_error("VehicleAudioSpec: unknown vehicle kind '%s'" % kind)
 			return null

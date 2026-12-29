@@ -72,6 +72,10 @@ const LANE_CHANGE_COST := 8.0
 
 func _init(l: RoadLayout) -> void:
 	layout = l
+	_build()
+
+func _build() -> void:
+	var l := layout
 	for e in l.edges:
 		for f: bool in ([true] if e.one_way else [true, false]): _make_lanes(e, f)
 	for n: String in l.nodes: _make_connectors(l.nodes[n])
@@ -103,8 +107,8 @@ func _make_lanes(e: RoadLayout.Edge, f: bool) -> void:
 			s.pts.append(Vector3(q.x, 0.0, q.y))
 		_line(s)
 		var node: RoadLayout.JNode = layout.nodes[s.end_node]
-		s.stop_s = s.length - (4.6 if node.signalled else (1.5 if node.uturn else 2.6))
-		for b: float in layout.pack.roads[e.road].get("breakers", []):
+		s.stop_s = maxf(s.length - (0.0 if node.joint else (4.6 if node.signalled else (1.5 if node.uturn else 2.6))), s.length * 0.5)
+		for b: float in e.info.get("breakers", []):
 			var ls := b - e.road_s
 			if ls > e.cut_a and ls < e.length - e.cut_b: s.breakers.append(s.project(Vector3(e.at(ls).x, 0, e.at(ls).y)).x)
 		segs.append(s); lanes.append(s); set_.append(s)
@@ -118,11 +122,11 @@ func _make_connectors(j: RoadLayout.JNode) -> void:
 	for ai in j.arms.size():
 		var a := j.arms[ai]
 		var fin: bool = not a.starts                       # travel into the node
-		if a.edge.one_way and not fin: continue
+		if a.edge.one_way and not fin or not _by_edge.has([a.edge.id, fin]): continue
 		var ins: Array = _by_edge[[a.edge.id, fin]]
 		for lane: Seg in ins: lane.arm = ai
 		for b in j.arms:
-			if b.edge.one_way and not b.starts: continue
+			if b.edge.one_way and not b.starts or not _by_edge.has([b.edge.id, b.starts]): continue
 			var outs: Array = _by_edge[[b.edge.id, b.starts]]
 			var turn: int = Turn.STRAIGHT
 			if a == b: turn = Turn.UTURN
@@ -130,7 +134,8 @@ func _make_connectors(j: RoadLayout.JNode) -> void:
 				## Heading in is -a.out, heading out is b.out. Positive cross is a right turn here.
 				var h := -a.out; var cr := h.cross(b.out); var dt := h.dot(b.out)
 				if absf(atan2(cr, dt)) > deg_to_rad(40.0): turn = Turn.RIGHT if cr > 0.0 else Turn.LEFT
-			if turn == Turn.UTURN and not j.uturn: continue
+			if j.arms.size() == 2 and turn != Turn.UTURN: turn = Turn.STRAIGHT         # a bend, not a turning
+			if turn == Turn.UTURN and not j.uturn and j.arms.size() > 1: continue
 			if j.uturn and turn != Turn.UTURN and turn != Turn.STRAIGHT: continue
 			if turn == Turn.RIGHT and not j.median_open: continue
 			if turn == Turn.STRAIGHT and not j.median_open and a.edge.road != b.edge.road: continue
@@ -140,7 +145,7 @@ func _make_connectors(j: RoadLayout.JNode) -> void:
 					Turn.LEFT: if lane.index == 0: target = outs[0]
 					Turn.RIGHT: if lane.index == lane.count - 1: target = outs[-1]
 					Turn.UTURN: if lane.index == lane.count - 1: target = outs[0]
-					_: target = outs[mini(lane.index, outs.size() - 1)] if lane.count <= outs.size() or lane.index < outs.size() else null
+					_: target = outs[mini(lane.index, outs.size() - 1)] if lane.count <= outs.size() or lane.index < outs.size() or j.arms.size() == 2 else null
 				if target == null: continue
 				var c := Seg.new()
 				c.id = segs.size(); c.is_conn = true; c.node = j.name; c.from_lane = lane; c.to_lane = target; c.turn = turn

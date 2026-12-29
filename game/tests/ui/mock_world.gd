@@ -21,9 +21,12 @@ func random_stop(rng: RandomNumberGenerator, near: Vector3, min_d: float, max_d:
 	var p := near + Vector3(d, 0, -d)
 	return {"position": p, "kerb": p + Vector3(-3, 0, 0), "heading": 0.0, "name_key": ["ui_mock_chowk", "ui_mock_market"][_n % 2]}
 static func install_names() -> void:
-	for row: Array in [["en", "Teen Darwaja Chowk", "Law Garden Market"], ["gu", "ત્રણ દરવાજા ચોક", "લો ગાર્ડન માર્કેટ"], ["hi", "तीन दरवाज़ा चौक", "लॉ गार्डन मार्केट"]]:
+	for row: Array in [["en", "Teen Darwaja Chowk", "Law Garden Market", "Red light crossed", "Red means stop, not a photo pose. Still, nice photo!", "The brake went on leave without telling me!"], ["gu", "ત્રણ દરવાજા ચોક", "લો ગાર્ડન માર્કેટ", "લાલ સિગ્નલ તોડ્યું", "લાલ એટલે ઊભા રહો, ફોટો પડાવો નહીં. તોય ફોટો સરસ આવ્યો!", "બ્રેક મને કહ્યા વગર રજા પર ઊતરી ગઈ!"], ["hi", "तीन दरवाज़ा चौक", "लॉ गार्डन मार्केट", "लाल सिग्नल तोड़ा", "लाल मतलब रुको, फ़ोटो खिंचवाओ नहीं। वैसे फ़ोटो अच्छी आई!", "ब्रेक मुझे बताए बिना छुट्टी पर चला गया!"]]:
 		var t := Translation.new()
 		t.locale = row[0]
 		t.add_message("ui_mock_chowk", row[1])
 		t.add_message("ui_mock_market", row[2])
+		t.add_message("ui_mock_memo_title", row[3])
+		t.add_message("ui_mock_memo_joke", row[4])
+		t.add_message("ui_mock_quip", row[5])
 		TranslationServer.add_translation(t)

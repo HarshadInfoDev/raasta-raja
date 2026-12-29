@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://b3o8c8fe32nmq"
+
+[deps]
+
+files=["res://audio/quips.en.translation", "res://audio/quips.gu.translation", "res://audio/quips.hi.translation", "res://audio/quips.gu_Deva.translation"]
+
+source_file="res://audio/quips.csv"
+dest_files=["res://audio/quips.en.translation", "res://audio/quips.gu.translation", "res://audio/quips.hi.translation", "res://audio/quips.gu_Deva.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

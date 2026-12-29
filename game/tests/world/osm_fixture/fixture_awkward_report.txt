@@ -1,0 +1,10 @@
+source ways 32
+crossings without a shared node turned into junctions: 1
+one-way carriageways merged into divided roads: 2
+junctions merged: 2
+road length 8.2 km, dropped because unreachable 0.2 km
+crossings left without a junction: 0
+nodes 75 (joints 35, signals 2, dead ends 10, most arms 5)
+edges 85, shape points 24, divided 12, one-way 6, bridge 2
+names 14, landmarks 2, water areas 1, file 51 KB
+Invented test data

@@ -38,6 +38,7 @@ static var _reported: Dictionary = {}
 var model: Node3D
 var headlight: SpotLight3D
 var beam: MeshInstance3D
+var beams: Array[MeshInstance3D] = []  ## beam and, on a car, its twin
 var charm: HangingCharm           ## auto only, null on the bike
 var dust: GPUParticles3D
 var smoke: GPUParticles3D          ## dry skid
@@ -98,6 +99,7 @@ func attach_model(node: Node3D) -> void:
 	var names: PackedStringArray = ["Body", "SteerPivot", "Handlebar", "SeatDriver", "SeatPassenger",
 		"HandL", "HandR", "FootL", "FootR", "HeadlightPoint", "TailPoint", "MeterPoint"]
 	for w in _vehicle.wheels: names.append(w.node_name)
+	if _spec.kind == VehicleSpec.Kind.CAR: names.append_array(["SteerFL", "SteerFR"])
 	for n in names:
 		var part: Node3D = node.find_child(n, true, false) as Node3D
 		if part == null:
@@ -112,7 +114,7 @@ func attach_model(node: Node3D) -> void:
 	if _parts.has("HeadlightPoint"):
 		var lamp: Node3D = _parts["HeadlightPoint"]
 		headlight.position = _relative_to_model(lamp).origin
-		beam.position = headlight.position
+		_place_beams()
 	update_visual(0.0)
 
 
@@ -132,16 +134,25 @@ func update_visual(dt: float) -> void:
 	for w in _vehicle.wheels:
 		var travel: float = w.x - _spec.static_deflection_m
 		if w.front:
-			if _parts.has("SteerPivot"):
-				var rest: Transform3D = _rest["SteerPivot"]
-				var pivot: Node3D = _parts["SteerPivot"]
-				pivot.transform = Transform3D(rest.basis * Basis(Vector3.UP, -bars), rest.origin)
+			# WheelF hangs on the handlebar; WheelFL and WheelFR each on a pivot of their own.
+			var single: bool = w.mate == null
+			var pivot: Node3D = _turn("SteerPivot" if single else w.node_name.replace("Wheel", "Steer"), bars if single else w.steer)
+			if pivot != null:
 				# Only the wheel rides up and down; the bars, and the driver's hands on them, stay put.
 				_spin(w, pivot.basis.transposed() * Vector3.UP * travel)
 		else:
 			_spin(w, Vector3.UP * travel)
+	if _spec.kind == VehicleSpec.Kind.CAR: _turn("SteerPivot", bars * _spec.steering_wheel_ratio)
 	_update_lamps(dt)
 	_update_details(dt)
+
+
+func _turn(pivot_name: String, angle: float) -> Node3D:
+	if not _parts.has(pivot_name): return null
+	var rest: Transform3D = _rest[pivot_name]
+	var pivot: Node3D = _parts[pivot_name]
+	pivot.transform = Transform3D(rest.basis * Basis(Vector3.UP, -angle), rest.origin)
+	return pivot
 
 
 func _spin(w: RideVehicle.Wheel, offset: Vector3) -> void:
@@ -162,7 +173,7 @@ func _relative_to_model(node: Node3D) -> Transform3D:
 
 func _mark_layers() -> void:
 	for n in find_children("*", "MeshInstance3D", true, false):
-		if n != beam: (n as MeshInstance3D).layers = MESH_LAYERS
+		if not beams.has(n): (n as MeshInstance3D).layers = MESH_LAYERS
 
 
 func _own_materials(root: Node) -> void:
@@ -268,11 +279,22 @@ func _make_beam() -> void:
 	beam = MeshInstance3D.new()
 	beam.name = "Beam"
 	beam.mesh = st.commit()
-	beam.position = _spec.headlight_pos
 	beam.rotation.x = deg_to_rad(-3.0)
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	beam.visible = false
 	add_child(beam)
+	beams.append(beam)
+	if _spec.headlight_spread_m > 0.0:
+		var twin: MeshInstance3D = beam.duplicate() as MeshInstance3D
+		add_child(twin)
+		beams.append(twin)
+	_place_beams()
+
+
+func _place_beams() -> void:
+	for i in beams.size():
+		var side: float = 0.0 if beams.size() == 1 else (-1.0 if i == 0 else 1.0)
+		beams[i].position = headlight.position + Vector3.RIGHT * side * _spec.headlight_spread_m
 
 
 func _make_particles() -> void:
@@ -371,7 +393,7 @@ func _update_details(dt: float) -> void:
 func _update_lamps(dt: float) -> void:
 	var inp: DriverInput = _vehicle.input
 	headlight.visible = inp.headlight
-	beam.visible = inp.headlight and _beams_on
+	for b in beams: b.visible = inp.headlight and _beams_on
 	var strength: float = lerpf(BEAM_CLEAR, BEAM_FOG, clampf(fog_amount, 0.0, 1.0))
 	if strength != _beam_strength:
 		_beam_strength = strength

@@ -57,7 +57,7 @@ extends Resource
 
 @export_group("Estimates")
 ## Average moving speed used for time estimates, km/h (GAME_DESIGN.md, pace check).
-@export var average_kmh: Dictionary = {"bike": 26.0, "auto": 22.0, "hatchback": 22.0}
+@export var average_kmh: Dictionary = {"bike": 26.0, "auto": 22.0, "car": 22.0}
 @export var estimate_extra_s: float = 15.0
 ## The meter stops counting time here, so idling cannot farm money.
 @export var billed_time_cap: float = 1.5
@@ -74,6 +74,26 @@ extends Resource
 @export var comfort_accel: float = 2.6
 @export var dirt_per_km: float = 0.012
 @export var dirt_per_bump: float = 0.008
+
+@export_group("Memos")
+## Fines in paise. An average auto ride earns about 6000.
+@export var fines_paise: Dictionary = {"signal": 5000, "wrong_side": 4000, "speeding": 3000}
+## The light must have been red for this long when the nose passes the line.
+@export var red_grace_s: float = 0.35
+## The middle of the vehicle has to be this far inside the junction before it counts as crossing.
+@export var crossing_depth_m: float = 1.0
+## No signal memo within this distance of the last one: one crossing, one memo.
+@export var same_crossing_m: float = 35.0
+## After a collision the driver is not blamed for where the vehicle went.
+@export var pushed_s: float = 2.0
+@export var wrong_side_s: float = 3.0
+@export var speeding_s: float = 2.5
+## Well over the limit: more than both of these.
+@export var speeding_factor: float = 1.35
+@export var speeding_extra_mps: float = 3.3
+## Wrong side and speeding wait this long after any memo, and longer after one of their own kind.
+@export var memo_gap_s: float = 5.0
+@export var same_kind_gap_s: float = 25.0
 
 @export_group("Tips, in whole rupees")
 @export var tips_great: PackedInt32Array = [0, 5, 5, 10]

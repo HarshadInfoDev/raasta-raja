@@ -5,7 +5,7 @@ extends RefCounted
 signal changed(key: String)
 
 const PATH := "user://settings.cfg"
-const VEHICLES: Array[String] = ["auto", "bike"]
+const VEHICLES: Array[String] = ["auto", "bike", "car"]
 const STEER_WHEEL := 0
 const STEER_BUTTONS := 1
 const STEER_TILT := 2
@@ -15,6 +15,7 @@ const DEFAULTS: Dictionary = {
 	"volume_master": 1.0, "volume_vehicle": 1.0, "volume_city": 1.0,
 	"graphics": 1, "auto_quality": true, "motion_blur": true,  ## the last two are applied by core/
 	"vehicle": "auto",
+	"voice_jokes": true,  ## read by DriverQuips
 }
 ## Render scale, MSAA and shadow map size for low, medium and high.
 const GRAPHICS: Array[Dictionary] = [

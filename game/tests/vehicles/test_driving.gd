@@ -1,7 +1,7 @@
 extends VehicleRig
 
 func test_settles_at_rest_without_drift() -> void:
-	for path: String in [AUTO, BIKE]:
+	for path: String in [AUTO, BIKE, CAR]:
 		await spawn(path)
 		var p: Vector3 = car.global_position
 		await ticks(600)
@@ -13,7 +13,7 @@ func test_settles_at_rest_without_drift() -> void:
 		check(car.is_grounded, "not grounded")
 
 func test_holds_on_slope() -> void:
-	for path: String in [AUTO, BIKE]:
+	for path: String in [AUTO, BIKE, CAR]:
 		for yaw: float in [0.0, 180.0, 90.0]:
 			var a: float = deg_to_rad(VehicleTestTrack.SLOPE_DEG)
 			var s: float = 12.0
@@ -29,7 +29,7 @@ func test_holds_on_slope() -> void:
 
 func test_hill_start() -> void:
 	var a: float = deg_to_rad(VehicleTestTrack.SLOPE_DEG)
-	for path: String in [AUTO, BIKE]:
+	for path: String in [AUTO, BIKE, CAR]:
 		await spawn(path, Transform3D(Basis(Vector3.RIGHT, a), Vector3(VehicleTestTrack.SLOPE_X, sin(a) * 5.0, -20.0 - cos(a) * 5.0)))
 		var z: float = car.global_position.z
 		var back: float = 0.0
@@ -42,16 +42,17 @@ func test_hill_start() -> void:
 		check(car.speed_mps > 2.5, "cannot climb")
 
 func test_top_speed() -> void:
-	for path: String in [AUTO, BIKE]:
-		await spawn(path, at(200.0, 390.0))
+	for path: String in [AUTO, BIKE, CAR]:
+		var long: float = 850.0 if path == CAR else 390.0
+		await spawn(path, at(200.0, long))
 		var t30: float = 0.0
 		car.input.throttle = 1.0
 		var top: float = 0.0
-		for i in 2100:
+		for i in 3600 if path == CAR else 2100:
 			await ticks(1)
 			if t30 == 0.0 and car.speed_mps * 3.6 >= 40.0: t30 = i / 60.0
 			top = maxf(top, car.speed_mps * 3.6)
-			if car.global_position.z < -380.0: break
+			if car.global_position.z < -long: break
 		say("%s top %.1f km/h (spec %.0f), 0-40 km/h in %.1f s, sideways %.2f m" % [kind_name(path), top, car.spec.top_speed_kmh, t30, absf(car.global_position.x - 200.0)])
 		near(top, car.spec.top_speed_kmh, car.spec.top_speed_kmh * 0.05, "top speed")
 		check(absf(car.global_position.x - 200.0) < 0.5, "does not run straight")
@@ -77,7 +78,7 @@ func _brake_run(path: String, grip: float) -> float:
 	return from.distance_to(car.global_position)
 
 func test_braking_distance() -> void:
-	for path: String in [AUTO, BIKE]:
+	for path: String in [AUTO, BIKE, CAR]:
 		var dry: float = await _brake_run(path, 1.0)
 		var wet: float = await _brake_run(path, 0.7)
 		say("%s 40-0 km/h: dry %.1f m, wet %.1f m" % [kind_name(path), dry, wet])
@@ -85,7 +86,7 @@ func test_braking_distance() -> void:
 		check(wet > dry * 1.08, "wet %.1f not longer than dry %.1f" % [wet, dry])
 
 func test_reverse_from_brake() -> void:
-	for path: String in [AUTO, BIKE]:
+	for path: String in [AUTO, BIKE, CAR]:
 		await spawn(path)
 		car.input.brake = 1.0
 		await ticks(180)
@@ -97,7 +98,7 @@ func test_reverse_from_brake() -> void:
 		check(car.speed_mps > 1.5, "does not drive off after reverse")
 
 func test_response_within_six_ticks() -> void:
-	for path: String in [AUTO, BIKE]:
+	for path: String in [AUTO, BIKE, CAR]:
 		await spawn(path, at(100.0, 150.0))
 		car.input.throttle = 1.0
 		await ticks(6)
@@ -118,7 +119,7 @@ func test_response_within_six_ticks() -> void:
 		check(car.angular_velocity.y < 0.0, "right steer must turn clockwise")
 
 func test_left_mirrors_right() -> void:
-	for path: String in [AUTO, BIKE]:
+	for path: String in [AUTO, BIKE, CAR]:
 		var ends: Array[Vector3] = []
 		for side: float in [1.0, -1.0]:
 			await spawn(path, at(100.0, 150.0))

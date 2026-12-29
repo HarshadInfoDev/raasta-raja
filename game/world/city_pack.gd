@@ -20,6 +20,13 @@ extends Resource
 ## Green, yellow and all-red seconds for each arm in turn.
 @export var signal_times: Vector3 = Vector3(11.0, 2.5, 1.5)
 
+## A whole imported city. When set, roads, nodes, zones and landmarks above and below are not used and the world is
+## built in pieces around the player.
+@export var net: RoadNet
+## Land-use code of the net (see tools/import_osm.py) -> zone kind. Code 0 falls back to zone_by_class.
+@export var zone_by_land: PackedStringArray = []
+@export var zone_by_class: Dictionary = {}
+
 @export_group("Land")
 ## Where the ground ends: {bank: PackedVector2Array, water_dir: Vector2, water_y: float, far: float} or empty.
 @export var river: Dictionary = {}

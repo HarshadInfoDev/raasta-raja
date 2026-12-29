@@ -11,9 +11,14 @@ static var _installed: bool = false
 static func install() -> void:
 	if _installed: return
 	_installed = true
+	add_table("res://rides/dialogue")
+
+
+## Registers an imported CSV, given its path without ".csv".
+static func add_table(base: String) -> void:
 	for locale: String in LOCALES:
-		var t := load("res://rides/dialogue.%s.translation" % locale) as Translation
-		if t == null: push_error("RideDialogue: dialogue.csv is not imported for %s" % locale)
+		var t := load("%s.%s.translation" % [base, locale]) as Translation
+		if t == null: push_error("RideDialogue: %s.csv is not imported for %s" % [base, locale])
 		else: TranslationServer.add_translation(t)
 
 

@@ -118,6 +118,37 @@ ENGINES = {
 }
 
 
+CAR_LAYERS = {"idle": 850, "low": 2000, "mid": 3500, "high": 5200}
+
+
+def car_engine(layer, rng):
+    """A small four-cylinder: four soft pulses per cycle, each cylinder a little different, no putter."""
+    rpm = CAR_LAYERS[layer]
+    step = {"idle": 0, "low": 1, "mid": 2, "high": 3}[layer]
+    cycles = round(3.0 * rpm / 120.0)
+    n = round(cycles / (rpm / 120.0) * SR)
+    period = n / (cycles * 4)
+    cylinder = [1.0, 0.93, 1.05, 0.96]
+    width = int(SR * [0.0034, 0.0026, 0.0020, 0.0016][step])
+    u = np.arange(width) / width
+    puff = np.sin(np.pi * u ** 0.7)
+    pulses = np.zeros(n)
+    for k in range(cycles * 4):
+        circ_add(pulses, (k + rng.normal(0, 0.012)) * period, puff * cylinder[k % 4] * (1 + rng.normal(0, 0.03)))
+    pipe = modes(SR, 0.2, [(110, .018, .25), (215, .014, .6), (390, .012, 1.0), (640, .009, .9), (1080, .006, .6)])
+    hum = circ_conv(circ_filter(pulses, SR, band(25, 4000, 1)), pipe)
+    hum /= np.sqrt(np.mean(hum ** 2))
+    # Injectors and belts: a fine, even whirr that rides on the crank.
+    crank = turns(SR, n, rpm / 60.0 * 2)
+    belt = np.sin(turns(SR, n, rpm / 60.0 * 9.0)) + 0.5 * np.sin(turns(SR, n, rpm / 60.0 * 14.0) + 0.4)
+    air = shaped_noise(n, SR, band(250, 1800, 1), rng) * (1 + 0.25 * np.sin(crank))
+    hiss = shaped_noise(n, SR, band(1500, 6000, 1), rng)
+    x = hum + [.05, .06, .08, .09][step] * belt + [.10, .13, .20, .28][step] * air + [.05, .04, .05, .06][step] * hiss
+    x = circ_filter(x, SR, lambda f: band(45, 9000, 1)(f) * (0.10 + 1.0 / (1.0 + (480.0 / np.maximum(f, 1.0)) ** 2)))
+    x = x / np.sqrt(np.mean(x * x))
+    return quiet_start(level(3.6 * np.tanh(x / 3.6), [0.13, 0.16, 0.18, 0.20][step]))
+
+
 def engine(kind, layer, rng):
     e = ENGINES[kind]
     rpm = e["layers"][layer]
@@ -331,6 +362,54 @@ def indicator_tick(rng):
     return level(fade(x, SR, 0.0004), 0.09)
 
 
+def comic_dhol(rng):
+    """Two strokes on a two-headed drum: a deep "dha" that bends down, then a dry "tin"."""
+    n = int(SR * 0.62)
+    x = np.zeros(n)
+    for start, hz, bend, decay, rim, gain in [(0.0, 92, 60, .16, .5, 1.0), (0.17, 215, 25, .09, 1.0, .75), (0.30, 96, 70, .2, .6, 1.0)]:
+        i = int(start * SR)
+        t = np.arange(n - i) / SR
+        phase = 2 * np.pi * (hz * t + bend * 0.03 * (1 - np.exp(-t / 0.03)))
+        skin = np.sin(phase) * np.exp(-t / decay) + 0.55 * np.sin(1.59 * phase + 0.4) * np.exp(-t / (decay * .6)) \
+            + 0.4 * np.sin(2.3 * phase) * np.exp(-t / (decay * .4))
+        slap = rng.normal(0, 1, len(t)) * np.exp(-t / 0.006)
+        slap = np.convolve(slap, [0.25, 0.5, 0.25], "same")
+        x[i:] += gain * (skin + rim * slap) * np.minimum(1, t / 0.0008)
+    x = circ_filter(x, SR, lambda f: 0.35 + 1.0 / (1.0 + (300.0 / np.maximum(f, 1.0)) ** 2))  # for phone speakers
+    return level(fade(x, SR, end=0.08), 0.16)
+
+
+def comic_spring(rng):
+    """A ruler-on-the-desk boing: a buzzing tone whose wobble slows down while it rises."""
+    n = int(SR * 0.75)
+    t = np.arange(n) / SR
+    wobble = 2 * np.pi * np.cumsum(17 - 11 * t / t[-1]) / SR
+    hz = 230 * 2 ** (0.9 * t / t[-1] + 0.22 * np.sin(wobble) * np.exp(-t / 0.5))
+    phase = 2 * np.pi * np.cumsum(hz) / SR
+    x = np.sin(phase) + 0.6 * np.sin(2 * phase) + 0.4 * np.sin(3 * phase + 0.5) + 0.25 * np.sin(5 * phase)
+    return level(fade(x * np.exp(-t / 0.28) * (0.6 + 0.4 * np.cos(wobble)), SR, 0.002, 0.1), 0.15)
+
+
+def comic_wahwah(rng):
+    """Four sinking reed notes with a mouth-like filter, the last one sagging: our own sad little tune."""
+    n = int(SR * 1.7)
+    hz, env, mouth = np.zeros(n), np.zeros(n), np.zeros(n)
+    for start, dur, f0, f1 in [(0, .27, 466, 460), (.30, .27, 415, 409), (.60, .27, 392, 385), (.90, .74, 349, 300)]:
+        i, m = int(start * SR), int(dur * SR)
+        u = np.arange(m) / m
+        shake = 1 + 0.018 * np.sin(2 * np.pi * 6.2 * np.arange(m) / SR) * np.minimum(1, u * 2)
+        hz[i:i + m] = (f0 * (f1 / f0) ** (u ** 1.5)) * shake
+        env[i:i + m] = np.minimum(1, np.minimum(u * dur / 0.02, (1 - u) * dur / 0.07))
+        mouth[i:i + m] = np.sin(np.pi * u) ** 0.8
+    phase = 2 * np.pi * np.cumsum(hz) / SR
+    x = np.zeros(n)
+    for k in range(1, 15):
+        # Each harmonic is louder while the open mouth passes over it.
+        centre = 600 + 1100 * mouth
+        x += np.sin(k * phase + 0.3 * k) / k ** 0.6 * np.exp(-((k * hz - centre) / 650) ** 2)
+    return level(fade(x * env, SR, end=0.05), 0.16)
+
+
 # ---------------------------------------------------------------- files
 
 LOOPS = {}
@@ -347,6 +426,14 @@ SHOTS = {
     "ui_tap": (SR, ui_tap), "payment_success": (SR, payment_success), "otp_ok": (SR, otp_ok),
     "otp_wrong": (SR, otp_wrong), "collision_thud": (SR, collision_thud), "indicator_tick": (SR, indicator_tick),
 }
+
+
+# Added later. Built after the others, so the random numbers of the older sounds stay as they were.
+OLDER = list(LOOPS) + list(SHOTS)
+for _l in CAR_LAYERS:
+    LOOPS["engine_car_" + _l] = (SR, lambda rng, l=_l: car_engine(l, rng))
+LOOPS["horn_car"] = (SR, lambda rng: horn(420, 526, [(700, 300, .8), (1500, 450, 1.0), (2600, 700, .4)], 1.8))
+SHOTS.update({"comic_dhol": (SR, comic_dhol), "comic_spring": (SR, comic_spring), "comic_wahwah": (SR, comic_wahwah)})
 
 
 def write(name, sr, x):
@@ -418,6 +505,11 @@ def check():
             depth, above = firing_report(read("engine_%s_%s" % (kind, layer))[0], rpm)
             ok &= depth > 0.15 and above > 0.35
             print("engine %-5s %-5s firing %5.1f Hz, pulse depth %.2f, %d%% of energy above 250 Hz" % (kind, layer, rpm / 120, depth, 100 * above))
+    for layer, rpm in CAR_LAYERS.items():
+        # Four pulses per cycle, so the firing rate is that of a single at four times the speed.
+        depth, above = firing_report(read("engine_car_" + layer)[0], rpm * 4)
+        ok &= depth < 0.6 and above > 0.35
+        print("engine car   %-5s firing %5.1f Hz, pulse depth %.2f, %d%% of energy above 250 Hz" % (layer, rpm / 30, depth, 100 * above))
     print("total %.2f MB" % (total / 1048576))
     return ok and total <= SIZE_LIMIT
 
@@ -425,6 +517,8 @@ def check():
 if __name__ == "__main__":
     if "--check" not in sys.argv:
         os.makedirs(OUT, exist_ok=True)
-        for i, (name, (rate, make)) in enumerate(list(LOOPS.items()) + list(SHOTS.items())):
+        everything = {**LOOPS, **SHOTS}
+        for i, name in enumerate(OLDER + [k for k in everything if k not in OLDER]):
+            rate, make = everything[name]
             write(name, rate, make(np.random.default_rng(7000 + i)))
     sys.exit(0 if check() else 1)

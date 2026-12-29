@@ -24,6 +24,8 @@ var offer := OfferCard.new()
 var phone := PhonePanel.new()
 var notices := Notices.new()
 var pause_menu := PauseMenu.new()
+var memo_slip := MemoSlip.new()
+var bubble := DriverBubble.new()
 var pause_button: KitButton
 var camera_button: KitButton
 var phone_button: KitButton
@@ -57,7 +59,7 @@ func _ready() -> void:
 	_root.theme = UiKit.theme()
 	add_child(_root)
 	controls.settings = settings
-	for c: Control in [controls, minimap, turn_card, meter, notices]: _root.add_child(c)
+	for c: Control in [bubble, controls, minimap, turn_card, meter, notices, memo_slip]: _root.add_child(c)
 	pause_button = KitButton.make("", "HudButton", "pause")
 	camera_button = KitButton.make("", "HudButton", "camera")
 	phone_button = KitButton.make("", "HudButton", "phone")
@@ -128,6 +130,10 @@ func layout() -> void:
 	notices.size = Vector2(600, 0)
 	put.call(notices, m.x + 218.0 + 342.0, m.y + 162.0)
 	if phone.visible: put.call(notices, right - PhonePanel.WIDTH - 20.0 - 600.0, m.y + 220.0)
+	# the slip hangs under the buttons, off the road; with the phone open it moves to the empty wheel corner
+	if phone.visible: put.call(memo_slip, m.x, vs.y - m.w - memo_slip.size.y)
+	else: put.call(memo_slip, right - memo_slip.size.x, m.y + 102.0)
+	memo_slip.from_left = lefty != phone.visible
 	var clash := phone.visible and Rect2(meter.position, meter.size).intersects(Rect2(phone.position, phone.size))
 	var asking := offer.visible
 	meter.visible = not clash and not asking
@@ -225,6 +231,16 @@ func _on_ended(_ride: Ride, reason: int) -> void:
 		RideManager.End.DRIVER_CANCELLED: show_toast("ui_end_driver", {})
 
 
+## Shows a traffic memo (class Memo) for about four seconds. Several in a row wait their turn.
+func show_memo(memo: RefCounted) -> void:
+	memo_slip.add(memo)
+
+
+## The driver says something funny. The text key comes from DriverQuips.
+func driver_says(text_key: String) -> void:
+	bubble.say(text_key)
+
+
 func show_toast(message_key: String, args: Dictionary) -> void:
 	notices.toast(UiText.t(message_key, args))
 
@@ -286,8 +302,16 @@ func _process(delta: float) -> void:
 	if _guide_in <= 0.0:
 		_guide_in = GUIDE_EVERY
 		_guide()
+	if bubble.visible: bubble.stay_by(_vehicle, _bubble_area())
 	if minimap.visible:
 		minimap.follow(_vehicle.get_global_transform_interpolated())
+
+
+## Where the bubble may be: between the thumbs, below the instruments.
+func _bubble_area() -> Rect2:
+	var m := UiKit.safe_margins(get_viewport())
+	var side := 356.0  # wide enough for either thumb's controls
+	return Rect2(m.x + side, m.y + 236.0, _root.size.x - m.x - m.z - side * 2.0, _root.size.y - m.y - m.w - 260.0)
 
 
 func _guide() -> void:

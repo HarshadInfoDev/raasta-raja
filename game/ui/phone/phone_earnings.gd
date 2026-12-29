@@ -2,6 +2,8 @@ class_name PhoneEarnings
 extends PhoneScreen
 ## The wallet, straight from its ledger. Lines of one ride are shown together.
 
+## Ledger reasons that are not ride money.
+const NAMED: Dictionary = {"carried": "ui_carried", "memo": "ui_memo", "dues": "ui_dues_paid"}
 var balance: DrumCounter
 var today: Label
 var list := VBoxContainer.new()
@@ -40,7 +42,9 @@ static func entries(m: RideManager) -> Array[Dictionary]:
 			by_ref[ref].amount += int(e.amount)
 			by_ref[ref].parts.append(e)
 			continue
-		var item := {"title": names.get(ref, UiText.t("ui_old_ride") if ref != "" else UiText.t("ui_carried")),
+		var title := UiText.t(NAMED.get(e.reason, "ui_other_money"))
+		if PhoneHome.is_ride_money(e.reason): title = names.get(ref, UiText.t("ui_old_ride"))
+		var item := {"title": title, "fine": int(e.amount) < 0 and e.reason in ["memo", "dues"],
 			"amount": int(e.amount), "parts": [e], "time": int(e.time)}
 		if ref != "": by_ref[ref] = item
 		out.append(item)
@@ -66,17 +70,29 @@ func refresh() -> void:
 		none.custom_minimum_size.x = 470
 		none.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		list.add_child(none)
-	for item in items.slice(0, 40):
-		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", -4)
-		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var h := row()
-		h.add_child(one_line(UiKit.label(item.title, "StrongLabel")))
-		h.add_child(UiKit.label(UiText.money(item.amount), "StrongLabel"))
-		v.add_child(h)
-		if item.note != "":
-			var n := UiKit.label(item.note, "CaptionLabel")
-			n.custom_minimum_size.x = 440
-			n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			v.add_child(n)
-		list.add_child(tile(UiKit.IVORY_SHADE, v, Vector2(16, 8)))
+	var dues := dues_of(rides.wallet)
+	if dues > 0: _add_item(UiText.t("ui_dues"), UiText.t("ui_dues_note"), -dues, true)
+	for item in items.slice(0, 40): _add_item(item.title, item.note, item.amount, item.fine)
+
+
+## Fines the wallet could not pay yet, in paise.
+static func dues_of(wallet: Wallet) -> int:
+	return int(wallet.get(&"dues_paise")) if &"dues_paise" in wallet else 0
+
+
+func _add_item(title: String, note: String, amount: int, is_fine: bool) -> void:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", -4)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var h := row()
+	h.add_child(one_line(UiKit.label(title, "StrongLabel")))
+	var money := UiKit.label(UiText.money(amount), "StrongLabel")
+	if is_fine: money.add_theme_color_override("font_color", UiKit.KITE_DEEP)
+	h.add_child(money)
+	v.add_child(h)
+	if note != "":
+		var n := UiKit.label(note, "CaptionLabel")
+		n.custom_minimum_size.x = 440
+		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(n)
+	list.add_child(tile(UiKit.IVORY_SHADE, v, Vector2(16, 8)))

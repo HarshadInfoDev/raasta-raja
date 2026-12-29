@@ -123,7 +123,7 @@ var _left := 0
 func test_every_button_does_something() -> void:
 	var seen := 0
 	for id: String in Preview.SCREENS:
-		if id.begins_with("title") or id in ["pickup_buttons", "lefty", "notch", "otp_right", "otp_wrong"]: continue
+		if id.begins_with("title") or id in ["pickup_buttons", "lefty", "notch", "otp_right", "otp_wrong", "memo_lefty", "earnings_memo"]: continue
 		await open(id)
 		var count := buttons(stage.hud).size()
 		for i in count:
@@ -167,12 +167,16 @@ func test_title() -> void:
 	equal(t.vehicle, "auto", "auto-rickshaw by default")
 	tap(t.vehicle_buttons["bike"])
 	equal([t.vehicle, stage.cfg.value("vehicle")], ["bike", "bike"], "bike chosen and stored")
+	tap(t.vehicle_buttons["car"])
+	equal(t.vehicle, "car", "car chosen")
 	tap(t.vehicle_buttons["auto"])
 	equal(t.vehicle, "auto", "and back")
 	for lang: String in UiText.LANGUAGES:
 		stage.cfg.put("language", lang)
 		await frames(2)
 		check(t._row.get_global_rect().end.x < t._emblem.position.x + 40.0, "title row runs into the emblem in " + lang)
+	tap(t._emblem)
+	check(t._horn.playing, "the horn honks when touched")
 	tap(t.settings_button)
 	check(t.settings_panel.visible, "settings open")
 	await frames(2)
@@ -203,6 +207,51 @@ func test_back_key() -> void:
 	stage.hud.go_back()
 	check(get_tree().paused and stage.rides.state == RideManager.State.PAYMENT, "back never skips payment")
 
+func test_memo_slip_leaves_road_and_controls_alone() -> void:
+	for id in ["memo", "memo_lefty", "memo_phone"]:
+		for lang: String in UiText.LANGUAGES:
+			await open(id, lang)
+			var hud := stage.hud
+			var slip := hud.memo_slip.get_global_rect()
+			check(hud.memo_slip.visible and hud.memo_slip._joke.get_line_count() <= hud.memo_slip._joke.get_visible_line_count(), "%s %s slip is up and its joke fits" % [id, lang])
+			var area := get_viewport().get_visible_rect()
+			check(area.encloses(slip), "%s slip is on the screen: %s" % [id, slip])
+			check(not slip.intersects(Rect2(area.size.x * 0.3, area.size.y * 0.35, area.size.x * 0.4, area.size.y * 0.65)), id + " slip covers the road")
+			var others: Array = [hud.pause_button, hud.minimap, hud.turn_card, hud.meter]
+			if hud.phone.visible: others.append(hud.phone)
+			else: for z: String in hud.controls.zones(): check(not slip.intersects(hud.controls.zones()[z]), "%s slip covers %s" % [id, z])
+			for c: Control in others:
+				if c.is_visible_in_tree(): check(not slip.intersects(c.get_global_rect()), "%s slip covers %s" % [id, c.get_class()])
+	await open("memo")
+	finger(0, zone("throttle"), true)
+	equal(stage.hud.driver_input.throttle, 1.0, "still driving under a memo")
+	finger(0, zone("throttle"), false)
+	var second := UiMockMemo.new()
+	second.number = 8
+	stage.hud.show_memo(second)
+	check(stage.hud.memo_slip._number.text.contains("7"), "the second memo waits")
+	await frames(230)
+	check(stage.hud.memo_slip._number.text.contains("8"), "then it is shown")
+	await frames(260)
+	check(not stage.hud.memo_slip.visible, "and the last one leaves by itself")
+
+func test_driver_bubble() -> void:
+	await open("memo", "gu")
+	var b := stage.hud.bubble
+	equal(b.label.text, "બ્રેક મને કહ્યા વગર રજા પર ઊતરી ગઈ!", "the driver's line")
+	var r := b.get_global_rect()
+	for z: String in stage.hud.controls.zones(): check(not r.intersects(stage.hud.controls.zones()[z]), "bubble covers " + z)
+	check(r.encloses(b.label.get_global_rect()) and b.label.get_visible_line_count() == b.label.get_line_count(), "text is inside the bubble: %s in %s" % [b.label.get_global_rect(), r])
+	await frames(400)
+	check(not b.visible, "bubble goes away")
+
+func test_memos_and_dues_in_earnings() -> void:
+	await open("earnings_memo")
+	var items := PhoneEarnings.entries(stage.rides)
+	equal([items[0].title, items[0].amount, items[0].fine], ["Memo dues paid", -2000, true], "dues line")
+	equal([items[1].title, items[1].amount, items[1].fine], ["e-Memo", -5000, true], "memo line")
+	check(items.size() == 5 and not items[2].fine, "rides are still there")
+
 func test_bus_toast() -> void:
 	await open("drive_online")
 	Bus.toast.emit("ui_away", {"d": "5 km"})
@@ -211,7 +260,7 @@ func test_bus_toast() -> void:
 ## Nothing may stick out of the phone or run over the tab bar, in any language.
 func test_pages_fit_in_every_language() -> void:
 	for lang: String in UiText.LANGUAGES:
-		for id in ["home_off", "home_on", "trip", "trip_cancel", "otp", "pay_qr", "pay_cash", "bill", "stars", "earnings", "set_controls", "set_sound", "set_graphics", "set_language"]:
+		for id in ["home_off", "home_on", "trip", "trip_cancel", "otp", "pay_qr", "pay_cash", "bill", "stars", "earnings", "earnings_memo", "set_controls", "set_sound", "set_graphics", "set_language"]:
 			await open(id, lang)
 			var p := stage.hud.phone
 			var limit := (p.tabs.get_global_rect().position.y if p.tabs.visible else p.get_global_rect().end.y - 8.0) + 0.5

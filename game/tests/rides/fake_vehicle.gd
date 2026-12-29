@@ -7,6 +7,7 @@ class FakeSpec:
 	var id: String = "auto_rickshaw"
 	var max_rpm: float = 6200.0
 	var idle_rpm: float = 1100.0
+	var hull_front_m: float = 1.28
 
 var spec := FakeSpec.new()
 var input := DriverInput.new()

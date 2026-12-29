@@ -40,6 +40,7 @@ const ICON_CELLS: Dictionary = {
 	"home": Rect2(4,212,96,96), "horn": Rect2(156,212,96,96), "leave": Rect2(308,212,96,96), "left": Rect2(460,212,96,96),
 	"pause": Rect2(612,212,96,96), "person": Rect2(764,212,96,96), "phone": Rect2(4,316,96,96), "play": Rect2(156,316,96,96),
 	"right": Rect2(308,316,96,96), "settings": Rect2(460,316,96,96), "star": Rect2(612,316,96,96), "trip": Rect2(764,316,96,96),
+	"car": Rect2(4,420,144,96),
 }
 
 static var _theme: Theme

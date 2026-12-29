@@ -110,7 +110,7 @@ func test_new_keys_default_on_and_bad_vehicle_is_refused() -> void:
 	var s := UiSettings.new()
 	s.path = "user://test_missing.cfg"
 	s.load_file()
-	equal([s.value("auto_quality"), s.value("motion_blur"), s.value("vehicle")], [true, true, "auto"], "defaults")
+	equal([s.value("auto_quality"), s.value("motion_blur"), s.value("voice_jokes"), s.value("vehicle")], [true, true, true, "auto"], "defaults")
 
 func test_language_change_leaves_lowered_graphics_alone() -> void:
 	var hud := (load("res://ui/hud.tscn") as PackedScene).instantiate() as Hud
@@ -169,7 +169,7 @@ func test_contrast() -> void:
 	for p: Array in [["ink on ivory", UiKit.INK, UiKit.IVORY], ["soft ink on ivory", UiKit.INK_SOFT, UiKit.IVORY], ["soft ink on tile", UiKit.INK_SOFT, UiKit.IVORY_SHADE],
 			["marigold on indigo", UiKit.MARIGOLD, UiKit.INDIGO], ["marigold on deep", UiKit.MARIGOLD, UiKit.INDIGO_DEEP], ["indigo on marigold", UiKit.INDIGO_DEEP, UiKit.MARIGOLD],
 			["ivory on leaf", UiKit.IVORY, UiKit.LEAF], ["ivory on kite", UiKit.IVORY, UiKit.KITE], ["ivory on soft ink", UiKit.IVORY, UiKit.INK_SOFT],
-			["indigo on tile", UiKit.INDIGO, UiKit.IVORY_SHADE], ["kite on ivory", UiKit.KITE, UiKit.IVORY], ["leaf on ivory", UiKit.LEAF, UiKit.IVORY],
+			["indigo on tile", UiKit.INDIGO, UiKit.IVORY_SHADE], ["deep kite on tile", UiKit.KITE_DEEP, UiKit.IVORY_SHADE], ["kite on ivory", UiKit.KITE, UiKit.IVORY], ["leaf on ivory", UiKit.LEAF, UiKit.IVORY],
 			["ivory on hud button", UiKit.IVORY, UiKit.INDIGO_LIFT.darkened(0.12)], ["pad over a white wall", UiKit.IVORY, Color.WHITE.lerp(UiKit.INDIGO_DEEP, 0.78)]]:
 		var c := UiKit.contrast(p[1], p[2])
 		check(c >= 4.5, "%s is only %.2f" % [p[0], c])

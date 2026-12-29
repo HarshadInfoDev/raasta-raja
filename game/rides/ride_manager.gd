@@ -18,7 +18,7 @@ signal otp_checked(ok: bool)
 const HISTORY_SIZE: int = 30
 const RATINGS_KEPT: int = 50
 const LANE_CHECK_S: float = 0.5
-const KIND_OF_SPEC: Dictionary = {"auto_rickshaw": "auto", "bike": "bike"}
+const KIND_OF_SPEC: Dictionary = {"auto_rickshaw": "auto", "bike": "bike", "car": "car"}
 
 ## Set these before setup() when the defaults are not wanted.
 var rules: RideRules = RideRules.new()
@@ -50,6 +50,7 @@ var _next_id: int = 1
 var _offline_after_ride: bool = false
 var _ratings: PackedInt32Array = []  ## tenths of a star
 var _save_in: float = 0.0
+var _money_moved: bool = false
 var _lane_in: float = 0.0
 var _lane_limit: float = 0.0
 var _wrong_side: bool = false
@@ -71,6 +72,9 @@ func setup(vehicle: Node3D, world: Node, rng_seed: int) -> void:
 	_vehicle.connect(&"bumped", _on_bumped)
 	_rng.seed = rng_seed
 	RideDialogue.install()
+	if not wallet.changed.is_connected(_on_money):
+		wallet.changed.connect(_on_money)
+		wallet.dues_changed.connect(_on_dues)
 	if save_path != "":
 		store = SaveStore.new(save_path)
 		store.load_all()
@@ -82,9 +86,8 @@ func setup(vehicle: Node3D, world: Node, rng_seed: int) -> void:
 func tick(dt: float) -> void:
 	if dt <= 0.0 or _vehicle == null: return
 	_state_time += dt
-	if ride != null:
-		_save_in -= dt
-		if _save_in <= 0.0: save_now()
+	if ride != null: _save_in -= dt
+	if (ride != null and _save_in <= 0.0) or _money_moved: save_now()
 	match state:
 		State.ONLINE:
 			if _state_time >= _limit: _make_offer()
@@ -215,6 +218,7 @@ func driver_average() -> float:
 
 func save_now() -> bool:
 	_save_in = rules.autosave_s
+	_money_moved = false
 	if store == null: return true
 	store.data["rides"] = _snapshot()
 	store.data["wallet"] = wallet.to_dict()
@@ -391,6 +395,15 @@ func _on_bumped(strength: float) -> void:
 	tracker.add_bump(strength)
 	dirt = minf(1.0, dirt + rules.dirt_per_bump)
 	if strength >= rules.complaint_bump_mps: _complain("DLG_BUMP_%d" % (1 + tracker.bumps % 2))
+
+
+## Money that moved outside a state change, such as a memo, is saved on the next tick.
+func _on_money(_balance: int, _delta: int, _reason: String) -> void:
+	_money_moved = true
+
+
+func _on_dues(_dues: int) -> void:
+	_money_moved = true
 
 
 func _add_rating(stars: float) -> void:
