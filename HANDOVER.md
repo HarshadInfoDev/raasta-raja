@@ -1,7 +1,7 @@
 # HANDOVER
 
 For the next Claude session (either account). Read this first, then `CONVENTIONS.md`, `GAME_DESIGN.md` and `TASKS.md`.
-Updated 29 December 2026, 22:55 IST, by the first account's session, which has taken over again. Version 0.2.0 is on `main`.
+Updated 29 December 2026, 22:55 IST, by the first account's session, which has taken over again. Version 0.3.0 is on `main`: twelve new people, new pedestrian behaviour, city choice with real Ahmedabad.
 
 ## Branches
 
@@ -35,14 +35,16 @@ All areas run together on `main`, 29 December 2026, 22:50: **243 passed, 0 faile
 | Car: model, four-wheel driving, sounds, fare, picker, opening rear left door | done | vehicles 43/43, characters 10/10, ui 44/44 | `art/car`, `game/vehicles/car.tscn`, `game/assets/vehicles/car*` |
 | Real Ahmedabad zone 1 (0.74 x 1.02 km) | data done, **not selectable in the game yet** | 10/10 | `tools/osm`, `game/world/packs/ahmedabad_zone1.tres` |
 | Human motion: 41 clips, `HumanAvatar`, foot and hand IK, baked crowd | done, **not connected yet** | 16/16 on three bodies | `art/people_motion`, `game/people`, `game/assets/people/clips.*` |
-| Human bodies (MakeHuman, CC0) | **unfinished**: `m1_driver`, `w1_saree`, `w2_salwar` are exported. Stopped while building m1 to m6 after code changes for the art review, so `art/people/*.py` is newer than the exported files and the changes are unproven. `spec.py` lists the people. Goal 12, 8 good ones are enough | | `art/people`, `game/assets/people` |
-| Pedestrian behaviour | **unfinished**: the new code imports, but `test_crowd.gd` was never run and the cost was not measured. The last good version is `git show 7bd1e14:game/world/crowd_field.gd` | | `game/world/crowd_field.gd`, `crowd_paths.gd`, `crowd_look.gd` |
+| Human bodies (MakeHuman, CC0) | done: all twelve, connected as driver, passengers and pedestrians. One body takes 30 s to build. Needs `static.` and `files.makehumancommunity.org` allowed | people 16/16 | `art/people`, `game/assets/people` |
+| Pedestrian behaviour | done: keep apart, cross only while traffic has red, always clear the player | world 43/43 | `game/world/crowd_field.gd`, `crowd_paths.gd`, `crowd_look.gd` |
+| City choice: Ahmedabad (default) and Sabarpur; `packs/cities.json` lists them | done; money and ratings go along, a running ride does not | core 19/19 | `game/world/cities.gd`, `ui/title.gd` |
+| Voice and comedy audio; accidents and emergency response | in progress on `wip/live`, contracts at the end of `CONVENTIONS.md` | | `game/audio/voice`, `game/incident`, `art/emergency` |
 
 ### Known faults
 1. Fixed: `test_auto_third_day`. The traffic was right. The test driver looked ahead along one thin line and missed a scooter waiting at the side of the lane; it now looks over the vehicle's full width. The limit is unchanged.
 2. Fixed: endless jams at junctions. A vehicle further back could claim the junction before the one in front of it, and then both waited for each other for ever (seen: over 200 s). `TrafficField._may_enter` now lets vehicles claim in lane order. The 60-run standstill count was not repeated.
 3. Fixed: the name is Bhopu on the title screen, the icon and the auto's windscreen. The save file is still called `raasta_raja_save.json` on purpose.
-4. Faces, from the art review: grey moustache looks like teeth, hard hair shadow on the forehead, ragged hairline, clumped lashes, stiff collars, stretched saree border, kameez and shirt hems clip into the legs while walking.
+4. People: shoulders of shirts are a little puffy; long kurtas show the trousers through at the back slit.
 5. Ahmedabad zone: Riverfront is bare ground, bridges end at a junction because the engine has one road level, no landmarks. Gujarati and Hindi names of some streets are transliterated and need the owner's check.
 6. All test runs share `user://`. Set a different `XDG_DATA_HOME` for each parallel run, or they corrupt each other.
 
@@ -50,12 +52,9 @@ All areas run together on `main`, 29 December 2026, 22:50: **243 passed, 0 faile
 
 1. Done: faults 1 to 3, all tests together.
 2. Done: 0.2.0 built, pushed to `main` and sent. Waiting for the owner's answer: the line at the bottom of the screen (FPS, step, lines, script, draw, gpu), whether the voice speaks, how the car feels.
-3. Finish the bodies (fault 4), then run `art/people_motion/bake_crowd.gd` so each body has a crowd version.
-4. Connect `HumanAvatar` in place of `Person` in `core/main.gd`, `core/passenger_director.gd` and `world/crowd_field.gd`; use `board_from`, `board`, `boarded`, `alight`, `alighted`. Connect `HumanCrowd` for far people. Keep `assets/characters/helmet.*` and `person.gdshader`; remove the other old people only after everything passes. Put the CMU credit from `ASSET_LICENSES.md` into the game's credits.
-5. Version 0.3.0 with the new people.
-6. Remove `assets/people/*` from `exclude_filter` in `export_presets.cfg` when the new people are connected (they are left out of the APK until then).
-7. City choice on the title screen (Sabarpur, Ahmedabad), then Riverfront garden and promenade, landmarks, a second road level for bridges.
-8. Later: missions, garage, more vehicles, Play Store bundle.
+3. Finish voice and comedy audio, then accidents and emergency response.
+4. Riverfront garden and promenade, landmarks, a second road level for bridges. Denser traffic and crowds if the tablet has room.
+5. Later: missions, garage, more vehicles, Play Store bundle. Old people in `assets/characters` (all but `helmet*` and `person.gdshader`) can go; they are already left out of the APK.
 
 ## Setting up a new cloud workspace
 
