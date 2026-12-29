@@ -255,11 +255,11 @@ def all_clips(b, look):
     # ------------------------------------------------------------ seated
     thick = .100 if m else .104
 
-    def seated(H, pelvis, knees, ankles, footR, lean, pole, dy=-.030, turn=np.eye(3), head=0.0, t=0.0, spine2=None):
+    def seated(H, pelvis, knees, ankles, footR, lean, pole, dy=-.030, turn=np.eye(3), head=0.0, t=0.0, spine2=None, sink=0.0):
         """Hips rest at height H over the person's origin."""
         p = Pose(b); RH = turn @ Rx(pelvis)
         mid = (J['ThighL'] + J['ThighR']) / 2
-        contact = np.array([0, dy, H + thick])
+        contact = np.array([0, dy, H + thick - sink])
         p.hips = contact - RH @ (mid - J['Hips'])
         br = S1(t, 2) * .7
         p.trunk(RH, (spine2 if spine2 is not None else np.eye(3)) @ Rx(-pelvis * .55 + lean * .45), (spine2 if spine2 is not None else np.eye(3)) @ Rx(-pelvis * .45 + lean * .55 + br), Rx(-lean * .45), Rx(-lean * .45 + head - br * .6))
@@ -278,9 +278,9 @@ def all_clips(b, look):
 
     def sit_auto(t):
         H = .385; s = S1(t)
-        p = seated(H, 14, 0, lambda g: [g * (.115 if not sari else .085), .405 + (.02 if g > 0 else 0), J['FootR'][2]], lambda g: Rz(-g * (7 if not sari else 3)), 3 + .4 * s, lambda g: unit([g * .10, .4, 1]), head=-2, t=t)
+        p = seated(H, 25, 0, lambda g: [g * (.115 if not sari else .085), .405 + (.02 if g > 0 else 0), J['FootR'][2]], lambda g: Rz(-g * (7 if not sari else 3)), 19 + .4 * s, lambda g: unit([g * .10, .4, 1]), head=-4, t=t, sink=.022, dy=.010)     # leaning back, clear of the auto's roof
         look_ = 16 * bump(t, .15, .42, .09) - 10 * bump(t, .62, .85, .09)
-        p.R['Neck'] = p.R['Neck'] @ Rz(look_ * .4); p.R['Head'] = p.R['Neck'] @ Rz(look_ * .6) @ Rx(-2)
+        p.R['Neck'] = p.R['Neck'] @ Rx(-9) @ Rz(look_ * .4); p.R['Head'] = p.R['Neck'] @ Rz(look_ * .6) @ Rx(2)
         lap(p, 'L', -1, .60, -.004); lap(p, 'R', 1, .66, -.004)
         return p
 
@@ -299,7 +299,7 @@ def all_clips(b, look):
 
     def drive_auto(t):
         H = .373; s = S1(t)
-        p = seated(H, 12, 0, lambda g: np.array([g * .17 + .01, .350 + (.04 if g > 0 else 0) - .06, J['FootR'][2]]), lambda g: Rz(-g * 10), -7 + .4 * s, lambda g: unit([g * .28, .5, 1]), head=0, t=t, dy=0.0)
+        p = seated(H, 12, 0, lambda g: np.array([g * .17 + .01, .350 + (.04 if g > 0 else 0) - .06, J['FootR'][2]]), lambda g: Rz(-g * 10), -14 + .4 * s, lambda g: unit([g * .28, .5, 1]), head=0, t=t, dy=0.0, sink=.022)
         for S, g in (('L', -1), ('R', 1)): grip(p, S, g, [g * .334, .434, H + .306], wr=10)
         return p
 

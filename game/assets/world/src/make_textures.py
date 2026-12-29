@@ -269,7 +269,7 @@ def cells(n_pts, seed):
     r = np.random.default_rng(seed); pts = r.random((n_pts, 2)); warp = [blur((noise(N, 3.4, 3) - .5) * .06, 2) + blur(noise(N, 1.2, 40) - .5, 2) * .006 for _ in (0, 1)]
     g = np.stack([(np.arange(N)[None, :] / N + warp[0]) % 1, (np.arange(N)[:, None] / N + warp[1]) % 1], -1).reshape(-1, 2)
     d, _ = cKDTree(pts, boxsize=1).query(g, k=2); return (d[:, 1] - d[:, 0]).reshape(N, N)
-fine_c = 1 - ss(.0010, .0030, cells(1700, 3)); wide_c = 1 - ss(.0008, .0028, cells(22, 4))
+fine_c = 1 - ss(.0005, .0019, cells(1700, 3)); wide_c = 1 - ss(.0005, .0018, cells(22, 4))
 where = ss(.62, .70, noise(N, 3.0, 2)); cr = np.maximum(fine_c * where, wide_c * ss(.40, .55, noise(N, 3.0, 3)))
 pt = Image.new('L', (N, N), 0); d = ImageDraw.Draw(pt); r = np.random.default_rng(12)
 for _ in range(9):

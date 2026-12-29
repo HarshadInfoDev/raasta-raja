@@ -178,7 +178,8 @@ func _show_for_state() -> void:
 			open_phone(phone.rating, true)
 		_:
 			if notices.pinned: notices.clear_chat()
-			if phone.modal or phone.current == phone.home: close_phone()
+			# also when the game resumes a saved ride: nothing has opened or closed the phone yet
+			if phone.modal or phone.current == phone.home or not phone.visible: close_phone()
 			else: phone.refresh()
 	layout()
 

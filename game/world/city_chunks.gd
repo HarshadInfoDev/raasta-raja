@@ -8,6 +8,7 @@ class Bucket:
 	var asphalt := MeshBuf.new()
 	var paint := MeshBuf.new()
 	var leaf := MeshBuf.new()
+	var mid := MeshBuf.new()      ## far set only: parts that vanish in the haze
 	var trim := MeshBuf.new()     ## small building parts, too small to be worth a shadow
 
 const FAR_SIZE := 118.0

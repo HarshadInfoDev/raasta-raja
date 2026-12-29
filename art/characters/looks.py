@@ -586,7 +586,7 @@ def tunic_part(b, style):
             px.z2 = gold * (1 - skin)
             sk = skin[:, None]
             px.skin = skin
-    return Part('top', TOP, f, (-.62, -.24, hem - .03), (.62, .24, 1.50), .0046, style.get('tris', 1250), 320, paint, zone2=ACCENT, uv=.95, skirt=True, sym=False, hide=.010)
+    return Part('top', TOP, f, (-.62, -.24, hem - .03), (.62, .24, 1.50), .0046, style.get('tris', 1250), 320 if m else 265, paint, zone2=ACCENT, uv=.95, skirt=True, sym=False, hide=.010)
 
 
 # ------------------------------------------------------------------ lower garments
@@ -622,7 +622,7 @@ def trousers_part(b, style):
         d = smin(d, ellipsoid(p, (0, .000, .862), (.050, .092, .050)), .05)
         d = smax(d, z - top, .003)
         if belt:
-            d = d - .0030 * band(z, top - .018, .017, .001)
+            d = d - .0022 * band(z, top - .018, .014, .007)
         return d
 
     def paint(p, n, px):
@@ -666,7 +666,7 @@ def sari_parts(b):
         g = np.exp(-(a / (.30 + .16 * dn)) ** 4)               # pleats fan out in front
         w = a / (.62 + .38 * dn)
         pl = .5 + .5 * np.cos(w * 8 * 2 * np.pi)
-        pleat = (.0035 + .0125 * dn) * (pl - .5) * g
+        pleat = (.0025 + .0060 * dn) * (pl - .5) * g
         sway = (.0035 + .0060 * dn) * noise(np.stack([a + z * .55, z * .25, z * 0], 1), (3.4, 9, 1), 61) * (1 - g)
         drape = .0040 * noise(np.stack([z * 1.0 + a * .13, a * .1, a * 0], 1), (19, 8, 1), 62) * (1 - g) * smoothstep(.25, .6, z)
         return smax(sk(p, 0, cap=.004) - pleat - sway - drape, hem - z, .004)
@@ -703,7 +703,7 @@ def sari_parts(b):
         px.z2 = np.maximum(px.z2, (np.abs(u) + np.abs(v) * .7 < .0062) * (z > .15) * .9)
         dn = smoothstep(1.00, .10, z)
         w = a / (.62 + .38 * dn); pl = .5 + .5 * np.cos(w * 8 * 2 * np.pi)
-        px.mul(np.exp(-(a / (.30 + .16 * dn)) ** 4) * smoothstep(.55, .0, pl) * .75, .50)
+        px.mul(np.exp(-(a / (.30 + .16 * dn)) ** 4) * smoothstep(.75, .0, pl) * .80, .46)
 
     # pallu: across the front from the right hip to the left shoulder, then down the back
     A = V(.125, 0, 1.000); B = V(-.098, 0, 1.435)
@@ -752,7 +752,7 @@ def sari_parts(b):
         g = .060; u = np.mod(x + z * .3, g) - g / 2; v = np.mod(z - x * .3, g) - g / 2
         px.z2 = np.clip(np.maximum(px.z2, (np.abs(u) + np.abs(v) * .7 < .0055) * .9), 0, 1)
         px.mul((n @ V(0, 1, 0) * np.where(f_, 1, -1) < -.3) * .5, .6)
-    return [Part('sari', BOTTOM, skirt, (-.27, -.24, 0), (.27, .24, 1.06), .0044, 900, 290, skirt_paint, zone2=ACCENT, uv=.9, skirt=True, sym=False, hide=.010),
+    return [Part('sari', BOTTOM, skirt, (-.27, -.24, 0), (.27, .24, 1.06), .0044, 900, 225, skirt_paint, zone2=ACCENT, uv=.9, skirt=True, sym=False, hide=.010),
             Part('blouse', TOP, blouse, (-.42, -.18, .95), (.42, .20, 1.47), .0042, 480, 150, blouse_paint, zone2=ACCENT, uv=.95, sym=False, hide=.012),
             Part('pallu', BOTTOM, pallu, (-.26, -.22, HB - .03), (.26, .22, 1.50), .0030, 520, 110, pallu_paint, zone2=ACCENT, uv=.95, sym=False, hide=.004)]
 

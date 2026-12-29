@@ -4,7 +4,7 @@ extends Node3D
 
 const TEX := "res://assets/world/tex/"
 const SHADERS := "res://world/shaders/"
-const MIRROR_LAYER := 1 << 9          ## what the road and river reflections may draw
+const MIRROR_LAYER := 1 << 24         ## what the reflections may draw; above the 20 layers normal cameras see
 const MAP_SIZE := 512
 
 @export var auto_pack: CityPack       ## set in demo scenes that build themselves
@@ -184,14 +184,37 @@ func _instance(m: Mesh, shadow: bool, layers_: int = 1) -> MeshInstance3D:
 func _make_meshes(ch: CityChunks) -> void:
 	for l: Array in builder.garlands: _garland(ch, l[0], l[1])
 	for b: CityChunks.Bucket in ch.far.values():
-		if b.city.quads() > 0: var m := ArrayMesh.new(); b.city.surface(m, _mats.city); _instance(m, true, 1 | MIRROR_LAYER)
+		if b.city.quads() > 0: var m := ArrayMesh.new(); b.city.surface(m, _mats.city); _instance(m, true)
+		if b.mid.quads() > 0: var m := ArrayMesh.new(); b.mid.surface(m, _mats.city); _instance(m, true).visibility_range_end = 135.0
 		if b.asphalt.quads() > 0: var m := ArrayMesh.new(); b.asphalt.surface(m, _mats.asphalt); _instance(m, false)
 		if b.paint.quads() > 0: var m := ArrayMesh.new(); b.paint.surface(m, _mats.paint); _instance(m, false)
 		if b.leaf.quads() > 0: var m := ArrayMesh.new(); b.leaf.surface(m, _mats.leaf); _instance(m, true)
+	_make_mirror_city(ch)
 	for b: CityChunks.Bucket in ch.near.values():
 		if b.city.quads() > 0: var m := ArrayMesh.new(); b.city.surface(m, _mats.city); _near.append(_instance(m, true))
 		var t := ArrayMesh.new(); b.trim.surface(t, _mats.city); b.leaf.surface(t, _mats.leaf)
 		if t.get_surface_count() > 0: _near.append(_instance(t, false))
+
+## A light copy of the street for the mirror camera: whatever shines, plus plain blocks for the buildings.
+func _make_mirror_city(ch: CityChunks) -> void:
+	var cell := CityChunks.FAR_SIZE
+	var out: Dictionary = {}
+	for key: Vector2i in ch.far:
+		var src: MeshBuf = ch.far[key].city; var dst := MeshBuf.new()
+		for i in range(0, src.v.size(), 4):
+			var l := roundi(src.c[i].a * 255.0 / MeshBuf.STEP)
+			if l < MeshBuf.WINDOW or (l > MeshBuf.MEDICAL and l < MeshBuf.SIGNS) or l == MeshBuf.COW or l == MeshBuf.PAINT: continue
+			if (l == MeshBuf.WINDOW or l == MeshBuf.OLD_WINDOW) and src.v[i].y > 11.0: continue
+			for k in 4: dst.v.append(src.v[i + k]); dst.n.append(src.n[i + k]); dst.uv.append(src.uv[i + k]); dst.c.append(src.c[i + k])
+		out[key] = dst
+	for l in builder.lots:
+		var key := Vector2i((l.center / cell).floor())
+		if not out.has(key): out[key] = MeshBuf.new()
+		var b := MeshBuf.new(); b.box(Vector3(-l.half.x, 0, -l.half.y), Vector3(l.half.x, l.h, l.half.y - 0.15), Color(0.80, 0.76, 0.68), MeshBuf.PLASTER, "ud")
+		var x := Vector3(l.x.x, 0, l.x.y); (out[key] as MeshBuf).add(b, Transform3D(Basis(x, Vector3.UP, x.cross(Vector3.UP)), Vector3(l.center.x, 0, l.center.y)))
+	for m: MeshBuf in out.values():
+		if m.quads() == 0: continue
+		var a := ArrayMesh.new(); m.surface(a, _mats.city); _instance(a, false, MIRROR_LAYER)
 
 func _garland(ch: CityChunks, a: Vector3, b: Vector3) -> void:
 	var l := a.distance_to(b); var n := maxi(1, int(roundf(l / 1.1))); var u := Vector2(0.002, 0.752)
@@ -216,8 +239,8 @@ func _fingerprint(ch: CityChunks) -> Dictionary:
 	return {"boxes": boxes.size(), "boxes_hash": hash(boxes), "posts_hash": hash(ch.posts), "ground_hash": hash(ch.solid.v), "lots_hash": hash(lots), "stops_hash": hash(stops), "lamps_hash": hash(lamps), "hull_hash": hash(hull)}
 
 func _count(ch: CityChunks) -> void:
-	var o := {"far_city": 0, "far_asphalt": 0, "far_leaf": 0, "far_paint": 0, "near_city": 0, "near_trim": 0, "near_leaf": 0}
-	for b: CityChunks.Bucket in ch.far.values(): o.far_city += b.city.quads() * 2; o.far_asphalt += b.asphalt.quads() * 2; o.far_leaf += b.leaf.quads() * 2; o.far_paint += b.paint.quads() * 2
+	var o := {"far_city": 0, "far_mid": 0, "far_asphalt": 0, "far_leaf": 0, "far_paint": 0, "near_city": 0, "near_trim": 0, "near_leaf": 0}
+	for b: CityChunks.Bucket in ch.far.values(): o.far_city += b.city.quads() * 2; o.far_mid += b.mid.quads() * 2; o.far_asphalt += b.asphalt.quads() * 2; o.far_leaf += b.leaf.quads() * 2; o.far_paint += b.paint.quads() * 2
 	for b: CityChunks.Bucket in ch.near.values(): o.near_city += b.city.quads() * 2; o.near_trim += b.trim.quads() * 2; o.near_leaf += b.leaf.quads() * 2
 	stats = o
 
@@ -239,9 +262,10 @@ func _make_ropes() -> void:
 	fl.quad(Vector3(0, -0.42, 0), Vector3(0, -0.42, 1), Vector3(0, 0, 1), Vector3.ZERO, u + Vector2(0, 0.16), u + Vector2(0.246, 0.16), u + Vector2(0.246, 0), u, k, k)
 	var fm := ArrayMesh.new(); fl.surface(fm, _mats.leaf); ropes.add(builder.bunting, fm, _mats.leaf, 5.0)
 	var bl := MeshBuf.new(); var cols := [Color(1.0, 0.28, 0.12), Color(1.0, 0.78, 0.25), Color(0.25, 0.95, 0.40), Color(0.30, 0.55, 1.0)]
-	bl.tube(Vector3.ZERO, Vector3(0, 0, 1), 0.006, 0.006, 3, Color(0.05, 0.05, 0.05), MeshBuf.PLAIN)
+	var wk := MeshBuf.lay(Color(0.04, 0.04, 0.04), MeshBuf.PLAIN)
+	bl.quad(Vector3(0.008, 0, 0), Vector3(0.008, 0, 1), Vector3(-0.008, 0.008, 1), Vector3(-0.008, 0.008, 0), Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, wk, wk); bl.quad(Vector3(-0.008, 0.008, 0), Vector3(-0.008, 0.008, 1), Vector3(0.008, 0, 1), Vector3(0.008, 0, 0), Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, wk, wk)
 	for i in 4:
-		for d: Vector3 in [Vector3(0.03, 0, 0), Vector3(0, 0, 0.03)]:
+		for d: Vector3 in [Vector3(0.022, 0, 0.022)]:
 			var o := Vector3(0, -0.10, 0.12 + i * 0.25); var up := Vector3(0, 0.085, 0); var lk := MeshBuf.lay(cols[i], MeshBuf.LAMP)
 			bl.quad(o - d, o + d, o + d + up, o - d + up, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, lk, lk); bl.quad(o + d, o - d, o - d + up, o + d + up, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, lk, lk)
 	## The segment is stretched along z only, so bulbs widen a little on long strings; not visible from the road.
@@ -307,7 +331,7 @@ func _make_collision(ch: CityChunks) -> void:
 func _make_mirror() -> void:
 	_mirror = SubViewport.new(); _mirror.size = Vector2i(320, 144); _mirror.render_target_update_mode = SubViewport.UPDATE_DISABLED; _mirror.msaa_3d = Viewport.MSAA_DISABLED; _mirror.positional_shadow_atlas_size = 0; _mirror.mesh_lod_threshold = 4.0
 	add_child(_mirror)
-	_mirror_cam = Camera3D.new(); _mirror_cam.cull_mask = MIRROR_LAYER; _mirror_cam.far = 160.0; _mirror_cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_mirror_cam = Camera3D.new(); _mirror_cam.cull_mask = MIRROR_LAYER; _mirror_cam.far = 110.0; _mirror_cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var e := Environment.new(); e.background_mode = Environment.BG_SKY; e.sky = sky.env.sky; e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	_mirror_cam.environment = e; _mirror.add_child(_mirror_cam); _mirror_cam.current = true
 	for k: String in ["asphalt", "water"]: _mats[k].set_shader_parameter("mirror_tex", _mirror.get_texture())

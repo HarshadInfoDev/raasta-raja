@@ -50,11 +50,11 @@ void fragment() {
 		if (!moving && (layer == 1 || layer == 2)) {
 			// Buildings age differently: some freshly painted, some streaked where water runs down.
 			float age = texture(noise_tex, wp.xz / 37.0).b;
-			float run = texture(noise_tex, vec2((wp.x + wp.z) * 0.42, wp.y * 0.035)).g;
+			float run = texture(noise_tex, vec2((wp.x + wp.z) * 0.42, wp.y * 0.045)).r;
 			float g = dot(a, vec3(0.333));
 			vec3 tint = pow(COLOR.rgb, vec3(1.9));       // wall paint is given as screen colour
 			a = mix(a, vec3(0.80), smoothstep(0.62, 0.38, age) * 0.65);
-			base = tint * a * (1.0 - 0.42 * smoothstep(0.54, 0.72, run) * smoothstep(0.40, 0.62, age)) * mix(1.0, g * 1.25, 0.2);
+			base = tint * a * (1.0 - 0.26 * smoothstep(0.50, 0.80, run) * smoothstep(0.40, 0.62, age)) * mix(1.0, g * 1.25, 0.2);
 		}
 		if (layer < 24) {
 			// Tangent frame for faces that are mapped along the horizontal and up.

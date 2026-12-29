@@ -11,6 +11,7 @@ class Prefab:
 	var h: float
 	var setback: float = 0.0
 	var core := MeshBuf.new()
+	var mid := MeshBuf.new()         ## sun shades, counters, parapets: dropped in the far haze
 	var trim := MeshBuf.new()
 	var leaf := MeshBuf.new()
 	var signs: Array = []            ## [Rect2 in the front plane, z, trade]
@@ -109,7 +110,7 @@ func _window(x: float, y: float, w: float, h: float, z: float = 0.0, old: bool =
 		p.trim.box(Vector3(x - 0.08, y + h, z), Vector3(x + w + 0.08, y + h + 0.12, z + 0.16), Color(0.8, 0.75, 0.7), MeshBuf.WOOD, "b")
 	else:
 		## Chajja: the thin concrete sun shade over every window.
-		p.core.box(Vector3(x - 0.18, y + h + 0.06, z), Vector3(x + w + 0.18, y + h + 0.13, z + 0.48), Color(0.98, 0.94, 0.88), MeshBuf.CONCRETE, "b")
+		p.mid.box(Vector3(x - 0.18, y + h + 0.06, z), Vector3(x + w + 0.18, y + h + 0.13, z + 0.48), Color(0.98, 0.94, 0.88), MeshBuf.CONCRETE, "b")
 	p.trim.box(Vector3(x - 0.05, y - 0.07, z), Vector3(x + w + 0.05, y, z + 0.1), Color(0.95, 0.92, 0.86), MeshBuf.CONCRETE, "b")
 
 func _ac(x: float, y: float, z: float = 0.0) -> void:
@@ -136,15 +137,15 @@ func _balcony(x0: float, x1: float, y: float, out: float = 1.15) -> void:
 	if x1 - x0 > 2.6: p.core.pic(Vector3(x0 + 1.5, y + 0.8, 0.03), Vector3(minf(x0 + 2.8, x1 - 0.2), y + 0.8, 0.03), Vector3(minf(x0 + 2.8, x1 - 0.2), y + 2.15, 0.03), Vector3(x0 + 1.5, y + 2.15, 0.03), MeshBuf.lay(Color(0.8, 0.8, 0.8), MeshBuf.WINDOW))
 	var style := rng.randi() % 4
 	if style == 0:
-		p.core.box(Vector3(x0, y, out - 0.1), Vector3(x1, y + 0.95, out), trim_col.lerp(wall_col, 0.45), skin, "d")
-		p.core.box(Vector3(x0, y, 0), Vector3(x0 + 0.1, y + 0.95, out - 0.1), wall_col, skin, "dbf"); p.core.box(Vector3(x1 - 0.1, y, 0), Vector3(x1, y + 0.95, out - 0.1), wall_col, skin, "dbf")
+		p.mid.box(Vector3(x0, y, out - 0.1), Vector3(x1, y + 0.95, out), trim_col.lerp(wall_col, 0.45), skin, "d")
+		p.mid.box(Vector3(x0, y, 0), Vector3(x0 + 0.1, y + 0.95, out - 0.1), wall_col, skin, "dbf"); p.mid.box(Vector3(x1 - 0.1, y, 0), Vector3(x1, y + 0.95, out - 0.1), wall_col, skin, "dbf")
 	elif style == 1:
-		p.core.box(Vector3(x0, y, out - 0.1), Vector3(x1, y + 0.45, out), wall_col, skin, "d")
+		p.mid.box(Vector3(x0, y, out - 0.1), Vector3(x1, y + 0.45, out), wall_col, skin, "d")
 		_grille(Vector3(x0, y + 0.45, out - 0.05), Vector3(x1, y + 0.45, out - 0.05), 0.5, trim_col * 0.9)
 	else:
 		var c := trim_col * 0.8 if style == 2 else Color(0.75, 0.75, 0.72)
 		_grille(Vector3(x0, y, out - 0.04), Vector3(x1, y, out - 0.04), 0.98, c); _grille(Vector3(x0 + 0.03, y, 0), Vector3(x0 + 0.03, y, out), 0.98, c); _grille(Vector3(x1 - 0.03, y, out), Vector3(x1 - 0.03, y, 0), 0.98, c)
-		p.core.box(Vector3(x0, y + 0.96, out - 0.07), Vector3(x1, y + 1.01, out - 0.01), c, MeshBuf.PLAIN, "db")
+		p.mid.box(Vector3(x0, y + 0.96, out - 0.07), Vector3(x1, y + 1.01, out - 0.01), c, MeshBuf.PLAIN, "db")
 	if rng.randf() < 0.4:
 		var u := Vector2(0.751, 0.751)
 		var a := Vector3(x0 + 0.1, y + 1.0, out + 0.02); var b := Vector3(minf(x0 + 2.2, x1), y + 1.0, out + 0.02); var dn := Vector3(0, -1.25, 0); var k := Color(0.95, 0.95, 0.95, 0.25); var k0 := Color(0.95, 0.95, 0.95, 0.0)
@@ -161,8 +162,8 @@ func _pots(x0: float, x1: float, y: float, z: float) -> void:
 		x += rng.randf_range(0.5, 1.4)
 
 func _steps(x0: float, x1: float, y: float, z: float = 0.0) -> void:
-	p.core.box(Vector3(x0, 0, z), Vector3(x1, y, z + 0.35), Color(0.95, 0.9, 0.85), MeshBuf.STONE, "bd")
-	if y > 0.25: p.core.box(Vector3(x0 + 0.1, 0, z + 0.35), Vector3(x1 - 0.1, y * 0.5, z + 0.65), Color(0.9, 0.86, 0.8), MeshBuf.STONE, "bd")
+	p.mid.box(Vector3(x0, 0, z), Vector3(x1, y, z + 0.35), Color(0.95, 0.9, 0.85), MeshBuf.STONE, "bd")
+	if y > 0.25: p.mid.box(Vector3(x0 + 0.1, 0, z + 0.35), Vector3(x1 - 0.1, y * 0.5, z + 0.65), Color(0.9, 0.86, 0.8), MeshBuf.STONE, "bd")
 
 ## One shop unit. Opening from the plinth to `top`, sign band above it, all inside x0..x1.
 func _shop(x0: float, x1: float, plinth: float, top: float) -> void:
@@ -182,11 +183,11 @@ func _shop(x0: float, x1: float, plinth: float, top: float) -> void:
 		b.pic(Vector3(a, plinth, dz), Vector3(z, plinth, dz), Vector3(z, top, dz), Vector3(a, top, dz), MeshBuf.lay(Color.WHITE, lay))
 		## Goods and a counter that spill to the shop line.
 		var cw := (z - a) * rng.randf_range(0.4, 0.6)
-		b.box(Vector3(a, plinth, -0.55), Vector3(a + cw, plinth + 0.85, -0.1), Color(0.8, 0.75, 0.68), MeshBuf.WOOD if tr != "medical" else MeshBuf.PLAIN, "bd")
+		p.mid.box(Vector3(a, plinth, -0.55), Vector3(a + cw, plinth + 0.85, -0.1), Color(0.8, 0.75, 0.68), MeshBuf.WOOD if tr != "medical" else MeshBuf.PLAIN, "bd")
 		if tr == "grocery": _sacks(a + cw + 0.2, z - 0.1, 0.0, 0.3)
 		if tr == "cloth":
 			for i in 3: p.trim.box(Vector3(z - 0.35 - i * 0.42, top - 1.35, 0.02), Vector3(z - 0.05 - i * 0.42, top - 0.05, 0.05), Color.from_hsv(rng.randf(), 0.6, 0.65), MeshBuf.CLOTH, "b")
-		b.box(Vector3(a, top - 0.32, -0.1), Vector3(z, top, 0.06), Color(0.75, 0.75, 0.72), MeshBuf.SHUTTER, "b")
+		p.mid.box(Vector3(a, top - 0.32, -0.1), Vector3(z, top, 0.06), Color(0.75, 0.75, 0.72), MeshBuf.SHUTTER, "b")
 	else:
 		var k := Color.from_hsv([0.55, 0.36, 0.08, 0.0, 0.6][rng.randi() % 5], [0.35, 0.3, 0.25, 0.0, 0.1][rng.randi() % 5], 0.72)
 		b.wall(a, z, plinth, top, -0.12, k, MeshBuf.SHUTTER, 0.75)
@@ -194,7 +195,7 @@ func _shop(x0: float, x1: float, plinth: float, top: float) -> void:
 	_steps(x0 + 0.05, x1 - 0.05, plinth)
 	var sw := x1 - x0 - 0.1; var sh := minf(sw / 4.0, 0.95)
 	p.signs.append([Rect2(x0 + 0.05, top + 0.06, sw, sh), 0.14, tr])
-	b.box(Vector3(x0 + 0.03, top + 0.04, 0.0), Vector3(x1 - 0.03, top + sh + 0.08, 0.12), Color(0.35, 0.33, 0.30), MeshBuf.PLAIN, "b")
+	p.mid.box(Vector3(x0 + 0.03, top + 0.04, 0.0), Vector3(x1 - 0.03, top + sh + 0.08, 0.12), Color(0.35, 0.33, 0.30), MeshBuf.PLAIN, "b")
 	## Shade over the footpath: tin sheet or faded cloth on thin poles.
 	var r := rng.randf()
 	if r < 0.65:
@@ -317,7 +318,7 @@ func _pol(w: float) -> void:
 	if side > 1.3:
 		_window(side * 0.5 - 0.5, pl + 0.75, 1.0, 1.35, 0.0, true); _window(w - side * 0.5 - 0.5, pl + 0.75, 1.0, 1.35, 0.0, true)
 	for x: float in [0.05, side - 0.2, w - side + 0.05, w - 0.2]:
-		p.core.box(Vector3(x, pl, 0.38), Vector3(x + 0.16, pl + g - 0.25, 0.54), tim, MeshBuf.WOOD, "d")
+		p.mid.box(Vector3(x, pl, 0.38), Vector3(x + 0.16, pl + g - 0.25, 0.54), tim, MeshBuf.WOOD, "d")
 		p.trim.box(Vector3(x - 0.12, pl + g - 0.5, 0.0), Vector3(x + 0.28, pl + g - 0.25, 0.62), tim * 0.9, MeshBuf.CARVED, "b")
 	var out := 0.62
 	for f in floors:

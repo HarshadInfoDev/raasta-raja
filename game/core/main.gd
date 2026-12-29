@@ -37,6 +37,9 @@ func _ready() -> void:
 	_settings = UiSettings.shared()
 	_settings.apply(get_viewport())
 	show_title()
+	# lets a build be checked from the command line: -- --start=auto
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--start=") and VEHICLES.has(a.trim_prefix("--start=")): start(a.trim_prefix("--start="))
 
 func show_title() -> void:
 	_title_layer = CanvasLayer.new()
@@ -112,6 +115,7 @@ func start(kind: String) -> void:
 	_refresh_sky()
 	if _title_layer != null: _title_layer.queue_free()
 	_title_layer = null
+	print("READY ", kind, " after ", Time.get_ticks_msec(), " ms")
 
 func _physics_process(dt: float) -> void:
 	if rides == null: return

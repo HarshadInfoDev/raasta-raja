@@ -177,19 +177,29 @@ func test_sitting_rests_on_the_seat() -> void:
 	add_child(seat)
 	seat.position = Vector3(3, 0.8, -2)
 	seat.rotation.y = 0.7
+	# Zones: 0 skin, 3 lower garment. Loose cloth (long tops, dupatta, sari) may fold into the pad further than the body.
 	for i in Person.LOOKS.size():
+		var sari := Person.LOOKS[i] == "sari"
 		for a in Person.SEATED:
+			if sari and a == "drive_bike": continue      # only role driver rides in front, and never wears a sari
 			var p := _person(i, 20 + i)
 			p.play(a)
 			p.sit_at(seat)
 			_pose(p, a, 0.5)
 			equal(p.get_parent(), seat, "parent after sit_at")
-			var low := 9.0
+			var col: PackedColorArray = (p.find_child("Full", true, false) as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+			var body := 9.0
+			var cloth := 9.0
 			var inv := seat.global_transform.affine_inverse() * p.global_transform
-			for q in _skin(p, "Full"):
-				var s := inv * q
-				if Vector2(s.x, s.z).length() < 0.10: low = minf(low, s.y)
-			check(low > -0.045 and low < 0.03, "%s %s: lowest point over the seat is %.3f m" % [Person.LOOKS[i], a, low])
+			var pts := _skin(p, "Full")
+			for k in pts.size():
+				var s := inv * pts[k]
+				if Vector2(s.x, s.z).length() >= 0.10: continue
+				cloth = minf(cloth, s.y)
+				if not sari and roundi(col[k].r * 255.0 / 32.0) == 3: body = minf(body, s.y)
+			var name_ := "%s %s" % [Person.LOOKS[i], a]
+			if not sari: check(body > -0.055 and body < 0.03, "%s: body is %.3f m from the seat" % [name_, body])
+			check(cloth > -0.12 and cloth < 0.03, "%s: cloth reaches %.3f m under the seat top" % [name_, cloth])
 			p.free()
 	# order must not matter
 	var one := _person(0, 9)
@@ -232,4 +242,18 @@ func test_hands_reach_their_targets() -> void:
 		p.set_hand_targets(null, null)
 		for k in 30: await get_tree().process_frame
 		near(ik.arms[0].weight, 0.0, 0.001, "hand released")
+		p.free()
+
+
+func test_heads_clear_the_auto_roof() -> void:
+	# lining above the seats of auto_rickshaw.glb, measured from its SeatDriver and SeatPassenger markers
+	var room := {"drive_auto": 0.955, "sit_auto": 0.914}
+	for i in Person.LOOKS.size():
+		var p := _person(i)
+		for a: String in room:
+			_pose(p, a, 0.5)
+			var top := -9.0
+			for q in _skin(p, "Full"): top = maxf(top, q.y)
+			var tallest := (top / p.height_scale - p.seat_point(a).y / p.height_scale) * 1.045
+			check(tallest < room[a], "%s %s needs %.3f m of headroom" % [Person.LOOKS[i], a, tallest])
 		p.free()

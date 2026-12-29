@@ -157,7 +157,7 @@ func buildings() -> void:
 func _stamp(pf: BuildingKit.Prefab, t: Transform3D) -> void:
 	var c := t * Vector3(pf.w * 0.5, 0, 0)
 	var f := ch.f3(c); var n := ch.nr3(c)
-	f.city.add(pf.core, t); n.trim.add(pf.trim, t); n.leaf.add(pf.leaf, t)
+	f.city.add(pf.core, t); f.mid.add(pf.mid, t); n.trim.add(pf.trim, t); n.leaf.add(pf.leaf, t)
 	ch.blocks.append([t * Transform3D(Basis.IDENTITY, Vector3(pf.w * 0.5, pf.h * 0.5 - 0.2, -pf.d * 0.5)), Vector3(pf.w, pf.h + 0.4, pf.d)])
 	if pf.setback > 0.0: ch.blocks.append([t * Transform3D(Basis.IDENTITY, Vector3(pf.w * 0.5, 0.8, pf.setback - 0.1)), Vector3(pf.w, 1.9, 0.25)])
 	for q: Array in pf.signs:
@@ -354,7 +354,7 @@ func _pole_line(e: RoadLayout.Edge, side: float, a: float, b: float, kinds: Arra
 		var lit := i % 3 != 2 or e.half < 4.6
 		var o: PropKit.Prop = kinds[0 if lit else 1]
 		ch.f3(t.origin).city.add(o.solid, t); ch.nr3(t.origin).leaf.add(o.leaf, t); ch.posts.append([t.origin, 0.17, 5.0]); _take(e, side, "path", s - 0.5, s + 0.5)
-		if lit: lamps.append([t * Vector3(0, 6.6, 1.7), Color(1.0, 0.74, 0.40), 1.0]); beams.append(t * Vector3(0, 6.6, 1.7))
+		if lit: lamps.append([t * Vector3(0, 6.6, 1.7), Color(1.0, 0.72, 0.42), 1.0]); beams.append(t * Vector3(0, 6.6, 1.7))
 		if prev != null:
 			for q: Array in [[-0.68, 7.55], [-0.25, 7.55], [0.25, 7.55], [0.68, 6.95], [-0.68, 6.95]]:
 				wires.append([(prev as Transform3D) * Vector3(q[0], q[1], 0), t * Vector3(q[0], q[1], 0), rng.randf_range(0.45, 0.9)])

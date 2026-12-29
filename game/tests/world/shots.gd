@@ -24,4 +24,14 @@ func _ready() -> void:
 		var vp := get_viewport(); var ri := func(t: int, k: int) -> int: return vp.get_render_info(t, k)
 		print("SHOT   view tris %d draws %d | shadow tris %d draws %d" % [ri.call(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME), ri.call(0, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME), ri.call(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME), ri.call(1, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)])
 		print("SHOT %s draws %d tris %d cars %d" % [nm, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), w.traffic.agents.size()])
+	if OS.has_environment("RR_SPLIT"):
+		var groups := {"near": w._near, "traffic": [w.traffic], "crowd": [w.crowd], "ropes": [w.ropes], "beams": [w._beams]}
+		var count := func() -> int:
+			for i in 3: await get_tree().process_frame
+			return get_viewport().get_render_info(0, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
+		var all: int = await count.call()
+		for g: String in groups:
+			for n: Node3D in groups[g]: n.visible = false
+			print("SHOT split ", g, " ", all - (await count.call() as int))
+			for n: Node3D in groups[g]: n.visible = true
 	get_tree().quit()
