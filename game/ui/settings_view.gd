@@ -105,8 +105,9 @@ func _mark(b: KitButton, on: bool) -> void:
 func _toggle(to: Container, title: String, key: String) -> void:
 	var b := KitButton.make(title, "QuietButton", "check")
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.add_theme_font_size_override("font_size", 29)
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.add_theme_font_size_override("font_size", 26)
+	if key == "auto_quality": b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # the only long one
+	b.add_theme_constant_override("icon_max_width", 34)
 	b.pressed.connect(func() -> void: settings.put(key, not settings.value(key)))
 	controls[key] = b
 	_mark_toggle(b, settings.value(key))

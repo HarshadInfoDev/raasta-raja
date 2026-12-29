@@ -63,9 +63,12 @@ func test_lanes_are_clear_of_solid_things() -> void:
 func test_ground_is_solid_everywhere_on_lanes() -> void:
 	var w := world(); await ticks(2); var sp := w.get_world_3d().direct_space_state; var miss := 0
 	for s in w.graph.segs:
-		for i in 6:
-			var p := s.at(s.length * i / 5.0); var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 1, 0), p - Vector3(0, 1, 0), 1))
-			if r.is_empty() or absf(r.position.y) > 0.11: miss += 1
+		for i in 9:
+			## Not exactly on the seams between strips, where a ray may slip between two triangles.
+			var p := s.at(s.length * (0.013 + i * 0.121)); var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 1, 0), p - Vector3(0, 1, 0), 1))
+			if r.is_empty() or absf(r.position.y) > 0.11:
+				miss += 1
+				if miss < 4: print("      no road at ", p, " conn ", s.is_conn, " i ", i, " hit ", r.get("position"))
 	equal(miss, 0, "holes or steps in the road")
 
 static func _rect(a: TrafficField.Agent, shrink: float) -> CityBuilder.Lot:

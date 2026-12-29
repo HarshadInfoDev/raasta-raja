@@ -193,8 +193,8 @@ func _drive(a: Agent, dt: float) -> void:
 	for o in _obs:
 		if o.owner == a: continue
 		var dx := o.pos - a.xf.origin
-		if dx.length_squared() > LOOK * LOOK: continue
-		var base := 0.0; var sg := a.seg; var q := sg.project(o.pos)
+		if dx.length_squared() > LOOK * LOOK or dx.dot(a.xf.basis.z) > a.length + 5.0: continue
+		var base := 0.0; var sg := a.seg; var q := sg.project(o.pos, a.s if not sg.is_conn else -1.0)
 		if q.x > sg.length + 0.5 or (q.z > 7.0 and sg != a.conn):
 			var nx: RoadGraph.Seg = a.conn if not sg.is_conn else sg.to_lane
 			base = sg.length; sg = nx; q = sg.project(o.pos)
