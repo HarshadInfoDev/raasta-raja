@@ -146,7 +146,7 @@ func test_every_button_does_something() -> void:
 func _give_camera_a_mode() -> void:
 	var cam := get_viewport().get_camera_3d()
 	var s := GDScript.new()
-	s.source_code = "extends Camera3D\nvar mode: int = 0\n"
+	s.source_code = "extends Camera3D\nvar mode: int = 0\nvar shake_enabled: bool = true\n"
 	s.reload()
 	var keep := cam.global_transform
 	cam.set_script(s)
@@ -164,11 +164,32 @@ func test_title() -> void:
 	equal(t.play.text, "ui_continue", "saved game wording")
 	tap(t.language_buttons["gu"])
 	equal(TranslationServer.get_locale(), "gu", "language changes on the first screen")
+	equal(t.vehicle, "auto", "auto-rickshaw by default")
+	tap(t.vehicle_buttons["bike"])
+	equal([t.vehicle, stage.cfg.value("vehicle")], ["bike", "bike"], "bike chosen and stored")
+	tap(t.vehicle_buttons["auto"])
+	equal(t.vehicle, "auto", "and back")
+	for lang: String in UiText.LANGUAGES:
+		stage.cfg.put("language", lang)
+		await frames(2)
+		check(t._row.get_global_rect().end.x < t._emblem.position.x + 40.0, "title row runs into the emblem in " + lang)
 	tap(t.settings_button)
 	check(t.settings_panel.visible, "settings open")
 	await frames(2)
 	tap(t.close)
 	check(not t.settings_panel.visible, "settings close")
+
+func test_camera_button_and_shake_setting() -> void:
+	await open("pickup")
+	_give_camera_a_mode()
+	var cam := get_viewport().get_camera_3d()
+	tap(stage.hud.camera_button)
+	equal(cam.get("mode"), 1, "first person")
+	tap(stage.hud.camera_button)
+	equal(cam.get("mode"), 0, "back to chase")
+	stage.cfg.put("camera_shake", false)
+	equal(cam.get("shake_enabled"), false, "shake setting reaches the camera")
+	near(stage.world.graph.last_heading.z, -1.0, 0.01, "route is asked for with the heading")
 
 func test_back_key() -> void:
 	await open("trip")
@@ -190,7 +211,7 @@ func test_bus_toast() -> void:
 ## Nothing may stick out of the phone or run over the tab bar, in any language.
 func test_pages_fit_in_every_language() -> void:
 	for lang: String in UiText.LANGUAGES:
-		for id in ["home_off", "home_on", "trip", "trip_cancel", "otp", "pay_qr", "pay_cash", "bill", "stars", "earnings", "set_controls", "set_sound", "set_screen"]:
+		for id in ["home_off", "home_on", "trip", "trip_cancel", "otp", "pay_qr", "pay_cash", "bill", "stars", "earnings", "set_controls", "set_sound", "set_graphics", "set_language"]:
 			await open(id, lang)
 			var p := stage.hud.phone
 			var limit := (p.tabs.get_global_rect().position.y if p.tabs.visible else p.get_global_rect().end.y - 8.0) + 0.5

@@ -19,6 +19,7 @@ window/stretch/aspect="expand"
 window/handheld/orientation=4
 
 [input_devices]
+sensors/enable_gravity=true
 pointing/emulate_touch_from_mouse=true
 
 [physics]

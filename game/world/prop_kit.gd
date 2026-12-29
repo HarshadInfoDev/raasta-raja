@@ -30,8 +30,8 @@ func tree(kind: String) -> Prop:
 	var o := Prop.new()
 	var h: float; var r: float; var cell := 0; var n := 0; var trunk := 0.2
 	match kind:
-		"neem": h = rng.randf_range(5.5, 7.5); r = rng.randf_range(2.6, 3.4); cell = 0; n = 34; trunk = 0.24
-		"peepal": h = rng.randf_range(6.5, 8.5); r = rng.randf_range(3.2, 4.2); cell = 2; n = 40; trunk = 0.42
+		"neem": h = rng.randf_range(5.5, 7.5); r = rng.randf_range(2.6, 3.4); cell = 0; n = 62; trunk = 0.24
+		"peepal": h = rng.randf_range(6.5, 8.5); r = rng.randf_range(3.2, 4.2); cell = 2; n = 74; trunk = 0.42
 		"ashoka": h = rng.randf_range(6.0, 8.5); r = 0.75; cell = 3; n = 22; trunk = 0.12
 		"palm":
 			h = rng.randf_range(5.5, 7.5)
@@ -55,12 +55,12 @@ func tree(kind: String) -> Prop:
 			var t := float(i) / n; c = Vector3(rng.randf_range(-0.2, 0.2), 1.0 + t * (h - 0.6), rng.randf_range(-0.2, 0.2)); s = lerpf(r, 0.35, t * t)
 		else:
 			var d := Vector3(rng.randfn(), rng.randfn() * 0.75 + 0.15, rng.randfn()).normalized() * rng.randf_range(0.55, 1.0)
-			c = Vector3(0, h * 0.78, 0) + Vector3(d.x * r, d.y * r * 0.62, d.z * r); s = rng.randf_range(0.95, 1.45)
+			c = Vector3(0, h * 0.78, 0) + Vector3(d.x * r, d.y * r * 0.62, d.z * r); s = rng.randf_range(0.62, 1.05)
 		var a := rng.randf() * TAU; var rt := Vector3(cos(a), rng.randf_range(-0.25, 0.25), sin(a))
 		var up := Vector3(-sin(a) * rng.randf_range(-0.6, 0.6), 1, cos(a) * rng.randf_range(-0.6, 0.6)).normalized()
 		var lum := lerpf(0.62, 1.12, clampf((c.y - h * 0.5) / (h * 0.6), 0, 1)) * rng.randf_range(0.88, 1.08)
 		var from := o.leaf.n.size()
-		card(o.leaf, c, rt * s, up * s, cell if kind != "neem" or i % 3 else 1, Color(lum, lum, lum * 0.95), 0.8)
+		card(o.leaf, c, rt * s, up * s, cell if kind != "neem" or i % 3 else 1, Color(lum * 0.86, lum * 0.80, lum * 0.80), 0.8)
 		## Bent normals: light the crown as one round volume, not as single cards.
 		var nn := (c - Vector3(0, h * 0.62, 0)).normalized().lerp(Vector3.UP, 0.35).normalized()
 		for q in range(from, o.leaf.n.size()): o.leaf.n[q] = nn
@@ -249,8 +249,13 @@ func rubble() -> MeshBuf:
 func wheel(b: MeshBuf, at: Vector3, r: float, hw: float, spoked: bool = false, side: bool = false) -> void:
 	## Axle along Z when side is false (carts), along X when true (vehicles).
 	var ax := Vector3(hw, 0, 0) if side else Vector3(0, 0, hw)
-	b.tube(at - ax, at + ax, r, r, 10, TYRE, MeshBuf.PLAIN, true); b.tube(at + ax, at - ax, r, r * 0.999, 10, TYRE, MeshBuf.PLAIN, true)
-	for s: float in [-1.0, 1.0]: b.tube(at + ax * s, at + ax * s * 1.12, r * 0.62, r * 0.5, 8, Color(0.45, 0.45, 0.44) if not spoked else Color(0.4, 0.3, 0.2), MeshBuf.PLAIN, true)
+	b.tube(at - ax, at + ax, r, r, 10, TYRE, MeshBuf.PLAIN, true)
+	b.tube(at, at - ax, r, r * 0.97, 10, TYRE, MeshBuf.PLAIN, true)
+	var hub := MeshBuf.lay(Color(0.45, 0.45, 0.44) if not spoked else Color(0.4, 0.3, 0.2), MeshBuf.PLAIN)
+	for s: float in [-1.0, 1.0]:
+		var c := at + ax * s * 1.03; var q := r * 0.60; var x := Vector3(0, 0, q) if side else Vector3(q, 0, 0); var y := Vector3(0, q, 0); var k := 0.7071
+		var p := [c + x, c + (x + y) * k, c + y, c + (y - x) * k, c - x, c - (x + y) * k, c - y, c + (x - y) * k]
+		for h: Array in [[0, 1, 2, 3], [0, 3, 4, 7], [7, 4, 5, 6]]: b.quad_to(ax * s, p[h[0]], p[h[1]], p[h[2]], p[h[3]], Vector2.ZERO, Vector2(0.1, 0), Vector2(0.1, 0.1), Vector2(0, 0.1), hub, hub)
 
 static func ring(z: float, hw: float, y0: float, y1: float, bulge: float = 0.0, tuck: float = 0.86) -> PackedVector3Array:
 	## Rounded box section, clockwise seen from the front (-Z looking back).
@@ -387,4 +392,24 @@ func cow() -> MeshBuf:
 		b.tube(Vector3(s * 0.07, 1.50, -1.12), Vector3(s * 0.20, 1.66, -1.10), 0.03, 0.022, 5, g, L); b.tube(Vector3(s * 0.20, 1.66, -1.10), Vector3(s * 0.17, 1.86, -1.06), 0.022, 0.006, 5, g, L); b.box(Vector3(s * 0.19 - 0.09, 1.36, -1.12), Vector3(s * 0.19 + 0.09, 1.43, -1.05), g, L)
 		for z: float in [-0.48, 0.66]: b.tube(Vector3(s * 0.15, 0.92, z), Vector3(s * 0.15, 0.45, z), 0.09, 0.05, 6, w * 0.95, L); b.tube(Vector3(s * 0.15, 0.45, z), Vector3(s * 0.15, 0.0, z), 0.048, 0.055, 6, w * 0.8, L)
 	b.tube(Vector3(0, 1.22, 0.86), Vector3(0, 0.62, 0.98), 0.025, 0.018, 4, w, L); b.tube(Vector3(0, 0.62, 0.98), Vector3(0, 0.42, 0.99), 0.045, 0.02, 4, g, L)
+	return b
+
+## Far-away person: 0 shirt and trousers, 1 sari, 2 kurta, 3 salwar with scarf. About 170 quads. Legs swing in the shader.
+func walker(kind: int) -> MeshBuf:
+	var b := MeshBuf.new(); var sk := Color(0.42, 0.27, 0.18); var hip := 0.88; var sh := 1.36
+	var oval := func(y: float, rx: float, rz: float, z: float = 0.0) -> PackedVector3Array: return PackedVector3Array(_oval(Vector3(0, y, z), rx, rz))
+	var legs: Color = [Color(0.16, 0.17, 0.22), Color.WHITE, Color(0.80, 0.77, 0.70), Color(0.75, 0.70, 0.62)][kind]
+	if kind == 1:
+		b.loft([oval.call(0.06, 0.24, 0.22), oval.call(0.45, 0.20, 0.18), oval.call(hip, 0.18, 0.14)], Color.WHITE, MeshBuf.PAINT)
+		b.loft([oval.call(hip - 0.02, 0.18, 0.14), oval.call(1.05, 0.15, 0.11), oval.call(sh, 0.18, 0.10), oval.call(sh + 0.07, 0.07, 0.06)], Color(0.8, 0.7, 0.75), MeshBuf.PAINT)
+		b.quad(Vector3(0.12, 0.5, 0.16), Vector3(-0.06, 0.5, 0.17), Vector3(-0.14, sh + 0.04, 0.11), Vector3(0.05, sh + 0.05, 0.11), Vector2.ZERO, Vector2(0.2, 0), Vector2(0.2, 0.6), Vector2(0, 0.6), MeshBuf.lay(Color.WHITE, MeshBuf.PAINT), MeshBuf.lay(Color.WHITE, MeshBuf.PAINT))
+	else:
+		for s: float in [-0.085, 0.085]: b.tube(Vector3(s, 0.06, 0.02), Vector3(s, 0.46, 0.0), 0.055, 0.07, 6, legs, MeshBuf.COW); b.tube(Vector3(s, 0.46, 0.0), Vector3(s, hip, 0.0), 0.07, 0.09, 6, legs, MeshBuf.COW); b.box(Vector3(s - 0.045, 0.0, -0.17), Vector3(s + 0.045, 0.07, 0.07), Color(0.12, 0.09, 0.07), MeshBuf.COW)
+		var hem := hip - 0.04 if kind == 0 else 0.55
+		b.loft([oval.call(hem, 0.18 if kind == 0 else 0.23, 0.13 if kind == 0 else 0.17), oval.call(1.05, 0.165, 0.12), oval.call(sh, 0.20, 0.105), oval.call(sh + 0.07, 0.07, 0.06)], Color.WHITE, MeshBuf.PAINT)
+	for s: float in [-1.0, 1.0]: b.tube(Vector3(s * 0.18, sh, 0), Vector3(s * 0.24, 1.10, 0.02), 0.055, 0.045, 5, Color.WHITE, MeshBuf.PAINT); b.tube(Vector3(s * 0.24, 1.10, 0.02), Vector3(s * 0.23, 0.84, -0.07), 0.038, 0.03, 5, sk, MeshBuf.PLAIN)
+	b.loft([oval.call(sh + 0.05, 0.05, 0.055), oval.call(sh + 0.13, 0.075, 0.09, -0.01), oval.call(sh + 0.24, 0.085, 0.10, -0.01), oval.call(sh + 0.30, 0.04, 0.05, -0.01)], sk, MeshBuf.PLAIN)
+	var hair := Color(0.05, 0.04, 0.04)
+	b.loft([oval.call(sh + 0.14, 0.085, 0.09, 0.025), oval.call(sh + 0.24, 0.095, 0.105, 0.012), oval.call(sh + 0.32, 0.03, 0.035, 0.0)], hair, MeshBuf.PLAIN)
+	if kind == 1 or kind == 3: b.tube(Vector3(0, sh + 0.16, 0.11), Vector3(0, sh - (0.02 if kind == 1 else 0.3), 0.13), 0.05, 0.03, 5, hair, MeshBuf.PLAIN)
 	return b

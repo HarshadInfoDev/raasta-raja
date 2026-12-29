@@ -63,8 +63,8 @@ def make_materials():
         def tex(im):
             t = nt.nodes.new('ShaderNodeTexImage'); t.image = im; return t
         if name == 'Glass':
-            b.inputs['Base Color'].default_value = (0.03, 0.035, 0.045, 1)
-            b.inputs['Roughness'].default_value = 0.04; b.inputs['Alpha'].default_value = 0.38
+            b.inputs['Base Color'].default_value = (0.55, 0.62, 0.70, 1)
+            b.inputs['Roughness'].default_value = 0.04; b.inputs['Alpha'].default_value = 0.10
             m.surface_render_method = 'BLENDED'
         else:
             nm = nt.nodes.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = 1.0
@@ -88,7 +88,7 @@ MI = {n: i for i, n in enumerate(MATS)}
 # ---------------------------------------------------------------- part emitter
 PARTS = {'Body': [], 'Handlebar': [], 'WheelF': [], 'WheelR': []}
 GRP = 'Body'
-STAT = {}
+STAT, IDS = {}, []
 
 def cell_uv(T, cell, mode):
     x, y, w, h = CELLS[cell]
@@ -116,7 +116,8 @@ def E(mat, prim, tint='#ffffff', cell=None, sharp=40, mode=None, mir=False, face
         fr_ = sys._getframe(1); LN = f'{fr_.f_lineno}:{fr_.f_code.co_name}'
         tag = LN if tag is None else tag
     if mir: E(mat, mirx(prim), tint, cell, sharp, mode, False, face, tag, weld)
-    v, F, T = prim
+    v, F, T = prim[:3]
+    if len(prim) > 3: sharp = max(sharp, prim[3])      # few-sided round parts still shade round
     cell = cell or {'Paint': 'paint', 'Rubber': 'rubber', 'Metal': 'chrome', 'Seat': 'vinyl', 'Trim': 'plastic',
                     'LightFront': 'lens', 'LightRear': 'lens', 'Glass': 'gloss'}[mat]
     mode = mode or ('exact' if cell in EXACT else 'fit')
@@ -137,7 +138,7 @@ def E(mat, prim, tint='#ffffff', cell=None, sharp=40, mode=None, mir=False, face
         try: bf = bm.faces.new([bv[i] for i in f])
         except ValueError: continue
         bf.material_index = MI[mm]; bf.smooth = True
-        c = (*lin(tt), 1)
+        c = (*lin(tt), 0 if cell in ('speedo', 'fuel') else 1)
         for l, q in zip(bf.loops, t): l[ul].uv = q; l[cl] = c
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=weld)
     bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=weld)
@@ -148,8 +149,8 @@ def E(mat, prim, tint='#ffffff', cell=None, sharp=40, mode=None, mir=False, face
     for m in MATS.values(): me.materials.append(m)
     bm.to_mesh(me); bm.free()
     me.set_sharp_from_angle(angle=math.radians(sharp))
-    k = tag
-    STAT[k] = STAT.get(k, 0) + len(me.polygons)
+    if tag not in IDS: IDS.append(tag)
+    at = me.attributes.new('pid', 'INT', 'FACE'); at.data.foreach_set('value', [IDS.index(tag)] * len(me.polygons))
     PARTS[GRP].append(me)
 
 side = lambda a, b, x: V(x, a, b)          # side-view outline (y, z) extruded along x
@@ -161,7 +162,7 @@ def wheel(grp, c, w):
     # tyre: tread zone and sidewalls, UV mapped onto the tread / sidewall strips
     tread = [(-.0395, .2740), (-.0355, .2870), (-.0205, .2965), (0, .3000), (.0205, .2965), (.0355, .2870), (.0395, .2740)]
     wall = [(.0395, .2740), (.0398, .2580), (.0335, .2410), (.0240, .2290)]
-    n = 40
+    n = 38
     def ring(prof, v0, v1, reps, flip):
         P = [[V(c[0] + a * k, c[1] + r * math.cos(i / n * math.tau), c[2] + r * math.sin(i / n * math.tau)) for i in range(n)] for a, r in prof]
         d = np.concatenate([[0], np.cumsum([math.dist(prof[i], prof[i + 1]) for i in range(len(prof) - 1)])]); d /= d[-1]
@@ -182,9 +183,9 @@ def wheel(grp, c, w):
     E('Rubber', (np.array(vs), F, T), RUB, mode='abs', sharp=60, tag='tyre', weld=2e-5)
     # alloy rim: satin black with a machined lip
     rk = k * 0.92
-    rim = [(-.0300, .2385), (-.0300, .2265), (-.0225, .2140), (-.0120, .2035), (.0120, .2035), (.0225, .2140), (.0300, .2265), (.0300, .2385)]
-    nr = 40
-    lips = {0, 6}
+    rim = [(-.0300, .2385), (-.0300, .2265), (-.0140, .2040), (.0140, .2040), (.0300, .2265), (.0300, .2385)]
+    nr = 38
+    lips = {0, 4}
     E('Trim', grid([[c + V(x * rk, r * math.cos(i / nr * math.tau), r * math.sin(i / nr * math.tau)) for i in range(nr)] for x, r in rim], cv=True), BLACK, 'satin', 32, tag='rim',
       face=lambda i: ('Metal', '#d2d4d6', 'chrome') if (i // nr) in lips else None)
     # five split spokes
@@ -205,7 +206,7 @@ def wheels():
     E('Trim', lathe([(-.046, .020), (-.046, .027), (-.040, .040), (-.030, .046), (.030, .046), (.044, .050), (.050, .046), (.050, .020)], HF, n=16), BLACK, 'satin', 35)
     # front brake disc on the right: ring + carrier
     x0 = .0535
-    n = 30
+    n = 26
     ro, ri = .118, .078
     ring = [[HF + V(x0 + dx, r * math.cos(i / n * math.tau), r * math.sin(i / n * math.tau)) for i in range(n)] for dx, r in ((0, ri), (0, ro), (.004, ro), (.004, ri))]
     v, F, T = grid(ring, cu=True, cv=True)
@@ -217,7 +218,7 @@ def wheels():
         E('Trim', loft([[HF + V(x0 + ex, 0, 0) + d * r + t * w for ex, w in ((0, -b), (.0035, -b), (.0035, b), (0, b))] for r, b in ((.040, .016), (.085, .008))]), '#2a2b2e', 'satin')
         E('Metal', bolt(HF + V(x0 + .003, 0, 0) + d * .046, (1, 0, 0), .0055, .005), STEEL, 'cast')
     GRP = 'WheelR'
-    E('Trim', lathe([(-.050, .022), (-.050, .055), (-.044, .062), (-.034, .062), (-.028, .052), (.022, .052), (.026, .076), (.032, .078), (.036, .073), (.041, .078), (.046, .076), (.046, .02)], HR, n=20), BLACK, 'satin', 35)
+    E('Trim', lathe([(-.050, .022), (-.050, .055), (-.044, .062), (-.034, .062), (-.028, .052), (.022, .052), (.026, .077), (.044, .077), (.046, .072), (.046, .02)], HR, n=18), BLACK, 'satin', 35)
 
 # ================================================================ BODYWORK
 TANK = None
@@ -343,7 +344,7 @@ def tail():
     E('Paint', grid(full, cv=True, cap0=True, cap1=True), sharp=45,
       face=lambda i: ('Trim', MARI, 'gloss') if min(i % nv, nv - 1 - i % nv) == 3 and 2 <= i // nv <= 7 else None)
     # lamp: black bezel and a wrapped red lens
-    o = bspline_closed([(-.066, .796), (0, .800), (.066, .796), (.072, .765), (.050, .730), (0, .726), (-.050, .730), (-.072, .765)], 2)
+    o = bspline_closed([(-.066, .790), (0, .793), (.066, .790), (.072, .765), (.050, .730), (0, .726), (-.050, .730), (-.072, .765)], 2)
     f = lambda a, b, h: V(a, -.812 - h - (.765 - b) * -.25 + abs(a) ** 2 * 5.0, b)
     E('Trim', panel(o, [(0, 0), (0, .046), (.003, .049), (.008, .047)], f), BLACK)
     E('LightRear', panel(inset(o, .008), [(0, .040), (0, .054), (.004, .060), (.014, .064)], f), sharp=60)
@@ -354,13 +355,13 @@ def tail():
     E('Trim', tube([V(.150, -.655, .813), V(.128, -.655, .775), V(.10, -.655, .735)], .0075, 6), FRAME, 'satin', mir=True)
     E('Trim', tube([V(.128, -.440, .752), V(.105, -.43, .720)], .011, 8), FRAME, 'satin', mir=True)
     # rear indicators
-    indicator(V(.100, -.795, .722), V(.158, -.802, .722), -1)
+    indicator(V(.072, -.795, .722), V(.158, -.802, .722), -1)
 
 def indicator(a, b, d):
     E('Trim', tube([a, (a + b) / 2, b], [.0085, .0065, .008], 8), BLACK, mir=True)
     ax = V(0, d, 0)
-    E('Trim', mov(lathe([(-.022, .006), (-.016, .0155), (.008, .0225)], (0, 0, 0), ax, 12), Matrix.Translation(b + V(.012, 0, 0)) @ Matrix.Diagonal((1.25, 1, .9, 1))), BLACK, mir=True)
-    E('Trim', mov(lathe([(.0075, .0212), (.015, .0185), (.0195, .006)], (0, 0, 0), ax, 12), Matrix.Translation(b + V(.012, 0, 0)) @ Matrix.Diagonal((1.25, 1, .9, 1))), AMBER, 'gloss', mir=True)
+    E('Trim', mov(lathe([(-.022, .006), (-.016, .0155), (.008, .0225)], (0, 0, 0), ax, 10), Matrix.Translation(b + V(.012, 0, 0)) @ Matrix.Diagonal((1.25, 1, .9, 1))), BLACK, mir=True)
+    E('Trim', mov(lathe([(.0060, .0200), (.0155, .0182), (.0200, .006)], (0, 0, 0), ax, 10), Matrix.Translation(b + V(.012, 0, 0)) @ Matrix.Diagonal((1.25, 1, .9, 1))), AMBER, 'gloss', mir=True)
 
 def guard(path, half, drop, thick, mat, tint, taper=None, sharp=45):
     """Mudguard: curved gutter section with real thickness, swept in the side plane."""
@@ -372,32 +373,32 @@ def guard(path, half, drop, thick, mat, tint, taper=None, sharp=45):
         else: w, dr = half, drop
         out = [(-1, -1), (-.96, -.36), (-.60, 0), (0, .10), (.60, 0), (.96, -.36), (1, -1)]
         s = [p + V(x * w, 0, 0) + nn * (y * dr) for x, y in out]
-        s += [p + V(x * (w - thick), 0, 0) + nn * (y * dr - (thick if abs(x) < .99 else 0)) for x, y in reversed(out) if x != 0]
+        s += [p + V(x * (w - thick), 0, 0) + nn * (y * dr - (thick if abs(x) < .99 else 0)) for x, y in reversed(out) if abs(x) not in (0, .96)]
         g.append(s)
     E(mat, loft(g), tint, sharp=sharp, tag='mudguards')
 
 def rear_guard():
-    p = crom([V(0, -.365, .520), V(0, -.415, .625), V(0, -.52, .690), V(0, -.66, .705), V(0, -.80, .682), V(0, -.915, .612), V(0, -.985, .510), V(0, -1.020, .415)], 2)
+    p = crom([V(0, -.365, .520), V(0, -.415, .625), V(0, -.52, .690), V(0, -.66, .705), V(0, -.80, .682), V(0, -.925, .614), V(0, -1.010, .510), V(0, -1.058, .405)], 2)
     guard(p, .067, .032, .003, 'Trim', BLACK)
     # plate bracket, plate, reflector and plate lamp
     t = V(0, -.075, -.110); t /= np.linalg.norm(t); nn = V(0, t[2], -t[1])
-    c = V(0, -.962, .578)
+    c = V(0, -.972, .580)
     fr = lambda a, b, h: c + V(a, 0, 0) + (-t) * b + nn * h
     E('Trim', panel(rrect(.212, .112, .008, 2), [(0, .020), (0, .0245), (.0015, .0255)], fr), BLACK)
-    E('Trim', panel(rrect(.05, .07, .008, 1), [(0, -.006), (0, .021)], fr), BLACK)
+    E('Trim', panel(rrect(.05, .07, .008, 1), [(0, -.034), (0, .021)], fr), BLACK)
     v, F, _ = panel(rrect(.200, .100, .006, 2), [(0, .0245), (0, .0270), (.0006, .0276)], fr)
     loc = lambda q: ((q - c)[0], (q - c).dot(-t))
     T = [tuple((.5 + loc(v[i])[0] / .200, .5 - loc(v[i])[1] / .100) for i in f) for f in F]
     E('Trim', (v, F, T), '#ffffff', 'plate_r')
     for x in (-.04, .04): E('Metal', bolt(fr(x, .043, .027), nn, .0045, .003), CHROME)
-    E('Trim', panel(rrect(.05, .022, .006, 2, 0, .068), [(0, -.004), (0, .038), (.004, .043)], fr), BLACK)
-    E('LightRear', panel(rrect(.064, .026, .010, 2, 0, -.076), [(0, .004), (0, .012), (.003, .015)], fr), '#ff9a9a')
+    E('Trim', panel(rrect(.05, .022, .006, 2, 0, .068), [(0, -.034), (0, .038), (.004, .043)], fr), BLACK)
+    E('LightRear', panel(rrect(.064, .026, .010, 2, 0, -.076), [(0, -.024), (0, .012), (.003, .015)], fr), '#ff9a9a')
 
 def front_guard():
     global GRP; GRP = 'Handlebar'
-    a = np.radians(np.linspace(30, 178, 17)); rr = .3285
+    a = np.radians(np.linspace(30, 178, 15)); rr = .3285
     p = [HF + V(0, rr * math.cos(t), rr * math.sin(t)) for t in a]
-    tp = [min(1, .52 + .48 * math.sin(min(1, i / 4) * math.pi / 2)) * min(1, .60 + .40 * math.sin(min(1, (16 - i) / 4) * math.pi / 2)) for i in range(17)]
+    tp = [min(1, .52 + .48 * math.sin(min(1, i / 4) * math.pi / 2)) * min(1, .60 + .40 * math.sin(min(1, (14 - i) / 4) * math.pi / 2)) for i in range(15)]
     guard(p, .0555, .030, .003, 'Paint', '#ffffff', tp)
     # wire stays, front and rear, plus the fork brace
     for ang in (52, 160):
@@ -419,8 +420,8 @@ def fork():
     z0, z1, nb = .500, .735, 7
     ln = L(z0, z1); pr = [(0, .022)]
     for i in range(nb):
-        pr += [(ln * (i + .5) / nb, .0330 - .004 * i / nb), (ln * (i + 1) / nb, .0245 - .002 * i / nb)]
-    E('Rubber', lathe(pr, fk(X, z0), UP, 10), '#2c2b2b', sharp=100, mir=True)
+        pr += [(ln * (i + .28) / nb, .0325 - .004 * i / nb), (ln * (i + .72) / nb, .0325 - .004 * i / nb), (ln * (i + 1) / nb, .0235 - .002 * i / nb)]
+    E('Rubber', lathe(pr, fk(X, z0), UP, 9), '#2c2b2b', sharp=75, mir=True)
     # stanchion and cap
     E('Metal', lathe([(0, .0165), (L(.73, .902), .0165), (L(.73, .905), .015), (L(.73, .912), .015), (L(.73, .914), .010)], fk(X, .73), UP, 12), CHROME, mir=True)
     # yokes
@@ -436,7 +437,7 @@ def fork():
     rot = Matrix.Rotation(math.radians(58), 4, 'X')
     E('Metal', box(cc + V(.006, 0, 0), (.046, .088, .050), .006, rot, .014, 3), '#8f9296', 'cast')
     E('Metal', box(cc + V(.034, 0, 0), (.012, .052, .034), .003, rot, .012, 3), STEEL, 'cast')
-    E('Trim', loft([[p + V(dx, 0, 0) + UP * w for dx, w in ((-.004, -.016), (.004, -.016), (.004, .016), (-.004, .016))] for p in (cc + V(.030, .01, 0), fk(.080, .370))]), BLACK, 'satin')
+    E('Trim', loft([[p + V(dx, 0, 0) + UP * w for dx, w in ((-.004, -.016), (.004, -.016), (.004, .016), (-.004, .016))] for p in (cc + V(.0335, .01, 0), fk(.083, .370))]), BLACK, 'satin')
     # drum-side detail on the left: speedo drive and cable
     E('Metal', lathe([(-.062, .026), (-.050, .030), (-.044, .030)], HF, n=14), ALU, 'cast')
     E('Trim', tube(crom([HF + V(-.056, .0, .026), V(-.066, .60, .42), V(-.066, .53, .60), V(-.055, .43, .75), V(-.05, .375, .90)], 4), .0032, 5), '#101012')
@@ -445,7 +446,7 @@ def fork():
 def headlamp():
     global GRP, HL; GRP = 'Handlebar'
     # cowl: half sections rear to front, leaning with the fork
-    st = [(.405, .060, .868, .775), (.402, .092, .884, .758), (.440, .116, .900, .738), (.490, .120, .896, .732), (.522, .112, .886, .732), (.530, .108, .882, .736)]
+    st = [(.407, .046, .866, .778), (.405, .070, .882, .760), (.440, .114, .900, .738), (.490, .120, .896, .732), (.522, .112, .886, .732), (.530, .108, .882, .736)]
     def sec(y, w, t, b, k=1.0):
         h = t - b; m = lambda x, z: V(x, y - (z - .80) * .16, z)
         return [m(0, t), m(w * .55, t), m(w * .92, t - h * .06), m(w * 1.04, t - h * .28), m(w * .98, t - h * .55), m(w * .80, b + h * .14), m(w * .48, b), m(0, b)]
@@ -471,16 +472,16 @@ def headlamp():
     # smoked fly screen
     g1, g2 = [], []
     for i, t in enumerate(np.linspace(0, 1, 5)):
-        w = .090 * (1 - .42 * t ** 1.8); y = .492 - .085 * t - .02 * t * t; z = .890 + .092 * t
+        w = .098 * (1 - .50 * t ** 2.4); y = .500 - .040 * t - .012 * t * t; z = .886 + .082 * t
         a, b = [], []
         for x in np.linspace(-1, 1, 7):
-            q = V(x * w, y - .055 * x * x * (1 - .3 * t), z - .022 * x * x * (1 - t))
+            q = V(x * w, y - .050 * x * x * (1 - .3 * t), z - .022 * x * x * (1 - t))
             a.append(q); b.append(q + V(0, -.0025, -.0015))
         g1.append(a); g2.append(b[::-1])
-    E('Trim', loft([a + b for a, b in zip(g1, g2)]), '#0e0f13', 'gloss', 50)
+    E('Paint', loft([a + b for a, b in zip(g1, g2)]), sharp=50)
     # ears from the fork to the cowl
     E('Trim', tube([fk(.092, .800), V(.100, .435, .805), V(.098, .455, .808)], .009, 6), BLACK, mir=True)
-    indicator(V(.108, .445, .782), V(.158, .438, .782), 1)
+    indicator(V(.080, .445, .782), V(.158, .438, .782), 1)
     # front plate under the lamp
     f = lambda a, b, h: V(a, .505 + h - (b - .69) * .20, b)
     v, F, _ = panel(rrect(.190, .034, .004, 2, 0, .694), [(0, -.002), (0, .001), (.0005, .0015)], f)
@@ -496,7 +497,7 @@ def cluster():
     up = V(0, -math.sin(tilt), math.cos(tilt)); fw = V(0, math.cos(tilt), math.sin(tilt))
     fr = lambda a, b, h: c + V(a, 0, 0) + fw * b + up * h
     MP = fr(0, 0, .024)
-    o = bspline_closed([(-.050, .056), (0, .046), (.050, .056), (.094, .042), (.108, 0), (.094, -.042), (.050, -.054), (0, -.046), (-.050, -.054), (-.094, -.042), (-.108, 0), (-.094, .042)], 2)
+    o = bspline_closed([(-.050, .056), (0, .046), (.050, .056), (.094, .042), (.108, 0), (.094, -.042), (.050, -.054), (0, -.046), (-.050, -.054), (-.094, -.042), (-.108, 0), (-.094, .042)], 3)
     E('Trim', panel(o, [(.030, -.040), (.008, -.026), (0, -.004), (0, .009), (.003, .012)], fr), BLACK)
     for x, cell in ((-.049, 'speedo'), (.049, 'fuel')):
         E('Metal', lathe([(.004, .0445), (.020, .0445), (.0225, .0425), (.020, .0395), (.0135, .0390)], fr(x, 0, 0), up, 20), CHROME)
@@ -528,7 +529,7 @@ def handlebar():
         for dy in (-.011, .011): E('Metal', bolt(V(x, .286 + dy - .004, .952 + dy * .15), (0, -.17, .98), .0045, .005), STEEL, mir=True)
     p, d = bar_at(.302)
     # grips: ribbed rubber with flange and end weight
-    pr = [(-.058, .0135), (-.058, .0225), (-.053, .0225), (-.051, .0165)]
+    pr = [(-.071, .0135), (-.071, .0225), (-.053, .0225), (-.051, .0165)]
     for i in range(4): pr += [(-.040 + i * .024, .0170), (-.032 + i * .024, .0152)]
     pr += [(.054, .0168), (.058, .0150)]
     E('Rubber', lathe(pr, p, d, 8), '#262526', sharp=75, mir=True)
@@ -544,14 +545,14 @@ def handlebar():
             E('Trim', panel(rrect(.020, h, .003, 1), [(0, -.003), (0, .003), (.0015, .0045)], lambda a, b, k: c0 + V(a, 0, b) + V(0, -1, 0) * k), cc[i])
     # levers with perches
     a, d = bar_at(.180)
-    E('Metal', lathe([(-.011, .0175), (.011, .0175)], a, d, 10), ALU, 'cast', mir=True)
+    E('Metal', lathe([(-.011, .0175), (.019, .0175)], a, d, 10), ALU, 'cast', mir=True)
     pv = a + V(.012, .036, -.004)
     E('Metal', tube([a + V(0, .010, 0), pv], [.011, .009], 8), ALU, 'cast', mir=True)
-    lv = crom([pv + V(-.006, 0, 0), pv + V(.030, .012, 0), pv + V(.075, .004, -.002), pv + V(.125, -.016, -.004), pv + V(.170, -.030, -.002)], 3)
+    lv = crom([pv + V(-.006, 0, 0), pv + V(.030, .012, 0), pv + V(.075, .004, -.002), pv + V(.125, -.016, -.004), pv + V(.170, -.030, -.002)], 2)
     E('Metal', tube(lv, [.0068] * (len(lv) - 4) + [.0062, .0058, .0070, .0085], 7, up=(0, 0, 1), flat=1.35), '#cfd1d3', 'cast', sharp=70, mir=True)
     # brake fluid reservoir (right)
     E('Trim', box(V(.176, .268, .994), (.052, .034, .024), .003, r=.006), BLACK)
-    E('Trim', box(V(.176, .268, 1.008), (.056, .038, .006), .0015, r=.006), '#2a2b2f')
+    E('Trim', box(V(.176, .268, 1.008), (.056, .038, .006), .0015, r=.002), '#2a2b2f')
     # clutch and throttle cables
     E('Trim', tube(crom([pv * V(-1, 1, 1) + V(.004, .01, 0), V(-.130, .372, .955), V(-.115, .435, .880), V(-.052, .405, .800), V(-.030, .345, .735)], 4), .0032, 5), '#101012')
     E('Trim', tube(crom([V(.205, .262, .955), V(.150, .350, .930), V(.118, .418, .850), V(.052, .400, .790), V(.030, .345, .735)], 4), .0032, 5), '#101012')
@@ -562,10 +563,10 @@ def handlebar():
     E('Metal', tube(crom([st, st + V(.004, .008, .020), V(.262, .258, 1.030), mc + V(-.012, .016, 0)], 3), .0048, 7), CHROME, mir=True)
     ang = math.radians(-9)
     ex, ny = V(math.cos(ang), math.sin(ang), 0), V(math.sin(ang), -math.cos(ang), 0)
-    o = bspline_closed([(-.072, .026), (-.030, .038), (.040, .040), (.072, .026), (.074, -.012), (.050, -.036), (-.020, -.039), (-.066, -.026), (-.078, .0)], 2)
+    o = bspline_closed([(-.072, .026), (-.030, .038), (.040, .040), (.072, .026), (.074, -.012), (.050, -.036), (-.020, -.039), (-.066, -.026), (-.078, .0)], 3)
     fr = lambda a, b, h: mc + ex * a + V(0, 0, 1) * b + ny * h
-    E('Trim', panel(o, [(.028, -.022), (.008, -.014), (0, .001), (0, .0065), (.004, .0060)], fr), BLACK, sharp=50, mir=True)
-    E('Metal', panel(inset(o, .004), [(0, .001), (0, .0062)], fr), '#aeb9c6', 'mirror', mir=True)
+    E('Trim', panel(o, [(.028, -.022), (.008, -.014), (0, .001), (0, .0050), (.004, .0052)], fr), BLACK, sharp=50, mir=True)
+    E('Metal', panel(inset(o, .004), [(0, .001), (0, .0072)], fr), '#aeb9c6', 'mirror', mir=True)
 
 # ================================================================ FRAME, SUSPENSION
 def frame():
@@ -628,8 +629,8 @@ def suspension():
     E('Metal', lathe([(.0475, .070), (.054, .070), (.060, .060), (.062, .030), (.072, .022)], HR, n=24), ALU, 'cast')
     E('Metal', tube([HR + V(.066, -.020, -.050), HR + V(.074, -.030, -.092)], [.009, .006], 8), STEEL)
     E('Metal', lathe([(0, .009), (.016, .009)], HR + V(.058, -.018, -.042), n=8), STEEL)
-    E('Metal', tube([HR + V(.074, -.052, -.090), V(.086, -.44, .222), V(.112, -.16, .258)], .0036, 5), CHROME)
-    E('Metal', helix(HR + V(.074, -.020, -.0898), HR + V(.076, .020, -.0895), .0062, .0016, 4, 6, 3), STEEL)
+    E('Metal', tube([HR + V(.074, -.118, -.0884), HR + V(.074, -.030, -.0905), V(.086, -.44, .222), V(.112, -.16, .258)], .0036, 5), CHROME)
+    E('Metal', tube([HR + V(.0745, -.104, -.0888), HR + V(.074, -.046, -.0901)], .0062, 6), STEEL)
 
 # ================================================================ ENGINE
 def engine():
@@ -643,9 +644,9 @@ def engine():
     E('Metal', lathe([(.108, .034), (.118, .034), (.121, .030)], (0, .088, .330), n=16), '#b9bcbe', 'cast', 32)
     E('Trim', lathe([(.106, .013), (.120, .013), (.123, .010)], (0, .066, .398), n=10), BLACK)
     for y, z in ((.142, .385), (.080, .420), (-.028, .443), (-.112, .412), (-.140, .345), (-.112, .270), (-.028, .241), (.078, .248), (.140, .296)):
-        E('Metal', bolt((.079, y * .985, z), (1, 0, 0), .0062, .010), CHROME)
+        E('Metal', bolt((.079, y * .955, .34 + (z - .34) * .96), (1, 0, 0), .0062, .010), CHROME)
     # left: alternator cover and sprocket cover
-    E('Metal', lathe([(.070, .098), (.081, .098), (.096, .088), (.108, .074), (.110, .064), (.107, .061), (.107, .030), (.112, .028)], (0, .050, .335), (-1, 0, 0), 24), '#a4a7aa', 'cast', 32)
+    E('Metal', lathe([(.070, .098), (.081, .098), (.096, .088), (.108, .074), (.110, .064), (.107, .061), (.107, .030), (.112, .028)], (0, .050, .335), (-1, 0, 0), 20), '#a4a7aa', 'cast', 32)
     o = bspline_closed([(-.030, .440), (-.110, .438), (-.170, .400), (-.170, .305), (-.120, .245), (-.040, .235)], 2)
     E('Metal', panel(o, [(0, -.070), (0, -.082), (.004, -.088), (.012, -.090)], side), '#96999c', 'cast', 35)
     for a in range(20, 380, 60):
@@ -681,7 +682,7 @@ def exhaust():
     E('Metal', lathe([(0, .030), (.010, .030), (.014, .022)], p[0] - V(0, .006, 0), (0.1, 1, -.05), 8), STEEL, 'cast')
     # silencer: tapered megaphone with rolled end cap
     a, b = V(.156, -.190, .234), V(.162, -.800, .338); d = b - a; L = np.linalg.norm(d); d /= L
-    E('Metal', lathe([(0, .0175), (.010, .0215), (.060, .0330), (.140, .0412), (L - .058, .0430), (L - .052, .0450), (L - .038, .0450), (L - .033, .0410), (L, .0300), (L - .004, .0180), (L - .030, .0170)], a, d, 16), '#c4c6c8', 'chrome', 35)
+    E('Metal', lathe([(0, .0175), (.010, .0215), (.060, .0330), (.140, .0412), (L - .058, .0430), (L - .052, .0450), (L - .038, .0450), (L - .033, .0410), (L, .0300), (L - .004, .0180), (L - .030, .0170)], a, d, 15), '#c4c6c8', 'chrome', 35)
     E('Trim', lathe([(L - .034, .0165), (L - .031, .0165)], a, d, 12), '#050505')
     E('Metal', lathe([(.004, .0235), (.016, .0235)], a, d, 12), STEEL)
     # slotted heat shield wrapped round the outer side
@@ -728,7 +729,7 @@ def controls():
         E('Rubber', lathe([(0, .008), (.003, .0105), (.036, .0105), (.040, .008)], (-.134, y, z), (-1, 0, 0), 8), '#2a2929')
     # kick starter (right), folded up
     E('Metal', lathe([(.085, .015), (.128, .015), (.130, .019), (.150, .019), (.153, .015)], (0, -.128, .335), n=12), STEEL)
-    E('Metal', tube(crom([V(.142, -.128, .340), V(.146, -.150, .400), V(.162, -.172, .470), V(.166, -.178, .505)], 3), [.0105, .0100, .0092, .0086, .0082, .0080, .0080, .0082, .0090, .0100], 8), CHROME)
+    E('Metal', tube(crom([V(.142, -.128, .340), V(.146, -.150, .400), V(.162, -.172, .470), V(.166, -.178, .505)], 2), [.0105, .0098, .0088, .0080, .0080, .0084, .0100], 8), CHROME)
     E('Metal', lathe([(-.010, .010), (.012, .010)], (.166, -.178, .505), n=8), CHROME)
     E('Rubber', lathe([(0, .008), (.002, .0112), (.050, .0112), (.054, .008)], (.176, -.178, .505), (1, 0, 0), 8), '#2a2929')
 
@@ -741,18 +742,18 @@ def stands():
     # side stand folded back (left)
     E('Trim', box((-.098, -.080, .232), (.026, .044, .034), .003), FRAME, 'satin')
     E('Metal', tube(crom([V(-.114, -.078, .226), V(-.134, -.170, .200), V(-.140, -.300, .186)], 3), .0088, 8), STEEL, 'cast')
-    E('Metal', box((-.143, -.312, .184), (.010, .052, .030), .002, r=.008), STEEL, 'cast')
-    E('Metal', helix(V(-.112, -.055, .240), V(-.128, -.150, .216), .0060, .0016, 8, 6, 3), CHROME)
+    E('Metal', box((-.1415, -.312, .183), (.013, .052, .030), .002, r=.008), STEEL, 'cast')
+    E('Metal', tube([V(-.112, -.055, .240), V(-.128, -.150, .216)], .0055, 5), STEEL)
 
 def saree_guard():
     # hoop with bars and a mesh-like lower plate, left side
     x = -.168
     o = [(-.455, .640), (-.600, .655), (-.800, .650), (-.885, .610), (-.885, .520), (-.800, .440), (-.640, .418), (-.500, .425), (-.440, .490), (-.435, .580)]
-    E('Metal', tube(crom([V(x, *q) for q in o], 2, closed=True), .0068, 7, closed=True), CHROME)
+    E('Metal', tube(crom([V(x, *q) for q in o], 3, closed=True), .0068, 6, closed=True, tol=.0012), CHROME)
     for z, y0, y1 in ((.602, -.436, -.888), (.560, -.434, -.893), (.518, -.436, -.884), (.476, -.448, -.846)):
         E('Metal', tube([V(x, y0, z), V(x - .004, (y0 + y1) / 2, z), V(x, y1, z)], .0040, 5), CHROME)
     for y, z0, z1 in ((-.560, .422, .651), (-.740, .428, .652)):
-        E('Metal', box((x + .004, y, (z0 + z1) / 2), (.004, .016, z1 - z0), .001, r=.003, k=1), CHROME)
+        E('Metal', box((x + .0058, y, (z0 + z1) / 2), (.004, .016, z1 - z0), .001, r=.003, k=1), CHROME)
     for a, b in ((V(x, -.500, .645), V(-.106, -.500, .700)), (V(x, -.800, .650), V(-.082, -.780, .740)), (V(x, -.440, .500), V(-.112, -.372, .440))):
         E('Metal', tube([a, a * .5 + b * .5 + V(-.006, 0, 0), b], .0062, 6), CHROME)
 
@@ -790,7 +791,7 @@ def assemble():
 def cull(o):
     """Deletes triangles that can never be seen: no ray from them leaves their own rigid group."""
     bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
-    tree = BVHTree.FromBMesh(bm); N = 72; ga = math.pi * (3 - math.sqrt(5)); hemi = []
+    gl = MI['Glass']; tree = BVHTree.FromPolygons([v.co for v in bm.verts], [[v.index for v in f.verts] for f in bm.faces if f.material_index != gl]); N = 72; ga = math.pi * (3 - math.sqrt(5)); hemi = []
     for i in range(N):
         z = max(.03, (i + .5) / N); r = math.sqrt(1 - z * z); hemi.append(Vector((r * math.cos(ga * i), r * math.sin(ga * i), z)))
     dead = []
@@ -804,7 +805,10 @@ def cull(o):
             if any(tree.ray_cast(p, d, 4.0)[0] is None for d in ds): seen = True; break
         if not seen: dead.append(f)
     print('  hidden faces removed', o.name, len(dead), 'of', len(bm.faces))
-    bmesh.ops.delete(bm, geom=dead, context='FACES'); bm.to_mesh(o.data); bm.free()
+    bmesh.ops.delete(bm, geom=dead, context='FACES')
+    pid = bm.faces.layers.int['pid']
+    for f in bm.faces: STAT[IDS[f[pid]]] = STAT.get(IDS[f[pid]], 0) + 1
+    bm.faces.layers.int.remove(pid); bm.to_mesh(o.data); bm.free()
 
 def value_noise(P, s):
     q = P * s; i = np.floor(q).astype(np.int64); f = q - i; f = f * f * (3 - 2 * f); out = 0
@@ -864,9 +868,9 @@ def weather(objs):
         for p in me.polygons: pm[p.loop_start:p.loop_start + p.loop_total] = p.material_index
         names = np.array([m.name for m in me.materials])[pm]
         dust_k = np.where(names == 'Seat', .30, 1.0)
-        ca = me.color_attributes['Color']; c = np.empty(len(me.loops) * 4); ca.data.foreach_get('color', c); c = c.reshape(-1, 4)[:, :3]
+        ca = me.color_attributes['Color']; c = np.empty(len(me.loops) * 4); ca.data.foreach_get('color', c); c = c.reshape(-1, 4); clean = c[:, 3] < .5; c = c[:, :3]
         D, W, A = (dust[lv] * dust_k)[:, None], wear[lv][:, None], (.22 + .78 * ao)[lv][:, None]
-        lamp = np.isin(names, ['LightFront', 'LightRear', 'Glass'])
+        lamp = np.isin(names, ['LightFront', 'LightRear', 'Glass']) | clean
         paint = names == 'Paint'
         D = np.where(lamp[:, None], 0, D); W = np.where((names == 'Trim')[:, None], W, 0); A = np.where(lamp[:, None], 1, A)
         res = c * (1 - D) + dust_c * D

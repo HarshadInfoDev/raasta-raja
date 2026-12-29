@@ -72,12 +72,14 @@ def add(node,mat,V,F,col=(1,1,1),sharp=35,uv='box',uvf=None,solid=None,out=None,
             c.F=[f[::-1] for f in c.F]; c.UV=[u[::-1] for u in c.UV]; c.N=-c.N
     bm.free(); CH.append(c); return c
 TILE={'Paint':.9,'Seat':6.2,'Metal':3.0,'Rubber':3.0,'Glass':1,'LightFront':1,'LightRear':1}
+MIR=(0.8809,0.5762)  # smoothest spot of metal_orm
 SW={'grain':(.75,.25),'matte':(.25,.25)}
 def uvmap(m,p,uv):
     if m=='Trim':
         if uv in ('box','grain'): return (.75+p[0]*.16,.25+(p[1]-.5)*.16*1.0)
         if uv=='matte': return (.25+p[0]*.16,.25+(p[1]-.5)*.16)
         i={'mt':0,'semi':1,'gloss':2}[uv]; return ((959+p[0]*8)/1024,1-(234+i*70+p[1]*8)/1024)
+    if uv=='mirror': return MIR
     s=TILE[m]; return (p[0]*s,p[1]*s)
 def rect(x,y,w,h,pad=1): return ((x+pad)/1024,1-(y+h-pad)/1024,(x+w-pad)/1024,1-(y+pad)/1024)
 # ---- primitives: return (V,F)
@@ -135,10 +137,11 @@ def sweep(P,sec,up=(0,0,1),closed=False,cap=True):
     """section points (side,up) along a path"""
     T,U=frames(P,closed,up); return loft([[p+np.cross(t,u)*s[0]+u*s[1] for s in sec] for p,t,u in zip(np.asarray(P,float),T,U)],cap,closed)
 def rrect(w,h,r,n=3):
+    if n==0: r=0
     o=[]
     for cx,cy,a0 in ((w/2-r,h/2-r,0),(-w/2+r,h/2-r,90),(-w/2+r,-h/2+r,180),(w/2-r,-h/2+r,270)):
         for k in range(n+1):
-            a=math.radians(a0+90*k/n); o.append((cx+r*math.cos(a),cy+r*math.sin(a)))
+            a=math.radians(a0+(90*k/n if n else 45)); o.append((cx+r*math.cos(a),cy+r*math.sin(a)))
     return o
 def lathe(prof,n=16,o=(0,0,0),ax=(1,0,0),closed_prof=False,a0=0,cap=False):
     """prof: (h along axis, radius)"""
@@ -147,7 +150,7 @@ def lathe(prof,n=16,o=(0,0,0),ax=(1,0,0),closed_prof=False,a0=0,cap=False):
     V,F=grid(G,cu=closed_prof,cv=True)
     if cap: F=F+[tuple(range(n)),tuple(range((len(prof)-1)*n,len(prof)*n))]
     return V,F
-def box(c,s,b=.01,seg=2,rot=None,prof=.5):
+def box(c,s,b=.01,seg=1,rot=None,prof=.5):
     """rounded box; rot is a 3x3 / Matrix"""
     bm=bmesh.new(); bmesh.ops.create_cube(bm,size=1)
     for v in bm.verts: v.co=Vector((v.co.x*s[0],v.co.y*s[1],v.co.z*s[2]))

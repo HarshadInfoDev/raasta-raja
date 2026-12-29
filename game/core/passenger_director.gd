@@ -47,11 +47,24 @@ func start_boarding() -> void:
 func start_leaving(kerb: Vector3) -> void:
 	if person == null: return
 	_path_goal = kerb
-	person.reparent(self, true)
 	_seat_from = person.global_transform
+	person.leave_seat(self, _seat_from)
 	_blend = 0.0
 	person.play("idle")
 	_phase = 5
+
+## After loading a saved ride that was already under way.
+func seat_now(look_seed: int) -> void:
+	clear()
+	person = Person.new()
+	add_child(person)
+	person.setup(look_seed, "passenger")
+	person.play(_ride_anim)
+	person.sit_at(_vehicle.mount_point("SeatPassenger"))
+	_phase = 4
+
+func is_leaving() -> bool:
+	return _phase == 5 or _phase == 6
 
 func clear() -> void:
 	if person != null: person.queue_free()
@@ -75,17 +88,14 @@ func _physics_process(dt: float) -> void:
 				_phase = 3
 		3:
 			_blend = minf(_blend + dt / SEAT_TIME, 1.0)
-			var seat: Node3D = _vehicle.find_child("SeatPassenger", true, false)
-			if seat == null:
-				push_error("PassengerDirector: vehicle has no SeatPassenger")
-				return
+			var seat := _vehicle.mount_point("SeatPassenger")
 			if _blend >= 1.0:
 				person.sit_at(seat)
 				_phase = 4
 				seated.emit()
 			else:
 				var to := seat.global_transform.orthonormalized()
-				to.origin -= Vector3.UP * 0.45
+				to.origin -= to.basis * person.seat_point(_ride_anim)
 				person.global_transform = _seat_from.orthonormalized().interpolate_with(to, smoothstep(0.0, 1.0, _blend))
 		5:
 			_blend = minf(_blend + dt / SEAT_TIME, 1.0)

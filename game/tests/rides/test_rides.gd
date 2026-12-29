@@ -264,6 +264,18 @@ func test_no_reachable_stop() -> void:
 	check(b.reach(S.OFFERED), "recovers")
 
 
+func test_far_off_the_map() -> void:
+	var b := _bench()
+	b.reach(S.DRIVING)
+	b.car.global_position = Vector3(9000, 0, 0)
+	b.car.speed_mps = 40.0
+	b.pass_time(0.6)  # the lane is looked up twice a second
+	var speeding: float = b.rides.tracker.to_dict().speeding
+	b.pass_time(3.0)
+	equal(b.rides.state, S.DRIVING, "goes on where no lane is near")
+	equal(b.rides.tracker.to_dict().speeding, speeding, "an unknown limit costs nothing")
+
+
 func test_kind_comes_from_the_vehicle() -> void:
 	var b := _bench()
 	equal(b.rides.vehicle_kind, "auto", "auto")

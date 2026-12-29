@@ -14,6 +14,7 @@ class FakeGraph extends RefCounted:
 		for i in r.size() - 1: m += r[i].distance_to(r[i + 1])
 		return m
 	func nearest_lane(p: Vector3) -> Dictionary:
+		if maxf(absf(p.x), absf(p.z)) > 4000.0: return {}
 		var forward := -vehicle.global_basis.z
 		return {"point": p, "direction": -forward if against_traffic else forward, "limit_mps": limit_mps,
 			"distance": maxf(0.0, maxf(absf(p.x), absf(p.z)) - 800.0)}

@@ -90,6 +90,7 @@ enum Kind { AUTO, BIKE }
 @export var headlight_pos: Vector3 = Vector3(0.0, 0.80, -1.24)
 @export var indicator_front: Vector3 = Vector3(0.45, 0.80, -1.10) ## right side, mirrored for left
 @export var indicator_rear: Vector3 = Vector3(0.43, 0.61, 1.39)
+@export var reverse_lamp: Vector3 = Vector3(0.43, 0.56, 1.39) ## right side, mirrored; zero = none fitted
 @export var charm_pos: Vector3 = Vector3(0.24, 1.53, -0.66) ## auto: top of the windscreen, inside
 @export var eye: Vector3 = Vector3(0.0, 1.38, -0.25)
 @export var eye_down_deg: float = 4.0                    ## first-person view below the horizon

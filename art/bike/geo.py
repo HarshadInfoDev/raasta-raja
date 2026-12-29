@@ -159,12 +159,13 @@ def tube(path, r, n=8, closed=False, caps=True, up=None, flat=1.0, tol=None):
     g = []
     for p, (a, b), q in zip(P, fr, R):
         g.append([p + q * (math.cos(k / n * math.tau) * a * flat + math.sin(k / n * math.tau) * b) for k in range(n)])
-    return grid(g, cu=closed, cv=True, cap0=caps and not closed, cap1=caps and not closed)
+    return (*grid(g, cu=closed, cv=True, cap0=caps and not closed, cap1=caps and not closed), min(82, 360 / n + 5))
 
 
 def lathe(prof, origin=(0, 0, 0), axis=(1, 0, 0), n=16, closed=False, a0=0.0):
     """prof [(t along axis, r)], capped at both ends unless closed (ring profile)."""
     o, ax = np.array(origin, float), np.array(axis, float)
+    hexa = n == 6                              # six sides on purpose: a nut, keep it faceted
     n = min(n, max(6, segs(max(q for _, q in prof), n)))
     ax /= np.linalg.norm(ax)
     r = V(0, 0, 1) if abs(ax[2]) < 0.9 else V(0, 1, 0)
@@ -172,7 +173,8 @@ def lathe(prof, origin=(0, 0, 0), axis=(1, 0, 0), n=16, closed=False, a0=0.0):
     s = np.cross(ax, r)
     g = [[o + ax * t + q * (math.cos(a0 + k / n * math.tau) * r + math.sin(a0 + k / n * math.tau) * s)
           for k in range(n)] for t, q in prof]
-    return grid(g, cu=closed, cv=True, cap0=not closed, cap1=not closed)
+    p = grid(g, cu=closed, cv=True, cap0=not closed, cap1=not closed)
+    return p if hexa else (*p, min(66, 360 / n + 5))
 
 
 def inset(o, d):
@@ -239,15 +241,15 @@ def loft(sections, cap=True):
 
 
 def mirx(prim):
-    v, f, t = prim
+    v, f, t = prim[:3]
     v = np.array(v, float).copy(); v[:, 0] *= -1
-    return v, [tuple(reversed(q)) for q in f], [tuple(reversed(q)) for q in t]
+    return (v, [tuple(reversed(q)) for q in f], [tuple(reversed(q)) for q in t], *prim[3:])
 
 
 def mov(prim, M):
-    v, f, t = prim
+    v, f, t = prim[:3]
     A = np.array(M)
-    return np.array(v) @ A[:3, :3].T + A[:3, 3], f, t
+    return (np.array(v) @ A[:3, :3].T + A[:3, 3], f, t, *prim[3:])
 
 
 def bolt(p, axis, r=0.006, h=0.005):

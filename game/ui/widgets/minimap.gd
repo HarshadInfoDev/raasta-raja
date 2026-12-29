@@ -2,7 +2,10 @@ class_name MiniMap
 extends Control
 ## Heading-up map of the route ahead. Only the route is drawn, so it reads at a glance.
 
-const RANGE := 130.0  ## metres from the player to the top edge
+const NEAR := 130.0  ## metres from the player to the top edge, when the next turn is close
+const FAR := 560.0
+var reach := NEAR
+var want_reach := NEAR
 var guide: TurnGuide
 var player := Transform3D.IDENTITY
 var stop := Vector3.ZERO
@@ -16,8 +19,17 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+## Zooms so that the next turn is always on the map.
+func show_until(metres: float) -> void:
+	want_reach = clampf(metres * 1.25, NEAR, FAR)
+
+
+func _process(delta: float) -> void:
+	reach = lerpf(reach, want_reach, 1.0 - exp(-delta * 6.0))
+
+
 func _scale() -> float:
-	return size.y * 0.72 / RANGE
+	return size.y * 0.72 / reach
 
 
 func to_map(p: Vector3) -> Vector2:
@@ -37,7 +49,7 @@ func _draw() -> void:
 		var pts := PackedVector2Array([to_map(from.point)])
 		for i in range(int(from.index), guide.route.size()):
 			pts.append(to_map(guide.route[i]))
-			if guide.route[i].distance_to(player.origin) > RANGE * 2.5: break
+			if guide.route[i].distance_to(player.origin) > reach * 2.5: break
 		if pts.size() > 1 and _length(pts) > 2.0:
 			draw_polyline(pts, UiKit.IVORY, 15.0, true)
 			draw_polyline(pts, UiKit.MARIGOLD_DEEP, 9.0, true)

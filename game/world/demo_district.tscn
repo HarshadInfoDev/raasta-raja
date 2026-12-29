@@ -1,0 +1,6 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://world/city_world.gd" id="1"]
+[ext_resource type="Resource" path="res://world/packs/sabarpur.tres" id="2"]
+[node name="DemoDistrict" type="Node3D"]
+script = ExtResource("1")
+auto_pack = ExtResource("2")

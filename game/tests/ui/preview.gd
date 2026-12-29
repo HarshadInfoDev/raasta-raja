@@ -3,7 +3,7 @@ extends Node
 ## All in one run: PREVIEW_ALL="outdir" with PREVIEW_LANGS="en,gu" writes one picture per screen.
 const SCREENS: PackedStringArray = ["title", "title_settings", "home_off", "home_on", "drive_online", "offer", "pickup", "pickup_buttons",
 	"lefty", "waiting", "otp", "otp_wrong", "otp_right", "driving", "trip", "trip_cancel", "arrived", "pay_qr", "pay_cash", "bill", "stars", "earnings",
-	"set_controls", "set_sound", "set_screen", "pause", "notch"]
+	"set_controls", "set_sound", "set_graphics", "set_language", "pause", "notch"]
 var manual := false  ## set by tests, which call show_screen() themselves
 var stage: Node3D
 var hud: Hud
@@ -57,7 +57,7 @@ func show_screen(id: String, lang: String) -> void:
 	if history: for i in 3: await _whole_ride(i)
 	if id == "earnings" or id.begins_with("set_"):
 		hud.open_phone(hud.phone.earnings if id == "earnings" else hud.phone.settings_page)
-		if id.begins_with("set_"): hud.phone.settings_view.show_page(["set_controls", "set_sound", "set_screen"].find(id))
+		if id.begins_with("set_"): hud.phone.settings_view.show_page(["set_controls", "set_sound", "set_graphics", "set_language"].find(id))
 		return
 	rides.go_online()
 	hud.close_phone()

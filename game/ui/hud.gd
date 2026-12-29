@@ -137,9 +137,10 @@ func layout() -> void:
 
 func _on_setting(key: String) -> void:
 	match key:
-		"language": settings.apply(get_viewport())
-		"graphics": settings.apply(get_viewport())
+		"language": UiText.set_language(settings.value("language"))
+		"graphics": settings.apply_graphics(get_viewport())
 		"left_handed": layout()
+		"camera_shake": _apply_shake()
 		_: if key.begins_with("volume_"): settings.apply_volume(key)
 
 
@@ -246,6 +247,12 @@ func toggle_camera() -> void:
 	camera_changed.emit(int(cam.get(&"mode")))
 
 
+## The camera can be swapped at any time, so the setting is handed to whichever one is active.
+func _apply_shake() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam != null and &"shake_enabled" in cam: cam.set(&"shake_enabled", settings.value("camera_shake"))
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST: go_back()
 	elif what == NOTIFICATION_APPLICATION_PAUSED and _rides != null and is_inside_tree(): set_paused(true)
@@ -283,6 +290,7 @@ func _process(delta: float) -> void:
 
 
 func _guide() -> void:
+	_apply_shake()
 	var info := {"turn": "none", "distance": 0.0, "remaining": 0.0, "off_route": false}
 	if _target != Vector3.INF and _state in [RideManager.State.TO_PICKUP, RideManager.State.DRIVING]:
 		if minimap.stop != _target or guide.route.is_empty(): _reroute()
@@ -292,6 +300,7 @@ func _guide() -> void:
 			info = guide.update(_vehicle.global_position)
 	else: guide.set_route(PackedVector3Array())
 	minimap.has_stop = _target != Vector3.INF
+	minimap.show_until(info.distance)
 	var place := ""
 	var stop := _rides.target_stop()
 	if not stop.is_empty(): place = tr(stop.name_key)
@@ -305,7 +314,10 @@ func _reroute() -> void:
 	if graph == null:
 		push_error("Hud: world has no road graph")
 		return
-	guide.set_route(graph.call(&"find_route", _vehicle.global_position, _target))
+	# RoadGraph can take the heading too, which avoids routes that begin with a U-turn on the spot.
+	if graph.get_method_argument_count(&"find_route") >= 3:
+		guide.set_route(graph.call(&"find_route", _vehicle.global_position, _target, -_vehicle.global_basis.z))
+	else: guide.set_route(graph.call(&"find_route", _vehicle.global_position, _target))
 
 
 func _status_text() -> String:

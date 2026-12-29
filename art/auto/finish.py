@@ -35,7 +35,12 @@ def cull(chs,tree):
             for i in range(1,len(P)-1): n+=(P[i]-P[0]).cross(P[i+1]-P[0])
             if n.length<1e-12: keep.append(False); continue
             n.normalize(); t=n.orthogonal().normalized(); b=n.cross(t); vis=False
-            for p in [cen]+[cen.lerp(x,.92) for x in P]:
+            sp=[cen]+[cen.lerp(x,.95) for x in P]
+            if len(P)==4: # sample big faces densely: only a thin strip of them may be visible
+                nu=min(14,max(4,int(max((P[1]-P[0]).length,(P[2]-P[3]).length)/.022))); nv=min(14,max(4,int(max((P[3]-P[0]).length,(P[2]-P[1]).length)/.022)))
+                sp+=[P[0].lerp(P[1],(a+.5)/nu*.98+.01).lerp(P[3].lerp(P[2],(a+.5)/nu*.98+.01),(b_+.5)/nv*.98+.01) for a in range(nu) for b_ in range(nv)]
+            else: sp+=[cen.lerp((P[i]+P[i-1])/2,k_) for i in range(len(P)) for k_ in (.5,.93)]
+            for p in sp:
                 o=p+n*.0006
                 for x,y,z in q:
                     if tree.ray_cast(o,t*x+b*y+n*z,4.)[3] is None: vis=True; break
@@ -62,7 +67,7 @@ def corner_cols(c):
             if c.mat=='Paint':
                 d=.30*low[v]*(.4+.6*w[v]); col=col*np.array([1-.55*d,1-.75*d,1-.9*d])*(1-.10*up[v]*w[v])
             elif c.ao and c.mat in('Seat','Trim','Rubber','Metal'):
-                d=(.05+.16*up[v]*w[v]+.24*low[v]*(.3+.7*w[v])) if hz else .10+.16*abs(math.sin(math.atan2(*(c.V[v]-HUBS[c.node])[1:])*2.5+1))*(1 if c.mat=='Rubber' else .6)
+                d=(.05+.16*up[v]*w[v]+.24*low[v]*(.3+.7*w[v])) if hz else .04+.10*abs(math.sin(math.atan2(*(c.V[v]-HUBS[c.node])[1:])*2.5+1))*(1 if c.mat=='Rubber' else .6)
                 if c.mat=='Metal': d*=.5
                 col=col*(1-d)+DUST*d*(1.0 if c.mat!='Metal' else 1.6)
             res.append((*np.clip(col*k[v],0,1),1.))
@@ -93,7 +98,7 @@ def material(name,factor,base=None,orm=None,nrm=None,rough=.5,metal=0.,alpha=1.,
 PAINT=lin(16,112,62)
 M={'Paint':material('Paint',PAINT,'paint_base','paint_orm'),'Rubber':material('Rubber',(1,1,1),None,None,rough=.82),
  'Metal':material('Metal',(1,1,1),'metal_base','metal_orm',metal=1.),'Seat':material('Seat',(1,1,1),'vinyl_base','vinyl_orm','vinyl_nrm',ns=.6),
- 'Glass':material('Glass',(.60,.70,.68),rough=.06,alpha=.16),'LightFront':material('LightFront',(.88,.90,.92),rough=.10,emis=(1,.93,.80)),
+ 'Glass':material('Glass',(.55,.68,.64),rough=.05,alpha=.09),'LightFront':material('LightFront',(1,1,1),'lamp_base',rough=.07,emis=(1,.93,.80)),
  'LightRear':material('LightRear',(.50,.012,.010),rough=.14,emis=(1,.05,.03)),'Trim':material('Trim',(1,1,1),'trim_base','trim_orm')}
 def build_mesh(node,origin,rot):
     chs=[c for c in CH if c.node==node]; mats=[]; V=[];F=[];mi=[];UV=[];C=[];S=set();o=0
@@ -118,6 +123,15 @@ def empty(n,p,parent=None,rot=None):
     if rot is not None: e.rotation_euler=rot
     if parent: e.parent=parent
     return e
+# leak test: nobody in the cabin may see the road through the floor
+lk=bvh([c for c in CH if c.node=='Body'],False); leaks=[]
+for eye in ((0,.07,1.40),(-.45,.3,1.0),(.45,.3,1.0),(0,-.6,1.2),(.3,.45,.9),(-.3,.45,.9)):
+    for x in np.linspace(-.53,.53,54):
+        for y in np.linspace(-.48,1.0,75):
+            if abs(x)>fhw(y)-.006: continue
+            o=Vector(eye); d=Vector((x,y,.325))-o; 
+            if lk.ray_cast(o,d.normalized(),d.length+.02)[3] is None: leaks.append((round(float(x),2),round(float(y),2),eye))
+print('floor leaks',len(leaks),sorted(set(leaks))[:12])
 I3=np.eye(3); tot={}
 body,tot['Body']=build_mesh('Body',np.zeros(3),I3)
 sp=empty('SteerPivot',PIV,rot=(math.radians(RAKE),0,0))

@@ -4,6 +4,7 @@ extends RefCounted
 
 const LOOK := 12.0        ## metres before and after a point used to measure its bend
 const STEP := 3.0
+const COARSE := 6.0       ## scan step until a bend is found
 const TURN_DEG := 32.0    ## below this the road only curves
 const SHARP_DEG := 140.0
 const OFF_ROUTE := 22.0
@@ -52,7 +53,7 @@ func update(pos: Vector3) -> Dictionary:
 			else: out.turn = "right" if bend > 0.0 else "left"
 			out.distance = maxf(peak - _along, 0.0)
 			return out
-		s += STEP
+		s += COARSE
 	if remaining < ARRIVE: out.turn = "arrive"
 	return out
 

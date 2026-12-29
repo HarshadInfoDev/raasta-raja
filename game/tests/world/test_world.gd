@@ -1,0 +1,119 @@
+extends TestCase
+## Builds the real district once and checks it.
+const PACK := "res://world/packs/sabarpur.tres"
+static var _w: CityWorld
+func world() -> CityWorld:
+	if _w == null or not is_instance_valid(_w):
+		CrowdField.person_allowed = false
+		_w = CityWorld.new(); get_tree().root.add_child(_w); _w.build(load(PACK), 7)
+	return _w
+
+func test_build_time_and_geometry() -> void:
+	var w := world(); print("      build ms ", w.build_ms, " tris ", w.stats)
+	check(w.build_ms.total < 6000, "build took %d ms on this machine" % w.build_ms.total)
+	check(w.builder.lots.size() > 300, "only %d lots" % w.builder.lots.size())
+	check(w.pack.sign_sheet != null, "sign sheet missing")
+
+func test_no_building_overlaps_a_road_or_pavement() -> void:
+	var w := world(); var bad := 0
+	for l in w.builder.lots:
+		var y := Vector2(-l.x.y, l.x.x)
+		for i in 7:
+			for j in 7:
+				var p := l.center + l.x * l.half.x * (i / 3.0 - 1.0) + y * l.half.y * (j / 3.0 - 1.0); var hit := w.layout.clearance(p, 4.0)
+				if hit[1] != null and hit[0] < 0.2: bad += 1
+	equal(bad, 0, "building sample points on a road")
+
+func test_buildings_do_not_overlap_each_other() -> void:
+	var w := world(); var bad := 0
+	for i in w.builder.lots.size():
+		for j in range(i + 1, w.builder.lots.size()): if CityBuilder.overlap(w.builder.lots[i], w.builder.lots[j], -0.05): bad += 1
+	equal(bad, 0, "overlapping lots")
+
+func test_stops_are_reachable_and_at_the_left_kerb() -> void:
+	var w := world(); var rng := RandomNumberGenerator.new(); rng.seed = 3
+	var from := w.spawn_transform().origin
+	for n in 60:
+		var s := w.random_stop(rng, from, 60.0, 260.0); var p: Vector3 = s.position; var k: Vector3 = s.kerb
+		var d := from.distance_to(p); check(d >= 60.0 and d <= 260.0, "stop %.0f m away" % d)
+		var hit := w.layout.clearance(Vector2(p.x, p.z), 8.0); var e: RoadLayout.Edge = hit[1]
+		check(e != null and hit[0] < -0.5 and hit[0] > -1.6, "stop is not beside the kerb: %s" % hit[0])
+		var kh := w.layout.clearance(Vector2(k.x, k.z), 8.0); check(kh[0] > 0.1 and kh[0] < e.pavement, "kerb point not on the pavement: %.2f" % kh[0])
+		var h := Vector2(-sin(s.heading), -cos(s.heading)); var c := e.at(hit[2])
+		check((Vector2(p.x, p.z) - c).dot(RoadLayout.left(h)) > 0.0, "stop is on the right")
+		check((Vector2(k.x, k.z) - Vector2(p.x, p.z)).dot(RoadLayout.left(h)) > 0.5, "kerb is not on the left of the stop")
+		var r := w.graph.find_route(from, p); check(r.size() > 1, "stop cannot be reached from %s" % from)
+		if r.size() > 1:
+			check(r[-1].distance_to(p) < 3.5, "route ends %.1f m from the stop" % r[-1].distance_to(p))
+			var last := (r[-1] - r[-2]).normalized(); check(Vector2(last.x, last.z).dot(h) > 0.7, "route arrives against the stop's heading")
+		check(TranslationServer.translate(s.name_key) != s.name_key, "no text for " + s.name_key)
+		for b: Array in w.builder.parked_boxes: check((b[0] as Transform3D).origin.distance_to(p) > 2.2, "something is parked on a stop")
+		from = p
+
+func test_lanes_are_clear_of_solid_things() -> void:
+	var w := world(); await ticks(2)
+	var sp := w.get_world_3d().direct_space_state; var q := PhysicsShapeQueryParameters3D.new(); var b := BoxShape3D.new(); b.size = Vector3(1.6, 1.0, 3.0); q.shape = b; q.collision_mask = 2
+	for s in w.graph.segs:
+		var x := 0.0
+		while x < s.length:
+			q.transform = Transform3D(Basis.looking_at(s.dir(x), Vector3.UP), s.at(x) + Vector3(0, 0.8, 0))
+			if not sp.intersect_shape(q, 1).is_empty(): check(false, "%s blocked at %s" % ["connector" if s.is_conn else "lane", s.at(x)]); break
+			x += 3.0
+
+func test_ground_is_solid_everywhere_on_lanes() -> void:
+	var w := world(); await ticks(2); var sp := w.get_world_3d().direct_space_state; var miss := 0
+	for s in w.graph.segs:
+		for i in 6:
+			var p := s.at(s.length * i / 5.0); var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 1, 0), p - Vector3(0, 1, 0), 1))
+			if r.is_empty() or absf(r.position.y) > 0.11: miss += 1
+	equal(miss, 0, "holes or steps in the road")
+
+static func _rect(a: TrafficField.Agent, shrink: float) -> CityBuilder.Lot:
+	var l := CityBuilder.Lot.new(); l.center = Vector2(a.xf.origin.x, a.xf.origin.z); l.x = Vector2(a.xf.basis.x.x, a.xf.basis.x.z).normalized(); l.half = Vector2(a.width * 0.5 - shrink, a.length * 0.5 - shrink)
+	return l
+
+func _run(w: CityWorld, seconds: float, each: Callable = Callable()) -> Dictionary:
+	var t := w.traffic; var hits := 0; var worst := 0.0; var moved := {}; var seen := {}; var first := ""; var cost := 0
+	for i in int(seconds * 60.0):
+		w.graph.advance_signals(1.0 / 60.0)
+		if each.is_valid(): each.call(i)
+		var t0 := Time.get_ticks_usec(); t.tick(1.0 / 60.0); cost += Time.get_ticks_usec() - t0
+		if i % 6: continue
+		for a in t.agents:
+			worst = maxf(worst, a.stuck); seen[a] = true
+			if a.v > 1.0: moved[a] = true
+		for x in t.agents.size():
+			for y in range(x + 1, t.agents.size()):
+				var p := t.agents[x]; var q := t.agents[y]
+				if p.xf.origin.distance_squared_to(q.xf.origin) < 60.0 and CityBuilder.overlap(_rect(p, 0.04), _rect(q, 0.04)):
+					hits += 1
+					if first == "": first = "%s/%s at %s t=%.1f conn %s/%s lat %.2f/%.2f v %.1f/%.1f ghost %s/%s" % [p.kind, q.kind, p.xf.origin, i / 60.0, p.seg.is_conn, q.seg.is_conn, p.lat, q.lat, p.v, q.v, p.ghost != null, q.ghost != null]
+	return {"hits": hits, "worst": worst, "seen": seen.size(), "moved": moved.size(), "first": first, "us": cost / (seconds * 60.0)}
+
+func test_traffic_runs_without_collisions_or_deadlock() -> void:
+	var w := world(); w.traffic.enabled = false; w.set_time(19.0); w.set_physics_process(false)
+	for at: String in ["mc", "mp", "ec", "ms"]:
+		var me := Node3D.new(); add_child(me); me.position = Vector3(w.layout.nodes[at].pos.x, 60, w.layout.nodes[at].pos.y); w.set_player(me)
+		w.traffic._filled = false
+		var r := _run(w, 60.0); print("      traffic at ", at, ": ", r)
+		equal(r.hits, 0, "overlapping vehicles near %s, first: %s" % [at, r.first]); check(r.worst < 25.0, "a vehicle stood %.0f s near %s without a red light" % [r.worst, at]); check(r.seen >= 15, "only %d vehicles" % r.seen); check(r.moved >= r.seen * 0.8, "only %d of %d moved" % [r.moved, r.seen])
+		w.set_player(null); me.free()
+
+func test_traffic_passes_a_player_parked_at_the_kerb() -> void:
+	var w := world(); w.traffic.enabled = false; w.set_physics_process(false); var rng := RandomNumberGenerator.new(); rng.seed = 9
+	for n in 3:
+		var s := w.random_stop(rng, Vector3(5, 0, 60), 20.0 + 40.0 * n, 80.0 + 50.0 * n); var me := Node3D.new(); add_child(me); me.position = s.position; w.set_player(me); w.traffic._filled = false
+		var box := CityBuilder.Lot.new(); box.center = Vector2(s.position.x, s.position.z); var h := Vector2(-sin(s.heading), -cos(s.heading)); box.x = RoadLayout.right(h); box.half = Vector2(0.67, 1.3); var touched := [0]
+		var r := _run(w, 45.0, func(_i: int) -> void:
+			for a in w.traffic.agents: if a.v > 0.1 and CityBuilder.overlap(box, _rect(a, 0.0)): touched[0] += 1)
+		equal(touched[0], 0, "vehicle frames touching a parked player at %s" % s.name_key); equal(r.hits, 0, "traffic hit itself: " + r.first); check(r.worst < 30.0, "stuck %.0f s behind a parked player at %s" % [r.worst, s.name_key])
+		w.set_player(null); me.free()
+
+func test_quality_and_weather_switches() -> void:
+	var w := world()
+	for q in 3:
+		w.set_quality(q); equal(w.sky.env.glow_enabled, q > 0, "glow at level %d" % q)
+	w.set_time(23.0); check(w.is_night, "23:00 is night"); w.set_reflections(true); check(w._mirror.render_target_update_mode == SubViewport.UPDATE_ALWAYS, "mirror runs at night when asked"); w.set_reflections(false); check(w._mirror.render_target_update_mode == SubViewport.UPDATE_DISABLED, "mirror stops")
+	w.set_volumetrics(true); check(w._beams.visible, "beams at night"); w.set_volumetrics(false); check(not w._beams.visible, "beams off")
+	w.set_time(12.0); check(not w.is_night, "noon is day"); w.set_rain(1.0); check(w.sky.rain_node.visible, "rain falls"); w.set_rain(0.0); check(not w.sky.rain_node.visible, "rain stops")
+	w.set_quality(1); w.queue_free(); _w = null; await get_tree().process_frame

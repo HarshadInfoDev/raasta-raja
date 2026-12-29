@@ -2,7 +2,9 @@ class_name UiMockWorld
 extends Node
 ## A square grid of streets every 100 m that follows the CityWorld contract.
 class Graph extends RefCounted:
-	func find_route(from: Vector3, to: Vector3) -> PackedVector3Array:
+	var last_heading := Vector3.ZERO
+	func find_route(from: Vector3, to: Vector3, heading: Vector3 = Vector3.ZERO) -> PackedVector3Array:
+		last_heading = heading
 		if from.distance_to(to) < 1.0: return PackedVector3Array([from, to])
 		return PackedVector3Array([from, Vector3(from.x, 0, to.z), to]) if absf(from.z - to.z) > 1.0 and absf(from.x - to.x) > 1.0 else PackedVector3Array([from, to])
 	func route_length(r: PackedVector3Array) -> float:

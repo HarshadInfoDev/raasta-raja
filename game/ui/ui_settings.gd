@@ -5,6 +5,7 @@ extends RefCounted
 signal changed(key: String)
 
 const PATH := "user://settings.cfg"
+const VEHICLES: Array[String] = ["auto", "bike"]
 const STEER_WHEEL := 0
 const STEER_BUTTONS := 1
 const STEER_TILT := 2
@@ -12,7 +13,8 @@ const DEFAULTS: Dictionary = {
 	"language": "", "steering": STEER_WHEEL, "sensitivity": 1.0, "left_handed": false,
 	"camera_shake": true, "haptics": true,
 	"volume_master": 1.0, "volume_vehicle": 1.0, "volume_city": 1.0,
-	"graphics": 1,
+	"graphics": 1, "auto_quality": true, "motion_blur": true,  ## the last two are applied by core/
+	"vehicle": "auto",
 }
 ## Render scale, MSAA and shadow map size for low, medium and high.
 const GRAPHICS: Array[Dictionary] = [
@@ -46,6 +48,9 @@ func load_file() -> void:
 			v = DEFAULTS[key]
 		_values[key] = v
 	if not UiText.LANGUAGES.has(_values.language): _values.language = UiText.device_language()
+	if not VEHICLES.has(_values.vehicle):
+		push_error("UiSettings: unknown vehicle " + str(_values.vehicle))
+		_values.vehicle = DEFAULTS.vehicle
 	_values.graphics = clampi(int(_values.graphics), 0, GRAPHICS.size() - 1)
 	_values.steering = clampi(int(_values.steering), STEER_WHEEL, STEER_TILT)
 	if _values.steering == STEER_TILT and not tilt_available(): _values.steering = STEER_WHEEL
@@ -73,10 +78,15 @@ func save() -> void:
 	if err != OK: push_error("UiSettings: cannot save (%s)" % error_string(err))
 
 
-## Applies language, sound and graphics. Called by the title and the HUD, and again on every change.
+## Applies language, sound and graphics. Called once by the title and by the HUD.
 func apply(vp: Viewport) -> void:
 	UiText.set_language(_values.language)
 	for key: String in VOLUME_BUS: apply_volume(key)
+	apply_graphics(vp)
+
+
+## Only at the start and when the preset changes, so it never undoes what auto_quality has lowered.
+func apply_graphics(vp: Viewport) -> void:
 	var g: Dictionary = GRAPHICS[_values.graphics]
 	vp.scaling_3d_scale = g.scale
 	vp.msaa_3d = g.msaa

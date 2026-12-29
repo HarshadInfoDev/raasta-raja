@@ -35,10 +35,12 @@ extends Resource
 @export var wall_tints: PackedColorArray = []
 @export var trim_tints: PackedColorArray = []
 @export var dust: Color = Color(0.79, 0.69, 0.54)
-@export var sign_sheet: Texture2DArray
+@export var sign_sheet: TextureLayered
 ## {slice, rect: Rect2 in 0..1, trade: grocery|cloth|medical}
 @export var shop_signs: Array[Dictionary] = []
 @export var hoardings: Array[Dictionary] = []
+## Tube-light signs shown on some shop fronts, same fields as shop_signs without the trade.
+@export var neon_signs: Array[Dictionary] = []
 ## Board name -> {slice, rect}
 @export var boards: Dictionary = {}
 
@@ -49,6 +51,7 @@ extends Resource
 ## Vehicle kind -> weight
 @export var traffic_mix: Dictionary = {"car": 1.0, "auto": 1.0, "bike": 2.0, "bus": 0.2}
 @export var cows: int = 2
+@export var crowd: int = 110                ## people on the pavements at the busiest hour
 @export var spawn: Dictionary = {}      ## {road, at, dir: 1 or -1}
 @export var start_hour: float = 9.0
 

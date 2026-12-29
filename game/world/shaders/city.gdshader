@@ -13,7 +13,7 @@ varying vec3 wn;
 varying vec4 inst;
 
 void vertex() {
-	layer = int(COLOR.a * 255.0 / 8.0 + 0.5);
+	layer = int(COLOR.a * 255.0 / 5.0 + 0.5);
 	inst = INSTANCE_CUSTOM;
 	if (moving && layer == 28 && VERTEX.y < 0.75) {
 		VERTEX.z += sin(inst.a * 6.2832 + (VERTEX.x * VERTEX.z > 0.0 ? 0.0 : 3.1416)) * (0.75 - VERTEX.y) * 0.38;
@@ -34,8 +34,14 @@ void fragment() {
 		base *= s;
 		rough = 0.55; porous = 0.2;
 		glow = base * night * step(0.35, seed) * 1.15;
+	} else if (layer == 32) {
+		vec3 s = texture(sign_tex, vec3(UV, 4.0)).rgb;
+		base = s * 0.55 + 0.015;
+		rough = 0.35; porous = 0.0;
+		glow = s * s * mix(0.10, 3.4, night);
 	} else {
 		int slice = layer < 24 ? layer : 0;
+
 		vec3 a = texture(albedo_tex, vec3(UV, float(slice))).rgb;
 		vec3 nr = texture(nr_tex, vec3(UV, float(slice))).rgb;
 		rough = nr.b;
@@ -46,6 +52,12 @@ void fragment() {
 			vec3 t = abs(n.y) < 0.7 ? normalize(cross(vec3(0.0, 1.0, 0.0), n)) : vec3(1.0, 0.0, 0.0);
 			vec3 b = cross(n, t);
 			vec2 nt = nr.rg * 2.0 - 1.0;
+			if (layer == 2 && !moving) {
+				// Peeling only where damp gathers: patches a few metres wide, more of them low down.
+				vec3 whole = texture(albedo_tex, vec3(UV, 1.0)).rgb;
+				float damp = texture(noise_tex, vec2(wp.x + wp.z, wp.y * 1.4) * 0.043 + 0.17).r + smoothstep(3.5, 0.0, wp.y) * 0.12;
+				base = COLOR.rgb * mix(whole, a, smoothstep(0.50, 0.66, damp));
+			}
 			n = normalize(n * max(0.35, 1.0 - dot(nt, nt) * 0.5) + t * nt.x + b * nt.y);
 		}
 		if (layer >= 10 && layer <= 12) { glow = base * mix(0.30, 1.5 * step(0.25, seed), night); }

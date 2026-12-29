@@ -48,6 +48,7 @@ brake_mps2 = 7.6
 drag_area_m2 = 0.6
 headlight_pos = Vector3(0, 0.81, -0.55)
 indicator_front = Vector3(0.22, 0.82, -0.62)
+reverse_lamp = Vector3(0, 0, 0)
 indicator_rear = Vector3(0.16, 0.7, 0.9)
 eye = Vector3(0, 1.42, 0.27)
 eye_down_deg = 12.0

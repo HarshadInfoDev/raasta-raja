@@ -10,7 +10,12 @@ signal play_pressed
 		resume_available = v
 		if play != null: play.text = "ui_continue" if v else "ui_play"
 
+## "auto" or "bike", the player's choice. Kept in the setting "vehicle".
+var vehicle: String:
+	get: return (settings if settings != null else UiSettings.shared()).value("vehicle")
+
 var settings: UiSettings
+var vehicle_buttons: Dictionary = {}
 var play: KitButton
 var settings_button: KitButton
 var language_buttons: Dictionary = {}
@@ -61,6 +66,14 @@ func _ready() -> void:
 	settings_button.pressed.connect(show_settings.bind(true))
 	_row.add_theme_constant_override("separation", 16)
 	_row.add_child(play)
+	for kind: String in UiSettings.VEHICLES:
+		var v := KitButton.make("", "HudButton", kind)
+		v.custom_minimum_size = Vector2(150, 112)
+		v.add_theme_constant_override("icon_max_width", 104)
+		v.pressed.connect(func() -> void: settings.put("vehicle", kind))
+		vehicle_buttons[kind] = v
+		_row.add_child(v)
+	_mark_vehicle()
 	_row.add_child(settings_button)
 	add_child(_row)
 	_langs.add_theme_constant_override("separation", 10)
@@ -94,15 +107,22 @@ func _art(file: String) -> Texture2D:
 
 func _on_setting(key: String) -> void:
 	if key.begins_with("volume_"): settings.apply_volume(key)
-	elif key in ["language", "graphics"]:
-		settings.apply(get_viewport())
+	elif key == "graphics": settings.apply_graphics(get_viewport())
+	elif key == "vehicle": _mark_vehicle()
+	elif key == "language":
+		UiText.set_language(settings.value("language"))
 		_mark_language()
 		queue_redraw()
 
 
 func _mark_language() -> void:
 	for code: String in language_buttons:
-		(language_buttons[code] as KitButton).theme_type_variation = "Button" if code == settings.value("language") else "HudButton"
+		(language_buttons[code] as KitButton).theme_type_variation = "QuietButton" if code == settings.value("language") else "HudButton"
+
+
+func _mark_vehicle() -> void:
+	for kind: String in vehicle_buttons:
+		(vehicle_buttons[kind] as KitButton).theme_type_variation = "QuietButton" if kind == vehicle else "HudButton"
 
 
 func show_settings(on: bool) -> void:

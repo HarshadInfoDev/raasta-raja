@@ -8,6 +8,7 @@ class Bucket:
 	var asphalt := MeshBuf.new()
 	var paint := MeshBuf.new()
 	var leaf := MeshBuf.new()
+	var trim := MeshBuf.new()     ## small building parts, too small to be worth a shadow
 
 const FAR_SIZE := 118.0
 const NEAR_SIZE := 59.0
@@ -17,11 +18,11 @@ var solid := MeshBuf.new()                      ## drivable and walkable ground 
 var blocks: Array = []                          ## [Transform3D, size] static boxes
 var posts: Array = []                           ## [position, radius, height] static cylinders
 
-static func _get(d: Dictionary, p: Vector2, size: float) -> Bucket:
+static func _bucket(d: Dictionary, p: Vector2, size: float) -> Bucket:
 	var k := Vector2i((p / size).floor())
 	if not d.has(k): d[k] = Bucket.new()
 	return d[k]
-func f(p: Vector2) -> Bucket: return _get(far, p, FAR_SIZE)
-func nr(p: Vector2) -> Bucket: return _get(near, p, NEAR_SIZE)
-func f3(p: Vector3) -> Bucket: return _get(far, Vector2(p.x, p.z), FAR_SIZE)
-func nr3(p: Vector3) -> Bucket: return _get(near, Vector2(p.x, p.z), NEAR_SIZE)
+func f(p: Vector2) -> Bucket: return _bucket(far, p, FAR_SIZE)
+func nr(p: Vector2) -> Bucket: return _bucket(near, p, NEAR_SIZE)
+func f3(p: Vector3) -> Bucket: return _bucket(far, Vector2(p.x, p.z), FAR_SIZE)
+func nr3(p: Vector3) -> Bucket: return _bucket(near, Vector2(p.x, p.z), NEAR_SIZE)

@@ -94,7 +94,7 @@ func _init(p: CityPack) -> void:
 			bounds = bounds.expand(q)
 			var c := Vector2i((q / CELL).floor())
 			if not _grid.has(c): _grid[c] = []
-			_grid[c].append([e, s])
+			_grid[c].append([e, s, q, e.dir(s), e.half])
 			s += 2.0
 
 func _add_road(ri: int) -> void:
@@ -196,13 +196,11 @@ func clearance(p: Vector2, max_d: float = 30.0) -> Array:
 	for x in range(-k, k + 1):
 		for y in range(-k, k + 1):
 			for it: Array in _grid.get(c + Vector2i(x, y), []):
-				var e: Edge = it[0]
-				var q := e.at(it[1])
-				var d := e.dir(it[1])
-				var rel := p - q
+				var d: Vector2 = it[3]
+				var rel: Vector2 = p - it[2]
 				if absf(rel.dot(d)) > 2.2: continue
-				var cl := absf(rel.dot(left(d))) - e.half
-				if cl < best[0]: best = [cl, e, it[1]]
+				var cl: float = absf(rel.cross(d)) - it[4]
+				if cl < best[0]: best = [cl, it[0], it[1]]
 	return best
 
 func road_index(id: String) -> int:

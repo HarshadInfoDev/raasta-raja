@@ -240,7 +240,7 @@ def dial(x, y, s, big):
 dial(296, 804, 200, True); dial(500, 804, 200, False)
 
 # ---- badges -----------------------------------------------------------------
-flat(704, 800, 192, 46, "#C9CBD0", 0.22, 1.0)
+flat(704, 800, 192, 46, "#D6D8DC", 0.28, 0.25)
 put(704, 800, mask_text(192, 46, [("RAJA", "Poppins-BoldItalic.ttf", 40, 96, 24, 7)]), col("#14163A"), 0.4, 0, 2)
 flat(900, 800, 124, 46, "#15161C", 0.35, 0.0)
 put(900, 800, mask_text(124, 46, [("110", "Poppins-BoldItalic.ttf", 38, 62, 25, 3)]), col("#F2A71B"), 0.35, 0, 1.5)
@@ -249,18 +249,20 @@ put(900, 800, mask_text(124, 46, [("110", "Poppins-BoldItalic.ttf", 38, 62, 25, 
 S0 = 168
 yy, xx = np.mgrid[0:S0, 0:S0].astype(np.float32)
 u, v = (xx / S0 - .5) * 2, (yy / S0 - .5) * 2
-rr = np.hypot(u, (v - .10) * 1.05)
-g = 0.30 + 0.34 * np.clip(1 - rr, 0, 1) + 0.16 * np.sin(rr * 21) * np.clip(1.1 - rr, 0, 1)      # stepped reflector
-g += 0.16 * np.clip(np.cos(np.arctan2(v - .10, u) * 6), 0, 1) * np.clip(rr - .2, 0, .6)          # facets
-g *= 1 - .45 * np.clip((np.maximum(np.abs(u), np.abs(v)) - .80) / .2, 0, 1)
-g = np.clip(g, .06, 1)
-bulb = np.clip((.17 - rr) / .03, 0, 1); ring_ = np.clip((.24 - rr) / .03, 0, 1) * (1 - bulb)
-g = g * (1 - ring_) + .10 * ring_; g = g * (1 - bulb) + .97 * bulb
-strip = ((v > -.80) & (v < -.60) & (np.abs(u) < .74)).astype(np.float32); gap = ((v > -.86) & (v < -.54) & (np.abs(u) < .80)).astype(np.float32) - strip
-g = g * (1 - gap) + .05 * gap; g = g * (1 - strip) + (.72 + .2 * (np.sin(u * 40) > 0)) * strip
+# chromed multi-facet bowl: metal, so it picks up the sky; bulb with a dark shield; position lamp strip on top
+rr = np.hypot(u, (v - .12) * 1.02)
+band = np.exp(-((v - .02) / .16) ** 2)                                   # dark horizon line seen in the bowl
+fl = .5 + .5 * np.cos((u + 1) * 7 * np.pi)                                # soft vertical flutes
+g = 0.66 - 0.30 * band + 0.16 * np.clip(v, -1, 1) + 0.10 * fl * np.clip(rr - .15, 0, .6)
+g *= 1 - .60 * np.clip((np.maximum(np.abs(u), np.abs(v)) - .84) / .16, 0, 1)
+g = np.clip(g, .10, 1)
+bulb = np.clip((.105 - rr) / .03, 0, 1); ring_ = np.clip((.17 - rr) / .03, 0, 1) * (1 - bulb)
+g = g * (1 - ring_) + .12 * ring_; g = g * (1 - bulb) + 1.0 * bulb
+strip = ((v > -.80) & (v < -.62) & (np.abs(u) < .72)).astype(np.float32); gap = ((v > -.87) & (v < -.55) & (np.abs(u) < .78)).astype(np.float32) - strip
+g = g * (1 - gap) + .04 * gap; g = g * (1 - strip) + (.74 + .2 * (np.sin(u * 40) > 0)) * strip
 sl = (slice(852, 852 + S0), slice(704, 704 + S0))
-alb[sl] = g[..., None] * np.array([1.0, .99, .97], np.float32); rgh[sl] = .06; met[sl] = 0
-hgt[sl] = 1.1 * np.abs(np.sin(xx / S0 * np.pi * 9))
+alb[sl] = g[..., None] * np.array([1.0, .99, .97], np.float32); rgh[sl] = .10; met[sl] = .85 * (1 - np.maximum(np.maximum(bulb, strip), gap))
+hgt[sl] = 2.2 * np.abs(np.sin((u + 1) * 3.5 * np.pi)) * (rr > .18) * (1 - strip) * (1 - gap)
 
 # ---- tail lens: ribbed ---------------------------------------------------------
 flat(880, 936, 88, 88, "#FFFFFF", 0.10, 0)

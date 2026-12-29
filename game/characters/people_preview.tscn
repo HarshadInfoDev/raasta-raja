@@ -1,0 +1,47 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://characters/people_preview.gd" id="1"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky"]
+sky_top_color = Color(0.42, 0.58, 0.78, 1)
+sky_horizon_color = Color(0.86, 0.83, 0.76, 1)
+ground_bottom_color = Color(0.36, 0.32, 0.28, 1)
+ground_horizon_color = Color(0.72, 0.67, 0.60, 1)
+
+[sub_resource type="Sky" id="s"]
+sky_material = SubResource("sky")
+
+[sub_resource type="Environment" id="e"]
+background_mode = 2
+sky = SubResource("s")
+ambient_light_source = 3
+ambient_light_energy = 0.75
+tonemap_mode = 3
+tonemap_exposure = 1.0
+
+[sub_resource type="StandardMaterial3D" id="g"]
+albedo_color = Color(0.55, 0.52, 0.48, 1)
+roughness = 0.95
+
+[sub_resource type="PlaneMesh" id="p"]
+size = Vector2(60, 60)
+material = SubResource("g")
+
+[node name="PeoplePreview" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Env" type="WorldEnvironment" parent="."]
+environment = SubResource("e")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819, 0.329, -0.470, 0, 0.819, 0.574, 0.574, -0.470, 0.671, 0, 4, 0)
+light_color = Color(1, 0.945, 0.86, 1)
+light_energy = 1.35
+shadow_enabled = true
+directional_shadow_max_distance = 20.0
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("p")
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true

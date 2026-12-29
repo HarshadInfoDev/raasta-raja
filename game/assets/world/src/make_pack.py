@@ -54,6 +54,7 @@ src = open(spec.origin).read(); ns = {}; exec(src[src.index('SHOPS = ['):src.ind
 R = lambda x, y, w, h: f'Rect2({x}, {y}, {w}, {h})'
 signs = [dict(slice=i // 16, rect=R(i % 2 * .5, i % 16 // 2 * .125, .5, .125), trade=s[3]) for i, s in enumerate(ns['SHOPS'])]
 hoard = [dict(slice=2, rect=R(i % 2 * .5, i // 2 * .25, .5, .25)) for i in range(8)]
+neon = [dict(slice=4, rect=R(i % 2 * .5, i // 2 * .125, .5, .125)) for i in range(16)]
 names = ['bus_stop', 'no_parking', 'plate_a', 'plate_taxi_a', 'tea', 'dest_a', 'dest_b', 'flex_a', 'to_river', 'to_bazaar', 'uturn', 'vehicle_back', 'cement', 'flex_b', 'plate_b', 'plate_taxi_b']
 boards = {n: dict(slice=3, rect=R(i % 4 * .25, i // 4 * .25, .25, .25)) for i, n in enumerate(names)}
 f = lambda n, x: f'{n} = {v(x)}'
@@ -64,7 +65,7 @@ body = ['[gd_resource type="Resource" script_class="CityPack" format=3]', '', '[
  'zones = Array[Dictionary](' + v(zones) + ')', 'default_zone = {"kind": "residential", "backdrop": 4}', f('building_mix', mix), 'landmarks = Array[Dictionary](' + v(lm) + ')',
  'wall_tints = ' + cols('#e2d5b4', '#d9c39a', '#e6dfcf', '#c9d0c0', '#dcb89a', '#cfd6d8', '#e3c98c', '#d8a98c', '#bfcdb0', '#e8e2d6', '#d6bfa8', '#b9c7cc'),
  'trim_tints = ' + cols('#8c4a32', '#3f6f73', '#6e7f4a', '#a3692e', '#5a5f7d', '#7c3b46'), 'dust = Color(0.69, 0.59, 0.45, 1)', 'sign_sheet = ExtResource("2")',
- 'shop_signs = Array[Dictionary](' + v(signs) + ')', 'hoardings = Array[Dictionary](' + v(hoard) + ')', f('boards', boards),
+ 'shop_signs = Array[Dictionary](' + v(signs) + ')', 'hoardings = Array[Dictionary](' + v(hoard) + ')', f('boards', boards), 'neon_signs = Array[Dictionary](' + v(neon) + ')',
  'traffic_by_hour = PackedFloat32Array(0.15, 0.1, 0.08, 0.08, 0.12, 0.25, 0.45, 0.7, 0.95, 1.0, 0.95, 0.85, 0.8, 0.7, 0.65, 0.7, 0.8, 0.95, 1.0, 1.0, 0.9, 0.7, 0.45, 0.25)', 'max_traffic = 22',
  'traffic_mix = {"car": 1.0, "auto": 1.1, "bike": 1.7, "scooter": 1.2, "bus": 0.22, "tempo": 0.35}', 'cows = 2', 'spawn = {"road": "main", "at": 262.0, "dir": -1}', 'start_hour = 9.0', '']
 open(OUT, 'w').write('\n'.join(body)); print('wrote', os.path.normpath(OUT))

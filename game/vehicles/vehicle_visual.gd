@@ -9,15 +9,29 @@ const LIGHT_MATERIALS: Dictionary = {"LightFront": Color(1.0, 0.95, 0.82), "Ligh
 
 const BEAM_SHADER: String = """shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
+uniform float strength = 1.0;
 void fragment() {
 	float facing = abs(dot(normalize(NORMAL), VIEW)); // soft silhouette instead of a hard cone edge
-	ALBEDO = COLOR.rgb * facing * facing * smoothstep(0.3, 2.0, -VERTEX.z);
+	ALBEDO = COLOR.rgb * strength * facing * facing * smoothstep(0.3, 2.0, -VERTEX.z);
 }"""
+const SKID_FROM: float = 0.35
+const WET_BELOW: float = 0.85     ## grip_scale
+const MESH_LAYERS: int = 1 | 2    ## render layer 2 marks the player's vehicle
+# Emission energies, all above 1 so that glow picks them up.
+const GLOW_HEAD: float = 5.0
+const GLOW_TAIL: float = 2.0
+const GLOW_BRAKE: float = 7.0
+const GLOW_BULB: float = 5.0
+const BEAM_CLEAR: float = 1.0     ## beam strength in clear air and in full fog
+const BEAM_FOG: float = 4.0
 const DUST_FROM_MPS: float = 4.0
 const DUST_FULL_MPS: float = 14.0
 
-## Hanging charm and dust. Set false for low quality; applies to vehicles already spawned too.
+## Hanging charm, dust, tyre smoke and spray. Set false for low quality; applies to vehicles already spawned too.
 static var high_detail: bool = true
+## 0 clear air, 1 thick fog: makes the headlight beams stand out more.
+static var fog_amount: float = 0.0
+static var _beams_on: bool = true
 
 static var _reported: Dictionary = {}
 
@@ -26,6 +40,9 @@ var headlight: SpotLight3D
 var beam: MeshInstance3D
 var charm: HangingCharm           ## auto only, null on the bike
 var dust: GPUParticles3D
+var smoke: GPUParticles3D          ## dry skid
+var spray: GPUParticles3D          ## wet skid
+var reverse_lamps: Array[MeshInstance3D] = []
 var indicators_left: Array[MeshInstance3D] = []
 var indicators_right: Array[MeshInstance3D] = []
 
@@ -36,19 +53,23 @@ var _rest: Dictionary = {}        ## name -> Transform3D at rest
 var _light_mats: Dictionary = {}  ## material name -> Array[StandardMaterial3D]
 var _paint_mats: Array[StandardMaterial3D] = []
 var _blink: float = 0.0
+var _skid_shown: float = 0.0
+var _beam_mat: ShaderMaterial
+var _beam_strength: float = -1.0
 
 
 func setup(vehicle: RideVehicle) -> void:
 	_vehicle = vehicle
 	_spec = vehicle.spec
 	_make_lamps()
-	_make_dust()
+	_make_particles()
 	if _spec.kind == VehicleSpec.Kind.AUTO:
 		charm = HangingCharm.new()
 		charm.name = "Charm"
 		charm.position = _spec.charm_pos
 		add_child(charm)
 		_vehicle.teleported.connect(charm.reset)
+	_mark_layers()
 	if _spec.model_path != "" and ResourceLoader.exists(_spec.model_path):
 		var packed: PackedScene = load(_spec.model_path) as PackedScene
 		if packed != null:
@@ -57,6 +78,11 @@ func setup(vehicle: RideVehicle) -> void:
 	if not _reported.has(_spec.model_path):
 		_reported[_spec.model_path] = true
 		push_error("Vehicle model missing: '%s' (%s drives without a visual)" % [_spec.model_path, _spec.id])
+
+
+## Switches the headlight beam cones of all vehicles at runtime. The headlight itself keeps working.
+static func set_beams(on: bool) -> void:
+	_beams_on = on
 
 
 ## Uses node as the visible model. Nodes are found by the contract names.
@@ -82,6 +108,7 @@ func attach_model(node: Node3D) -> void:
 	if not missing.is_empty():
 		push_error("Vehicle model of %s lacks contract nodes: %s" % [_spec.id, ", ".join(missing)])
 	_own_materials(node)
+	_mark_layers()
 	if _parts.has("HeadlightPoint"):
 		var lamp: Node3D = _parts["HeadlightPoint"]
 		headlight.position = _relative_to_model(lamp).origin
@@ -133,6 +160,11 @@ func _relative_to_model(node: Node3D) -> Transform3D:
 	return t
 
 
+func _mark_layers() -> void:
+	for n in find_children("*", "MeshInstance3D", true, false):
+		if n != beam: (n as MeshInstance3D).layers = MESH_LAYERS
+
+
 func _own_materials(root: Node) -> void:
 	## Lamps and paint change per vehicle, so those materials are copied; all others stay shared.
 	var copies: Dictionary = {}
@@ -171,25 +203,40 @@ func _make_lamps() -> void:
 	headlight.visible = false
 	add_child(headlight)
 	_make_beam()
-	var amber := StandardMaterial3D.new()
-	amber.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	amber.albedo_color = Color(1.0, 0.55, 0.05)
-	var bulb := SphereMesh.new()
-	bulb.radius = 0.035
-	bulb.height = 0.07
-	bulb.radial_segments = 8
-	bulb.rings = 4
-	bulb.material = amber
+	var amber: SphereMesh = _bulb_mesh(Color(1.0, 0.45, 0.03))
+	var white: SphereMesh = _bulb_mesh(Color(1.0, 0.97, 0.90))
 	for side: float in [-1.0, 1.0]:
 		for at: Vector3 in [_spec.indicator_front, _spec.indicator_rear]:
-			var mi := MeshInstance3D.new()
-			mi.mesh = bulb
-			mi.position = Vector3(at.x * side, at.y, at.z)
-			mi.visible = false
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			add_child(mi)
+			var mi: MeshInstance3D = _bulb(amber, at, side)
 			if side < 0.0: indicators_left.append(mi)
 			else: indicators_right.append(mi)
+		if _spec.reverse_lamp != Vector3.ZERO:
+			reverse_lamps.append(_bulb(white, _spec.reverse_lamp, side))
+
+
+func _bulb_mesh(color: Color) -> SphereMesh:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color.BLACK
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = GLOW_BULB
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.035
+	mesh.height = 0.07
+	mesh.radial_segments = 8
+	mesh.rings = 4
+	mesh.material = mat
+	return mesh
+
+
+func _bulb(mesh: SphereMesh, at: Vector3, side: float) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.position = Vector3(at.x * side, at.y, at.z)
+	mi.visible = false
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	return mi
 
 
 func _make_beam() -> void:
@@ -217,6 +264,7 @@ func _make_beam() -> void:
 	mat.shader = Shader.new()
 	mat.shader.code = BEAM_SHADER
 	st.set_material(mat)
+	_beam_mat = mat
 	beam = MeshInstance3D.new()
 	beam.name = "Beam"
 	beam.mesh = st.commit()
@@ -227,24 +275,31 @@ func _make_beam() -> void:
 	add_child(beam)
 
 
-func _make_dust() -> void:
-	dust = GPUParticles3D.new()
-	dust.name = "Dust"
-	dust.amount = 18
-	dust.lifetime = 0.8
-	dust.local_coords = false
-	dust.emitting = false
-	dust.position = Vector3(0.0, 0.08, _spec.wheelbase_m * 0.5 + 0.1)
-	dust.visibility_aabb = AABB(Vector3(-4.0, -1.0, -4.0), Vector3(8.0, 4.0, 22.0))
-	dust.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+func _make_particles() -> void:
+	# Fixed pools: 18 dust, and 24 smoke + 16 spray = 40 for skids.
+	dust = _puffs("Dust", 18, 0.8, 0.55, Color(0.74, 0.66, 0.54, 0.22), 0.4, 1.1, 0.25)
+	smoke = _puffs("Smoke", 24, 1.1, 0.95, Color(0.88, 0.88, 0.90, 0.30), 0.3, 0.9, 0.6)
+	spray = _puffs("Spray", 16, 0.45, 0.40, Color(0.80, 0.87, 0.95, 0.34), 1.6, 3.2, -6.0)
+
+
+func _puffs(label: String, amount: int, life: float, size: float, color: Color, slow: float, quick: float, lift: float) -> GPUParticles3D:
+	var p := GPUParticles3D.new()
+	p.name = label
+	p.amount = amount
+	p.lifetime = life
+	p.local_coords = false
+	p.emitting = false
+	p.position = Vector3(0.0, 0.16, _spec.wheelbase_m * 0.5 + 0.15) # behind the rear axle, where it can be seen
+	p.visibility_aabb = AABB(Vector3(-4.0, -1.0, -4.0), Vector3(8.0, 4.0, 30.0))
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 	pm.emission_box_extents = Vector3(maxf(_spec.rear_track_m * 0.5, 0.08), 0.02, 0.05)
 	pm.direction = Vector3(0.0, 0.5, 1.0)
 	pm.spread = 25.0
-	pm.initial_velocity_min = 0.4
-	pm.initial_velocity_max = 1.1
-	pm.gravity = Vector3(0.0, 0.25, 0.0)
+	pm.initial_velocity_min = slow
+	pm.initial_velocity_max = quick
+	pm.gravity = Vector3(0.0, lift, 0.0)
 	var grow := Curve.new()
 	grow.add_point(Vector2(0.0, 0.35))
 	grow.add_point(Vector2(1.0, 1.0))
@@ -252,12 +307,13 @@ func _make_dust() -> void:
 	grow_tex.curve = grow
 	pm.scale_curve = grow_tex
 	var fade := Gradient.new()
-	fade.set_color(0, Color(0.74, 0.66, 0.54, 0.22))
-	fade.set_color(1, Color(0.74, 0.66, 0.54, 0.0))
+	fade.set_color(0, Color(color, 0.0))
+	fade.set_color(1, Color(color, 0.0))
+	fade.add_point(0.12, color)
 	var fade_tex := GradientTexture1D.new()
 	fade_tex.gradient = fade
 	pm.color_ramp = fade_tex
-	dust.process_material = pm
+	p.process_material = pm
 	var soft := Gradient.new()
 	soft.set_color(0, Color(1.0, 1.0, 1.0, 1.0))
 	soft.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
@@ -269,26 +325,42 @@ func _make_dust() -> void:
 	puff.fill_to = Vector2(0.5, 0.0)
 	puff.gradient = soft
 	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX # lit, so that puffs stay dark at night
+	mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	mat.billboard_keep_scale = true
 	mat.vertex_color_use_as_albedo = true
 	mat.albedo_texture = puff
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.55, 0.55)
+	quad.size = Vector2(size, size)
 	quad.material = mat
-	dust.draw_pass_1 = quad
-	add_child(dust)
+	p.draw_pass_1 = quad
+	add_child(p)
+	return p
+
+
+func _run_puffs(p: GPUParticles3D, amount: float) -> void:
+	var on: bool = high_detail and amount > 0.03
+	if p.emitting != on: p.emitting = on
+	if on: p.amount_ratio = minf(amount, 1.0)
+
+
+func _update_skid_puffs(dt: float) -> void:
+	# Quick to start, slower to stop, so that a flickering tyre does not stutter.
+	var now: float = _vehicle.skid if _vehicle.is_grounded else 0.0
+	_skid_shown = lerpf(_skid_shown, now, 1.0 - exp((-20.0 if now > _skid_shown else -5.0) * dt))
+	var amount: float = smoothstep(SKID_FROM, 0.9, _skid_shown)
+	var wet: bool = _vehicle.grip_scale < WET_BELOW
+	_run_puffs(smoke, 0.0 if wet else amount)
+	_run_puffs(spray, amount if wet else 0.0)
 
 
 func _update_details(dt: float) -> void:
 	# Dust stands in for motion blur: thin at 15 km/h, fuller with speed, none on a wet road.
 	var amount: float = smoothstep(DUST_FROM_MPS, DUST_FULL_MPS, absf(_vehicle.speed_mps))
-	if _vehicle.skid > 0.5: amount = maxf(amount, 0.8)
-	var show_dust: bool = high_detail and amount > 0.03 and _vehicle.is_grounded and _vehicle.grip_scale > 0.85
-	if dust.emitting != show_dust: dust.emitting = show_dust
-	if show_dust: dust.amount_ratio = amount
+	_run_puffs(dust, amount if _vehicle.is_grounded and _vehicle.grip_scale >= WET_BELOW else 0.0)
+	_update_skid_puffs(dt)
 	if charm == null: return
 	if charm.visible != high_detail:
 		charm.visible = high_detail
@@ -299,10 +371,15 @@ func _update_details(dt: float) -> void:
 func _update_lamps(dt: float) -> void:
 	var inp: DriverInput = _vehicle.input
 	headlight.visible = inp.headlight
-	beam.visible = inp.headlight
-	_glow("LightFront", 3.0 if inp.headlight else 0.0)
+	beam.visible = inp.headlight and _beams_on
+	var strength: float = lerpf(BEAM_CLEAR, BEAM_FOG, clampf(fog_amount, 0.0, 1.0))
+	if strength != _beam_strength:
+		_beam_strength = strength
+		_beam_mat.set_shader_parameter("strength", strength)
+	_glow("LightFront", GLOW_HEAD if inp.headlight else 0.0)
 	var braking: bool = _vehicle._brake > 0.05 and not _vehicle._reversing
-	_glow("LightRear", 3.5 if braking else (0.8 if inp.headlight else 0.0))
+	_glow("LightRear", GLOW_BRAKE if braking else (GLOW_TAIL if inp.headlight else 0.0))
+	for m in reverse_lamps: m.visible = _vehicle.gear < 0
 	_blink = fposmod(_blink + dt * BLINK_HZ, 1.0) if inp.indicator != 0 else 0.0
 	var on: bool = _blink < 0.5
 	for m in indicators_left: m.visible = on and inp.indicator < 0

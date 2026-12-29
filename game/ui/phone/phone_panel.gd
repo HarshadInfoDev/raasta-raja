@@ -25,6 +25,10 @@ var _tw: Tween
 var _home_x := 0.0
 
 
+func _init() -> void:
+	visible = false
+
+
 func setup(manager: RideManager) -> void:
 	rides = manager
 	mouse_filter = Control.MOUSE_FILTER_STOP

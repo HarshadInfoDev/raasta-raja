@@ -33,6 +33,8 @@ const COW := 28          ## plain, legs swing with the instance phase
 const LAMP := 29         ## glows at night only
 const PAINT := 30        ## takes the instance tint
 const LIGHT := 31        ## always glows
+const NEON := 32         ## sign sheet slice 4, glows strongly at night
+const STEP := 5.0        ## alpha steps between layers, same number in city.gdshader
 ## Metres covered by one repeat of each tiling slice.
 const TILE: PackedFloat32Array = [1.5, 3.0, 3.0, 3.0, 1.92, 1.6, 1.2, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 2.0, 3.0, 1.5, 1.0, 4.0, 3.0, 1.0, 1.5, 1.0, 2.4, 1.0]
 
@@ -42,16 +44,14 @@ var uv: PackedVector2Array = []
 var c: PackedColorArray = []
 static var _pattern: PackedInt32Array = []
 
-static func lay(col: Color, layer: int) -> Color: return Color(col.r, col.g, col.b, layer * 8 / 255.0)
+static func lay(col: Color, layer: int) -> Color: return Color(col.r, col.g, col.b, layer * STEP / 255.0)
 static func shade(col: Color, k: float) -> Color: return Color(col.r * k, col.g * k, col.b * k, col.a)
 
 func quads() -> int: return v.size() / 4
 
 ## Corners as seen from the front: bottom left, bottom right, top right, top left.
 func quad(a: Vector3, b: Vector3, cc: Vector3, d: Vector3, ua: Vector2, ub: Vector2, uc: Vector2, ud: Vector2, bottom: Color, top: Color) -> void:
-	var nn := (b - a).cross(d - a)
-	if nn.length_squared() < 1e-12: nn = (cc - b).cross(d - b)
-	nn = nn.normalized()
+	var nn := (cc - a).cross(d - b).normalized()      # diagonals, so three-cornered quads work too
 	v.append(a); v.append(b); v.append(cc); v.append(d)
 	n.append(nn); n.append(nn); n.append(nn); n.append(nn)
 	uv.append(ua); uv.append(ub); uv.append(uc); uv.append(ud)
@@ -59,7 +59,7 @@ func quad(a: Vector3, b: Vector3, cc: Vector3, d: Vector3, ua: Vector2, ub: Vect
 
 ## Same, but flips itself to look along `face`.
 func quad_to(face: Vector3, a: Vector3, b: Vector3, cc: Vector3, d: Vector3, ua: Vector2, ub: Vector2, uc: Vector2, ud: Vector2, ca: Color, cd: Color) -> void:
-	if (b - a).cross(d - a).dot(face) >= 0.0: quad(a, b, cc, d, ua, ub, uc, ud, ca, cd)
+	if (cc - a).cross(d - b).dot(face) >= 0.0: quad(a, b, cc, d, ua, ub, uc, ud, ca, cd)
 	else:
 		quad(b, a, d, cc, ub, ua, ud, uc, ca, cd)
 
@@ -144,7 +144,7 @@ func painted(col: Color) -> MeshBuf:
 	var o := MeshBuf.new()
 	o.v = v.duplicate(); o.n = n.duplicate(); o.uv = uv.duplicate(); o.c = c.duplicate()
 	for i in o.c.size():
-		if roundi(o.c[i].a * 255.0 / 8.0) == PAINT: o.c[i] = lay(col * o.c[i].r, PLAIN)
+		if roundi(o.c[i].a * 255.0 / STEP) == PAINT: o.c[i] = lay(col * o.c[i].r, PLAIN)
 	return o
 
 static func pattern(q: int) -> PackedInt32Array:

@@ -58,7 +58,8 @@ ui_carried,Earlier balance,પહેલાંની બાકી રકમ,प�
 ui_settings,Settings,સેટિંગ્સ,सेटिंग्स
 ui_set_controls,Controls,કંટ્રોલ,कंट्रोल
 ui_set_sound,Sound,અવાજ,आवाज़
-ui_set_screen,Screen,સ્ક્રીન,स्क्रीन
+ui_auto_quality,Reduce effects if the game slows down,ગેમ ધીમી પડે તો ઇફેક્ટ આપોઆપ ઘટાડો,गेम धीमा हो तो इफ़ेक्ट अपने-आप घटाएँ
+ui_motion_blur,Motion blur,મોશન બ્લર,मोशन ब्लर
 ui_steering,Steering,સ્ટીયરિંગ,स्टीयरिंग
 ui_steer_wheel,Handlebar,હેન્ડલ,हैंडल
 ui_steer_buttons,Buttons,બટન,बटन

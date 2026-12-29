@@ -26,25 +26,25 @@ n=512
 big=noise(n,2,9,1); mid=noise(n,10,50,2); fine=noise(n,60,250,3)
 im=Image.new('L',(n*3,n*3),0); d=ImageDraw.Draw(im)
 r=np.random.default_rng(5)
-for i in range(60):
+for i in range(34):
     x,y=r.uniform(0,n,2); a=r.normal(0,.35)+(np.pi if r.random()<.5 else 0); L=r.uniform(10,60); v=int(r.uniform(40,130))
     for ox in range(3):
         for oy in range(3): d.line([(x+ox*n,y+oy*n),(x+ox*n+np.cos(a)*L,y+oy*n+np.sin(a)*L)],fill=v,width=1)
 scr=np.asarray(im)[n:2*n,n:2*n]/255.
-chips=np.clip((mid*.6+fine*.4-.735)*26,0,1)*np.clip((big-.5)*5,0,1)
+chips=np.clip((mid*.6+fine*.4-.80)*26,0,1)*np.clip((big-.5)*4,0,1)
 dust=np.clip((big*.65+mid*.35-.44)*2.2,0,1)
 c=1-.10*dust-.05*(fine-.5)
-col=np.dstack([c+.0*dust,c-.004*dust,c-.045*dust])*(1-.18*scr[...,None])*(1-.55*chips[...,None])
+col=np.dstack([c+.0*dust,c-.004*dust,c-.045*dust])*(1-.18*scr[...,None])*(1-.40*chips[...,None])
 save(col,'paint_base'); save(orm(np.clip(.27+.30*dust+.12*(mid-.5)+.25*scr+.3*chips,.12,1),np.zeros((n,n))),'paint_orm')
 # ---- vinyl / canvas (1 tile = 0.16 m)
 n=256; yy,xx=np.mgrid[0:n,0:n]
 w=64; u=xx/n*w*np.pi; v=yy/n*w*np.pi
 weave=np.where((np.sin(u)*np.sin(v))>0,np.abs(np.sin(u)),np.abs(np.sin(v)))
 peb=noise(n,14,60,8)
-h=weave*.35+peb*.8
+h=weave*.40+peb*.35
 save(normal(h,1.1),'vinyl_nrm')
-b=1-.10*(noise(n,2,12,9)-.3)-.08*(1-weave); save(np.dstack([b,b,b]),'vinyl_base')
-save(orm(.60+.22*(peb-.5)+.10*(1-weave),np.zeros((n,n))),'vinyl_orm')
+b=1-.03*(noise(n,2,12,9)-.3)-.07*(1-weave); save(np.dstack([b,b,b]),'vinyl_base')
+save(orm(.62+.10*(peb-.5)+.10*(1-weave),np.zeros((n,n))),'vinyl_orm')
 # ---- trim atlas 1024 (colour + ORM)
 N=1024; A=Image.new('RGB',(N,N),(255,255,255)); R=np.full((N,N),.6); d=ImageDraw.Draw(A)
 def rough(x,y,w,h,v): R[y:y+h,x:x+w]=v
@@ -104,5 +104,11 @@ A.paste(Image.fromarray((np.dstack([1-.18*m-.05*g]*3)*255).astype('uint8')),(0,5
 A.save(f'{D}/trim_base.png',optimize=True); save(orm(R,np.zeros((N,N))),'trim_orm')
 # ---- metal/rubber grime 256
 n=256; m=noise(n,3,20,31); g=noise(n,30,120,32)
-save(np.dstack([1-.16*m,1-.18*m,1-.21*m]),'metal_base'); save(orm(np.clip(.30+.45*(m-.4)+.15*(g-.5),.1,1),np.full((n,n),1.)),'metal_orm')
+save(np.dstack([1-.10*m,1-.11*m,1-.13*m]),'metal_base'); save(orm(np.clip(.27+.20*(m-.4)+.06*(g-.5),.12,1),np.full((n,n),1.)),'metal_orm')
+# ---- headlamp lens 256: reflector depth, prism flutes, bulb
+n=256; yy,xx=np.mgrid[0:n,0:n]; X=(xx-127.5)/127.5; Y=(yy-127.5)/127.5; r=np.hypot(X,Y)
+refl=.40+.42*np.clip(r,0,1)**1.5+.22*np.exp(-((Y+.35)/.25)**2)*np.clip(1-r,0,1)-.22*np.exp(-((Y-.45)/.28)**2)
+fl=.90+.10*np.cos(X*np.pi*13)*(np.abs(Y)<.72); ring=1-.55*np.exp(-((r-.30)/.022)**2)-.45*np.clip((r-.93)/.05,0,1)
+bulb=np.exp(-(r/.17)**4); v=refl*fl*ring*(1-bulb)+bulb*(.98-.35*np.exp(-((r-.10)/.03)**2)); v*=1-.25*(np.abs(Y-.72)<.012)-.25*(np.abs(Y+.72)<.012)
+save(np.dstack([v,v,v*1.01]),'lamp_base')
 print(sorted(os.listdir(D)))

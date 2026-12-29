@@ -184,13 +184,11 @@ def bake(b, objs, parts, size, occ, skinned=True):
         if part.paint: part.paint(q, s, px)
         ao = occ(q, s) if occ else np.ones(len(q), F)
         z2, zone2 = px.z2, part.zone2
-        if px.skin is not None:            # skin showing through a neckline is painted straight into the cloth zone
-            sk = px.skin; px.rough = px.rough * (1 - sk) + .55 * sk
-            A2_skin = sk
-        else: A2_skin = np.zeros(len(q), F)
-        A1[Y, X, :3] = np.clip(px.rgb * .5, 0, 1)             # stored at half, so tints may brighten to 2x
-        A1[Y, X, 3] = np.clip(px.tint * (1 - A2_skin) * .5 + .5 * px.tint, 0, 1) if False else np.clip(.5 + .5 * px.tint - A2_skin, 0, 1)
-        A2[Y, X, 0] = nx * .5 + .5; A2[Y, X, 1] = ny * .5 + .5; A2[Y, X, 2] = np.clip(ao, 0, 1); A2[Y, X, 3] = np.clip(z2, 0, 1)
+        mixz = np.clip(z2, 0, 1) * .5           # 0 .. .5 second zone, .5 .. 1 bare skin through a neckline
+        if px.skin is not None: mixz = mixz * (1 - px.skin) + px.skin
+        A1[Y, X, :3] = np.clip(px.rgb * .5, 0, 1)             # stored at half, so a tint may brighten to 2x
+        A1[Y, X, 3] = np.clip(px.tint, 0, 1)
+        A2[Y, X, 0] = nx * .5 + .5; A2[Y, X, 1] = ny * .5 + .5; A2[Y, X, 2] = np.clip(ao, 0, 1); A2[Y, X, 3] = mixz
         mask[Y, X] = True
         c = np.zeros((len(vv), 4)); c[:, 0] = part.zone * 32; c[:, 1] = zone2 * 32; c[:, 2] = np.clip(np.median(px.rough), 0, 1) * 255; c[:, 3] = 255
         M['v'].append(vv); M['n'].append(nn); M['t'].append(np.concatenate([ta, w[:, None]], 1)); M['uv'].append(np.stack([uu[:, 0], 1 - uu[:, 1]], 1)); M['c'].append(c)
@@ -265,7 +263,27 @@ def build(look, anim_only=False):
     g = glb.Glb(); g.rig(b.J, b.scale)
     for name, m in (('Full', hi), ('Lod', lo)): g.mesh(name, dict(m, v=m['v'] * b.scale))
     for c in clips.all_clips(b, look): g.clip(*c)
-    g.save(f'{OUT}/{look}.glb'); print(f'{look} done in {time.time() - t:.0f}s', flush=True)
+    g.save(f'{OUT}/{look}.glb'); imports(look); info(look, b, len(hi['i']), len(lo['i'])); print(f'{look} done in {time.time() - t:.0f}s', flush=True)
+
+
+TEX = '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[deps]\n\nsource_file="res://assets/characters/%s"\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=true\ncompress/normal_map=2\nmipmaps/generate=true\ndetect_3d/compress_to=0\n'
+SCN = '[remap]\n\nimporter="scene"\nimporter_version=1\ntype="PackedScene"\n\n[deps]\n\nsource_file="res://assets/characters/%s"\n\n[params]\n\nmeshes/generate_lods=false\nmeshes/create_shadow_meshes=true\nmeshes/light_baking=0\nanimation/fps=30\nanimation/trimming=false\n'
+
+
+def imports(name):
+    for f in (f'{name}_color.png', f'{name}_data.png', f'{name}_lod_color.png', f'{name}_lod_data.png', f'{name}.glb'):
+        p = f'{OUT}/{f}'
+        if os.path.exists(p) and not os.path.exists(p + '.import'): open(p + '.import', 'w').write((SCN if f.endswith('glb') else TEX) % f)
+
+
+def info(look, b, hi, lo):
+    """Numbers the Person script needs, in Godot axes."""
+    import json
+    p = f'{OUT}/people.json'; d = json.load(open(p)) if os.path.exists(p) else {}
+    g = lambda v: [round(float(x), 5) for x in glb.ax(np.asarray(v, F))]
+    d[look] = dict(sex=b.sex, height=round(1.72 * b.scale, 3), walk_speed=clips.SPEED, triangles=hi, triangles_lod=lo, head_scale=b.scale,
+                   hand_dir=g(b.fd), palm=g(b.hn), hand_scale=b.hs * b.scale, seats={k: g(v) for k, v in clips.seats(b, look).items()})
+    json.dump(d, open(p, 'w'), indent=1, sort_keys=True)
 
 
 def helmet():
@@ -273,11 +291,12 @@ def helmet():
     b = Body('m'); parts = K.helmet_parts(b); occ = Occlusion([K.head_part(b, {})] + parts)
     m = model(b, parts, 512, 'hi', occ, False)
     glb.png(f'{OUT}/helmet_color.png', m[1]); glb.png(f'{OUT}/helmet_data.png', m[2])
-    g = glb.Glb(); g.mesh('Helmet', dict(m[0], v=m[0]['v'] - b.J['Head']), False); g.save(f'{OUT}/helmet.glb')
+    g = glb.Glb(); g.mesh('Helmet', dict(m[0], v=m[0]['v'] - b.J['Head']), False); g.save(f'{OUT}/helmet.glb'); imports('helmet')
     print('helmet', len(m[0]['i']), 'tris')
 
 
 if __name__ == '__main__':
+    os.dup2(os.open(os.devnull, os.O_WRONLY), 2)
     a = [x for x in sys.argv[1:] if not x.startswith('-')]
     for l in (a or K.LOOKS + ['helmet']):
         helmet() if l == 'helmet' else build(l, '--anim-only' in sys.argv)

@@ -1,8 +1,8 @@
 class_name SettingsView
 extends VBoxContainer
-## Settings, used by the phone, the pause menu and the title. Three short pages, no scrolling.
+## Settings, used by the phone, the pause menu and the title. Four short pages, no scrolling.
 
-const PAGES: Array[String] = ["ui_set_controls", "ui_set_sound", "ui_set_screen"]
+const PAGES: Array[String] = ["ui_set_controls", "ui_set_sound", "ui_graphics", "ui_language"]
 var settings: UiSettings
 var page := 0
 var controls: Dictionary = {}  ## setting key -> the control that changes it (for tests)
@@ -17,11 +17,11 @@ func _init() -> void:
 
 func _ready() -> void:
 	if settings == null: settings = UiSettings.shared()
-	var tabs := PhoneScreen.row(10)
+	var tabs := PhoneScreen.row(8)
 	for i in PAGES.size():
 		var b := KitButton.make(PAGES[i], "QuietButton")
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 29)
+		b.add_theme_font_size_override("font_size", 25)
 		b.pressed.connect(show_page.bind(i))
 		tab_buttons.append(b)
 		tabs.add_child(b)
@@ -44,9 +44,13 @@ func _ready() -> void:
 	_slider(_pages[1], "ui_volume_city", "volume_city", 0.0, 1.0)
 	var langs: Array = []
 	for code: String in UiText.LANGUAGES: langs.append([UiText.LANGUAGES[code], code])
-	_choice(_pages[2], "ui_language", "language", langs, false)
 	_choice(_pages[2], "ui_graphics", "graphics", [["ui_low", 0], ["ui_medium", 1], ["ui_high", 2]])
-	_toggle(_pages[2], "ui_camera_shake", "camera_shake")
+	_toggle(_pages[2], "ui_auto_quality", "auto_quality")
+	var looks := PhoneScreen.row(10)
+	_pages[2].add_child(looks)
+	_toggle(looks, "ui_motion_blur", "motion_blur")
+	_toggle(looks, "ui_camera_shake", "camera_shake")
+	_choice(_pages[3], "ui_language", "language", langs, false)
 	settings.changed.connect(_on_changed)
 	show_page(0)
 
@@ -55,7 +59,13 @@ func show_page(i: int) -> void:
 	page = i
 	for k in _pages.size():
 		_pages[k].visible = k == i
-		tab_buttons[k].theme_type_variation = "PickedButton" if k == i else "QuietButton"
+		var look := "PickedButton" if k == i else "QuietButton"
+		tab_buttons[k].theme_type_variation = look
+		for n in ["normal", "hover", "pressed"]:  # four tabs share the width, so their sides are tighter
+			var s := UiKit.theme().get_stylebox(n, look).duplicate() as StyleBoxFlat
+			s.content_margin_left = 6.0
+			s.content_margin_right = 6.0
+			tab_buttons[k].add_theme_stylebox_override(n, s)
 
 
 func _on_changed(key: String) -> void:
@@ -96,6 +106,7 @@ func _toggle(to: Container, title: String, key: String) -> void:
 	var b := KitButton.make(title, "QuietButton", "check")
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.add_theme_font_size_override("font_size", 29)
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.pressed.connect(func() -> void: settings.put(key, not settings.value(key)))
 	controls[key] = b
 	_mark_toggle(b, settings.value(key))

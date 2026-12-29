@@ -17,6 +17,10 @@ var _tw: Tween
 var _home_y := 0.0
 
 
+func _init() -> void:
+	visible = false  # nothing to show before the HUD is bound
+
+
 func setup(manager: RideManager) -> void:
 	rides = manager
 	size = Vector2(740, 330)

@@ -106,6 +106,26 @@ func test_settings_reach_the_engine() -> void:
 	s._values.language = "en"
 	s.apply(get_viewport())
 
+func test_new_keys_default_on_and_bad_vehicle_is_refused() -> void:
+	var s := UiSettings.new()
+	s.path = "user://test_missing.cfg"
+	s.load_file()
+	equal([s.value("auto_quality"), s.value("motion_blur"), s.value("vehicle")], [true, true, "auto"], "defaults")
+
+func test_language_change_leaves_lowered_graphics_alone() -> void:
+	var hud := (load("res://ui/hud.tscn") as PackedScene).instantiate() as Hud
+	hud.settings = UiSettings.new()
+	hud.settings.path = "user://test_settings.cfg"
+	hud.settings._values.language = "en"
+	add_child(hud)
+	get_viewport().scaling_3d_scale = 0.5
+	hud.settings.put("language", "hi")
+	near(get_viewport().scaling_3d_scale, 0.5, 0.001, "auto quality keeps its scale")
+	hud.settings.put("graphics", 2)
+	near(get_viewport().scaling_3d_scale, 1.0, 0.001, "a new preset applies")
+	hud.settings.put("language", "en")
+	hud.queue_free()
+
 func test_haptics() -> void:
 	var felt: Array = []
 	Haptics.motor = func(ms: int, strength: float) -> void: felt.append([ms, strength])

@@ -15,7 +15,7 @@ class Part:
 class Px:
     """What a paint function fills in: rgb multiplier, tint strength, second-zone mix, roughness."""
     def __init__(s, n):
-        s.rgb = np.ones((n, 3), F); s.tint = np.ones(n, F); s.z2 = np.zeros(n, F); s.rough = np.full(n, .85, F)
+        s.skin = None; s.rgb = np.ones((n, 3), F); s.tint = np.ones(n, F); s.z2 = np.zeros(n, F); s.rough = np.full(n, .85, F)
 
     def put(s, m, rgb, tint=0.0):
         m = np.clip(m, 0, 1)[:, None]
@@ -111,7 +111,7 @@ def head_part(b, style):
         hz = hairline(q, m)
         px.put(smoothstep(-.013, .002, z - hz + .002 * noise(p, 500, 7)) * .80, (.055, .040, .035))
         px.mul(smoothstep(-.105, -.135, z) * .35, (.72, .62, .60))   # shade under the chin
-    return Part('head', SKIN, f, (-.13, -.16, 1.41), (.13, .14, 1.76), .002, 1330, 270, paint, uv=2.35)
+    return Part('head', SKIN, f, (-.13, -.16, 1.41), (.13, .14, 1.76), .002, 1330, 215, paint, uv=2.35)
 
 
 def hairline(q, m):
@@ -178,7 +178,7 @@ def hair_part(b, style):
         px.mul(smoothstep(.012, .0, z - hairline(q, m)) * .3, .75)
 
     hi = (.13, .12, 1.76); lo = (-.13, -.18, 1.46)
-    out = [Part('hair', HAIR, f, lo, hi, .0028, 470, 130, paint, sym=False, uv=1.1, hide=.004)]
+    out = [Part('hair', HAIR, f, lo, hi,   .0028, 470, 105, paint, sym=False, uv=1.1, hide=.004)]
 
     def strand_paint(p, n, px):
         px.rough[:] = .5
@@ -255,19 +255,15 @@ def hands_part(b, start, bangles=None, watch=False):
     if bangles:
         def g(p):
             q = b.fold(p); t = (q - b.wr) @ b.fd
-            d = None
-            for i in range(3):
-                c = b.wr - b.fd * (.030 + i * .0085)
-                a = q - c; h = a @ b.fd
-                r = np.sqrt(((a @ b.hf) / 1.10) ** 2 + (a @ b.hn) ** 2)
-                e = np.sqrt((r - .0285) ** 2 + h * h) - .0036
-                d = e if d is None else np.minimum(d, e)
+            a = q - (b.wr - b.fd * .0385); h = a @ b.fd
+            r = np.sqrt(((a @ b.hf) / 1.10) ** 2 + (a @ b.hn) ** 2)
+            d = smax(np.abs(r - .0290) - .0034, np.abs(h) - .0125, .004) - .0010 * np.cos(h / .0083 * 2 * np.pi)
             return d
 
         def gp(p, n, px):
             t = (b.fold(p) - b.wr) @ b.fd
             px.put(np.ones(len(p)), (.80, .55, .16)); px.rough[:] = .3
-            px.put(band(t, -.0385, .004, .0008), bangles)
+            px.put(band(t, -.0385, .0042, .0006), bangles); px.mul(np.maximum(band(t, -.0343, .0007), band(t, -.0427, .0007)), .4)
         parts.append(Part('bangles', ACCENT, g, (-.62, -.05, .95), (.62, .07, 1.10), .0022, 150, 0, gp, bones=('forearm',), hide=.012))
     if watch:
         def g(p):

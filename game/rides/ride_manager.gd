@@ -333,6 +333,10 @@ func _tick_driving(dt: float) -> void:
 
 func _check_lane(speed: float) -> void:
 	var lane: Dictionary = _graph().call(&"nearest_lane", _vehicle.global_position)
+	if lane.is_empty():  # far off the road network
+		_lane_limit = 0.0
+		_wrong_side = false
+		return
 	_lane_limit = lane.limit_mps
 	var forward: Vector3 = -_vehicle.global_basis.z
 	_wrong_side = speed > 3.0 and forward.dot((lane.direction as Vector3).normalized()) < -0.7
@@ -416,7 +420,7 @@ func _graph() -> Object:
 ## Road distance in metres, or -1 when there is no way through.
 func _road_m(from: Vector3, to: Vector3) -> float:
 	var route: PackedVector3Array = _graph().call(&"find_route", from, to)
-	return _graph().call(&"route_length", route) if route.size() >= 2 else -1.0
+	return _graph().call(&"route_length", route) if not route.is_empty() else -1.0
 
 
 ## A stop, plus the road distance to it as "road_m". Tries again closer in for a small map.
@@ -536,7 +540,8 @@ func _resume_at(saved: State, d: Dictionary) -> void:
 	_limit = d.limit
 	_save_in = rules.autosave_s
 	var at := Vector3(d.vehicle[0], d.vehicle[1], d.vehicle[2])
-	if float(_graph().call(&"nearest_lane", at).distance) > rules.resume_road_m: return
+	var lane: Dictionary = _graph().call(&"nearest_lane", at)
+	if lane.is_empty() or float(lane.distance) > rules.resume_road_m: return
 	_vehicle.call(&"teleport", Transform3D(Basis(Vector3.UP, d.vehicle[3]), at))
 
 

@@ -32,7 +32,7 @@ func _start(kind: String, w: float, d: float) -> void:
 	p = Prefab.new(); p.kind = kind; p.w = w; p.d = d
 	wall_col = pack.wall_tints[rng.randi() % pack.wall_tints.size()] if pack.wall_tints.size() > 0 else Color.WHITE
 	trim_col = pack.trim_tints[rng.randi() % pack.trim_tints.size()] if pack.trim_tints.size() > 0 else Color.GRAY
-	skin = MeshBuf.PLASTER if rng.randf() < 0.6 else MeshBuf.LIME
+	skin = MeshBuf.PLASTER if rng.randf() < 0.84 else MeshBuf.LIME
 
 func make(kind: String, w: float) -> Prefab:
 	match kind:
@@ -50,6 +50,7 @@ func make(kind: String, w: float) -> Prefab:
 
 func _shell(y0: float, y1: float, side_col: Color, side_skin: int, windows: bool = true) -> void:
 	var w := p.w; var d := p.d
+	if y0 == 0.0: y0 = -0.32         # reach down to the earth behind the pavement
 	var b := p.core
 	var t := MeshBuf.TILE[side_skin]
 	var k := MeshBuf.lay(side_col, side_skin); var lo := MeshBuf.shade(k, 0.72)
@@ -57,7 +58,7 @@ func _shell(y0: float, y1: float, side_col: Color, side_skin: int, windows: bool
 	b.quad(Vector3(w, y0, 0), Vector3(w, y0, -d), Vector3(w, y1, -d), Vector3(w, y1, 0), Vector2(0, -y0) / t, Vector2(d, -y0) / t, Vector2(d, -y1) / t, Vector2(0, -y1) / t, lo, k)
 	b.quad(Vector3(w, y0, -d), Vector3(0, y0, -d), Vector3(0, y1, -d), Vector3(w, y1, -d), Vector2(0, -y0) / t, Vector2(w, -y0) / t, Vector2(w, -y1) / t, Vector2(0, -y1) / t, lo, k)
 	if windows:
-		var y := y0 + 1.0
+		var y := maxf(y0, 0.0) + 1.0
 		while y + 1.5 < y1:
 			for s in 2:
 				var x := -0.02 if s == 0 else w + 0.02

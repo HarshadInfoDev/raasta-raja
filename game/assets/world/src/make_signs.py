@@ -70,7 +70,7 @@ def weather(im, amt):
     d = np.array([.50, .43, .34]); y = np.linspace(0, 1, h)[:, None]
     t = np.clip(n * amt + (y ** 6) * .35 + (g - .5) * .05, 0, .8)[..., None]
     return Image.fromarray(((a * .93 + .02) * (1 - t) + d * t).clip(0, 1).__mul__(255).astype(np.uint8))
-sheet = Image.new('RGB', (1024, 4096))
+sheet = Image.new('RGB', (1024, 5120))
 for i, (m, lg, en, trade, bg, c1, c2) in enumerate(SHOPS):
     im = Image.new('RGB', (512, 128), bg); d = ImageDraw.Draw(im); b = np.array(Image.new('RGB', (1, 1), bg).getpixel((0, 0)))
     for y in range(128): d.line([0, y, 512, y], fill=tuple((b * (1.06 - .22 * y / 128)).clip(0, 255).astype(int)))
@@ -126,4 +126,14 @@ def back(d): d.rectangle([0, 0, 256, 256], fill='#1d5c3a'); text(d, (10, 20, 246
 def cement(d): d.rectangle([0, 0, 256, 256], fill='#e9e3d2'); text(d, (8, 30, 248, 130), 'ખડકાળ સિમેન્ટ', 'gu', '#b3261e', 900); text(d, (8, 150, 248, 215), 'KHADKAL', 'en', '#1d3f8f', 900)
 for i, f in enumerate([stop, nopark, plate('RR 00|1407'), plate('RR 00|7261', '#f2c21a'), tea, dest('લાલ ચકલો'), dest('નદી પાર'), flex('સ્વાગત', 'gu', '#e2571e', '#fff3c9'),
                        arrowsign, arrowsign2, uturn, back, cement, flex('शुभ लाभ', 'hi', '#8f1d6a', '#ffd23f'), plate('RR 00|3388'), plate('RR 00|0952', '#f2c21a')]): small(i, f)
+# slice 4: tube-light signs on dark boards, 2 x 8 of 512x128
+NEON = [('ખાઉ ગલી','gu','#ff5a3c','#ffd23f'),('ઝગારો','gu','#38e0ff','#ff4fa3'),('चटपटा','hi','#ffd23f','#ff5a3c'),('OPEN LATE','en','#ff3f6e','#38e0ff'),('ફાલૂદા','gu','#ff6fd0','#7dffb0'),('चाय-शाय'.replace('-',' '),'hi','#ff9a2e','#ffe27a'),
+ ('GOLA ZONE','en','#5affc8','#ff4fa3'),('રાત રાણી','gu','#b98cff','#ffd23f'),('PAAN CORNER'.replace('AA','A'),'en','#54ff7a','#ff5a3c'),('મોજ પડી','gu','#ffcf4a','#ff3f6e'),('ठंडा ठंडा','hi','#4fb8ff','#ffffff'),('DHOSA ADDA','en','#ff8a3c','#7dffb0'),
+ ('સોડા શોપ','gu','#5ad1ff','#ffd23f'),('जलेबी','hi','#ffb02e','#ff5a8a'),('MUSIC KOTHI','en','#d07bff','#5affc8'),('ગરમા ગરમ','gu','#ff4a34','#ffe27a')]
+for i, (m, lg, c1, c2) in enumerate(NEON):
+    im = Image.new('RGB', (512, 128), '#08070a'); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([12, 12, 499, 115], 26, outline=c2, width=5); text(d, (44, 26, 468, 102), m, lg, c1, 700)
+    core = np.asarray(im, float); soft = np.asarray(im.filter(ImageFilter.GaussianBlur(9)), float); soft2 = np.asarray(im.filter(ImageFilter.GaussianBlur(3)), float)
+    hot = np.asarray(im.filter(ImageFilter.MinFilter(5)), float).max(2, keepdims=True) * .30
+    sheet.paste(Image.fromarray((core * .8 + soft * .55 + soft2 * .35 + hot).clip(0, 255).astype(np.uint8)), (i % 2 * 512, 4096 + i // 2 * 128))
 sheet.save(os.path.join(HERE, '..', 'tex', 'signs_sabarpur.png'), optimize=True)

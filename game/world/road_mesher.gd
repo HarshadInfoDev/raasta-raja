@@ -30,7 +30,7 @@ func build() -> void:
 func _up(b: MeshBuf, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, u0: Vector2, u1: Vector2, u2: Vector2, u3: Vector2, c0: Color, c1: Color, c2: Color, c3: Color) -> void:
 	## Any winding in, facing up out.
 	var i := b.c.size()
-	if (p1 - p0).cross(p3 - p0).y < 0.0:
+	if (p2 - p0).cross(p3 - p1).y < 0.0:
 		b.quad(p3, p2, p1, p0, u3, u2, u1, u0, c3, c1); b.c[i + 1] = c2; b.c[i + 2] = c1; b.c[i + 3] = c0
 	else:
 		b.quad(p0, p1, p2, p3, u0, u1, u2, u3, c0, c2); b.c[i + 1] = c1; b.c[i + 2] = c2; b.c[i + 3] = c3
