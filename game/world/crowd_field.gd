@@ -473,7 +473,7 @@ func _decide(k: Walker, h: float) -> void:
 		if q[0] != g.passed:
 			g.passed = q[0]
 			if g.members.size() < 3 and (q[0] as CrowdPaths.Crossing).waiting[q[1]] == 0 and _rng.randf() < 0.4 and _seen(k): _to_kerb(g, q[0], q[1]); return
-	if k.think > 0.0 or g.timer > 0.0: return
+	if k.think > 0.0 or g.timer > 0.0 or g.crossing != null: return
 	k.think = 0.5
 	## Stops at a free place a few steps ahead.
 	for q in g.run.spots:

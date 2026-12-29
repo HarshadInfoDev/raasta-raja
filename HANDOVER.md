@@ -1,7 +1,7 @@
 # HANDOVER
 
 For the next Claude session (either account). Read this first, then `CONVENTIONS.md`, `GAME_DESIGN.md` and `TASKS.md`.
-Written 29 December 2026, 20:55 IST. The commit date of this file shows whether it was updated later.
+Final version of this session: 29 December 2026, 21:00 IST. The session was stopped by the owner; nothing is running any more.
 
 ## Branches
 
@@ -25,7 +25,7 @@ Written 29 December 2026, 20:55 IST. The commit date of this file shows whether 
 
 ## State of each part
 
-Test counts are what each part's own run reported. They have **not** yet been run together.
+Test counts are what each part's own run reported. Together, only `tests/core` was run (without the new people and crowd): **16 passed, 1 failed** (fault 1), including one full car ride. After the stop, the whole tree still imported without script errors.
 
 | Part | State | Tests | Where |
 |---|---|---|---|
@@ -34,11 +34,11 @@ Test counts are what each part's own run reported. They have **not** yet been ru
 | Car: model, four-wheel driving, sounds, fare, picker, opening rear left door | done | vehicles 43/43, characters 10/10, ui 44/44 | `art/car`, `game/vehicles/car.tscn`, `game/assets/vehicles/car*` |
 | Real Ahmedabad zone 1 (0.74 x 1.02 km) | data done, **not selectable in the game yet** | 10/10 | `tools/osm`, `game/world/packs/ahmedabad_zone1.tres` |
 | Human motion: 41 clips, `HumanAvatar`, foot and hand IK, baked crowd | done, **not connected yet** | 16/16 on three bodies | `art/people_motion`, `game/people`, `game/assets/people/clips.*` |
-| Human bodies (MakeHuman, CC0) | **in progress**: `m1_driver`, `w1_saree`, `w2_salwar` exist, goal is 12 (8 good ones are enough) | | `art/people`, `game/assets/people` |
-| Pedestrian behaviour | **in progress** | | `game/world/crowd_field.gd`, `crowd_paths.gd`, `crowd_look.gd` |
+| Human bodies (MakeHuman, CC0) | **unfinished**: `m1_driver`, `w1_saree`, `w2_salwar` are exported. Stopped while building m1 to m6 after code changes for the art review, so `art/people/*.py` is newer than the exported files and the changes are unproven. `spec.py` lists the people. Goal 12, 8 good ones are enough | | `art/people`, `game/assets/people` |
+| Pedestrian behaviour | **unfinished**: the new code imports, but `test_crowd.gd` was never run and the cost was not measured. The last good version is `git show 7bd1e14:game/world/crowd_field.gd` | | `game/world/crowd_field.gd`, `crowd_paths.gd`, `crowd_look.gd` |
 
 ### Known faults
-1. `tests/core` `test_auto_third_day` fails: the autopilot hits something at 8.4 m/s. It passes on `7bd1e14` and fails without the car files too, so the change in `game/world/traffic_field.gd` (alternate ticks, or bodies only within 70 m) is the main suspect. Fix the cause; do not loosen the test.
+1. `tests/core` `test_auto_third_day` fails: the autopilot hits something at 8.4 m/s. It passes on `7bd1e14` and fails without the car files too, so the change in `game/world/traffic_field.gd` (alternate ticks, or bodies only within 70 m) is the main suspect. Hits in that run: 3.8 m/s at (-0.5, 20.4), 2.3 at (200.1, 103.3), **8.4 at (23.0, 0.7)**, the cross road just east of the signalled junction `mc`. Day 12 also has hits (3.8 m/s) but passes the limit of 6. Fix the cause; do not loosen the test.
 2. Standstills over 25 s rose from 2 to 5 in 60 traffic runs.
 3. The title screen (`game/ui/title.gd`) and the auto's windscreen texture still say "Raasta Raja". The name is **Bhopu**.
 4. Faces, from the art review: grey moustache looks like teeth, hard hair shadow on the forehead, ragged hairline, clumped lashes, stiff collars, stretched saree border, kameez and shirt hems clip into the legs while walking.
@@ -50,7 +50,7 @@ Test counts are what each part's own run reported. They have **not** yet been ru
 1. Fix fault 1, change the name (fault 3), run **all** tests together without the new people and crowd.
 2. Set version 0.2.0 (`project.godot`, `export_presets.cfg` version code 4), build the APK, check it, push to `main`, send it to the owner. Ask for: the line at the bottom of the screen (FPS, step, lines, script, draw, gpu), whether the voice speaks, and how the car feels.
 3. Finish the bodies (fault 4), then run `art/people_motion/bake_crowd.gd` so each body has a crowd version.
-4. Connect `HumanAvatar` in place of `Person` in `core/main.gd`, `core/passenger_director.gd` and `world/crowd_field.gd`; use `board_from`, `board`, `boarded`, `alight`, `alighted`. Connect `HumanCrowd` for far people. Keep `assets/characters/helmet.*` and `person.gdshader`; remove the other old people only after everything passes. Add the source table from `art/people_motion/README.md` to `ASSET_LICENSES.md` and the CMU credit to the game's credits.
+4. Connect `HumanAvatar` in place of `Person` in `core/main.gd`, `core/passenger_director.gd` and `world/crowd_field.gd`; use `board_from`, `board`, `boarded`, `alight`, `alighted`. Connect `HumanCrowd` for far people. Keep `assets/characters/helmet.*` and `person.gdshader`; remove the other old people only after everything passes. Put the CMU credit from `ASSET_LICENSES.md` into the game's credits.
 5. Version 0.3.0 with the new people.
 6. City choice on the title screen (Sabarpur, Ahmedabad), then Riverfront garden and promenade, landmarks, a second road level for bridges.
 7. Later: missions, garage, more vehicles, Play Store bundle.

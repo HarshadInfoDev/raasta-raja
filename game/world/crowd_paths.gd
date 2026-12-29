@@ -13,6 +13,8 @@ const SLIP := 3                  ## places to the side that one station forward 
 const CELL := 4.0
 const ZEBRA := 2.0               ## metres from the junction mouth to the middle of the painted crossing
 
+const PULL := {"market": 3.0, "main": 2.0, "cross": 1.8, "lane": 1.6, "pol": 1.4}
+
 enum Kind {SHOP, PHONE, TALK, BUS, TEA}
 
 class Way:
@@ -54,6 +56,7 @@ var p: PackedVector2Array = []       ## kerb point of each station
 var n: PackedVector2Array = []       ## unit vector from the kerb to the wall
 var t: PackedVector2Array = []       ## unit vector forwards
 var width: PackedFloat32Array = []
+var pull: PackedFloat32Array = []    ## how many people this street attracts
 var bend: PackedFloat32Array = []    ## how much longer one metre along the kerb gets per metre away from it
 var free: PackedInt64Array = []      ## places with nothing solid on them
 var valid: PackedInt64Array = []     ## free places that lead on both ways, without those kept for standing people
@@ -117,7 +120,7 @@ func _trace() -> void:
 	for e in _w.layout.edges:
 		for side: int in [-1, 1]:
 			if done.has([e.id, side]): continue
-			var pts: PackedVector2Array = []; var nor: PackedVector2Array = []; var wid: PackedFloat32Array = []
+			var pts: PackedVector2Array = []; var nor: PackedVector2Array = []; var wid: PackedFloat32Array = []; var att: PackedFloat32Array = []
 			var ce := e; var cs := side; var fwd := true
 			while not done.has([ce.id, cs]):
 				done[[ce.id, cs]] = true
@@ -125,6 +128,7 @@ func _trace() -> void:
 				for i in k + 1:
 					var s := lerpf(s0, s1, float(i) / k) if fwd else lerpf(s1, s0, float(i) / k)
 					_push(pts, nor, wid, ce.off(s, cs * ce.half), RoadLayout.right(ce.dir(s)) * cs, ce.pavement)
+					while att.size() < pts.size(): att.append(PULL.get(ce.cls, 0.9))
 				var l: Array = link.get([ce.id, cs, not fwd], [])
 				if l.is_empty(): break
 				var m := (l[1] as PackedVector2Array).size()
@@ -132,14 +136,15 @@ func _trace() -> void:
 					var q := m - 1 - i if l[3] else i
 					var o: Vector2 = l[2][q] - l[1][q]
 					if o.length() > 0.1: _push(pts, nor, wid, l[1][q], o.normalized(), o.length())
+					while att.size() < pts.size(): att.append(1.5)
 				ce = _w.layout.edges[l[0][0]]; cs = l[0][1]; fwd = l[0][2]
-			_resample(pts, nor, wid)
+			_resample(pts, nor, wid, att)
 
 static func _push(pts: PackedVector2Array, nor: PackedVector2Array, wid: PackedFloat32Array, a: Vector2, b: Vector2, c: float) -> void:
 	if not pts.is_empty() and pts[-1].distance_to(a) < 0.04: return
 	pts.append(a); nor.append(b); wid.append(c)
 
-func _resample(pts: PackedVector2Array, nor: PackedVector2Array, wid: PackedFloat32Array) -> void:
+func _resample(pts: PackedVector2Array, nor: PackedVector2Array, wid: PackedFloat32Array, att: PackedFloat32Array) -> void:
 	if pts.size() < 3: return
 	pts.append(pts[0]); nor.append(nor[0]); wid.append(wid[0])
 	var total := 0.0
@@ -151,7 +156,7 @@ func _resample(pts: PackedVector2Array, nor: PackedVector2Array, wid: PackedFloa
 	for k in w.count:
 		while k * step > done + l and i < pts.size() - 2: done += l; i += 1; l = pts[i].distance_to(pts[i + 1])
 		var f := clampf((k * step - done) / maxf(l, 0.001), 0.0, 1.0)
-		p.append(pts[i].lerp(pts[i + 1], f)); n.append(nor[i].lerp(nor[i + 1], f).normalized()); width.append(minf(lerpf(wid[i], wid[i + 1], f), 6.0))
+		p.append(pts[i].lerp(pts[i + 1], f)); n.append(nor[i].lerp(nor[i + 1], f).normalized()); width.append(minf(lerpf(wid[i], wid[i + 1], f), 6.0)); pull.append(att[i])
 	var turn := 0.0
 	for k in w.count:
 		var a := w.first + k; var b := w.first + (k + 1) % w.count
@@ -260,8 +265,8 @@ func _add_run(w: Way, a: int, count: int, closed: bool) -> void:
 	var tight := 0
 	for k in count:
 		var i := w.first + (a + k) % w.count
-		run_of[i] = runs.size(); r.weight += clampf(width[i], 0.8, 3.0)
-		if valid[i] < 64 or valid[i] & (valid[i] >> 6) == 0 and _ends(valid[i]) < 6: tight += 1
+		run_of[i] = runs.size(); r.weight += pull[i]
+		if _ends(valid[i]) < 6: tight += 1      # 60 cm between the outermost places
 	r.narrow = tight * 4 > count
 	runs.append(r)
 
