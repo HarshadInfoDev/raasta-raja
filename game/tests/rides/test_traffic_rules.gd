@@ -314,10 +314,10 @@ func test_fine_never_goes_below_zero_and_dues_come_from_the_next_fare() -> void:
 	equal([w.balance_paise, w.dues_paise], [0, 8000], "dues add up")
 	var fare := FareCalculator.compute("bike", 2000, 300, 100, 500)
 	check(w.post_ride(fare, Ride.CASH, "ride-1"), "fare booked")
-	equal([w.balance_paise, w.dues_paise], [0, 8000 - fare.player_paise], "first fare")
-	w.post_ride(fare, Ride.CASH, "ride-2")
-	w.post_ride(fare, Ride.CASH, "ride-3")
-	equal([w.balance_paise, w.dues_paise], [3 * fare.player_paise - 8000, 0], "paid off, the rest is the driver's")
+	var half: int = fare.player_paise / 2
+	equal([w.balance_paise, w.dues_paise], [fare.player_paise - half, 8000 - half], "half of the first fare, the driver keeps the rest")
+	for i in 6: w.post_ride(fare, Ride.CASH, "ride-%d" % (i + 2))
+	equal([w.balance_paise, w.dues_paise], [7 * fare.player_paise - 8000, 0], "paid off to the paisa, and no more")
 	equal(w.ledger_sum(), w.balance_paise, "ledger adds up")
 
 
@@ -332,7 +332,7 @@ func test_wallet_signals_match_the_balance() -> void:
 	for i in 500:
 		if rng.randf() < 0.5: w.post_ride(FareCalculator.compute("auto", rng.randi_range(100, 4000), rng.randi_range(30, 900), 100, 0), Ride.CASH, "ride-%d" % i)
 		else: w.charge_fine(rng.randi_range(1, 20000))
-		if w.balance_paise != sum[0] or w.balance_paise != w.ledger_sum() or (w.balance_paise > 0 and w.dues_paise > 0):
+		if w.balance_paise != sum[0] or w.balance_paise != w.ledger_sum() or w.dues_paise < 0:
 			check(false, "wrong after change %d" % i)
 			return
 

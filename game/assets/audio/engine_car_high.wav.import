@@ -2,10 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
+uid="uid://d1qfjdkslfqqr"
+path="res://.godot/imported/engine_car_high.wav-74c953203198bf66b0fc1993f327e8cf.sample"
 
 [deps]
 
 source_file="res://assets/audio/engine_car_high.wav"
+dest_files=["res://.godot/imported/engine_car_high.wav-74c953203198bf66b0fc1993f327e8cf.sample"]
 
 [params]
 

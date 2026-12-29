@@ -2,10 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
+uid="uid://minpysxsc163"
+path="res://.godot/imported/horn_car.wav-a857cec73384338fabb1cb492c5526c6.sample"
 
 [deps]
 
 source_file="res://assets/audio/horn_car.wav"
+dest_files=["res://.godot/imported/horn_car.wav-a857cec73384338fabb1cb492c5526c6.sample"]
 
 [params]
 

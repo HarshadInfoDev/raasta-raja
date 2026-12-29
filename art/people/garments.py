@@ -18,10 +18,17 @@ class Body:
         s.skin_f = [f for f in b["f"] if max(f) < 13380]
         s.skin = BVHTree.FromPolygons([Vector(p) for p in s.v[:13380]], s.skin_f)
         k = s.v[:13380]; leg = k[(np.abs(k[:, 0]) < .012) & (k[:, 2] < a["pelvis"][2] + .05) & (k[:, 2] > .3 * s.h)]
-        s.crotch = leg[:, 2].min(); s.waist = a["spine_01"][2] + .035 * s.h / 1.7; s.hip = s.crotch + .055 * s.h / 1.7
+        mo = np.linalg.norm(b["shapes"]["mouth_open"][:13380], axis=1); m_ = k[(np.abs(k[:, 0]) < .004) & (mo > .55 * mo.max())]
+        m_ = m_[m_[:, 1] < m_[:, 1].min() + .012]; raw["mouth_z"] = s.mouth = m_[:, 2].max(); s.crotch = leg[:, 2].min(); s.waist = a["spine_01"][2] + .035 * s.h / 1.7; s.hip = s.crotch + .055 * s.h / 1.7
         s.chest = a["spine_03"][2]; s.neck = a["neck_01"]
         arm = {s.bones.index(n) for n in s.bones if n.endswith(("_l", "_r")) and not n.startswith(("thigh", "calf", "foot", "ball", "clavicle"))}
-        s.armw = s.w[:, sorted(arm)].sum(1)
+        s.armw = s.w[:, sorted(arm)].sum(1); s.under = None; s._layers = []
+
+    def wear(s, v, f):
+        """Later clothes stay outside this one."""
+        s._layers.append((v, f)); n = 0; V = []; F = []
+        for a, b in s._layers: V.append(a); F += [[i + n for i in q] for q in b]; n += len(a)
+        s.under_v, s.under_f = np.concatenate(V), F; s.under = BVHTree.FromPolygons([Vector(p) for p in s.under_v], F)
 
     def section(s, z, d=.012, legs=True):
         """Convex outline of the body without arms at height z: function angle -> radius, and its centre."""
@@ -54,7 +61,7 @@ def from_bm(bm, nb):
     for i, q in enumerate(bm.verts):
         for j, k in q[d].items(): w[i, j] = k
     f = [[q.index for q in g.verts] for g in bm.faces]
-    return dict(v=v, f=f, w=w / np.maximum(w.sum(1, keepdims=True), 1e-9))
+    return dict(v=v, f=f, w=w / np.maximum(w.sum(1, keepdims=True), 1e-9), part=np.array([g.material_index for g in bm.faces]))
 
 
 def tights(B, keep):
@@ -70,6 +77,19 @@ def cut(bm, co, no, only=None):
     g = set(fs)
     for f in fs: g.update(f.edges); g.update(f.verts)
     bmesh.ops.bisect_plane(bm, geom=list(g), plane_co=co, plane_no=no, clear_outer=True, dist=1e-5)
+    bmesh.ops.delete(bm, geom=[q for q in bm.verts if not q.link_faces], context="VERTS")
+
+
+def carve(bm, fn):
+    """Removes everything where fn(point) > 0, with a clean edge along fn = 0."""
+    val = {q: fn(q.co) for q in bm.verts}
+    for q, k in val.items():
+        if abs(k) < 1e-4: val[q] = -1e-4
+    new = []
+    for e in [e for e in bm.edges if val[e.verts[0]] * val[e.verts[1]] < 0]:
+        a, b = e.verts; _, u = bmesh.utils.edge_split(e, a, val[a] / (val[a] - val[b])); val[u] = 0.0; new.append(u)
+    bmesh.ops.connect_verts(bm, verts=new)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if sum(val.get(q, 0) for q in f.verts) > 0], context="FACES")
     bmesh.ops.delete(bm, geom=[q for q in bm.verts if not q.link_faces], context="VERTS")
 
 
@@ -98,14 +118,18 @@ def sleeves(B, bm, t):
 
 def hang(B, bm, d, fit, top=None, arm=.012):
     """Lifts the cloth off the skin and lets the trunk part fall straight from the chest instead of following the waist."""
-    bm.normal_update(); top = top or B.chest; c, r = B.section(top)
+    bm.normal_update(); top = top or B.chest; c, r = B.section(top); memo = {}
+    def sec(z):
+        z = round(z / .008) * .008
+        if z not in memo: memo[z] = B.section(z)
+        return memo[z]
     dl = bm.verts.layers.deform.verify(); ai = {i for i, n in enumerate(B.bones) if n.startswith(("upperarm", "lowerarm", "hand"))}
     for q in bm.verts:
         n = q.normal.copy(); a = sum(k for j, k in q[dl].items() if j in ai)
         q.co += n * (d * (1 - a) + arm * a)
         if q.co.z < top and a < .3:
-            cz, _ = B.section(max(q.co.z, B.crotch)); x, y = q.co.x, q.co.y - cz[1]; t = math.atan2(y, x)
-            want = float(r(np.array(t))) * fit; k = min((top - q.co.z) / .12, 1.0) * (1 - a / .3); have = math.hypot(x, y)
+            cz, _ = sec(max(q.co.z, B.crotch)); x, y = q.co.x, q.co.y - cz[1]; t = math.atan2(y, x)
+            want = max(float(r(np.array(t))) * fit, float(_(np.array(t))) + d); k = min((top - q.co.z) / .12, 1.0) * (1 - a / .3); have = math.hypot(x, y)
             if want > have: s_ = have + (want - have) * k; q.co.x = math.cos(t) * s_; q.co.y = math.sin(t) * s_ + cz[1]
 
 
@@ -113,7 +137,8 @@ def skirt(B, bm, bottom, flare, gap, step=.035, pleat=None, split=None, calf=Tru
     """Continues the lowest open edge downwards as a tube that always clears both legs."""
     L = min(loops(bm), key=lambda l: sum(q.co.z for q in l) / len(l)); dl = bm.verts.layers.deform.verify()
     z0 = sum(q.co.z for q in L) / len(L); n = max(2, int(round((z0 - bottom) / step))); ring = L
-    c0, _ = B.section(z0); r0 = [math.hypot(q.co.x, q.co.y - c0[1]) for q in L]; th = [math.atan2(q.co.y - c0[1], q.co.x) for q in L]
+    c0, rh = B.section(z0); th = [math.atan2(q.co.y - c0[1], q.co.x) for q in L]
+    r0 = [max(math.hypot(q.co.x, q.co.y - c0[1]), float(rh(np.array(t))) + gap * .7) for q, t in zip(L, th)]
     ix = {k: B.bones.index(k) for k in ("pelvis", "thigh_l", "thigh_r", "calf_l", "calf_r")}; knee = B.at["calf_l"][2]
     for i in range(1, n + 1):
         z = z0 + (bottom - z0) * i / n; c, r = B.section(max(z, .05)); cy = c0[1] + (c[1] - c0[1]) * min(1, i / n * 2); new = []
@@ -178,6 +203,9 @@ def collar(B, bm, stand=.026, fall=.040, point=.030):
     fs = []
     for x, y in zip(rows, rows[1:]):
         for i in range(4): fs.append(bm.faces.new((x[i], x[i + 1], y[i + 1], y[i])))
+    for f in fs: f.material_index = 1
+    c = sum((f.calc_center_median() for f in fs), Vector()) / len(fs); f = fs[len(fs) // 2]; f.normal_update()
+    if (f.calc_center_median() - c).dot(f.normal) > 0: bmesh.ops.reverse_faces(bm, faces=fs)
     return fs
 
 
@@ -188,20 +216,22 @@ def subdivide(bm, n=1):
 def push_out(B, v, gap, extra=None):
     """Keeps points at least `gap` outside the skin (and outside an optional second surface)."""
     v = v.copy()
-    for t, g in ((B.skin, gap), (extra, .004)):
+    for t, g in ((B.skin, gap), (B.under, max(.005, gap * .55)), (extra, .004)):
         if t is None: continue
         for i, p in enumerate(v):
             c, n, _, d = t.find_nearest(Vector(p))
             if c is None: continue
             s = (Vector(p) - c).dot(n)
-            if s < g and d < .09: v[i] = p + np.array(n) * (g - s)
+            if s < g and d < (.09 if t is B.skin else .035): v[i] = p + np.array(n) * (g - s)
     return v
 
 
-def drape(B, g, frames=26, stiff=8.0, pin=None, gap=.004, shrink=0.0, quality=4):
+def drape(B, g, frames=26, stiff=8.0, pin=None, gap=.004, shrink=-.05, quality=4):
     """Short cloth simulation against the body. `pin` is a weight per vertex that holds it in place."""
     sc = bpy.context.scene
-    bm = to_bm(B.v[:13380], B.skin_f); me = bpy.data.meshes.new("col"); bm.to_mesh(me); col = bpy.data.objects.new("col", me); sc.collection.objects.link(col)
+    cv, cf = B.v[:13380], B.skin_f
+    if B.under is not None: cf = cf + [[i + len(cv) for i in q] for q in B.under_f]; cv = np.r_[cv, B.under_v]
+    bm = to_bm(cv, cf); me = bpy.data.meshes.new("col"); bm.to_mesh(me); col = bpy.data.objects.new("col", me); sc.collection.objects.link(col)
     m = col.modifiers.new("c", "COLLISION"); col.collision.thickness_outer = gap; col.collision.cloth_friction = 12
     me = bpy.data.meshes.new("cl"); bm = to_bm(g["v"], g["f"]); bm.to_mesh(me); o = bpy.data.objects.new("cl", me); sc.collection.objects.link(o)
     if pin is not None:
@@ -221,7 +251,7 @@ def drape(B, g, frames=26, stiff=8.0, pin=None, gap=.004, shrink=0.0, quality=4)
     return g
 
 
-def strip(B, path, width, across, n=44, m=9, gap=.012, ripple=0.0, waves=4, extra=None, loft=None):
+def strip(B, path, width, across, n=44, m=9, gap=.012, ripple=0.0, waves=4, extra=None, loft=None, ends=False):
     """A cloth band laid along points on the body. path: (n,3) control points, width and across are per control point."""
     from scipy.interpolate import make_interp_spline
     path, across = np.array(path, float), np.array(across, float); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]; u = np.linspace(0, s[-1], n)
@@ -237,14 +267,17 @@ def strip(B, path, width, across, n=44, m=9, gap=.012, ripple=0.0, waves=4, extr
     a, b = Vector(V[f[len(f) // 2][0]]), B.skin.find_nearest(Vector(V[f[len(f) // 2][0]]))[0]
     x = V[f[len(f) // 2]]; nn = np.cross(x[1] - x[0], x[2] - x[0])
     if np.dot(nn, np.array(a - b)) < 0: f = [q_[::-1] for q_ in f]
-    return dict(v=V, f=f, uv2=uv, length=s[-1])
+    for _ in range(4):
+        G = V.reshape(n, m, 3); A_ = G.copy(); A_[1:-1] = (G[:-2] + G[2:] + 2 * G[1:-1]) / 4
+        V = push_out(B, A_.reshape(-1, 3), gap * .7, extra)
+    return dict(v=V, f=f, uv2=uv, length=s[-1], edge=np.minimum((.5 - np.abs(np.tile(q, n))) * np.repeat(W, m), np.minimum(np.repeat(u, m) + (9 if not ends else 0), s[-1] - np.repeat(u, m))))
 
 
 def two_sided(g, t=.0025):
     """Adds the back of a band as its own faces."""
     n = len(g["v"]); bm = to_bm(g["v"], g["f"]); bm.normal_update(); N = np.array([q.normal[:] for q in bm.verts])
     g["f"] = g["f"] + [[i + n for i in q[::-1]] for q in g["f"]]; g["v"] = np.r_[g["v"], g["v"] - N * t]
-    for k in ("uv2", "w"):
+    for k in ("uv2", "w", "edge"):
         if k in g: g[k] = np.r_[g[k], g[k]]
     return g
 
@@ -268,32 +301,31 @@ def make(B, name, o):
         sleeves(B, bm, o.get("sleeve", .30))
         ## Neck opening: lower at the front.
         dip = {"shirt": .030, "tee": .035, "kurta": .012, "kameez": .075, "kurti": .055, "blouse": .085}[name] * H
-        r = .085 * H; no = Vector((0, -dip / r, 1)).normalized(); base = B.neck[2] + (.006 if name in ("shirt", "kurta") else -.012 if woman else -.004) * H
-        cut(bm, Vector((0, B.neck[1] + .02, base)), no, lambda c: abs(c.x) < .16 * H)
+        rx = {"blouse": .088, "kameez": .085, "kurti": .080, "tee": .078}.get(name, .066) * H; base = B.neck[2] + (.010 if name in ("shirt", "kurta") else -.006) * H; ny = B.neck[1]
+        carve(bm, lambda p: p.z - base + (dip * math.sqrt(max(0.0, 1 - (p.x / rx) ** 2)) * min(1.0, max(0.0, (ny - p.y) / .035)) if p.y < ny else 0) if abs(p.x) < .2 * H else -1.0)
         tight = name == "blouse"
         hang(B, bm, .005 if tight else .013, 0 if tight else (o.get("fit") or (.93 if woman else .99)), arm=.004 if tight else (.010 if woman else .015))
         if o.get("tuck"): pass
         elif name in ("shirt", "tee"): skirt(B, bm, B.hip - (.055 if name == "shirt" else .035) * H, .02, .016, .025)
         elif long_:
             end = B.hip - (B.hip - .02) * o["length"]
-            slit = (lambda t, z, s=B.hip - .06 * H: z < s and abs(abs(math.cos(t)) - 1) < .012) if name != "frock" else None
-            skirt(B, bm, end, .16 if woman else .10, .020, .035, None, slit, calf=False)
+            skirt(B, bm, end, .16 if woman else .09, .020, .035, calf=False)
         subdivide(bm); g = from_bm(bm, nb); g["v"] = push_out(B, g["v"], .004)
         if not tight:
             up = np.clip((g["v"][:, 2] - (B.at["clavicle_l"][2] - .045 * H)) / (.05 * H), 0, 1)
             if o.get("tuck"): up = np.maximum(up, np.clip((B.waist - .01 - g["v"][:, 2]) / .03, 0, 1))
             g = drape(B, g, o.get("frames", 24), pin=np.minimum(up, 1) * .98)
-        bm = to_bm(g["v"], g["f"], g["w"]); smooth(bm, 1)
+        bm = to_bm(g["v"], g["f"], g["w"]); smooth(bm, 1); rim = np.array([q.co[:] for l in loops(bm) for q in l])
         hem(bm, skip=lambda l: sum(q.co.z for q in l) / len(l) > top - .06 * H and abs(sum(q.co.x for q in l) / len(l)) < .05)
         if o.get("collar"): collar(B, bm)
         elif name == "kurta": collar(B, bm, .030, -.024, 0)      # a stand-up band
         else: hem(bm, .004, .010, skip=lambda l: abs(sum(q.co.x for q in l) / len(l)) > .05 or sum(q.co.z for q in l) / len(l) < top - .09 * H)
-        return from_bm(bm, nb)
+        return dict(from_bm(bm, nb), rim=rim)
     if name in ("trousers", "jeans", "pyjama", "salwar", "leggings"):
-        wz = B.waist + (.012 if name != "jeans" else -.012) * H
+        wz = B.waist + (.012 if name != "jeans" else -.012) * H if o.get("over") else B.hip + .045 * H
         bm = tights(B, lambda c, a: a < .3 and c[2] < wz + .04); cut(bm, Vector((0, 0, wz)), Vector((0, 0, 1)))
-        end = {"leggings": .075, "salwar": .055, "pyjama": .045}.get(name, .030) * H; cut(bm, Vector((0, 0, end)), Vector((0, 0, -1)))
-        d, knee, foot = {"trousers": (.008, 1.0, .92), "jeans": (.005, .88, .84), "pyjama": (.014, 1.28, 1.12), "salwar": (.020, 1.55, 1.05), "leggings": (.0025, 0, 0)}[name]
+        end = {"leggings": .075, "salwar": .055, "pyjama": .050}.get(name, .042) * H; cut(bm, Vector((0, 0, end)), Vector((0, 0, -1)))
+        d, knee, foot = {"trousers": (.008, 1.0, .92), "jeans": (.005, .88, .84), "pyjama": (.012, 1.10, 1.0), "salwar": (.020, 1.55, 1.05), "leggings": (.0025, 0, 0)}[name]
         bm.normal_update(); K = {s: [B.at[b + s] for b in ("thigh_", "calf_", "foot_")] for s in "lr"}; thigh = .078 * H * (1 + .35 * (B.raw["P"]["weight"] - .5))
         for q in bm.verts: q.co += q.normal * d
         for q in bm.verts:
@@ -311,7 +343,8 @@ def make(B, name, o):
             if name == "salwar": hold = np.maximum(hold, np.clip((.085 * H - z) / .02, 0, 1) * .98)
             else: hold = np.maximum(hold, np.clip((.07 * H - z) / .04, 0, 1) * .6)
             g = drape(B, g, 22, pin=hold)
-        bm = to_bm(g["v"], g["f"], g["w"]); smooth(bm, 1); hem(bm); return from_bm(bm, nb)
+        bm = to_bm(g["v"], g["f"], g["w"]); smooth(bm, 1); rim = np.array([q.co[:] for l in loops(bm) for q in l])
+        hem(bm, skip=lambda l: not o.get("over") and l[0].co.z > B.hip); return dict(from_bm(bm, nb), rim=rim)
     if name == "saree": return saree(B)
     if name == "dupatta": return dupatta(B, o)
     if name == "sandals": return sandals(B)
@@ -337,27 +370,27 @@ def saree(B):
     a = B.at; sh = a["upperarm_l"]; ch = B.chest; c0, r0 = B.section(wz); c1, r1 = B.section((wz + ch) / 2); c2, r2 = B.section(ch); c3, r3 = B.section(B.hip)
     at = lambda c, r, t, z, k=1.0: np.array([math.cos(t) * float(r(np.array(t))) * k, math.sin(t) * float(r(np.array(t))) * k + c[1], z]); D = math.radians
     top = np.array([sh[0] * .62, sh[1] - .005, sh[2] + .055 * H])
-    path = [at(c3, r3, D(20), B.hip + .06 * H), at(c3, r3, D(100), B.hip + .06 * H), at(c0, r0, D(180), wz - .035 * H), at(c0, r0, D(225), wz + .015 * H), at(c1, r1, D(262), (wz + ch) / 2 + .01 * H),
-            at(c2, r2, D(295), ch - .01 * H), at(c2, r2, D(306), ch + .085 * H, .93), top, at(c2, r2, D(56), ch + .075 * H), at(c1, r1, D(62), (wz + ch) / 2), at(c3, r3, D(64), B.hip + .03 * H, 1.10), at(c3, r3, D(64), B.hip - .20 * H, 1.22)]
-    z = np.array([0, 0, 1.0]); acr = [z, z, z, (.35, .1, .93), (.45, -.1, .88), (.55, -.2, .75), (.75, -.15, .5), (1, .05, -.25), (.95, -.2, .3), (1, 0, .05), (1, 0, 0), (1, 0, 0)]
-    wid = [.16, .17, .20, .25, .27, .25, .19, .125, .16, .22, .26, .29]; wid = [k * H for k in wid]
+    path = [at(c3, r3, D(20), B.hip + .06 * H), at(c3, r3, D(100), B.hip + .06 * H), at(c0, r0, D(180), wz - .035 * H), at(c0, r0, D(228), wz + .035 * H), at(c1, r1, D(260), (wz + ch) / 2 + .035 * H),
+            at(c2, r2, D(286), ch + .012 * H), at(c2, r2, D(302), ch + .095 * H, .95), top, at(c2, r2, D(58), ch + .080 * H, .98), at(c1, r1, D(64), (wz + ch) / 2, 1.03), at(c3, r3, D(66), B.hip + .03 * H, 1.12), at(c3, r3, D(66), B.hip - .28 * H, 1.22)]
+    z = np.array([0, 0, 1.0]); acr = [z, z, z, (.30, .1, .94), (.45, -.1, .88), (.62, -.2, .74), (.85, -.15, .45), (1, .05, -.25), (.95, -.1, .3), (1, 0, .05), (1, 0, 0), (1, 0, 0)]
+    wid = [.16, .17, .24, .34, .38, .36, .27, .160, .20, .25, .28, .30]; wid = [k * H for k in wid]
     s = strip(B, path, wid, acr, n=60, m=13, gap=.016, ripple=.007, waves=4)
     s["w"] = nearest_weights(B, s["v"], 15328, 18002, arms=False)
     ## The hanging end follows the back and hip, not one leg.
     pe, sp = B.bones.index("pelvis"), B.bones.index("spine_01"); k = np.clip((B.waist - s["v"][:, 2]) / .12, 0, 1)[:, None] * (s["v"][:, 1:2] > 0.02); q = np.zeros_like(s["w"]); q[:, pe] = .85; q[:, sp] = .15; s["w"] = s["w"] * (1 - k) + q * k
     s = two_sided(s); n = len(low["v"])
-    return dict(v=np.r_[low["v"], s["v"]], f=low["f"] + [[i + n for i in q] for q in s["f"]], w=np.r_[low["w"], s["w"]], uv2=np.r_[low["uv2"], s["uv2"]],
+    return dict(v=np.r_[low["v"], s["v"]], f=low["f"] + [[i + n for i in q] for q in s["f"]], w=np.r_[low["w"], s["w"]], uv2=np.r_[low["uv2"], s["uv2"]], edge=np.r_[low["v"][:, 2] - low["v"][:, 2].min(), s["edge"]],
                 part=np.r_[np.zeros(len(low["f"]), int), np.ones(len(s["f"]), int)], length=s["length"], width=max(wid))
 
 
 def dupatta(B, o):
     H = B.h / 1.7; a = B.at; ch = B.chest; c2, r2 = B.section(ch); c1, r1 = B.section((B.waist + ch) / 2); sh = a["upperarm_l"]; D = math.radians; f = o.get("_over")
     at = lambda c, r, t, z, k=1.0: np.array([math.cos(t) * float(r(np.array(t))) * k, math.sin(t) * float(r(np.array(t))) * k + c[1], z])
-    L = [at(c1, r1, D(58), B.waist - .02 * H, 1.16), at(c1, r1, D(58), (B.waist + ch) / 2, 1.12), at(c2, r2, D(58), ch + .06 * H, 1.02), np.array([sh[0] * .60, sh[1] - .002, sh[2] + .058 * H]), at(c2, r2, D(300), ch + .085 * H, .98)]
-    R = [p * [-1, 1, 1] for p in L[::-1]]; path = L + [at(c2, r2, D(270), ch + .005 * H, 1.04)] + R
-    x = (1, 0, 0); acr = [x, x, (.95, 0, .2), (1, .1, -.3), (.65, -.1, .75), (0, -.25, .97), (-.65, -.1, .75), (-1, .1, -.3), (-.95, 0, .2), (-1, 0, 0), (-1, 0, 0)]
-    wid = [k * H for k in (.20, .19, .15, .11, .13, .17, .13, .11, .15, .19, .20)]
-    s = strip(B, path, wid, acr, n=60, m=11, gap=.022, ripple=.008, waves=4, extra=f); s["w"] = nearest_weights(B, s["v"], 15328, 18002, arms=False); s = two_sided(s); s["width"] = max(wid); return s
+    L = [at(c1, r1, D(62), B.hip + .01 * H, 1.25), at(c1, r1, D(62), (B.waist + ch) / 2, 1.10), at(c2, r2, D(60), ch + .06 * H, 1.02), np.array([sh[0] * .60, sh[1] - .002, sh[2] + .058 * H]), at(c2, r2, D(308), ch + .105 * H, .96), at(c2, r2, D(292), ch + .045 * H, 1.04)]
+    R = [p * [-1, 1, 1] for p in L[::-1]]; path = L + [at(c2, r2, D(270), ch + .018 * H, 1.06)] + R
+    x = (1, 0, 0); acr = [x, x, (.95, 0, .2), (1, .1, -.3), (.8, -.1, .6), (.35, -.2, .9), (0, -.25, .97), (-.35, -.2, .9), (-.8, -.1, .6), (-1, .1, -.3), (-.95, 0, .2), (-1, 0, 0), (-1, 0, 0)]
+    wid = [k * H for k in (.17, .16, .13, .10, .11, .11, .11, .11, .11, .10, .13, .16, .17)]
+    s = strip(B, path, wid, acr, n=60, m=11, gap=.022, ripple=.008, waves=4, extra=f, ends=True); s["w"] = nearest_weights(B, s["v"], 15328, 18002, arms=False); s = two_sided(s); s["width"] = max(wid); return s
 
 
 def sandals(B):

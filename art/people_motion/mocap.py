@@ -201,7 +201,7 @@ def face_forward(rig, q, pel, frames=None):
 
 
 def turned(rig, q, pel, yaw):
-    y = R.from_euler("y", yaw)
+    y = R.from_rotvec([0, yaw, 0])
     k = rig.i["pelvis"]
     root = R.from_quat(rig.rest_q[rig.parent[k]])
     q = q.copy()
@@ -231,7 +231,7 @@ def pose_gap(q, a, b):
 CORE = ["pelvis", "spine_02", "spine_03", "head", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "thigh_l", "thigh_r", "calf_l", "calf_r", "foot_l", "foot_r"]
 
 
-def find_cycle(rig, q, pel, lo_s, hi_s, skip=0.25, travel=True, first=0, last=None):
+def find_cycle(rig, q, pel, lo_s, hi_s, skip=0.25, travel=True, first=0, last=None, ok=None):
     """Best (start, length) of a repeating stretch: same pose, same speed of change, straight and level."""
     ids = [rig.i[b] for b in CORE]
     x = q[:, ids]
@@ -239,6 +239,7 @@ def find_cycle(rig, q, pel, lo_s, hi_s, skip=0.25, travel=True, first=0, last=No
     best = (1e9, 0, 0)
     for L in range(int(lo_s * FPS), int(hi_s * FPS) + 1):
         for a in range(max(1, first), last - L - 2):
+            if ok and not ok(a, L): continue
             c = pose_gap(x, a, a + L).sum() + 0.5 * (pose_gap(x, a - 1, a + L - 1).sum() + pose_gap(x, a + 1, a + L + 1).sum())
             c += 6 * abs(pel[a, 1] - pel[a + L, 1])
             if travel:      # straight: the middle of the path lies on the line between the ends
@@ -314,7 +315,7 @@ def travel(q, pel, rig, vel, yaw_rate=0.0, sign=1.0):
     k = rig.i["pelvis"]
     root = R.from_quat(rig.rest_q[rig.parent[k]])
     if yaw_rate:
-        y = R.from_euler("y", yaw_rate * t * sign)
+        y = R.from_rotvec((yaw_rate * t * sign)[:, None] * [0, 1, 0])
         q = q.copy()
         q[:, k] = (root.inv() * y * root * R.from_quat(q[:, k])).as_quat()
         pel = y.apply(pel)

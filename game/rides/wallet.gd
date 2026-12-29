@@ -7,11 +7,12 @@ signal changed(balance_paise: int, delta_paise: int, reason: String)
 ## Older entries are folded into one "carried" entry, so the save file stays small.
 const MAX_ENTRIES: int = 120
 const KEEP_ENTRIES: int = 80
+const DUES_SHARE_PCT: int = 50
 
 var balance_paise: int:
 	get: return _balance
 
-## The part of old fines the balance could not cover. The next money earned goes here first.
+## The part of old fines the balance could not cover. Paid off from the next earnings.
 var dues_paise: int:
 	get: return _dues
 ## Fines ever given.
@@ -31,7 +32,7 @@ func post(amount_paise: int, reason: String, ref: String = "") -> bool:
 		return false
 	_append(amount_paise, reason, ref)
 	changed.emit(_balance, amount_paise, reason)
-	if amount_paise > 0: _collect_dues()
+	if amount_paise > 0: _collect_dues(amount_paise)
 	return true
 
 
@@ -44,7 +45,7 @@ func post_ride(b: FareBreakdown, payment_mode: String, ref: String) -> bool:
 	if b.tip_paise > 0:
 		_append(b.tip_paise, "tip", ref)
 	changed.emit(_balance, b.player_paise, "ride")
-	_collect_dues()
+	_collect_dues(b.player_paise)
 	return true
 
 
@@ -61,8 +62,9 @@ func charge_fine(amount_paise: int) -> int:
 	return amount_paise - now
 
 
-func _collect_dues() -> void:
-	var now: int = mini(_dues, _balance)
+## Old fines take at most half of what was just earned, so no ride is ever driven for nothing.
+func _collect_dues(earned_paise: int) -> void:
+	var now: int = mini(_dues, mini(earned_paise * DUES_SHARE_PCT / 100, _balance))
 	if now <= 0: return
 	_dues -= now
 	post(-now, "dues")

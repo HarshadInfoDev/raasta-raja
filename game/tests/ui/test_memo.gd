@@ -164,7 +164,7 @@ func test_earnings_name_the_fines() -> void:
 	var page := stage.hud.phone.earnings
 	check(page.dues.visible and page.dues.text.contains("₹7.00"), "what is left to pay")
 	equal(PhoneEarnings.entries(stage.rides)[0].title, "Traffic memo no. 1", "fine line")
-	w.post(700, "gift")
+	w.post(1400, "gift")
 	page.refresh()
 	check(not page.dues.visible, "paid")
 	equal(PhoneEarnings.entries(stage.rides)[0].title, "Old memo cleared", "dues line")

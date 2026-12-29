@@ -1,0 +1,399 @@
+{
+ "clips": {
+  "call": {
+   "loop": true,
+   "seconds": 2.933,
+   "source": "Quaternius UAL2 Idle_TalkingPhone_Loop"
+  },
+  "drive_auto": {
+   "loop": true,
+   "seat": [
+    0.0,
+    0.373,
+    0.0
+   ],
+   "seconds": 3.9,
+   "source": "hand-made, sway from CMU 137_28"
+  },
+  "drive_bike": {
+   "loop": true,
+   "seat": [
+    0.0,
+    0.478,
+    0.0
+   ],
+   "seconds": 3.9,
+   "source": "hand-made, sway from CMU 137_28"
+  },
+  "drive_car": {
+   "loop": true,
+   "seat": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "seconds": 3.9,
+   "source": "hand-made, sway from CMU 137_28"
+  },
+  "get_off_auto": {
+   "loop": false,
+   "seat": [
+    0.0,
+    0.375,
+    0.0
+   ],
+   "seconds": 2.2,
+   "source": "hand-made, sway from CMU 137_28",
+   "start": [
+    0.8,
+    -0.353,
+    0.36
+   ],
+   "start_yaw": -70.0
+  },
+  "get_off_bike": {
+   "loop": false,
+   "seat": [
+    0.0,
+    0.46,
+    0.0
+   ],
+   "seconds": 2.1,
+   "source": "hand-made, sway from CMU 137_28",
+   "start": [
+    0.51,
+    -0.372,
+    -0.02
+   ],
+   "start_yaw": -12.0
+  },
+  "get_off_bike_side": {
+   "loop": false,
+   "seat": [
+    0.0,
+    0.46,
+    0.0
+   ],
+   "seconds": 1.9,
+   "source": "hand-made, sway from CMU 137_28",
+   "start": [
+    0.41,
+    -0.372,
+    0.0
+   ],
+   "start_yaw": 80.0
+  },
+  "get_off_car": {
+   "loop": false,
+   "seat": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "seconds": 2.2,
+   "source": "hand-made, sway from CMU 137_28",
+   "start": [
+    0.8,
+    -0.28,
+    0.3
+   ],
+   "start_yaw": -70.0
+  },
+  "get_on_auto": {
+   "loop": false,
+   "seat": [
+    0.0,
+    0.375,
+    0.0
+   ],
+   "seconds": 2.2,
+   "source": "hand-made, sway from CMU 137_28",
+   "start": [
+    0.8,
+    -0.353,
+    0.36
+   ],
+   "start_yaw": -70.0
+  },
+  "get_on_bike": {
+   "loop": false,
+   "seat": [
+    0.0,
+    0.46,
+    0.0
+   ],
+   "seconds": 2.1,
+   "source": "hand-made, sway from CMU 137_28",
+   "start": [
+    0.51,
+    -0.372,
+    -0.02
+   ],
+   "start_yaw": -12.0
+  },
+  "get_on_bike_side": {
+   "loop": false,
+   "seat": [
+    0.0,
+    0.46,
+    0.0
+   ],
+   "seconds": 1.9,
+   "source": "hand-made, sway from CMU 137_28",
+   "start": [
+    0.41,
+    -0.372,
+    0.0
+   ],
+   "start_yaw": 80.0
+  },
+  "get_on_car": {
+   "loop": false,
+   "seat": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "seconds": 2.2,
+   "source": "hand-made, sway from CMU 137_28",
+   "start": [
+    0.8,
+    -0.28,
+    0.3
+   ],
+   "start_yaw": -70.0
+  },
+  "idle": {
+   "loop": true,
+   "seconds": 7.8,
+   "source": "hand-made, sway from CMU 137_28"
+  },
+  "idle_2": {
+   "loop": true,
+   "seconds": 3.9,
+   "source": "CMU 137_28"
+  },
+  "idle_3": {
+   "loop": true,
+   "seconds": 3.733,
+   "source": "CMU 137_23"
+  },
+  "idle_4": {
+   "loop": true,
+   "seconds": 2.5,
+   "source": "Quaternius UAL2 Idle_FoldArms_Loop"
+  },
+  "look_around": {
+   "loop": false,
+   "seconds": 4.0,
+   "source": "arms hand-made on hand-made, sway from CMU 137_28"
+  },
+  "pay": {
+   "loop": false,
+   "seconds": 2.0,
+   "source": "Quaternius UAL1 Interact"
+  },
+  "pay_auto": {
+   "loop": false,
+   "seat": [
+    0.0,
+    0.375,
+    0.0
+   ],
+   "seconds": 2.8,
+   "source": "hand-made, sway from CMU 137_28"
+  },
+  "pay_car": {
+   "loop": false,
+   "seat": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "seconds": 2.8,
+   "source": "hand-made, sway from CMU 137_28"
+  },
+  "phone": {
+   "loop": true,
+   "seconds": 7.8,
+   "source": "arms hand-made on hand-made, sway from CMU 137_28"
+  },
+  "run": {
+   "loop": true,
+   "seconds": 0.767,
+   "source": "CMU 35_17",
+   "speed": 2.998,
+   "stance": [
+    0.42,
+    0.38
+   ]
+  },
+  "sit": {
+   "loop": true,
+   "seconds": 1.667,
+   "source": "Quaternius UAL1 Sitting_Idle_Loop"
+  },
+  "sit_auto": {
+   "loop": true,
+   "seat": [
+    0.0,
+    0.375,
+    0.0
+   ],
+   "seconds": 3.9,
+   "source": "hand-made, sway from CMU 137_28"
+  },
+  "sit_bike": {
+   "loop": true,
+   "seat": [
+    0.0,
+    0.46,
+    0.0
+   ],
+   "seconds": 3.9,
+   "source": "hand-made, sway from CMU 137_28"
+  },
+  "sit_bike_side": {
+   "loop": true,
+   "seat": [
+    0.0,
+    0.46,
+    0.0
+   ],
+   "seconds": 3.9,
+   "source": "hand-made, sway from CMU 137_28"
+  },
+  "sit_car": {
+   "loop": true,
+   "seat": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "seconds": 3.9,
+   "source": "hand-made, sway from CMU 137_28"
+  },
+  "sit_down": {
+   "loop": false,
+   "seconds": 1.3,
+   "source": "Quaternius UAL1 Sitting_Enter"
+  },
+  "sit_talk": {
+   "loop": true,
+   "seconds": 2.933,
+   "source": "Quaternius UAL1 Sitting_Talking_Loop"
+  },
+  "stand_up": {
+   "loop": false,
+   "seconds": 1.033,
+   "source": "Quaternius UAL1 Sitting_Exit"
+  },
+  "startle": {
+   "loop": false,
+   "seconds": 1.7,
+   "shift": [
+    0.0,
+    0.0,
+    -0.4
+   ],
+   "shift_time": [
+    0.1,
+    0.8
+   ],
+   "source": "hand-made, sway from CMU 137_28"
+  },
+  "step_aside_l": {
+   "loop": false,
+   "seconds": 1.133,
+   "shift": [
+    0.55,
+    0.0,
+    0.0
+   ],
+   "shift_time": [
+    0.05,
+    0.8
+   ],
+   "source": "hand-made, sway from CMU 137_28"
+  },
+  "step_aside_r": {
+   "loop": false,
+   "seconds": 1.133,
+   "shift": [
+    -0.55,
+    0.0,
+    0.0
+   ],
+   "shift_time": [
+    0.05,
+    0.8
+   ],
+   "source": "hand-made, sway from CMU 137_28"
+  },
+  "talk": {
+   "loop": true,
+   "seconds": 2.933,
+   "source": "Quaternius UAL1 Idle_Talking_Loop"
+  },
+  "turn_l": {
+   "loop": true,
+   "seconds": 1.9,
+   "source": "CMU 69_16",
+   "turn": 49.8
+  },
+  "turn_r": {
+   "loop": true,
+   "seconds": 1.633,
+   "source": "CMU 69_18",
+   "turn": -57.5
+  },
+  "walk": {
+   "loop": true,
+   "seconds": 1.233,
+   "source": "CMU 104_19",
+   "speed": 1.165,
+   "stance": [
+    0.55,
+    0.66
+   ]
+  },
+  "walk_f": {
+   "loop": true,
+   "seconds": 1.067,
+   "source": "CMU 07_01",
+   "speed": 1.398,
+   "stance": [
+    0.61,
+    0.64
+   ]
+  },
+  "walk_fast": {
+   "loop": true,
+   "seconds": 0.867,
+   "source": "CMU 07_12",
+   "speed": 1.976,
+   "stance": [
+    0.59,
+    0.56
+   ]
+  },
+  "walk_old": {
+   "loop": true,
+   "seconds": 1.433,
+   "source": "CMU 07_04",
+   "speed": 0.981,
+   "stance": [
+    0.66,
+    0.64
+   ]
+  },
+  "wave": {
+   "loop": false,
+   "seconds": 3.0,
+   "source": "arms hand-made on hand-made, sway from CMU 137_28"
+  }
+ },
+ "fps": 30.0,
+ "hips": 0.888672232627868,
+ "leg": 0.817088246345621
+}

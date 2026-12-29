@@ -29,7 +29,7 @@ PEOPLE = [
     p("m5_shopkeeper", "m", 48, 1.68, (186, 136, 100), "middleage_asian_male", "eyebrow004", ("short02", "salt", {}),
       [("shirt", dict(fabric="maroon_check", sleeve=0.50, collar=True, pockets=1, zone="A")), ("trousers", dict(fabric="taupe", zone="B")), ("sandals", dict(leather="black"))],
       {"head/head-round": .55, "head/head-fat-incr": .45, "neck/neck-double-incr": .5, "nose/nose-volume-incr": .3, "eyes/eye-bag-incr": .4}, (0.42, 0.82), stubble=.4),
-    p("m6_bearded", "m", 35, 1.79, (112, 74, 50), "middleage_asian_male", "eyebrow002", ("short03m", "black", {}),
+    p("m6_bearded", "m", 35, 1.79, (112, 74, 50), "middleage_asian_male", "eyebrow002", ("short04", "black", {}),
       [("kurta", dict(fabric="indigo_block", sleeve=0.78, length=.40, zone="A")), ("jeans", dict(fabric="denim_dark", zone="B")), ("shoes01", {})],
       {"head/head-diamond": .3, "nose/nose-curve-convex": .35, "nose/nose-scale-vert-incr": .2, "eyes/eye-push2-in": .2, "cheek/cheek-bones-incr": .4}, (0.62, 0.52),
       race=dict(african=.22, asian=.15, caucasian=.63), beard=True),

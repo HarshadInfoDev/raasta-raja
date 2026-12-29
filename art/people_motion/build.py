@@ -109,16 +109,16 @@ gait("run", "35_17", 0.55, 0.85)
 
 # ---- standing --------------------------------------------------------------------------------------------------
 
-stand("idle", "137_28", 0.0, 9.0, 3.5, 7.0)
-stand("idle_2", "137_28", 18.0, 31.0, 3.5, 7.5)
-from_library("idle_3", UAL2, "Idle_FoldArms_Loop", True)
+stand("idle_2", "137_28", 17.8, 24.5, 3.9, 6.0)
+stand("idle_3", "137_23", 32.3, 37.6, 3.6, 5.0, edit=lambda q: bend(bend(q, "neck_01", pitch=9), "head", pitch=9))
+from_library("idle_4", UAL2, "Idle_FoldArms_Loop", True)
 from_library("talk", UAL1, "Idle_Talking_Loop", True)
 from_library("call", UAL2, "Idle_TalkingPhone_Loop", True)
 
 
 def life():
     """Small, slow, uneven sway of a real person who stands still: added to every hand-made clip."""
-    q, _, _ = clips["idle"]
+    q, _, _ = clips["idle_2"]
     g, _ = rig.fk(q, None)
     out = {}
     for b, par, k in (("spine_01", "pelvis", 0.5), ("spine_03", "spine_01", 0.5), ("head", "spine_03", 0.6)):
@@ -129,7 +129,7 @@ def life():
 
 
 LIFE = life()
-SECONDS = (len(clips["idle"][0]) - 1) / FPS
+SECONDS = (len(clips["idle_2"][0]) - 1) / FPS
 
 
 def hand_made(name, seconds, keys, loop, fist=(0, 0), **facts):
@@ -171,11 +171,25 @@ def on_top(name, base, arms, seconds=None, loop=True, extra=None, fist=(0, 0), *
     put(name, q, p, loop, f"arms hand-made on {f['source']}", **facts)
 
 
-on_top("phone", "idle_2", {"rh": [-0.07, 1.10, 0.30], "rha": [0.35, 0.75, 0.55], "rhp": [0.1, 0.55, -0.8], "re": [-0.55, -1, -0.2],
+# relaxed standing: the weight goes over to one leg, stays, and comes back, never at even intervals
+x0, x1, zz, kn = 0.012, -0.038, rig.hip[2], STAND - 0.014
+W = 2 * SECONDS
+hand_made("idle", W, {
+    "pel": [(0, [x0, kn, zz]), (1.6, [x0 + 0.008, kn, zz + 0.004]), (2.7, [x1, kn - 0.006, zz]), (5.6, [x1 - 0.006, kn - 0.006, zz - 0.004]), (W - 0.7, [x0 - 0.002, kn, zz]), (W, [x0, kn, zz])],
+    "hip": [(0, [2, 0, 1.2]), (1.6, [2, 0, 1.4]), (2.7, [-4, 1, -2.6]), (5.6, [-5, 1, -2.8]), (W - 0.7, [2, 0, 1.0]), (W, [2, 0, 1.2])],
+    "sp": [(0, [0, 2, -1.2]), (1.8, [0, 2, -1.4]), (2.9, [2, 3, 2.4]), (5.8, [3, 3, 2.6]), (W - 0.5, [0, 2, -1.0]), (W, [0, 2, -1.2])],
+    "nk": [(0, [0, 0, 0]), (2.0, [5, 1, 0]), (3.4, [-7, 2, 0]), (5.4, [-4, 0, 0]), (W, [0, 0, 0])],
+    "lf": [0.112, ANK, 0.012], "rf": [-0.108, ANK, -0.02], "lfr": [13, 0, 0], "rfr": [-10, 0, 0],
+    "lh": [(0, [0.232, 0.862, 0.035]), (2.7, [0.196, 0.858, 0.05]), (5.6, [0.192, 0.858, 0.048]), (W - 0.6, [0.232, 0.866, 0.035]), (W, [0.232, 0.866, 0.035])],
+    "rh": [(0, [-0.205, 0.866, 0.02]), (2.7, [-0.262, 0.862, 0.03]), (5.6, [-0.268, 0.858, 0.032]), (W - 0.6, [-0.205, 0.866, 0.02]), (W, [-0.205, 0.866, 0.02])],
+    "lha": [-0.06, -1, 0.16], "rha": [0.05, -1, 0.12], "lhp": [-1, 0, -0.25], "rhp": [1, 0, -0.3], "le": [0.5, -0.4, -1], "re": [-0.5, -0.4, -1]}, True)
+
+
+on_top("phone", "idle", {"rh": [-0.07, 1.10, 0.30], "rha": [0.35, 0.75, 0.55], "rhp": [0.1, 0.55, -0.8], "re": [-0.55, -1, -0.2],
                          "lh": [0.10, 1.03, 0.27], "lha": [-0.75, 0.35, 0.5], "lhp": [-0.2, 0.75, -0.6], "le": [0.6, -1, -0.2]},
        extra=lambda q: bend(bend(q, "neck_01", pitch=14), "head", pitch=14), fist=(0.3, 0.55))
 wt = [0, 0.45, 2.3, 2.9]
-on_top("wave", "idle", {"rh": [(0, [-0.36, 1.50, 0.16])] + [(0.5 + 0.23 * k, [-0.36 + (0.10 if k % 2 else -0.06), 1.52, 0.16]) for k in range(8)] + [(2.9, [-0.36, 1.4, 0.2])],
+on_top("wave", "idle", {"rh": [(0, [-0.40, 1.46, 0.18])] + [(0.5 + 0.23 * k, [-0.40 + (0.06 if k % 2 else -0.08), 1.50, 0.18]) for k in range(8)] + [(2.9, [-0.38, 1.36, 0.2])],
                         "rha": [(0.5 + 0.23 * k, [0.42 if k % 2 else -0.30, 1, 0.05]) for k in range(8)], "rhp": [0, 0.0, 1], "re": [-0.8, -1, -0.1], "rw": (wt, [0, 1, 1, 0])},
        seconds=3.0, loop=False)
 on_top("look_around", "idle", {}, seconds=4.0, loop=False)
@@ -185,7 +199,7 @@ yaw = np.interp(t, [0, 0.5, 0.9, 1.7, 2.3, 3.1, 3.7, 4], [0, -10, -52, -56, 38, 
 yaw = np.convolve(np.pad(yaw, 5, "edge"), np.hanning(13)[1:-1] / np.hanning(13).sum(), "same")[5:-5]
 for b, w in (("spine_03", 0.22), ("neck_01", 0.33), ("head", 0.45)):
     k = I[b]; G = R.from_quat(rig.G[k])
-    q[:, k] = (R.from_quat(q[:, k]) * G.inv() * R.from_euler("y", yaw * w, degrees=True) * G).as_quat()
+    q[:, k] = (R.from_quat(q[:, k]) * G.inv() * R.from_rotvec(np.radians(yaw * w)[:, None] * [0, 1, 0]) * G).as_quat()
 clips["look_around"] = (q, p, f)
 
 
@@ -200,13 +214,14 @@ def turning(name, f, mirror=False):
     rate = np.abs(np.gradient(np.convolve(yaw, np.ones(15) / 15, "same"), 1 / FPS))
     on = np.flatnonzero(rate > 0.6 * np.percentile(rate, 85))
     root = R.from_quat(rig.rest_q[rig.parent[k]])
-    qq = q.copy(); qq[:, k] = (root.inv() * R.from_euler("y", -yaw) * root * R.from_quat(q[:, k])).as_quat()
-    cost, a, n = find_cycle(rig, continuous(qq), p * [0, 1, 0], 0.7, 1.7, travel=False, first=on[0], last=on[-1])
+    qq = q.copy(); qq[:, k] = (root.inv() * R.from_rotvec(-yaw[:, None] * [0, 1, 0]) * root * R.from_quat(q[:, k])).as_quat()
+    cost, a, n = find_cycle(rig, continuous(qq), p * [0, 1, 0], 0.8, 1.9, travel=False, first=on[0], last=on[-1],
+                            ok=lambda a, n: abs(yaw[a + n] - yaw[a]) / (n / FPS) > 0.8)
     w = (yaw[a + n] - yaw[a]) / (n / FPS)
     q2 = q[a:a + n + 1].copy()
     ang = yaw[a] + w * np.arange(n + 1) / FPS
-    q2[:, k] = (root.inv() * R.from_euler("y", -ang) * root * R.from_quat(q2[:, k])).as_quat()
-    pp = R.from_euler("y", -ang).apply(p[a:a + n + 1] - p[a:a + n + 1].mean(0) * [1, 0, 1])
+    q2[:, k] = (root.inv() * R.from_rotvec(-ang[:, None] * [0, 1, 0]) * root * R.from_quat(q2[:, k])).as_quat()
+    pp = R.from_rotvec(-ang[:, None] * [0, 1, 0]).apply(p[a:a + n + 1] - p[a:a + n + 1].mean(0) * [1, 0, 1])
     q2, pp = close_loop(continuous(q2), pp)
     q2, pp = centre_feet(q2, pp)
     q2, pp, _ = loop_on_ground(rig, q2, pp, yaw_rate=w, speed=0.5, height=0.035)
@@ -247,7 +262,7 @@ def shifted(name, seconds, keys, shift, times, **kw):
     put(name, q, p, False, "hand-made, sway from CMU 137_28", shift=shift, shift_time=times)
 
 
-ARMS = {"lh": [0.21, 0.80, 0.03], "rh": [-0.21, 0.80, 0.03], "lha": [0, -1, 0.12], "rha": [0, -1, 0.12]}
+ARMS = {"lh": [0.21, 0.862, 0.03], "rh": [-0.21, 0.862, 0.03], "lha": [0, -1, 0.12], "rha": [0, -1, 0.12]}
 b = -0.40
 shifted("startle", 1.7, {
     "pel": [(0, [0, H, 0]), (0.18, [0, H - 0.05, 0.0]), (0.42, [-0.03, H - 0.04, -0.20]), (0.72, [0.02, H - 0.03, b + 0.02]), (1.1, [0, H, b]), (1.7, [0, H, b])],
@@ -255,8 +270,8 @@ shifted("startle", 1.7, {
     "sp": [(0, [0, 2, 0]), (0.22, [4, -12, 0]), (0.6, [5, -7, 0]), (1.3, [0, 3, 0]), (1.7, [0, 2, 0])], "nk": [(0, [0, 0, 0]), (0.2, [0, 9, 0]), (0.8, [0, 5, 0]), (1.7, [0, 0, 0])],
     "rf": [(0, [-FX, ANK, 0]), (0.13, [-FX, ANK, 0]), (0.27, [-FX, ANK + 0.07, -0.20]), (0.42, [-FX - 0.02, ANK, b]), (1.7, [-FX - 0.02, ANK, b])],
     "lf": [(0, [FX, ANK, 0]), (0.45, [FX, ANK, 0]), (0.60, [FX, ANK + 0.06, b * 0.5]), (0.76, [FX, ANK, b - 0.03]), (1.7, [FX, ANK, b - 0.03])],
-    "lh": [(0, [0.21, 0.80, 0.03]), (0.28, [0.22, 1.24, 0.16]), (0.7, [0.21, 1.20, b + 0.32]), (1.5, [0.21, 0.80, b + 0.03])],
-    "rh": [(0, [-0.21, 0.80, 0.03]), (0.32, [-0.22, 1.18, 0.20]), (0.7, [-0.21, 1.12, b + 0.33]), (1.55, [-0.21, 0.80, b + 0.03])],
+    "lh": [(0, [0.21, 0.862, 0.03]), (0.28, [0.22, 1.24, 0.16]), (0.7, [0.21, 1.20, b + 0.32]), (1.5, [0.21, 0.862, b + 0.03])],
+    "rh": [(0, [-0.21, 0.862, 0.03]), (0.32, [-0.22, 1.18, 0.20]), (0.7, [-0.21, 1.12, b + 0.33]), (1.55, [-0.21, 0.862, b + 0.03])],
     "lha": [(0, [0, -1, 0.12]), (0.28, [0.1, 0.9, 0.5]), (0.8, [0.1, 0.7, 0.6]), (1.5, [0, -1, 0.12])], "rha": [(0, [0, -1, 0.12]), (0.32, [-0.1, 0.8, 0.6]), (0.8, [0, 0.5, 0.7]), (1.55, [0, -1, 0.12])],
     "lhp": [(0, [-1, 0, 0]), (0.28, [-0.2, -0.3, 1]), (0.8, [-0.2, -0.3, 1]), (1.5, [-1, 0, 0])], "rhp": [(0, [1, 0, 0]), (0.32, [0.2, -0.3, 1]), (0.8, [0.2, -0.3, 1]), (1.55, [1, 0, 0])]},
     [0, 0, b], [0.1, 0.8])
@@ -271,8 +286,8 @@ def side_step(name, x):
         "hip": [(0, [0, 0, 0]), (0.35, [12 * x, 3, -3 * x]), (1.0, [0, 0, 0])], "sp": [(0, [0, 2, 0]), (0.35, [-6 * x, 6, 4 * x]), (1.1, [0, 2, 0])], "nk": [(0, [0, 0, 0]), (0.25, [-14 * x, 3, 0]), (1.1, [0, 0, 0])],
         first + "f": [(0, [a, ANK, 0]), (0.08, [a, ANK, 0]), (0.25, [a + m * 0.55, ANK + 0.08, 0.02]), (0.42, [a + m, ANK, 0]), (1.15, [a + m, ANK, 0])],
         second + "f": [(0, [c, ANK, 0]), (0.45, [c, ANK, 0]), (0.62, [c + m * 0.5, ANK + 0.07, 0.03]), (0.80, [c + m, ANK, 0]), (1.15, [c + m, ANK, 0])],
-        "lh": [(0, ARMS["lh"]), (0.35, [0.27 + m * 0.4, 0.86, 0.07]), (0.8, [0.21 + m, 0.81, 0.04]), (1.15, [0.21 + m, 0.80, 0.03])],
-        "rh": [(0, ARMS["rh"]), (0.35, [-0.27 + m * 0.4, 0.86, 0.10]), (0.8, [-0.21 + m, 0.81, 0.04]), (1.15, [-0.21 + m, 0.80, 0.03])],
+        "lh": [(0, ARMS["lh"]), (0.35, [0.27 + m * 0.4, 0.90, 0.07]), (0.8, [0.21 + m, 0.865, 0.04]), (1.15, [0.21 + m, 0.862, 0.03])],
+        "rh": [(0, ARMS["rh"]), (0.35, [-0.27 + m * 0.4, 0.90, 0.10]), (0.8, [-0.21 + m, 0.865, 0.04]), (1.15, [-0.21 + m, 0.862, 0.03])],
         "lha": ARMS["lha"], "rha": ARMS["rha"]}, [m, 0, 0], [0.05, 0.8])
 
 
@@ -308,11 +323,11 @@ def grips(l, sp, along, palm, e=(0.8, -1, -0.2)):
 BAR = ((-0.18, -0.35, 1), (0, -1, -0.45))
 AUTO_D, AUTO_P, BIKE_D, BIKE_P, CAR_D, CAR_P = 0.373, 0.375, 0.478, 0.46, 0.22, 0.22
 hand_made("drive_auto", SECONDS, seat_keys(AUTO_D, -12, [0.17, ANK, 0.33], spine=16, neck=-2) | grips((0.334, 0.306, 0.434), AUTO_D, *BAR), True, (0.95, 0.95), seat=[0, AUTO_D, 0])
-hand_made("sit_auto", SECONDS, seat_keys(AUTO_P, -24, [0.115, ANK, 0.40], spine=6, neck=12) | on_lap(AUTO_P), True, (0.15, 0.2), seat=[0, AUTO_P, 0])
+hand_made("sit_auto", SECONDS, seat_keys(AUTO_P, -24, [0.115, ANK, 0.40], spine=6, neck=12) | on_lap(AUTO_P, 0.21), True, (0.15, 0.2), seat=[0, AUTO_P, 0])
 hand_made("drive_bike", SECONDS, seat_keys(BIKE_D, 2, [0.205, ANK, 0.12], foot=(12, 4, 0), knees=(0.2, 0.55, 1), spine=16, neck=-14) | grips((0.302, 0.174, 0.437), BIKE_D, *BAR), True, (0.95, 0.95), seat=[0, BIKE_D, 0])
 hand_made("sit_bike", SECONDS, seat_keys(BIKE_P, 0, [0.20, ANK - 0.01, 0.10], foot=(14, 4, 0), knees=(0.34, 0.6, 1), spine=10, neck=-8) | on_lap(BIKE_P, 0.30, 0.17, 0.15), True, (0.15, 0.2), seat=[0, BIKE_P, 0])
 hand_made("drive_car", SECONDS, seat_keys(CAR_D, -20, [[0.13, ANK, 0.60], [-0.10, ANK, 0.62]], foot=(6, -22, 0), spine=8, neck=11) | grips((0.177, 0.495, 0.334), CAR_D, (-0.12, 0.35, 1), (-1, 0.0, -0.12), (0.7, -1, -0.1)), True, (0.95, 0.95), seat=[0, CAR_D, 0])
-hand_made("sit_car", SECONDS, seat_keys(CAR_P, -20, [0.115, ANK, 0.47], foot=(6, -8, 0), spine=6, neck=11) | on_lap(CAR_P), True, (0.15, 0.2), seat=[0, CAR_P, 0])
+hand_made("sit_car", SECONDS, seat_keys(CAR_P, -20, [0.115, ANK, 0.47], foot=(6, -8, 0), spine=6, neck=11) | on_lap(CAR_P, 0.23), True, (0.15, 0.2), seat=[0, CAR_P, 0])
 SIDE = seat_keys(BIKE_P, 4, [0, 0, 0], hip_yaw=84, spine=6, neck=-4)
 SIDE |= {"lf": [0.36, ANK - 0.03, -0.075], "rf": [0.375, ANK - 0.03, 0.055], "lfr": [80, 10, 0], "rfr": [86, 10, 0], "lk": [1, 0.75, -0.1], "rk": [1, 0.75, 0.1], "sp": [-16, 6, 0], "nk": [-24, -2, 0], "pel": [0.02, BIKE_P + HIP, 0],
          "lh": [0.33, BIKE_P + 0.165, -0.10], "lha": [1, -0.15, 0.35], "lhp": [0, -1, 0], "le": [-0.1, -1, -1], "rh": [0.30, BIKE_P + 0.17, 0.10], "rha": [1, -0.15, -0.3], "rhp": [0, -1, 0], "re": [-0.2, -1, 1]}
@@ -355,8 +370,8 @@ def climb_in(kind, sp, ground, x, z, end, head_low, floor_in, tall, T=2.2):
     reverse(f"get_on_{kind}", f"get_off_{kind}")
 
 
-climb_in("auto", AUTO_P, AUTO_P - 0.728, 0.80, 0.36, seat_keys(AUTO_P, -24, [0.115, ANK, 0.40], spine=6, neck=12) | on_lap(AUTO_P), 22, 0.40, 0.17)
-climb_in("car", CAR_P, CAR_P - 0.50, 0.80, 0.30, seat_keys(CAR_P, -20, [0.115, ANK, 0.47], foot=(6, -8, 0), spine=6, neck=11) | on_lap(CAR_P), 42, 0.45, 0.12)
+climb_in("auto", AUTO_P, AUTO_P - 0.728, 0.80, 0.36, seat_keys(AUTO_P, -24, [0.115, ANK, 0.40], spine=6, neck=12) | on_lap(AUTO_P, 0.21), 22, 0.40, 0.17)
+climb_in("car", CAR_P, CAR_P - 0.50, 0.80, 0.30, seat_keys(CAR_P, -20, [0.115, ANK, 0.47], foot=(6, -8, 0), spine=6, neck=11) | on_lap(CAR_P, 0.23), 42, 0.45, 0.12)
 
 G = BIKE_P - 0.832                     # the road, seen from the pillion seat
 y, st = G + ANK, STAND + G - 0.012
@@ -387,7 +402,7 @@ hand_made("get_on_bike_side", 1.9, merge(SIDE, {
 reverse("get_on_bike_side", "get_off_bike_side")
 # leaning forward to show the driver a phone or hand over money, from the back seat of an auto or a car
 for kind, sp, lap in (("auto", AUTO_P, 0.40), ("car", CAR_P, 0.47)):
-    end = seat_keys(sp, -22, [0.115, ANK, lap], spine=6, neck=12) | on_lap(sp)
+    end = seat_keys(sp, -22, [0.115, ANK, lap], spine=6, neck=12) | on_lap(sp, 0.22)
     r0, a0, p0 = end["rh"], end["rha"], end["rhp"]
     hand_made(f"pay_{kind}", 2.8, end | {"hip": [(0, end["hip"]), (0.7, [6, 8, 0]), (1.9, [6, 8, 0]), (2.7, end["hip"])], "sp": [(0, [0, 6, 0]), (0.7, [14, 18, 0]), (1.9, [14, 18, 0]), (2.7, [0, 6, 0])], "nk": [(0, [0, 12, 0]), (0.7, [0, -8, 0]), (1.9, [0, -8, 0]), (2.7, [0, 12, 0])],
         "rh": [(0, r0), (0.75, [-0.08, sp + 0.55, 0.66]), (1.8, [-0.08, sp + 0.56, 0.67]), (2.7, r0)], "rha": [(0, a0), (0.75, [0.05, 0.45, 1]), (1.8, [0.05, 0.45, 1]), (2.7, a0)], "rhp": [(0, p0), (0.75, [0.25, 1, -0.3]), (1.8, [0.25, 1, -0.3]), (2.7, p0)]}, False, (0.15, 0.4), seat=[0, sp, 0])

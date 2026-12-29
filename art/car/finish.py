@@ -94,7 +94,7 @@ def material(name,factor,base=None,orm=None,nrm=None,rough=.5,metal=0.,alpha=1.,
     if alpha<1: I['Alpha'].default_value=alpha; m.surface_render_method='BLENDED'
     if emis: I['Emission Color'].default_value=(*emis,1); I['Emission Strength'].default_value=0.
     m.use_backface_culling=alpha==1; return m
-PAINT=lin(42,54,140)
+PAINT=lin(58,68,138)
 M={'Paint':material('Paint',PAINT,'paint_base','paint_orm'),'Rubber':material('Rubber',(1,1,1),None,None,rough=.82),
  'Metal':material('Metal',(1,1,1),'metal_base','metal_orm',metal=1.),'Seat':material('Seat',(1,1,1),'vinyl_base','vinyl_orm','vinyl_nrm',ns=.6),
  'Glass':material('Glass',(.50,.62,.60),rough=.05,alpha=.11),'LightFront':material('LightFront',(1,1,1),'lamp_base',rough=.07,emis=(1,.93,.80)),
