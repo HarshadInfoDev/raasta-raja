@@ -223,34 +223,31 @@ Reference photos to collect. Our own street photos are best, because they are fr
 
 | ID | Risk | Level | Response |
 |---|---|---|---|
-| R1 | The PC has 8 GB RAM, the minimum Unity suggests, and about 0.8 GB was free during the audit | **High** | Add a second 8 GB stick before Phase 1 |
-| R2 | Integrated graphics make light baking and Editor preview slow | High | Small test scenes, bake per chunk, judge visuals on a phone |
+| R1 | Work lives in a temporary cloud workspace | **High** | Push to a private GitHub repository after every step |
+| R2 | The cloud has no graphics card, so frame rate cannot be measured there | High | Count triangles and draw calls in the cloud, measure real speed on the owner's phone |
 | R3 | The full scope is studio-sized | **High** | Strict phase gates. Stopping after Phase 2 should still leave a complete small game |
 | R4 | "8 out of 10" for hand-made animation and characters may not be reached with free tools | High | Say so in each report. Spend first on characters and motion if there is a budget |
 | R5 | No phone was tested | High | Name one mid-range and one low-end Android before Phase 1 |
 | R6 | OSM lane, signal and building-height data may be thin | Medium | Audit first, then hand-correct Zone 1 |
-| R7 | Gujarati and Hindi conjuncts can render wrongly in TextMeshPro | Medium | Test real sentences on day one of Phase 1; change text approach if it fails |
-| R8 | Unity 6.7 is new | Medium | Pin the patch; 6.3 LTS is the fallback |
-| R9 | Free AI plans restrict use | Medium | See ASSET_LICENSES.md. No free-plan audio in public builds |
+| R7 | Gujarati and Hindi letters may join wrongly | Medium | Check real sentences in screenshots |
+| R8 | A Play Store AAB needs Google's Android SDK, which is blocked in the cloud today | Medium | Test APKs work now. Allow dl.google.com or build the AAB on the PC before release |
+| R9 | Free AI asset plans restrict commercial use or downloads | Closed | Not used. All assets are made by us |
 | R10 | No Mac means no iOS build or haptics test | Medium | Android first, decide in Phase 5 |
 | R11 | OSM share-alike duties | Medium | Keep and publish that dataset separately |
 | R12 | Resemblance to real vehicles, brands or people | Medium | Original designs, fictional signs and plates, review before each milestone |
 
 ## 16. Cost list
 
-| Item | Cost | When |
-|---|---|---|
-| Unity Personal | Free up to US$200,000 yearly revenue and funding | Phase 1 |
-| Blender, Git, VS Code | Free | Phase 1 |
-| 8 GB DDR4 SODIMM | About Rs 4,700 to 6,500 on Amazon India in December 2026 | **Before Phase 1** |
-| ElevenLabs Starter | US$6 a month (US$5 if paid yearly) | Only for months when final audio is made |
-| Meshy paid plan | Price not checked. The free plan has 100 credits and no downloads left | Optional, ask first |
-| Google Play account | US$25 once | Phase 6 |
-| Apple Developer Program | US$99 a year | Phase 6, only for iOS |
-| Mac or cloud Mac | Not priced | Phase 6, only for iOS |
-| Vehicle or traffic asset | Not needed. We build our own first | Revisit only if Phase 1 fails its gate |
+Owner's rule, 29 December 2026: **build everything free, use no paid service.**
 
-Lowest spend to finish Phase 2: the RAM stick. Lowest spend for a public Android release: RAM, US$25, and one month of ElevenLabs Starter if its sounds are used.
+| Item | Cost |
+|---|---|
+| Godot, Blender, Git, Python, Android signing tools | Free |
+| Models, textures, sounds, animation | Free, made by us |
+| Fonts | Free, Open Font Licence |
+| Direct APK for testing | Free |
+| Google Play account | US$25 once. Google charges this and there is no way around it. Only if the game goes on Play |
+| Apple Developer Program | US$99 a year. Only for the App Store |
 
 ## 17. Store checklist
 
