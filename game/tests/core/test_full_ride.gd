@@ -1,11 +1,11 @@
 extends TestCase
 ## Drives the real game from start to rating with real physics, traffic and people.
 const S := RideManager.State
-func _run(kind: String, day: int) -> void:
+func _run(kind: String, day: int, city := "sabarpur") -> void:
 	for f in ["user://raasta_raja_save.json", "user://raasta_raja_save.json.bak"]:
 		if FileAccess.file_exists(f): DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
 	var main: Node = (load("res://core/main.tscn") as PackedScene).instantiate()
-	main.session_seed = day
+	main.session_seed = day; main.city = city
 	add_child(main)
 	await ticks(2)
 	await main.start(kind)
@@ -56,3 +56,4 @@ func test_auto_third_day() -> void: await _run("auto", 13)
 func test_bike_full_ride() -> void: await _run("bike", 21)
 func test_bike_second_day() -> void: await _run("bike", 22)
 func test_car_full_ride() -> void: await _run("car", 31)
+func test_auto_in_ahmedabad() -> void: await _run("auto", 41, "ahmedabad")

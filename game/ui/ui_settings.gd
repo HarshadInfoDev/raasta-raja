@@ -14,7 +14,7 @@ const DEFAULTS: Dictionary = {
 	"camera_shake": true, "haptics": true, "voice_jokes": true,
 	"volume_master": 1.0, "volume_vehicle": 1.0, "volume_city": 1.0,
 	"graphics": 1, "auto_quality": true, "motion_blur": true,  ## the last two are applied by core/
-	"vehicle": "auto",
+	"vehicle": "auto", "city": "ahmedabad",
 }
 ## Render scale, MSAA and shadow map size for low, medium and high.
 const GRAPHICS: Array[Dictionary] = [
@@ -51,6 +51,9 @@ func load_file() -> void:
 	if not VEHICLES.has(_values.vehicle):
 		push_error("UiSettings: unknown vehicle " + str(_values.vehicle))
 		_values.vehicle = DEFAULTS.vehicle
+	if not Cities.has(_values.city):
+		push_error("UiSettings: unknown city " + str(_values.city))
+		_values.city = DEFAULTS.city
 	_values.graphics = clampi(int(_values.graphics), 0, GRAPHICS.size() - 1)
 	_values.steering = clampi(int(_values.steering), STEER_WHEEL, STEER_TILT)
 	if _values.steering == STEER_TILT and not tilt_available(): _values.steering = STEER_WHEEL

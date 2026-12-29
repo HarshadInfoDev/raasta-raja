@@ -19,6 +19,7 @@ var vehicle_buttons: Dictionary = {}
 var play: KitButton
 var settings_button: KitButton
 var language_buttons: Dictionary = {}
+var city_buttons: Dictionary = {}
 var settings_panel := Panel.new()
 var settings_view := SettingsView.new()
 var close: KitButton
@@ -29,6 +30,7 @@ var _kites: Array[TextureRect] = []
 var _strings: Array[Vector2] = []
 var _row := HBoxContainer.new()
 var _langs := HBoxContainer.new()
+var _cities := HBoxContainer.new()
 var _band := KiteBand.new()
 var _time := 0.0
 var _name_at := Vector2.ZERO
@@ -92,6 +94,15 @@ func _ready() -> void:
 		language_buttons[code] = b
 		_langs.add_child(b)
 	add_child(_langs)
+	_cities.add_theme_constant_override("separation", 10)
+	for c: Dictionary in Cities.list():
+		var b := KitButton.make("", "HudButton")
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		b.custom_minimum_size = Vector2(210, 80)
+		b.pressed.connect(func() -> void: settings.put("city", c.id))
+		city_buttons[c.id] = b
+		_cities.add_child(b)
+	add_child(_cities)
 	_mark_language()
 	settings_panel.add_theme_stylebox_override("panel", UiKit.framed(UiKit.IVORY, UiKit.INDIGO_DEEP, 8, 26))
 	settings_panel.visible = false
@@ -128,6 +139,7 @@ func _on_setting(key: String) -> void:
 	if key.begins_with("volume_"): settings.apply_volume(key)
 	elif key == "graphics": settings.apply_graphics(get_viewport())
 	elif key == "vehicle": _mark_vehicle()
+	elif key == "city": _mark_city()
 	elif key == "language":
 		UiText.set_language(settings.value("language"))
 		_mark_language()
@@ -137,6 +149,14 @@ func _on_setting(key: String) -> void:
 func _mark_language() -> void:
 	for code: String in language_buttons:
 		(language_buttons[code] as KitButton).theme_type_variation = "QuietButton" if code == settings.value("language") else "HudButton"
+	_mark_city()
+
+
+func _mark_city() -> void:
+	for id: String in city_buttons:
+		var b := city_buttons[id] as KitButton
+		b.text = Cities.title(id, settings.value("language"))
+		b.theme_type_variation = "QuietButton" if id == settings.value("city") else "HudButton"
 
 
 func _mark_vehicle() -> void:
@@ -146,7 +166,7 @@ func _mark_vehicle() -> void:
 
 func show_settings(on: bool) -> void:
 	settings_panel.visible = on
-	for c: Control in [_row, _langs, _emblem]: c.visible = not on
+	for c: Control in [_row, _langs, _cities, _emblem]: c.visible = not on
 
 
 func _notification(what: int) -> void:
@@ -160,7 +180,8 @@ func _layout() -> void:
 	var left := m.x + 56.0
 	_langs.position = Vector2(left, m.y + 8.0)
 	_row.position = Vector2(left, size.y - m.w - 126.0)
-	var top := _langs.position.y + 96.0
+	_cities.position = Vector2(left, _langs.position.y + 108.0)
+	var top := _cities.position.y + 80.0
 	_name_at = Vector2(left, (top + _row.position.y) * 0.5)
 	var h := minf(size.y - 90.0, 610.0)
 	_emblem.size = Vector2(h, h)
@@ -198,7 +219,7 @@ func _draw() -> void:
 	# the name leans upwards, like a horn being lifted
 	var name_text := tr("ui_app_name")
 	var font := UiKit.display_font()
-	var fs := mini(270, int((_row.position.y - _langs.position.y - 96.0) * 0.60))
+	var fs := mini(270, int((_row.position.y - _cities.position.y - 80.0) * 0.60))
 	var room := _emblem.position.x - _name_at.x - 30.0
 	while fs > 80 and font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room: fs -= 4
 	draw_set_transform(_name_at + Vector2(4, -fs * 0.16), deg_to_rad(-4.0))

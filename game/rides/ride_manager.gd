@@ -498,7 +498,7 @@ func _snapshot() -> Dictionary:
 		"rng": SaveStore.pack_int(_rng.state), "next_id": _next_id,
 		"offline_after": _offline_after_ride, "dirt": dirt, "ratings": Array(_ratings),
 		"done": rides_done, "cancelled": rides_cancelled, "history": past,
-		"vehicle": [p.x, p.y, p.z, _vehicle.global_rotation.y],
+		"vehicle": [p.x, p.y, p.z, _vehicle.global_rotation.y], "city": _city(),
 	}
 
 
@@ -514,6 +514,8 @@ func _restore(d: Dictionary) -> void:
 		history.append({"id": int(row.id), "name": row.name, "drop_key": row.drop_key,
 			"earned": SaveStore.unpack_int(row.earned), "stars_got": float(row.stars_got), "stars_given": int(row.stars_given)})
 	var saved: State = State.get(d.state, State.OFFLINE)
+	# Another city: money, ratings and history go along, the ride and the place on the map stay behind.
+	if d.get("city", _city()) != _city(): return
 	if saved == State.OFFLINE: return
 	if saved == State.ONLINE:
 		_resume_at(saved, d)
@@ -532,6 +534,11 @@ func _restore(d: Dictionary) -> void:
 	if not (d.tracker as Dictionary).is_empty():
 		_start_tracker()
 		tracker.restore(d.tracker)
+
+
+func _city() -> String:
+	var pack: Variant = _world.get(&"pack")
+	return str(pack.id) if pack is CityPack else ""
 
 
 func _resume_at(saved: State, d: Dictionary) -> void:

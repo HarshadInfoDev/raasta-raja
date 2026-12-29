@@ -3,7 +3,6 @@ extends Node3D
 
 const DAY_MINUTES := 48.0
 const VEHICLES := {"auto": "res://vehicles/auto_rickshaw.tscn", "bike": "res://vehicles/bike.tscn", "car": "res://vehicles/car.tscn"}
-const CITY_PACK := "res://world/packs/sabarpur.tres"
 const SAVE_PATH := "user://raasta_raja_save.json"
 const STUCK_S := 3.0
 const QUALITY_PATH := "user://quality.cfg"
@@ -21,6 +20,7 @@ var governor: QualityGovernor
 var blur: MotionBlur
 var ambience: CityAmbience
 var session_seed := 0          ## 0 = a different day every time; tests set a fixed one
+var city := ""                 ## "" = the player's choice; tests set a fixed one
 var hour := 9.0
 var rain := 0.0
 
@@ -60,7 +60,8 @@ func start(kind: String) -> void:
 	CrowdLook.wanted = CrowdLook.HUMAN
 	world = CityWorld.new()
 	add_child(world)
-	world.build(load(CITY_PACK) as CityPack, 7)
+	if city == "": city = _settings.value("city")
+	world.build(load(Cities.pack_path(city)) as CityPack, 7)
 	hour = world.pack.start_hour
 
 	vehicle = (load(VEHICLES[kind]) as PackedScene).instantiate()

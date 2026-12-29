@@ -272,6 +272,7 @@ def paint(B, P, raw, low, normal, ao, out, id):
         elif k == "sandals":
             le = F.LEATHER[opt["leather"]]; q = 1 + .10 * F.noise(x, y, .02, 7) + .06 * F.noise(x, y, .006, 8); col = le * q[:, None]; foot = (part == 2); col = np.where(foot[:, None], np.clip(le * 1.25 + .05, 0, 1) * q[:, None], col); ro[:] = .58
         else: col, al, ro, hg = cloth(B, P, p, pos, nrm, suv, ed, part, opt, H); o = np.where((part == 1) & (k in ("pallu", "dupatta")), .94, o); k_ao = .80; scale = 14; fold |= m
+        if k not in ('head', 'body', 'eyes', 'hair', 'cap', 'moustache'): o = np.maximum(o, .60)      # cloth lies on cloth: without a floor the folds bake black
         col = col * (1 - k_ao * (1 - o))[:, None]; alb[m] = np.clip(col, 0, 1); alpha[m] = al; rough[m] = ro; height[m] = hg; hk[m] = locals().get("scale", 10) if k != "eyes" else 0
     ## Fine relief from the painted height.
     dy, dx = np.gradient(gaussian_filter(height, .5)); inner = distance_transform_edt(full) > 1.5; d = np.stack([-dx, dy], -1) * (hk * inner * .02)[..., None]
