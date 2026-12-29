@@ -107,6 +107,16 @@ func dress(k: CrowdField.Walker, act: int) -> void:
 		k.rate = _turns[k.kind][k.clip] if _human != null else 0.0
 	if k.twin != null: _act(k, act)
 
+## A pose for somebody in an incident: any HumanAvatar animation close by, the nearest crowd clip far away.
+const FAR_POSE := {"stumble": "startle", "wave_over": "film_phone", "argue": "talk", "phone": "phone", "call": "phone", "limp": "walk", "run": "run", "walk": "walk", "film_phone": "film_phone", "shock": "shock", "point": "point", "talk": "talk"}
+func pose(k: CrowdField.Walker, clip: String, speed: float) -> void:
+	if _human != null:
+		var i := HumanCrowd.CLIPS.find(FAR_POSE.get(clip, "idle")); k.clip = maxi(i, 0)
+		k.rate = _human.rate_for(k.kind, k.clip, speed)
+	if k.twin == null: return
+	k.twin.call("play", clip if style == HUMAN and HumanAvatar.ANIMS.has(clip) else ("walk" if speed > 0.1 else "idle"))
+	if speed > 0.1 and style == HUMAN: k.twin.call("set_ground_speed", speed)
+
 # ---- close-up people ----
 
 ## A close-up person of the same body, or null when all of them are busy.

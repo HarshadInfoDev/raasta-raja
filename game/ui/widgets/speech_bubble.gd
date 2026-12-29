@@ -1,16 +1,19 @@
 class_name SpeechBubble
 extends Control
-## What the driver mutters. A small bubble low beside the steering, its tail pointing at the driver.
+## Subtitles of what is said around the vehicle. A small bubble low beside the steering. Its tail points at the driver
+## when the driver talks; for others it has no tail and says who it is.
 ## It grows upwards from its lower edge, takes no touch and leaves by itself.
 
-const STAY := 4.2
+const STAY := 4.2          ## at least this long
+const READ_ON := 1.4       ## and this much longer than the voice
 const FADE := 0.15
 const TAIL := 22.0
 
 var label: Label
 var tail_right := true     ## the driver is to the right of the bubble
+var who: Label
 var _box := PanelContainer.new()
-var _key := ""
+var _stay := STAY
 var _age := STAY
 
 
@@ -26,15 +29,30 @@ func _init() -> void:
 	label.add_theme_constant_override("line_spacing", -6)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_box.add_child(label)
+	who = UiKit.label("", "CaptionLabel")
+	who.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	who.add_theme_color_override("font_color", UiKit.KITE)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", -6)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(who)
+	v.add_child(label)
+	_box.add_child(v)
 
 
-func say(text_key: String) -> void:
-	_key = text_key
+## `speaker` is empty for the driver.
+func say(text: String, seconds: float = 0.0, speaker: String = "") -> void:
 	_age = 0.0
-	label.text = tr(text_key)
+	_stay = maxf(STAY, seconds + READ_ON)
+	label.text = text
+	who.text = speaker
+	who.visible = speaker != ""
 	visible = true
 	modulate.a = 0.0
+
+
+func is_drivers() -> bool:
+	return visible and not who.visible
 
 
 ## `foot` is the lower corner on the side away from the driver.
@@ -51,18 +69,15 @@ func place(foot: Vector2, width: float, driver_on_right: bool) -> void:
 	queue_redraw()
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSLATION_CHANGED and _key != "" and visible: label.text = tr(_key)
-
-
 func _process(delta: float) -> void:
 	if not visible: return
 	_age += delta
-	modulate.a = clampf(minf(_age, STAY - _age) / FADE, 0.0, 1.0)
-	if _age >= STAY: visible = false
+	modulate.a = clampf(minf(_age, _stay - _age) / FADE, 0.0, 1.0)
+	if _age >= _stay: visible = false
 
 
 func _draw() -> void:
+	if who.visible: return
 	var m := UiMesh.new()
 	var x := size.x - TAIL - 3.0 if tail_right else TAIL + 3.0
 	var tip := size.x if tail_right else 0.0

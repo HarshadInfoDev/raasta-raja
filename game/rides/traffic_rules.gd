@@ -214,6 +214,11 @@ func _check_speed(dt: float, speed: float) -> void:
 	_issue(Memo.SPEEDING, rules.fine_speeding_paise, {"speed": roundi(speed * 3.6), "limit": roundi(_lane.limit * 3.6)})
 
 
+## A fine from outside, for example by the police after a crash.
+func fine(kind: String, fine_paise: int, args: Dictionary = {}) -> void:
+	_issue(kind, fine_paise, args)
+
+
 func _issue(kind: String, fine_paise: int, args: Dictionary = {}) -> void:
 	_since_memo_s = 0.0
 	var unpaid: int = _wallet.charge_fine(fine_paise)

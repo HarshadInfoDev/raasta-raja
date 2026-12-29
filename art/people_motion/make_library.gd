@@ -1,6 +1,7 @@
 extends SceneTree
 ## Turns clips.json + clips.bin into one AnimationLibrary. Usage (from any project folder):
-## godot --headless --path <project copy> --script <this file> -- <folder with clips.*> <out folder>
+## godot --headless --path <project copy> --script <this file> -- <folder with clips.*> <out folder> [add]
+## With `add` the library in the out folder stays as it is and only gets the new clips; a clip of the same name is replaced.
 const KEEP_DEG := 0.18    ## a key is dropped when the neighbours already give this bone within this angle
 const KEEP_LEG_DEG := 0.05 ## legs are exact, or planted feet would tremble
 const KEEP_M := 0.0004
@@ -12,7 +13,8 @@ func _init() -> void:
 	var raw := FileAccess.get_file_as_bytes(a[0] + "/clips.bin").to_float32_array()
 	var bones: Array = facts.bones
 	var width := bones.size() * 4 + 3
-	var lib := AnimationLibrary.new()
+	var add := a.size() > 2 and a[2] == "add"
+	var lib := ResourceLoader.load(a[1] + "/clips.res", "", ResourceLoader.CACHE_MODE_IGNORE) as AnimationLibrary if add else AnimationLibrary.new()
 	var kept := 0
 	var all := 0
 	for id: String in facts.clips:
@@ -43,6 +45,7 @@ func _init() -> void:
 		an.track_set_path(t, NodePath(".:pelvis"))
 		for f in _keys(n, func(i: int, j: int, k: int) -> bool: return p[i].lerp(p[k], float(j - i) / (k - i)).distance_to(p[j]) < KEEP_M):
 			an.position_track_insert_key(t, f / float(facts.fps), p[f])
+		if lib.has_animation(id): lib.remove_animation(id)
 		lib.add_animation(id, an)
 	var err := ResourceSaver.save(lib, a[1] + "/clips.res", ResourceSaver.FLAG_COMPRESS)
 	for id: String in facts.clips:
@@ -50,6 +53,10 @@ func _init() -> void:
 		facts.clips[id].erase("offset")
 		facts.clips[id].erase("frames")
 	facts.erase("bones")
+	if add:
+		var was: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(a[1] + "/clips.json"))
+		was.clips.merge(facts.clips, true)
+		facts = was
 	var out := FileAccess.open(a[1] + "/clips.json", FileAccess.WRITE)
 	out.store_string(JSON.stringify(facts, " "))
 	out.close()

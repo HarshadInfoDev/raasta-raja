@@ -350,6 +350,8 @@ def make(B, name, o):
     if name == "saree": return saree(B)
     if name == "dupatta": return dupatta(B, o)
     if name == "sandals": return sandals(B)
+    if name == "topi": return topi(B)
+    if name == "belt": return belt(B)
     raise KeyError(name)
 
 
@@ -401,6 +403,56 @@ def dupatta(B, o):
     x = (1, 0, 0); acr = [x, x, (.95, 0, .2), (1, .1, -.3), (.8, -.1, .6), (.35, -.2, .9), (0, -.25, .97), (-.35, -.2, .9), (-.8, -.1, .6), (-1, .1, -.3), (-.95, 0, .2), (-1, 0, 0), (-1, 0, 0)]
     wid = [k * H for k in (.17, .16, .13, .10, .11, .11, .11, .11, .11, .10, .13, .16, .17)]
     s = strip(B, path, wid, acr, n=61, m=13, gap=.022, ripple=.008, waves=4, extra=f, ends=True); s["w"] = nearest_weights(B, s["v"], 15328, 18002, arms=False); s = two_sided(s); s["width"] = max(wid); return s
+
+
+def hat_line(B):
+    """Height of the lower edge of a cap as a function of y: above the brow in front, lower at the back."""
+    ez = B.raw["D"]["eyes"]["v"][:, 2].mean(); H = B.h / 1.7; c, _ = B.section(ez + .050 * H); return lambda y: ez + .046 * H - (y - c[1]) * .16
+
+
+def head_ring(B, t):
+    H = B.h / 1.7; line = hat_line(B); _, r = B.section(line(0) + .012 * H, .010); R = r(t); return (R + np.roll(R, 1) + np.roll(R, -1)) / 3
+
+
+def under_cap(B, v):
+    """Hair that would stand out of the cap lies flat inside it."""
+    H = B.h / 1.7; line = hat_line(B); c, _ = B.section(line(0) + .012 * H, .010); t = np.linspace(-np.pi, np.pi, 33); R = head_ring(B, t[:-1]); R = np.r_[R, R[0]] + .007 * H; v = v.copy(); a = np.arctan2(v[:, 1] - c[1], v[:, 0]); d = np.hypot(v[:, 0], v[:, 1] - c[1]); lim = line(v[:, 1]); up = v[:, 2] > lim - .004 * H
+    k = np.where(up, np.minimum(1, np.interp(a, t, R) / np.maximum(d, 1e-6)), 1); v[:, 0] *= k; v[:, 1] = c[1] + (v[:, 1] - c[1]) * k; v[:, 2] = np.where(up, np.minimum(v[:, 2], lim + .045 * H), v[:, 2]); return v
+
+
+def belt(B, n=36):
+    """A leather belt over the waistband. Part 1 is the buckle."""
+    H = B.h / 1.7; z0 = B.waist - .013 * H; c, r = B.section(z0); t = np.linspace(-np.pi, np.pi, n, endpoint=False); R = r(t)
+    for i, a in enumerate(t):
+        d = Vector((math.cos(a), math.sin(a), 0))
+        for dz in (-.018, -.009, 0, .009, .018):
+            h = B.under.ray_cast(Vector((0, c[1], z0 + dz * H)) + d * .5, -d, .5)
+            if h[0] is not None: R[i] = max(R[i], .5 - h[3])
+    R = np.maximum(R, np.maximum(np.roll(R, 1), np.roll(R, -1)) - .002); R = (np.roll(R, 1) + np.roll(R, -1) + 2 * R) / 4; V = []; uv = []
+    for k, (d, z) in enumerate(((-.003, -.020), (.006, -.019), (.006, .019), (-.003, .020))): q = R + d * H; V.append(np.stack([np.cos(t) * q, np.sin(t) * q + c[1], np.full(n, z0 + z * H)], 1)); uv.append(np.stack([t * .15, np.full(n, k * .014)], 1))
+    f = [[i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j] for i in range(3) for j in range(n)]; V = np.concatenate(V); uv = np.concatenate(uv); part = [0] * len(f)
+    y = c[1] - np.interp(-np.pi / 2, t, R) - .0095 * H; b = len(V); bx = [(-.026, -.023), (.026, -.023), (.026, .023), (-.026, .023)]; V = np.r_[V, [[x * H, y, z0 + z * H] for x, z in bx], [[x * H * 1.05, y + .008, z0 + z * H * 1.05] for x, z in bx]]; uv = np.r_[uv, [[.6 + x, .1 + z] for x, z in bx], [[.6 + x * 1.2, .1 + z * 1.2] for x, z in bx]]
+    f += [[b, b + 1, b + 2, b + 3]] + [[b + i, b + 4 + i, b + 4 + (i + 1) % 4, b + (i + 1) % 4] for i in range(4)]; part += [1] * 5; return dict(v=V, f=f, w=nearest_weights(B, V, arms=False), part=np.array(part), uv2=uv)
+
+
+def topi(B, n=32):
+    """A plain peaked cap: band, flared crown and a short peak. Part 0 cloth, 1 band, 2 peak."""
+    H = B.h / 1.7; line = hat_line(B); c, r = B.section(line(0) + .012 * H, .010); t = np.linspace(-np.pi, np.pi, n, endpoint=False); R = head_ring(B, t) + .013 * H
+    rows = [(-.006, 1.0, .010), (.0, 1.0, .0), (.002, 1.0, .040), (.022, 1.0, .060), (.025, 1.0, .068), (.012, 1.0, .078), (-.012, .62, .084), (-.02, .25, .086)]; V = []; uv = []; s = 0.0; last = None
+    for d, k, z in rows:
+        q = (R + d * H) * k; x, y = np.cos(t) * q, np.sin(t) * q + c[1]; fr = np.clip(-np.sin(t), 0, 1) * (z > .05) * .014 * H; P = np.stack([x, y, line(y) + z * H + fr], 1); s += 0 if last is None else np.linalg.norm(P - last, axis=1).mean(); last = P; V.append(P); uv.append(np.stack([t * .10, np.full(n, s)], 1))
+    m = len(rows); f = [[i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j] for i in range(m - 1) for j in range(n)]; part = [1 if i == 1 else 0 for i in range(m - 1) for j in range(n)]
+    V = np.concatenate(V + [[[0, V[-1][:, 1].mean(), V[-1][:, 2].mean() + .001]]]); uv = np.concatenate(uv + [[[0, s + .02]]]); f += [[(m - 1) * n + j, (m - 1) * n + (j + 1) % n, len(V) - 1] for j in range(n)]; part += [0] * n
+    ## The peak: a crescent in front (-y), turned down.
+    a = np.linspace(-np.pi / 2 - 1.12, -np.pi / 2 + 1.12, 15); base = np.interp(a, np.r_[t, np.pi], np.r_[R, R[0]]); b = len(V); P = []; U = []
+    for k, dz, dn in ((-.002, .004, 0), (.5, -.010, 0), (1.0, -.026, 0), (1.0, -.029, 0), (.5, -.014, 0), (-.002, .000, 0)):
+        w = .058 * H * np.maximum(0, np.cos((a + np.pi / 2) / 1.12 * np.pi / 2)) ** .55; q = base + w * k; x, y = np.cos(a) * q, np.sin(a) * q + c[1]; P.append(np.stack([x, y, line(np.sin(a) * base + c[1]) + dz * H * (w / (.058 * H) if k > 0 else 1)], 1)); U.append(np.stack([.75 + a * .10, np.full(15, .05 + .05 * len(U))], 1))
+    V = np.r_[V, np.concatenate(P)]; uv = np.r_[uv, np.concatenate(U)]; g = [[b + i * 15 + j, b + (i + 1) * 15 + j, b + (i + 1) * 15 + j + 1, b + i * 15 + j + 1] for i in range(5) for j in range(14)]; f += g; part += [2] * len(g)
+    v = np.array(V); ctr = np.array([0, c[1], line(c[1]) + .04]); q = f[n * 3]; nn = np.cross(v[q[1]] - v[q[0]], v[q[2]] - v[q[0]])
+    if nn @ (v[q].mean(0) - ctr) < 0: f[:-len(g)] = [z[::-1] for z in f[:-len(g)]]
+    q = f[-len(g) + 7]; nn = np.cross(v[q[1]] - v[q[0]], v[q[2]] - v[q[0]])
+    if nn[2] < 0: f[-len(g):] = [z[::-1] for z in f[-len(g):]]
+    w = np.zeros((len(v), len(B.bones))); w[:, B.bones.index("head")] = 1; return dict(v=v, f=f, w=w, part=np.array(part), uv2=uv)
 
 
 def sandals(B):

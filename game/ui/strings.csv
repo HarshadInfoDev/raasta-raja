@@ -68,6 +68,8 @@ ui_sensitivity,Sensitivity,સંવેદના,संवेदनशीलत�
 ui_left_handed,Left-handed,ડાબોડી,बाएँ हाथ से
 ui_haptics,Vibration,વાઇબ્રેશન,वाइब्रेशन
 ui_volume_master,All sound,બધો અવાજ,सारी आवाज़
+ui_volume_voice,Voices,વાતો,बातें
+ui_volume_comic,Comic,કોમેડી,कॉमेडी
 ui_volume_vehicle,Vehicle,ગાડી,गाड़ी
 ui_volume_city,City,શહેર,शहर
 ui_language,Language,ભાષા,भाषा
@@ -96,7 +98,7 @@ ui_st_done,Ride finished,રાઇડ પૂરી,राइड पूरी
 ui_end_missed,Request missed,રિક્વેસ્ટ ચૂકી ગયા,रिक्वेस्ट छूट गई
 ui_end_passenger,The passenger cancelled,પેસેન્જરે રાઇડ રદ કરી,सवारी ने राइड रद्द की
 ui_end_driver,Ride cancelled,રાઇડ રદ થઈ,राइड रद्द हुई
-ui_voice_jokes,Driver's jokes,ડ્રાઇવરની મજાક,ड्राइवर के मज़ाक
+ui_voice_jokes,Funny talk,મજાની વાતો,मज़ेदार बातें
 ui_memo_head,Bhopu e-Memo,ભોંપુ ઈ-મેમો,भोंपू ई-मेमो
 ui_memo_no,No. {n},નં. {n},नं. {n}
 ui_memo_paid,Cut from your wallet,વોલેટમાંથી કપાયા,वॉलेट से कट गए
@@ -104,3 +106,7 @@ ui_memo_due,Still due: {sum},હજી બાકી: {sum},अभी बाक�
 ui_fine,Traffic memo no. {n},ટ્રાફિક મેમો નં. {n},ट्रैफ़िक मेमो नं. {n}
 ui_fine_rest,Old memo cleared,જૂનો મેમો ભર્યો,पुराना मेमो भरा
 ui_dues_left,Memo still to pay: {sum},મેમોના બાકી: {sum},मेमो के बाकी: {sum}
+ui_says_pedestrian,On the pavement,રસ્તા પરથી,राह चलते
+ui_says_traffic,Next vehicle,બાજુની ગાડી,पास की गाड़ी
+ui_says_shopkeeper,Shopkeeper,દુકાનદાર,दुकानदार
+ui_says_passenger,Passenger,પેસેન્જર,सवारी

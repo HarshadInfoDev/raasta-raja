@@ -6,10 +6,12 @@ extends CanvasLayer
 signal camera_changed(mode: int)
 signal exit_to_title
 signal paused_changed(paused: bool)
+signal rerouted             ## the driver has left the route and a new one was made
 
 const GUIDE_EVERY := 0.2
 const REROUTE_EVERY := 1.5
 const AUTO_BRAKE_ABOVE := 0.4   ## m/s, while a phone page covers the pedals
+const SAYS := {"passenger": "ui_says_passenger", "pedestrian": "ui_says_pedestrian", "traffic": "ui_says_traffic", "shopkeeper": "ui_says_shopkeeper"}
 const LINGER := 0.5             ## seconds the green OTP stays before the page closes
 
 var driver_input: DriverInput:
@@ -162,9 +164,19 @@ func show_memo(memo: Memo) -> void:
 	Haptics.play("wrong")
 
 
-## One line of the driver, given as a text key.
-func driver_says(text_key: String) -> void:
-	bubble.say(text_key)
+## Subtitle of a spoken line. The passenger's go where the passenger's messages are, all others into the bubble.
+func voice_says(role: String, who: String, text: String, seconds: float) -> void:
+	if role == "passenger" and not notices.pinned:
+		phone.rating.last_line = text
+		phone.trip.last_line = text
+		if phone.current == phone.rating or phone.current == phone.trip: phone.refresh()
+		if phone.current == phone.rating: return
+		_last_line = []
+		notices.say(who, text)
+		return
+	# The driver has the bubble first: strangers do not wipe out what the driver is just saying.
+	if role != "driver" and bubble.is_drivers(): return
+	bubble.say(text, seconds, "" if role == "driver" else (who if who != "" else tr(SAYS.get(role, ""))))
 	_place_talk()
 
 
@@ -331,6 +343,7 @@ func _guide() -> void:
 		if info.off_route and _reroute_in <= 0.0:
 			_reroute()
 			info = guide.update(_vehicle.global_position)
+			rerouted.emit()
 	else: guide.set_route(PackedVector3Array())
 	minimap.has_stop = _target != Vector3.INF
 	minimap.show_until(info.distance)

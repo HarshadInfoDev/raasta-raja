@@ -12,7 +12,7 @@ const STEER_TILT := 2
 const DEFAULTS: Dictionary = {
 	"language": "", "steering": STEER_WHEEL, "sensitivity": 1.0, "left_handed": false,
 	"camera_shake": true, "haptics": true, "voice_jokes": true,
-	"volume_master": 1.0, "volume_vehicle": 1.0, "volume_city": 1.0,
+	"volume_master": 1.0, "volume_voice": 1.0, "volume_comic": 1.0, "volume_vehicle": 1.0, "volume_city": 1.0,
 	"graphics": 1, "auto_quality": true, "motion_blur": true,  ## the last two are applied by core/
 	"vehicle": "auto", "city": "ahmedabad",
 }
@@ -22,7 +22,7 @@ const GRAPHICS: Array[Dictionary] = [
 	{"scale": 0.85, "msaa": Viewport.MSAA_2X, "shadow": 2048},
 	{"scale": 1.0, "msaa": Viewport.MSAA_4X, "shadow": 4096},
 ]
-const VOLUME_BUS: Dictionary = {"volume_master": "Master", "volume_vehicle": "Vehicle", "volume_city": "City"}
+const VOLUME_BUS: Dictionary = {"volume_master": "Master", "volume_voice": "Voice", "volume_comic": "Comic", "volume_vehicle": "Vehicle", "volume_city": "City"}
 
 static var _shared: UiSettings
 var path := PATH

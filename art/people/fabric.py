@@ -41,7 +41,7 @@ def fabric(name, u, v, border=None):
     """`border`: distance in metres from the nearest finished edge of a saree or scarf, along and across, or None."""
     o = np.ones(u.shape); r = .86 * o; t = o.copy(); base = {
         "khaki": C(176, 148, 104), "khaki_dark": C(148, 122, 84), "charcoal": C(120, 122, 128), "taupe": C(176, 158, 138), "cream_plain": C(224, 212, 186), "white": C(222, 220, 214),
-        "ivory": C(222, 214, 198), "navy": C(96, 104, 136), "black": C(84, 82, 88)}.get(name)
+        "ivory": C(222, 214, 198), "navy": C(96, 104, 136), "police_khaki": C(172, 146, 100), "police_dark": C(152, 127, 85), "medic_blue": C(150, 190, 220), "medic_navy": C(42, 50, 82), "black": C(84, 82, 88)}.get(name)
     if name in ("denim", "denim_dark"):
         k = .62 + .10 * noise(u, v, .09, 3) + .07 * noise(u, v * .12, .006, 4) + .04 * np.sin((u + v) * 2 * np.pi / .0035)
         c = mix(np.broadcast_to(C(44, 62, 98), u.shape + (3,)), C(150, 172, 204), k) if name == "denim" else mix(np.broadcast_to(C(24, 28, 44), u.shape + (3,)), C(84, 94, 122), k)

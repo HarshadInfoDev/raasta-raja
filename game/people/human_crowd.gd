@@ -8,11 +8,11 @@ extends Node3D
 ##     crowd.commit()
 ## body is an index into HumanBody.ids(). phase is 0 to 1 and means now; rate is turns of the clip a second, so the
 ## card keeps the legs going by itself between two calls. rate_for() gives the rate that suits a walking speed.
-## For a clip that plays once (STEP_LEFT, STEP_RIGHT, STARTLE) pass rate 0 and your own phase, and move the person by
+## For a clip that plays once (STEP_LEFT, STEP_RIGHT, STARTLE, SHOCK, POINT) pass rate 0 and your own phase, and move the person by
 ## shift(). The person faces -Z of the transform, feet at its origin; scale the transform by 0.97 to 1.03 for variety.
 
 const DIR := "res://assets/people/crowd/"
-const CLIPS: PackedStringArray = ["idle", "idle_b", "phone", "talk", "walk", "walk_fast", "run", "step_aside_l", "step_aside_r", "startle"]
+const CLIPS: PackedStringArray = ["idle", "idle_b", "phone", "talk", "walk", "walk_fast", "run", "step_aside_l", "step_aside_r", "startle", "film_phone", "shock", "point"]
 const IDLE := 0
 const IDLE_B := 1
 const PHONE := 2
@@ -23,6 +23,9 @@ const RUN := 6
 const STEP_LEFT := 7
 const STEP_RIGHT := 8
 const STARTLE := 9
+const FILM := 10
+const SHOCK := 11
+const POINT := 12
 const WRAP := 256.0                ## seconds after which the clock starts again, so that the numbers stay exact
 
 var _mm: Array[MultiMesh] = []
@@ -45,6 +48,7 @@ static func clip_for(name: String, who: Dictionary) -> String:
 static func bodies() -> Array[HumanCrowdBody]:
 	if _data.is_empty():
 		for id in HumanBody.ids():
+			if HumanBody.facts(id).get("duty", "") != "": continue      # police and paramedics come last in the list and never mingle
 			var d := load(DIR + id + ".res") as HumanCrowdBody
 			if d == null: push_error("HumanCrowd: %s is not baked" % id)
 			_data.append(d)

@@ -5,7 +5,12 @@ extends Node3D
 ## always step clear of the player. CrowdPaths knows where there is room, CrowdLook draws them; here is only how
 ## they behave. All chances come from a generator of their own, so nothing else in the city depends on them.
 
-enum State {WALK, TURN, TO_SPOT, FACE, STAND, TO_KERB, WAIT, CROSS}
+signal touched(who: Walker)            ## the player's vehicle has reached somebody who could not get away
+signal stepped_clear(who: Walker)      ## has just begun to get out of the player's way
+signal horn_heard(who: Walker)         ## the nearest person in earshot, four times a second while it sounds
+
+## In SCENE an incident moves them (game/incident); s and lat keep their place on the pavement meanwhile.
+enum State {WALK, TURN, TO_SPOT, FACE, STAND, TO_KERB, WAIT, CROSS, SCENE}
 
 class Party:
 	var members: Array[Walker] = []
@@ -223,6 +228,9 @@ func tick(dt: float) -> void:
 		var k := walkers[i]
 		if not k.out_now: continue
 		var dx := absf(k.pos.x - _at.x); var dz := absf(k.pos.z - _at.z)
+		if k.state == State.SCENE:
+			if k.twin == null and dx < FAR and dz < FAR: look.put(k)
+			continue
 		if dx < CLOSE and dz < CLOSE:
 			if careful or k.alarm > 0.0: _guard(k, h)
 			if k.alarm > 0.0: _step_clear(k, h)
@@ -254,16 +262,40 @@ func _watch_player(dt: float) -> void:
 
 ## Everybody near looks round. Those at the kerb step back, those on the road hurry.
 func _hear_horn() -> void:
+	var first: Walker = null; var near := HORN_RANGE * HORN_RANGE
 	for k in walkers:
 		if not k.out_now: continue
 		var d := Vector2(k.pos.x - _at.x, k.pos.z - _at.z)
 		if d.length_squared() > HORN_RANGE * HORN_RANGE: continue
+		if d.length_squared() < near: near = d.length_squared(); first = k
 		look.look_at_node(k, player)
 		if k.wary <= 0.0 and k.state == State.WAIT or k.state == State.STAND and k.lat < 0.8 and k.wary <= 0.0:
 			var i := paths.index(k.party.way, k.s)
 			if paths.is_free(i, k.lat + 0.35): k.alarm = 0.45; k.slip = paths.n[i] * 0.2
 		k.wary = 2.5
 		if k.state == State.CROSS: k.cross_v = 2.6
+	if first != null: horn_heard.emit(first)
+
+# ---- incidents ----
+
+## Hands a whole party over to an incident. Their stop or crossing becomes free.
+func take(g: Party) -> void:
+	if g.spot != null: g.spot.used = false; g.spot = null
+	if g.crossing != null: g.crossing.waiting[g.from] = 0; g.crossing = null
+	for k in g.members: k.state = State.SCENE; k.v = 0.0; k.alarm = 0.0; k.act = -1
+
+## Where somebody came from, to walk back to.
+func home_of(k: Walker) -> Vector3:
+	var q := paths.at(k.party.way, k.s, k.lat); return Vector3(q.x, 0.15, q.y)
+
+## Back to everyday life. Best called when they stand at home_of().
+func give_back(k: Walker) -> void:
+	_place(k); k.state = State.TURN; k.act = -1; k.stuck = 0.0; k.v = 0.0; k.party.timer = _rng.randf_range(20.0, 60.0); look.look_at_node(k, null)
+
+## Taken away by the ambulance: is not seen again until the census brings the party back out of sight.
+func send_home(k: Walker) -> void:
+	if k.twin != null: look.give_back(k)
+	_place(k); k.state = State.WALK; k.act = -1; k.out_now = false
 
 # ---- keeping clear of the player ----
 
@@ -274,6 +306,8 @@ func _guard(k: Walker, h: float) -> void:
 	var d := Vector2(k.pos.x - _at.x, k.pos.z - _at.z); var f := _vel / _speed
 	var ahead := d.dot(f); var aside := d.x * -f.y + d.y * f.x      # positive is to the right of its path
 	if ahead < -_hl - 0.4 or ahead > _hl + 1.2 + _speed * 1.7: return
+	if absf(aside) < _hw and absf(ahead) < _hl and _speed > 1.5: touched.emit(k)
+	if k.state == State.SCENE: return
 	if absf(aside) > _hw + 0.52:
 		## It passes close: keep away from the kerb and watch it.
 		if absf(aside) < _hw + 1.6 and _speed > 4.0 and k.wary <= 0.0: k.wary = 1.6; look.look_at_node(k, player)
@@ -292,9 +326,11 @@ func _guard(k: Walker, h: float) -> void:
 		## No room to either side: run along the wall, ahead of it or past its corner.
 		var i := paths.index(k.party.way, k.s)
 		go = (paths.t[i] * (1.6 if paths.t[i].dot(d) >= 0.0 else -1.6) + paths.n[i]).normalized()
-	if k.alarm <= 0.0: k.slip = _facing(k) * k.v; look.look_at_node(k, player)
+	var fresh := k.alarm <= 0.0
+	if fresh: k.slip = _facing(k) * k.v; look.look_at_node(k, player)
 	k.alarm = 0.35
 	k.slip = k.slip.move_toward(go * ALARM_SPEED, ALARM_PUSH * h)
+	if fresh: stepped_clear.emit(k)
 
 func _room(i: int, lat: float, go: Vector2, need: float) -> bool:
 	var side := go.dot(paths.n[i])

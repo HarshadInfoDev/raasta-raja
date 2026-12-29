@@ -17,7 +17,8 @@ static func library() -> AnimationLibrary:
 	return _library
 
 
-## loop, seconds, and where they apply: speed (m/s the feet are made for), turn (degrees/s), seat, start, start_yaw, shift, shift_time.
+## loop, seconds, and where they apply: speed (m/s the feet are made for), turn (degrees/s), seat, start, start_yaw, shift, shift_yaw, shift_time,
+## floor ("lie", "sit" or "kneel": the origin is under the hips, on the ground), seat_yaw, grip (middle of the left fist).
 static func facts(clip: String) -> Dictionary:
 	if _facts.is_empty():
 		var j := load(FACTS) as JSON

@@ -34,6 +34,7 @@ class Wheel:
 	var bar: float = 0.0          ## newtons from the anti-roll bar
 
 @export var spec: VehicleSpec
+var stalled: bool = false         ## the engine has died after a crash: steering and brakes still work
 @export var assist: bool = true   ## auto: tip-over assist. Balance of the bike is always on.
 
 var input: DriverInput = DriverInput.new()
@@ -366,7 +367,7 @@ func _holding() -> bool:
 func _update_controls(dt: float) -> void:
 	var gas: float = clampf(input.throttle, 0.0, 1.0)
 	var stop: float = clampf(input.brake, 0.0, 1.0)
-	if stop > 0.05: gas = 0.0
+	if stop > 0.05 or stalled: gas = 0.0
 	if absf(speed_mps) < 0.4 and stop > 0.3: _stop_time += dt
 	elif absf(speed_mps) >= 0.4: _stop_time = 0.0
 	if stop <= 0.05: _stop_time = 0.0

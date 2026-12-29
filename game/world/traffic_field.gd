@@ -4,6 +4,8 @@ extends Node3D
 ## waits for lights, claims a junction before entering it, goes round a stopped player or cow when there is room,
 ## and is moved as a kinematic body. Drawn with one MultiMesh per vehicle type.
 
+signal cut_off(who: Agent)       ## has to brake hard for the player
+
 ## length, width, wheelbase, height, acceleration, speed factor
 const KINDS: Dictionary = {
 	"car": [3.76, 1.66, 2.35, 1.5, 1.9, 1.0], "car_tall": [3.76, 1.66, 2.35, 1.6, 1.9, 1.0], "auto": [2.68, 1.34, 2.0, 1.75, 1.5, 0.82],
@@ -13,6 +15,7 @@ const SLOTS := 16                ## per vehicle type
 const KEEP := 165.0              ## vehicles further from the player are recycled
 const LOOK := 45.0
 const SOLID := 70.0
+const CUT_OFF_ACC := -5.0        ## m/s2; nobody brakes like this for a player who drives sensibly
 const BRAKE := 2.6               ## comfortable braking
 
 class Agent:
@@ -47,6 +50,7 @@ class Agent:
 	var odd: bool                ## which half looks around on this tick
 	var eager := true            ## looks on every tick: just arrived, or waiting to enter a junction
 	var brake: bool
+	var hold: bool               ## stands still after a crash until the scene is cleared
 	var solid := true            ## its body stands where it is drawn
 
 class Obstacle:
@@ -55,6 +59,11 @@ class Obstacle:
 	var hw: float
 	var hl: float
 	var owner: Object
+## A vehicle with right of way. Others pull to the left and let it by.
+class Siren:
+	var pos: Vector3
+	var dir := Vector3.FORWARD
+	var on := false
 class Cow:
 	var edge: RoadLayout.Edge
 	var side: float
@@ -85,6 +94,10 @@ var _density := 1.0
 var _limit := 1.0
 var _used: Array[RoadGraph.Seg] = []
 var _obs: Array[Obstacle] = []
+## Set by an incident: solid things on the road, a zone to crawl through (x, z, radius, m/s), vehicles with a siren.
+var marks: Array[Obstacle] = []
+var slow_zone := Vector4.ZERO
+var sirens: Array[Siren] = []
 var _last_player := Vector3.INF
 var _beams: MultiMesh
 var _beam_node: MultiMeshInstance3D
@@ -168,6 +181,7 @@ func _obstacles(dt: float) -> void:
 			var f := Obstacle.new(); f.pos = p + o.vel * 0.7; f.vel = o.vel; f.hw = o.hw; f.hl = o.hl; f.owner = player; _obs.append(f)
 	for c in cows:
 		var o := Obstacle.new(); o.pos = c.pos; o.hw = 0.5; o.hl = 1.2; o.owner = c; _obs.append(o)
+	_obs.append_array(marks)
 	for a in agents:       # somebody swinging out over the middle to pass an obstacle
 		if not a.seg.is_conn and a.seg.right_lane == null and a.lat > a.seg.edge.lane_w * 0.5 - a.width * 0.5 + 0.30:
 			var o := Obstacle.new(); o.pos = a.xf.origin; o.hw = a.width * 0.5; o.hl = a.length * 0.5 + 2.0; o.owner = a; _obs.append(o)
@@ -175,6 +189,7 @@ func _obstacles(dt: float) -> void:
 ## Decides: lane position to aim for, right of way, and how hard to push or brake until the next look.
 func _look(a: Agent) -> void:
 	var v0 := a.seg.limit * a.pace
+	if slow_zone.z > 0.0 and Vector2(a.xf.origin.x - slow_zone.x, a.xf.origin.z - slow_zone.y).length_squared() < slow_zone.z * slow_zone.z: v0 = minf(v0, slow_zone.w)
 	var bend := a.seg.dir(a.s + 1.0).angle_to(a.seg.dir(minf(a.s + 9.0, a.seg.length)))
 	if bend > 0.08: v0 = minf(v0, sqrt(2.0 * 8.0 / bend))
 	for b in a.seg.breakers:
@@ -206,7 +221,7 @@ func _look(a: Agent) -> void:
 			if a.claim == null and to_line < gap: gap = maxf(to_line + 0.9, 0.05); lv = 0.0
 		elif a.claim != null and _g.light_for(a.seg) == 2 and to_line > 1.0 and to_line > a.v * a.v / (2.0 * 5.0): _drop_claim(a)
 	## Player, cows and vehicles that swing out.
-	a.lat_goal = a.lat_home
+	a.lat_goal = a.lat_home; var by_player := false
 	for o in _obs:
 		if o.owner == a: continue
 		var dx := o.pos - a.xf.origin
@@ -230,14 +245,22 @@ func _look(a: Agent) -> void:
 			elif q.y - need - 0.06 >= -room - 0.15: a.lat_goal = q.y - need - 0.06
 		if absf(q.y - a.lat) < need - 0.10:
 			var g2 := ds - a.length * 0.5 - o.hl
-			if ds > 0.0 and g2 < gap: gap = maxf(g2, 0.02); lv = clampf(along, 0.0, 30.0)
+			if ds > 0.0 and g2 < gap: gap = maxf(g2, 0.02); lv = clampf(along, 0.0, 30.0); by_player = o.owner == player
+	for s in sirens:
+		if not s.on or a.seg.is_conn: continue
+		var r := a.xf.origin - s.pos; var ahead := r.dot(s.dir)
+		if ahead < -4.0 or ahead > 45.0 or (r - s.dir * ahead).length_squared() > 49.0 or a.xf.basis.z.dot(s.dir) > -0.5: continue
+		a.lat_goal = -(a.seg.edge.lane_w * 0.5 - a.width * 0.5 + 0.25); v0 = minf(v0, 2.6 if ahead > 14.0 else 0.4)
 	## Intelligent driver model.
 	var acc: float
 	var dv := a.v - lv
 	var want := 1.7 + a.v * 1.05 + a.v * dv / (2.0 * sqrt(a.accel * BRAKE))
 	acc = a.accel * (1.0 - pow(a.v / maxf(v0, 0.5), 4.0))
 	if gap < 200.0: acc -= a.accel * pow(maxf(want, 0.0) / maxf(gap, 0.15), 2.0)
+	var calm := a.acc >= CUT_OFF_ACC
 	a.acc = clampf(acc, -8.0, a.accel); a.gap = gap; a.lead_v = lv
+	if a.hold: a.acc = -8.0
+	if by_player and calm and a.acc < CUT_OFF_ACC and a.v > 3.0: cut_off.emit(a)
 
 func _move(a: Agent, dt: float) -> void:
 	a.v = maxf(a.v + a.acc * dt, 0.0)
@@ -301,6 +324,10 @@ func _may_enter(a: Agent, _to_line: float) -> bool:
 	var c := a.conn
 	if _g.light_for(a.seg) != 0: a.light_wait = true; return false
 	var list := _claim_list(c.node)
+	for s in sirens:
+		if s.on and (a.xf.origin - s.pos).normalized().dot(s.dir) > -0.2 and (a.seg.dir(a.s)).dot(s.dir) < 0.7:
+			var j: RoadLayout.JNode = _g.layout.nodes[c.node]
+			if Vector2(s.pos.x, s.pos.z).distance_to(j.pos) < 45.0: return false
 	## In turn: a vehicle behind may not take the junction first, or it and the one in front wait for each other for ever.
 	for u: Array in a.seg.users:
 		var o: Agent = u[1]

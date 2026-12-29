@@ -5,7 +5,9 @@ extends RefCounted
 const SIGNAL_JUMP := "signal"
 const WRONG_SIDE := "wrong_side"
 const SPEEDING := "speeding"
-const KINDS: PackedStringArray = [SIGNAL_JUMP, WRONG_SIDE, SPEEDING]
+const ACCIDENT := "accident"        ## written by the police at the scene
+const LEFT_SCENE := "left_scene"    ## drove away from a crash
+const KINDS: PackedStringArray = [SIGNAL_JUMP, WRONG_SIDE, SPEEDING, ACCIDENT, LEFT_SCENE]
 const JOKES: int = 3  ## per kind
 
 var kind: String

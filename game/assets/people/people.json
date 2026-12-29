@@ -647,5 +647,163 @@
   "hair": "long01",
   "hip": 0.841,
   "eye": 1.4861
+ },
+ "m7_police": {
+  "tris": [
+   9458,
+   2933,
+   761
+  ],
+  "surfaces": [
+   2,
+   2,
+   2
+  ],
+  "looks": [
+   [
+    [
+     1.0,
+     1.0,
+     1.0
+    ],
+    [
+     1.0,
+     1.0,
+     1.0
+    ]
+   ]
+  ],
+  "id": "m7_police",
+  "sex": "m",
+  "age": 38,
+  "height": 1.77,
+  "wear": [
+   "shirt",
+   "trousers",
+   "shoes04",
+   "topi"
+  ],
+  "hair": "short04",
+  "hip": 0.9577,
+  "eye": 1.6613,
+  "duty": "police"
+ },
+ "w7_police": {
+  "tris": [
+   9196,
+   2733,
+   726
+  ],
+  "surfaces": [
+   2,
+   2,
+   2
+  ],
+  "looks": [
+   [
+    [
+     1.0,
+     1.0,
+     1.0
+    ],
+    [
+     1.0,
+     1.0,
+     1.0
+    ]
+   ]
+  ],
+  "id": "w7_police",
+  "sex": "f",
+  "age": 32,
+  "height": 1.66,
+  "wear": [
+   "shirt",
+   "trousers",
+   "shoes04",
+   "topi"
+  ],
+  "hair": "bun",
+  "hip": 0.8615,
+  "eye": 1.5441,
+  "duty": "police"
+ },
+ "m8_medic": {
+  "tris": [
+   9487,
+   2596,
+   671
+  ],
+  "surfaces": [
+   2,
+   2,
+   2
+  ],
+  "looks": [
+   [
+    [
+     1.0,
+     1.0,
+     1.0
+    ],
+    [
+     1.0,
+     1.0,
+     1.0
+    ]
+   ]
+  ],
+  "id": "m8_medic",
+  "sex": "m",
+  "age": 29,
+  "height": 1.73,
+  "wear": [
+   "shirt",
+   "trousers",
+   "shoes05"
+  ],
+  "hair": "short02",
+  "hip": 0.9458,
+  "eye": 1.6342,
+  "duty": "medic"
+ },
+ "w8_medic": {
+  "tris": [
+   9712,
+   2764,
+   726
+  ],
+  "surfaces": [
+   2,
+   2,
+   2
+  ],
+  "looks": [
+   [
+    [
+     1.0,
+     1.0,
+     1.0
+    ],
+    [
+     1.0,
+     1.0,
+     1.0
+    ]
+   ]
+  ],
+  "id": "w8_medic",
+  "sex": "f",
+  "age": 27,
+  "height": 1.62,
+  "wear": [
+   "shirt",
+   "trousers",
+   "shoes05"
+  ],
+  "hair": "ponytail",
+  "hip": 0.8504,
+  "eye": 1.5191,
+  "duty": "medic"
  }
 }

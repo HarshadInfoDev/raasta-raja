@@ -3,6 +3,8 @@ extends UiTestCase
 const LAYOUTS: PackedStringArray = ["pickup", "pickup_buttons", "lefty", "notch"]
 
 
+const SAMPLE := "The bumper wanted a hug. Who am I to refuse such a warm invitation?"
+
 func _memos() -> Array[Memo]:
 	var out: Array[Memo] = []
 	for kind in Memo.KINDS:
@@ -54,7 +56,7 @@ func test_slip_beside_the_offer_and_the_phone() -> void:
 	_check_free(stage.hud.memo_slip.card.get_global_rect(), "slip with an offer")
 	await open("trip")
 	stage.hud.show_memo(_memos()[0])
-	stage.hud.driver_says("QUIP_MEMO_1")
+	stage.hud.voice_says("driver", "", SAMPLE, 2.0)
 	await frames(14)
 	_check_free(stage.hud.memo_slip.card.get_global_rect(), "slip beside the phone", true)
 	_check_free(stage.hud.bubble.get_global_rect(), "bubble beside the phone", true)
@@ -86,7 +88,7 @@ func test_flash_stays_off_the_road() -> void:
 func test_nothing_takes_a_touch() -> void:
 	await open("pickup")
 	stage.hud.show_memo(_memos()[0])
-	stage.hud.driver_says("QUIP_MEMO_1")
+	stage.hud.voice_says("driver", "", SAMPLE, 2.0)
 	for top: Control in [stage.hud.memo_slip, stage.hud.bubble]:
 		for c: Node in [top] + top.find_children("*", "Control", true, false):
 			equal((c as Control).mouse_filter, Control.MOUSE_FILTER_IGNORE, "%s in %s" % [c.get_class(), top.get_script().resource_path])
@@ -109,27 +111,46 @@ func test_slip_text() -> void:
 
 
 func test_every_line_fits_the_bubble() -> void:
-	DriverQuips.install()
+	var all: Dictionary = VoiceBank.shared().lines if VoiceBank.has_files() else {}
+	if all.is_empty(): print("      SKIP  lines.csv is not there yet, only samples were tried")
 	for lang: String in UiText.LANGUAGES:
 		for id in LAYOUTS:
 			await open(id, lang)
 			var b := stage.hud.bubble
-			for event: String in DriverQuips.LINES:
-				for i: int in DriverQuips.LINES[event]:
-					var key := "QUIP_%s_%d" % [event.to_upper(), i + 1]
-					stage.hud.driver_says(key)
-					var first := b.get_global_rect()
-					check(b.label.text != key and b.label.text != "", "%s has no text in %s" % [key, lang])
-					_check_free(first, "%s %s %s" % [id, lang, key])
-					check(b.size.y < 230.0, "%s %s %s is %d high" % [id, lang, key, b.size.y])
+			var texts: PackedStringArray = [SAMPLE]
+			for l: VoiceBank.Line in all.values(): if l.role != "passenger": texts.append(l.text[lang])
+			for text in texts:
+				for role: String in ["driver", "shopkeeper"]:
+					b.visible = false
+					stage.hud.voice_says(role, "", text, 2.0)
+					equal([b.visible, b.label.text, b.who.visible], [true, text, role != "driver"], "shown for " + role)
+					_check_free(b.get_global_rect(), "%s %s %s" % [id, lang, text])
+					check(b.size.y < 230.0, "%s %s '%s' is %d high" % [id, lang, text, b.size.y])
 			await frames(2)
 			near(b.get_global_rect().size.y, b._box.get_combined_minimum_size().y, 1.0, "bubble height is right from the first frame")
 
 
+func test_who_gets_the_bubble() -> void:
+	await open("pickup")
+	var hud := stage.hud
+	hud.voice_says("traffic", "", "Move!", 1.0)
+	check(hud.bubble.who.text == tr("ui_says_traffic") and hud.bubble.who.text != "ui_says_traffic", "a stranger is announced")
+	hud.voice_says("driver", "", SAMPLE, 1.0)
+	hud.voice_says("traffic", "", "Move!", 1.0)
+	equal(hud.bubble.label.text, SAMPLE, "strangers wait while the driver talks")
+	hud.voice_says("passenger", "Asha", "Slowly!", 1.0)
+	equal([hud.notices.chat_name.text, hud.notices.chat_label.text], ["Asha", "Slowly!"], "the passenger has the message box")
+	await open("otp")
+	hud = stage.hud
+	var code := hud.notices.chat_label.text
+	hud.voice_says("passenger", "Asha", "No, no!", 1.0)
+	equal(hud.notices.chat_label.text, code, "the spoken code stays readable")
+	equal(hud.bubble.label.text, "No, no!", "and the line goes to the bubble")
+
+
 func test_bubble_leaves_by_itself() -> void:
 	await open("pickup")
-	DriverQuips.install()
-	stage.hud.driver_says("QUIP_MEMO_1")
+	stage.hud.voice_says("driver", "", SAMPLE, 2.0)
 	await frames(200)
 	check(stage.hud.bubble.visible, "time to read it")
 	await frames(70)
@@ -154,6 +175,7 @@ func test_settings_page_is_no_taller_than_the_others() -> void:
 		v.show_page(i)
 		tall.append(v.get_combined_minimum_size().y)
 	check(tall[3] <= maxf(tall[0], tall[2]), "language page %s" % str(tall))
+	check(tall[1] <= maxf(tall[0], tall[2]), "sound page %s" % str(tall))
 
 
 func test_earnings_name_the_fines() -> void:

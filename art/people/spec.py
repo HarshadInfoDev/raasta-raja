@@ -53,6 +53,19 @@ PEOPLE = [
       [("tee", dict(fabric="coral_tee", sleeve=0.36, zone="A")), ("jeans", dict(fabric="denim", zone="B")), ("shoes05", {})],
       {"head/head-round": .3, "eyes/eye-scale-incr": .2, "nose/nose-scale-vert-decr": .2, "nose/nose-scale-horiz-incr": .2, "cheek/cheek-volume-incr": .25}, (0.45, 0.42),
       race=dict(african=.12, asian=.42, caucasian=.46)),
+    ## On duty: police and ambulance crew. Kept last, so that everybody else keeps their number. No real badge or sign.
+    p("m7_police", "m", 38, 1.77, (146, 99, 69), "middleage_asian_male", "eyebrow001", ("short04", "black", {}),
+      [("shirt", dict(fabric="police_khaki", sleeve=0.50, collar=True, pockets=2, tuck=True, zone="A", duty="police")), ("trousers", dict(fabric="police_dark", zone="B")), ("belt", dict(fabric="police_dark")), ("shoes04", {}), ("topi", dict(fabric="police_dark"))],
+      {"head/head-rectangular": .3, "nose/nose-scale-horiz-incr": .25, "chin/chin-width-incr": .35, "cheek/cheek-bones-incr": .2, "eyes/eye-push2-in": .15}, (0.6, 0.6), moustache="chevron", stubble=.3, duty="police"),
+    p("w7_police", "f", 32, 1.66, (158, 110, 78), "cutoff3d_indian_female_skin", "eyebrow006", ("bun", "black", {}),
+      [("shirt", dict(fabric="police_khaki", sleeve=0.50, collar=True, pockets=2, tuck=True, zone="A", duty="police")), ("trousers", dict(fabric="police_dark", zone="B")), ("belt", dict(fabric="police_dark")), ("shoes04", {}), ("topi", dict(fabric="police_dark"))],
+      {"head/head-oval": .3, "nose/nose-scale-vert-incr": .2, "chin/chin-height-incr": .15, "eyes/eye-scale-incr": .15}, (0.55, 0.48), duty="police"),
+    p("m8_medic", "m", 29, 1.73, (168, 119, 84), "toigo_light_skin_male_bronze", "eyebrow009", ("short02", "black", {}),
+      [("shirt", dict(fabric="medic_blue", sleeve=0.50, collar=True, pockets=0, zone="A", duty="medic")), ("trousers", dict(fabric="medic_navy", zone="B")), ("shoes05", {})],
+      {"head/head-oval": .3, "nose/nose-scale-horiz-incr": .3, "mouth/mouth-scale-horiz-incr": .15, "cheek/cheek-volume-incr": .1}, (0.52, 0.46), stubble=.3, duty="medic"),
+    p("w8_medic", "f", 27, 1.62, (136, 92, 64), "onlytheghosts_young_eurasian_female", "eyebrow008", ("ponytail", "black", {}),
+      [("shirt", dict(fabric="medic_blue", sleeve=0.50, collar=True, pockets=0, zone="A", duty="medic")), ("trousers", dict(fabric="medic_navy", zone="B")), ("shoes05", {})],
+      {"head/head-round": .2, "nose/nose-scale-horiz-incr": .25, "eyes/eye-scale-incr": .2, "cheek/cheek-volume-incr": .15}, (0.5, 0.46), duty="medic"),
 ]
 BY_ID = {q["id"]: q for q in PEOPLE}
 
@@ -65,4 +78,4 @@ LOOKS = dict(m1_driver=[("ffffff", "ffffff"), ("d8d4cc", "b8b4b0")], m2_office=[
              m4_student=[("2f7f86", "ffffff"), ("b8402e", "ffffff"), ("e8e4da", "ffffff"), ("3a3f58", "ffffff")], m5_shopkeeper=[("ffffff", "b0a08c"), ("ffffff", "6a6460")], m6_bearded=[("ffffff", "ffffff")],
              w1_saree=[("ffffff", "8c1f34"), ("ffffff", "b8862c")], w2_salwar=[("ffffff", "f2e6dc"), ("ffffff", "2f8a90")], w3_kurti=[("ffffff", "8a8eb0"), ("ffffff", "a83a44")],
              w4_office=[("ffffff", "70707c"), ("b8cce0", "70707c"), ("e0b8b4", "565660")], w5_elder=[("ffffff", "a8442f"), ("ffffff", "ffffff")], w6_tee=[("e0604c", "ffffff"), ("f0d060", "ffffff"), ("7a5aa0", "ffffff")])
-for q in PEOPLE: q["looks"] = [rgb(*k) for k in LOOKS[q["id"]]]
+for q in PEOPLE: q["looks"] = [rgb(*k) for k in LOOKS.get(q["id"], [("ffffff", "ffffff")])]

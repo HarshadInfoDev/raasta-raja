@@ -12,7 +12,8 @@ var vehicle: RideVehicle
 var rides: RideManager
 var hud: Hud
 var traffic_rules: TrafficRules
-var quips: DriverQuips
+var voices: VoiceDirector
+var incidents: IncidentDirector
 var camera: ChaseCamera
 var director: PassengerDirector
 var driver: HumanAvatar
@@ -108,11 +109,14 @@ func start(kind: String) -> void:
 	traffic_rules.setup(vehicle, world, rides.wallet)
 	traffic_rules.memo_issued.connect(func(_m: Memo) -> void: rides.save_now())
 	traffic_rules.memo_issued.connect(hud.show_memo)
-	quips = DriverQuips.new()
-	quips.rng.seed = _rng.seed  # its own generator, so the weather and the rides stay as they were
-	add_child(quips)
-	quips.bind(vehicle, traffic_rules)
-	quips.said.connect(hud.driver_says)
+	voices = VoiceDirector.new()
+	voices.rng.seed = _rng.seed  # its own generator, so the weather and the rides stay as they were
+	add_child(voices)
+	voices.bind(self)
+	incidents = IncidentDirector.new()
+	incidents.rng.seed = _rng.seed + 1
+	add_child(incidents)
+	incidents.bind(self)
 
 	var sound := VehicleAudio.new()
 	vehicle.add_child(sound)

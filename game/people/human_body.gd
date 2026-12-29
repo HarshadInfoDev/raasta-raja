@@ -7,6 +7,7 @@ const DRIVER_ID := "m1_driver"
 
 static var _people: Dictionary = {}
 static var _ids: PackedStringArray = []
+static var _on_duty: int = 0
 static var _scenes: Dictionary = {}
 static var _shared: Dictionary = {}
 
@@ -36,24 +37,47 @@ static func _load() -> void:
 		push_error("HumanBody: people.json is missing")
 		return
 	_people = j.data
-	for id: String in _people:
+	var order: Array = _people.keys()      # those on duty last, whatever the file says
+	_on_duty = 0
+	for id: String in _people: if _people[id].has("duty"):
+		order.erase(id)
+		order.append(id)
+		_on_duty += 1
+	for id: String in order:
 		_ids.append(id)
 		var p: Dictionary = _people[id]
 		p.old = float(p.get("age", 30)) >= 60.0
 		p.side_saddle = (p.get("wear", []) as Array).has("saree")
 
 
-## Index into ids() for a role. The driver has a uniform; everybody else is anybody but the driver.
+## How many of ids() are ordinary people. Those on duty (police, medics) come after them.
+static func ordinary() -> int:
+	if _ids.is_empty(): _load()
+	return _ids.size() - _on_duty
+
+
+## Bodies in uniform for an accident scene. kind: "police" or "medic".
+static func on_duty(kind: String) -> PackedStringArray:
+	var o: PackedStringArray = []
+	for id in ids():
+		if str(facts(id).get("duty", "")) == kind: o.append(id)
+	return o
+
+
+## Index into ids() for a role. The driver has a uniform; everybody else is anybody but the driver and those on duty.
+## Only the roles "police" and "medic" get somebody on duty.
 static func pick(rng: RandomNumberGenerator, role: String) -> int:
 	var all := ids()
+	var duty := on_duty(role)
+	if not duty.is_empty(): return all.find(duty[rng.randi() % duty.size()])
 	var driver := all.find(DRIVER_ID)
 	if role == "driver" and driver >= 0: return driver
-	var i := rng.randi_range(0, all.size() - (2 if driver >= 0 else 1))
+	var i := rng.randi_range(0, ordinary() - (2 if driver >= 0 else 1))
 	return i + 1 if driver >= 0 and i >= driver else i
 
 
 ## Metres up to which the full and the middle model are shown; the light one takes over beyond. Drivers are always close.
-const LOD_AT := {"driver": [14.0, 40.0], "passenger": [8.0, 24.0], "pedestrian": [6.0, 18.0]}
+const LOD_AT := {"driver": [14.0, 40.0], "passenger": [8.0, 24.0], "pedestrian": [6.0, 18.0], "police": [9.0, 26.0], "medic": [9.0, 26.0]}
 const MARGIN := 0.6
 ## The model with its materials, detail levels and this person's cloth colours.
 static func make(id: String, rng: RandomNumberGenerator, role: String = "pedestrian") -> Node3D:

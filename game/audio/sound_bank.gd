@@ -17,6 +17,8 @@ const SHOTS: PackedStringArray = [
 const BUS_VEHICLE: StringName = &"Vehicle"
 const BUS_CITY: StringName = &"City"
 const BUS_UI: StringName = &"UI"
+const BUS_VOICE: StringName = &"Voice"
+const BUS_COMIC: StringName = &"Comic"
 const SILENT_DB: float = -80.0
 
 

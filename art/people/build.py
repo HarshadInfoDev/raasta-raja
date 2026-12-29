@@ -20,8 +20,8 @@ SIZE = 1024
 UNDER = ("trousers", "jeans", "pyjama", "salwar", "leggings", "blouse")
 ## Triangles for each piece on the near level. The body is split into its visible parts.
 BUDGET = dict(head=2900, arm=520, foot=170, other=90, shirt=1750, tee=1450, kurta=1900, kameez=1900, kurti=1850, blouse=650, trousers=900, jeans=900, pyjama=900, salwar=950, leggings=650,
-              saree=1500, pallu=720, dupatta=720, sandals=300, shoes=620, hair=1500, cap=1250, eyes=170, brows=150, lashes=170, beard=420, moustache=130)
-DENSITY = dict(head=2.1, arm=.95, foot=.8, other=.5, shoes=.75, sandals=.6, eyes=2.6, brows=1.5, lashes=1.1, hair=.95, cap=1.0, beard=1.2, moustache=1.9, saree=.56, pallu=.66, dupatta=.60)
+              saree=1500, pallu=720, dupatta=720, sandals=300, shoes=620, hair=1500, cap=1250, eyes=170, brows=150, lashes=170, beard=420, moustache=130, topi=560, belt=240)
+DENSITY = dict(head=2.1, arm=.95, foot=.8, other=.5, shoes=.75, sandals=.6, eyes=2.6, brows=1.5, lashes=1.1, hair=.95, cap=1.0, beard=1.2, moustache=1.9, saree=.56, pallu=.66, dupatta=.60, topi=.9, belt=.6)
 
 
 class Piece:
@@ -59,29 +59,33 @@ def dress(raw):
         if n.startswith("shoes") or "flat" in n:
             B.wear(d["v"], d["f"]); out.append(Piece(n, "shoes", d["v"], d["f"], d["w"], d["uv"], tex=raw["tex"][n]))
     names = [w for w, _ in P["wear"]]; tuck = any(o.get("tuck") for _, o in P["wear"]); pants_open = any(w in ("shirt", "tee", "kurta", "kameez", "kurti") for w in names) and not tuck
-    def order(q): return (q[0] == "sandals", q[0] in ("dupatta", "saree"), (q[0] in UNDER) if tuck else (q[0] not in UNDER))
+    def order(q): return (q[0] in ("belt", "topi"), q[0] == "sandals", q[0] in ("dupatta", "saree"), (q[0] in UNDER) if tuck else (q[0] not in UNDER))
     for w, o in sorted(P["wear"], key=order):
         if w in D: continue
         o = dict(o, over=tuck); t = time.time()
         try: g = G.make(B, w, o)
         except RuntimeError as e: print("  retry", w, e); o["frames"] = 10; g = G.make(B, w, o)
         if w == "saree": uv = corners(g["f"], g["uv2"], .17 * 2 * math.pi)
+        elif w in ("topi", "belt"): uv = corners(g["f"], g["uv2"], {"topi": .20, "belt": .30}[w] * math.pi)
         elif "uv2" in g: uv = corners(g["f"], g["uv2"])
         else: uv = None
         p = Piece(w, "sandals" if w == "sandals" else w, g["v"], g["f"], g["w"], uv, g.get("part"), edge=g.get("edge"), opt=o, rim=g.get("rim"), length=g.get("length"), grid=g.get("grid"))
         if w == "saree":      # the skirt and the hanging end are reduced in different ways
             k = p.part > 0; q = Piece("saree", "pallu", p.v, [a for a, z in zip(p.f, k) if z], p.w, [a for a, z in zip(uv, k) if z], p.part[k], edge=p.edge, opt=o, length=p.info["length"], grid=p.info["grid"]); out.append(q); p.f = [a for a, z in zip(p.f, k) if not z]; p.uv = [a for a, z in zip(uv, k) if not z]; p.part = p.part[~k]; p.info["grid"] = None
         out.append(p)
-        if w != "sandals": B.wear(g["v"], g["f"])
+        if w not in ("sandals", "topi", "belt"): B.wear(g["v"], g["f"])
         print("  made", w, len(g["f"]), "%.1f s" % (time.time() - t), flush=True)
     ## Hair and face hair.
     st, col, _ = P["hair"]
+    if "topi" in names and "hair" in D: d = D["hair"]; lim = G.hat_line(B); ok = [d["v"][q][:, 2].min() < lim(d["v"][q][:, 1].mean()) + .010 for q in d["f"]]; d["v"] = G.under_cap(B, d["v"]); d["f"] = [q for q, k in zip(d["f"], ok) if k]; d["uv"] = [q for q, k in zip(d["uv"], ok) if k]
     if "hair" in D:
         d = D["hair"]
         if P["sex"] == "m":      # no long sideburns
             ez = D["eyes"]["v"][:, 2].mean(); c = [d["v"][q].mean(0) for q in d["f"]]; ok = [not (q[2] < ez - .016 * B.h / 1.7 and q[1] < B.at["head"][1] + .008) for q in c]; d["f"] = [q for q, k in zip(d["f"], ok) if k]; d["uv"] = [q for q, k in zip(d["uv"], ok) if k]
         out.append(Piece("hair", "hair", d["v"], d["f"], d["w"], d["uv"], tex=raw["tex"]["hair"], layer=1))
     else: g = Hr.style(B, st); out.append(Piece("cap", "cap", g["v"], g["f"], g["w"], corners(g["f"], g["uv2"] * [.9, .30] if False else g["uv2"], 1.0), g["part"], layer=1, edge=g["edge"]))
+    if "topi" in names and out[-1].kind == "cap":      # nothing of the hair stands above the edge of a cap
+        q = out[-1]; lim = G.hat_line(B); ok = [q.v[a][:, 2].min() < lim(q.v[a][:, 1].mean()) + .010 for a in q.f]; q.v = G.under_cap(B, q.v); q.f = [a for a, k in zip(q.f, ok) if k]; q.uv = [a for a, k in zip(q.uv, ok) if k]; q.part = q.part[np.array(ok)]
     d = D["eyes"]; out.append(Piece("eyes", "eyes", d["v"], d["f"], d["w"], d["uv"], tex=raw["tex"]["eyes"]))
     ## The skin that can be seen.
     b = D["body"]; vis = [i for i, q in enumerate(b["f"]) if max(q) < 13380]; f = [b["f"][i] for i in vis]; uv = [b["uv"][i] for i in vis]; V, W = b["v"][:13380], b["w"][:13380]
@@ -361,6 +365,9 @@ def cloth(B, P, p, pos, nrm, suv, ed, part, opt, H):
         for i in range(opt["pockets"]):
             cx = (.088 if i == 0 else -.088) * H; w, t0, t1 = .046 * H, B.chest + .072 * H, B.chest - .045 * H; q = np.maximum(np.abs(x - cx) - w, np.maximum(z - t0, t1 + np.abs(x - cx) * .22 - z)); f = front & (part == 0); s = smoothstep(.0024, .0008, np.abs(q)) * f; c = dark(c, s, .42); hg = hg - s * 3; c = dark(c, smoothstep(.006, 0, q) * (q > 0) * f, .15)
             if name == "khaki": fl = np.maximum(np.abs(x - cx) - w, np.maximum(z - t0, t0 - .030 * H - np.abs(x - cx) * -.10 - z)); s = smoothstep(.0024, .0008, np.abs(fl)) * f; c = dark(c, s, .45); q = smoothstep(.0055, .004, np.hypot(x - cx, z - (t0 - .022 * H))) * f; c = F.mix(c, np.tile(F.C(150, 126, 84), (len(x), 1)), q)
+    if k == "topi": band, peak = part == 1, part == 2; c = np.where(band[:, None], F.C(44, 40, 38), c); c = np.where(peak[:, None], F.C(26, 25, 26), c); ro = np.where(peak, .28, ro); b = np.maximum(np.abs(x) - .016, np.abs(z - z[band].mean() - .012 * H) - .013) if band.any() else x * 0 + 9; g = smoothstep(.001, -.001, b) * front * (~peak); c = F.mix(c, np.tile(F.C(196, 170, 96), (len(x), 1)), g); ro = np.where(g > .5, .35, ro)
+    if k == "belt": c = F.LEATHER["brown"] * .62 * (1 + .10 * F.noise(u, v, .01, 7))[:, None]; ro = ro * 0 + .42; bk = part == 1; c = np.where(bk[:, None], F.C(176, 148, 82), c); ro = np.where(bk, .28, ro); al = al * 0
+    if opt.get("duty"): c, ro, al = insignia(B, opt["duty"], c, ro, al, pos, nrm, H, front & (part == 0))
     if k in ("kameez", "kurti"):
         w = .016 * H if k == "kurti" else .022 * H; tc = {"rose_print": F.C(44, 128, 132), "mustard_block": F.C(116, 28, 34)}[name]; q = smoothstep(w + .001, w - .001, d); c = F.mix(c, np.tile(tc, (len(x), 1)), q); g = smoothstep(.0022, .001, np.abs(d - w)) + smoothstep(.0018, .0008, np.abs(d - w * .45)) * .8; c = F.mix(c, np.tile(F.C(232, 196, 116), (len(x), 1)), g)
         f = front & (z > B.chest - .01 * H) & (part == 0); q = smoothstep(.013, .011, np.abs(x)) * f; c = F.mix(c, np.tile(tc, (len(x), 1)), q * .9); b = np.hypot(x, np.mod(z, .024) - .012); c = F.mix(c, np.tile(F.C(236, 206, 130), (len(x), 1)), smoothstep(.0045, .003, b) * f); al = al * 0
@@ -374,9 +381,32 @@ def cloth(B, P, p, pos, nrm, suv, ed, part, opt, H):
     return np.clip(c, 0, 1), al, ro, hg
 
 
+def star(a, b, r):
+    """1 inside a six-armed star of our own, radius r."""
+    t = np.arctan2(b, a); d = np.hypot(a, b); m = np.zeros(len(a))
+    for i in range(3): q = np.pi / 2 + i * np.pi / 3; u, v = a * np.cos(q) + b * np.sin(q), -a * np.sin(q) + b * np.cos(q); m = np.maximum(m, smoothstep(.0008, -.0008, np.maximum(np.abs(v) - r * .19, np.abs(u) - r)))
+    return m
+
+
+def insignia(B, duty, c, ro, al, pos, nrm, H, front):
+    """Plain patches, invented for this game: they stand for no real force or service."""
+    x, y, z = pos.T; n = len(x); put = lambda c, col, w: F.mix(c, np.tile(F.C(*col), (n, 1)), w); sh, el = B.at["upperarm_l"], B.at["lowerarm_l"]; k = (np.abs(x) - sh[0]) / max(el[0] - sh[0], 1e-6); ln = np.linalg.norm(el - sh); out = np.sign(x) * nrm[:, 0] > .45; yc = sh[1] + (el[1] - sh[1]) * k; top = B.chest + .072 * H
+    if duty == "police":
+        a = np.maximum(np.abs(np.abs(x) - sh[0] * .70) - .050 * H, np.abs(y - sh[1] - .006) - .021 * H); q = smoothstep(.0008, -.0008, a) * (nrm[:, 2] > .25) * (z > B.at["clavicle_l"][2] - .02); c = put(c, (40, 44, 78), q); e = np.minimum(np.abs(np.abs(x) - sh[0] * .82), np.abs(np.abs(x) - sh[0] * .94)); c = put(c, (222, 206, 160), smoothstep(.0036, .0024, e) * q)
+        d = np.maximum(np.abs(y - yc) * 1.15, np.abs((k - .42) * ln)); q = out * (np.abs(x) > sh[0]) * smoothstep(.0255, .0245, d + np.maximum(0, (k - .42) * ln) * .0); c = put(c, (40, 44, 78), q); c = put(c, (222, 206, 160), q * smoothstep(.0190, .0200, d)); c = put(c, (190, 44, 40), q * smoothstep(.0085, .0075, np.hypot(y - yc, (k - .42) * ln)))
+        a = np.maximum(np.abs(x + .088 * H) - .034 * H, np.abs(z - top - .012 * H) - .0075 * H); q = smoothstep(.0008, -.0008, a) * front; c = put(c, (24, 24, 28), q); c = put(c, (226, 224, 214), q * (np.abs(z - top - .012 * H) < .0014) * (np.abs(x + .088 * H) < .024 * H)); ro = np.where(q > .5, .3, ro)
+        t = np.clip((x - .066 * H) / (.040 * H), 0, 1); cord = np.abs(z - (top - .026 * H + .150 * H * t ** 1.6)) / np.sqrt(1 + (6 * t ** .6) ** 2); q = smoothstep(.0034, .0024, cord) * front * (x > .064 * H) * (x < .110 * H); c = put(c, (40, 44, 78), q)
+    else:
+        for z0 in (B.chest - .085 * H,): d = np.abs(z - z0); q = smoothstep(.0275, .0265, d) * (k < .15); c = put(c, (196, 40, 40), q); g = smoothstep(.0145, .0135, d) * (k < .15); c = put(c, (214, 218, 220), g); ro = np.where(g > .5, .35, ro); al = al * (1 - q)
+        q = star(x - .084 * H, z - B.chest - .040 * H, .028 * H) * front; c = put(c, (190, 34, 36), q); q = star(x, z - B.chest - .055 * H, .062 * H) * (nrm[:, 1] > .2) * (k < .3); c = put(c, (190, 34, 36), q)
+        d = np.hypot(y - yc, (k - .42) * ln); q = out * (np.abs(x) > sh[0]); c = put(c, (238, 240, 240), q * smoothstep(.0255, .0245, d)); c = put(c, (190, 34, 36), q * star(y - yc, (k - .42) * ln, .019))
+        a = np.maximum(np.abs(x + .084 * H) - .030 * H, np.abs(z - B.chest - .046 * H) - .010 * H); q = smoothstep(.0008, -.0008, a) * front; c = put(c, (238, 240, 240), q); c = put(c, (60, 70, 96), q * (np.abs(z - B.chest - .046 * H) < .0018 * H) * (np.abs(x + .084 * H) < .022 * H))
+    return c, ro, al
+
+
 BAND = [(31, 7), (13, 4), (7, 3)]      # rows and columns of a pallu or dupatta on each level
-LOD1 = dict(head=820, arm=130, foot=50, other=30, hair=360, cap=330, eyes=44, brows=36, lashes=0, beard=120, moustache=30, shoes=130, sandals=90, saree=460)
-LOD2 = dict(head=150, arm=34, foot=14, other=12, hair=90, cap=90, eyes=0, brows=0, lashes=0, beard=30, moustache=8, shoes=36, sandals=24, saree=190)
+LOD1 = dict(head=820, arm=130, foot=50, other=30, hair=360, cap=330, eyes=44, brows=36, lashes=0, beard=120, moustache=30, shoes=130, sandals=90, saree=460, topi=170, belt=72)
+LOD2 = dict(head=150, arm=34, foot=14, other=12, hair=90, cap=90, eyes=0, brows=0, lashes=0, beard=30, moustache=8, shoes=36, sandals=24, saree=190, topi=56, belt=30)
 
 
 def levels(B, low):
@@ -425,7 +455,8 @@ def export(B, P, low, out, id):
     path = f"{out}/{id}.glb"
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_yup=True, export_tangents=True, export_animations=False, export_morph=True, export_morph_normal=False, export_skins=True, export_def_bones=False, export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_image_format="NONE", export_influence_nb=4)
     info.update(looks=P.get("looks", [[[1, 1, 1], [1, 1, 1]]]), id=id, sex=P["sex"], age=P["age"], height=P["height"], wear=[w for w, _ in P["wear"]], hair=P["hair"][0], hip=round(float(B.at["pelvis"][2] + lift), 4), eye=round(float(raw["D"]["eyes"]["v"][:, 2].mean() + lift), 4))
-    f = f"{out}/people.json"; d = json.load(open(f)) if os.path.exists(f) else {}; d[id] = info; json.dump(dict(sorted(d.items())), open(f, "w"), indent=1); print("  triangles", info["tris"], "glb %.2f MB" % (os.path.getsize(path) / 1e6), "webp %.2f MB" % (sum(os.path.getsize(f"{out}/{id}_{q}.webp") for q in ("albedo", "nr")) / 1e6))
+    if P.get("duty"): info["duty"] = P["duty"]
+    f = f"{out}/people.json"; d = json.load(open(f)) if os.path.exists(f) else {}; d[id] = info; json.dump(dict(sorted(d.items(), key=lambda q: ("duty" in q[1], q[0]))), open(f, "w"), indent=1); print("  triangles", info["tris"], "glb %.2f MB" % (os.path.getsize(path) / 1e6), "webp %.2f MB" % (sum(os.path.getsize(f"{out}/{id}_{q}.webp") for q in ("albedo", "nr")) / 1e6))
 
 
 if __name__ == "__main__":

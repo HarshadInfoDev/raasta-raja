@@ -90,8 +90,7 @@ func show_screen(id: String, lang: String) -> void:
 		await _settle(8)
 		return
 	if id == "quip":
-		DriverQuips.install()
-		hud.driver_says("QUIP_CRASH_BIG_5")
+		hud.voice_says("driver", "", "The bumper wanted a hug. Who am I to refuse?", 3.0)
 		await _settle(8)
 		return
 	if id == "pause":

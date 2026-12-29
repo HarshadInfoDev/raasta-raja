@@ -1,7 +1,7 @@
 extends TestCase
 ## Near people: every clip on every body, feet that do not slide, hands on the grips, getting on and off, and the cost.
 
-const LOOPING_MOVES: PackedStringArray = ["walk", "walk_f", "walk_old", "walk_fast", "run"]
+const LOOPING_MOVES: PackedStringArray = ["walk", "walk_f", "walk_old", "walk_fast", "run", "limp", "carry"]
 
 
 func _avatar(look: int = 0, role: String = "passenger", rng_seed: int = 5) -> HumanAvatar:
@@ -39,7 +39,7 @@ func _set_pose(h: HumanAvatar, id: String, t: float) -> void:
 
 func test_every_clip_on_every_body() -> void:
 	var clips := HumanClips.library().get_animation_list()
-	check(clips.size() >= 38, "only %d clips" % clips.size())
+	check(clips.size() >= 63, "only %d clips" % clips.size())
 	for a in HumanAvatar.ANIMS: check(HumanClips.has(a), "no clip for " + a)
 	for look in HumanBody.ids().size():
 		var h := _avatar(look)
@@ -53,7 +53,8 @@ func test_every_clip_on_every_body() -> void:
 				var head := s.get_bone_global_pose(s.find_bone("head")).origin
 				var hips := s.get_bone_global_pose(s.find_bone("pelvis")).origin
 				check(head.is_finite() and hips.is_finite(), "%s %s is not a number" % [h.body_id, id])
-				check(head.y - hips.y > 0.25 * s.motion_scale, "%s %s: head %.2f m above the hips" % [h.body_id, id, head.y - hips.y])
+				if HumanClips.facts(id).has("floor"): check(head.y > 0.09 and head.y < 1.75 * s.motion_scale, "%s %s: head at %.2f m" % [h.body_id, id, head.y])
+				else: check(head.y - hips.y > 0.25 * s.motion_scale, "%s %s: head %.2f m above the hips" % [h.body_id, id, head.y - hips.y])
 		h.queue_free()
 
 
@@ -111,7 +112,7 @@ func test_loops_close() -> void:
 			check(a[i].distance_to(z[i]) < 0.012, "%s: seam of %.1f cm" % [id, a[i].distance_to(z[i]) * 100.0])
 			## speed just before and just after the seam
 			var dv: Vector3 = (a1[i] - a[i]) / 0.05 - (z[i] - z1[i]) / 0.05
-			check(dv.length() < (0.9 if f.has("speed") or f.has("turn") else 0.35), "%s: speed jumps by %.2f m/s at the seam" % [id, dv.length()])
+			check(dv.length() < (0.9 if f.has("speed") or f.has("turn") else (1.4 if id in ["argue", "wave_over", "wave_on"] else 0.35)), "%s: speed jumps by %.2f m/s at the seam" % [id, dv.length()])
 	h.queue_free()
 
 
@@ -248,6 +249,156 @@ func test_steps_really_move() -> void:
 		check(planted < 0.012, "%s: a planted foot slips %.1f cm in a frame" % [id, planted * 100.0])
 		equal(h.current_anim, "idle", id + " ends in standing")
 		h.queue_free()
+
+
+const FALLS: PackedStringArray = ["fall_back", "fall_side_l", "fall_side_r"]
+const JOINTS: PackedStringArray = ["pelvis", "spine_03", "head", "upperarm_l", "lowerarm_l", "hand_l", "upperarm_r", "lowerarm_r", "hand_r", "thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r"]
+
+
+func _joints(h: HumanAvatar) -> PackedVector3Array:
+	var o: PackedVector3Array = []
+	for b in JOINTS: o.append(h.skeleton().global_transform * h.skeleton().get_bone_global_pose(h.skeleton().find_bone(b)).origin)
+	return o
+
+
+## From standing to lying, sitting and standing again: one movement without a jump, and the origin stays with the person.
+func test_falling_and_getting_up_is_one_movement() -> void:
+	for id in FALLS:
+		var h := _avatar(1)
+		h.rotation.y = 0.6; h.global_position = Vector3(3, 0, -2)
+		h.play("idle"); h.advance(0.5)
+		h.fall(id.trim_prefix("fall_").trim_prefix("side_"))
+		equal(h.clip, id, "fall()")
+		check(h.is_down(), id + ": not down")
+		var from := h.global_transform
+		var was := _joints(h)
+		var worst := 0.0; var what := ""; var seconds := 0.0
+		var lay := false; var ended := [false]
+		h.clip_finished.connect(func(c: String) -> void: if c == "get_up": ended[0] = true)
+		for i in 60 * 14:
+			h.advance(1.0 / 60.0); seconds += 1.0 / 60.0
+			var now := _joints(h)
+			for k in now.size(): if now[k].distance_to(was[k]) > worst: worst = now[k].distance_to(was[k]); what = "%s in %s at %.2f s" % [JOINTS[k], h.clip, h._clip_t]
+			was = now
+			if h.clip == "lie" and not lay:
+				lay = true
+				for k in 30: h.advance(1.0 / 60.0)
+				was = _joints(h)
+				var hips := was[0] - h.global_position
+				check(Vector2(hips.x, hips.z).length() < 0.03, "%s: hips lie %s from the origin" % [id, hips])
+				var way := from.basis.inverse() * (h.global_position - from.origin)
+				check((way.z > 0.5) if id == "fall_back" else ((way.x < -0.4) if id == "fall_side_l" else (way.x > 0.4)), "%s went %s" % [id, way])
+				check(h.global_transform.basis.y.y > 0.999, id + ": origin tilts")
+				h.get_up()
+				equal(h.clip, "sit_up", "get_up() from lying")
+			if ended[0]: break
+		check(lay and ended[0], id + ": never got up")
+		for k in 30: h.advance(1.0 / 60.0)
+		was = _joints(h)
+		check(not h.is_down() and was[0].y > 0.8, "%s: does not stand again, hips at %.2f m" % [id, was[0].y])
+		var feet := (was[11] + was[14]) * 0.5 - h.global_position
+		check(Vector2(feet.x, feet.z).length() < 0.06, "%s: stands %s from the origin" % [id, feet])
+		print("      [m] %s, lie, sit_up, get_up: fastest joint %.1f m/s (%s)" % [id, worst * 60.0, what])
+		check(worst * 60.0 < 9.0, "%s: %s moves %.1f m/s" % [id, what, worst * 60.0])
+		h.queue_free()
+
+
+func test_floor_clips_fit_each_other() -> void:
+	var h := _avatar()
+	var pose := func(id: String, t: float) -> PackedVector3Array:
+		_set_pose(h, id, t)
+		return _joints(h)
+	for p: Array in [["fall_back", "lie"], ["fall_side_l", "lie"], ["fall_side_r", "lie"], ["sit_up", "sit_hurt"], ["lie", "sit_up"], ["sit_hurt", "get_up"]]:
+		var a: PackedVector3Array = pose.call(p[0], float(HumanClips.facts(p[0]).seconds) - 0.0005)
+		var b: PackedVector3Array = pose.call(p[1], 0.0)
+		for k in a.size(): check(a[k].distance_to(b[k]) < 0.012, "%s to %s: %s is %.1f cm off" % [p[0], p[1], JOINTS[k], a[k].distance_to(b[k]) * 100.0])
+	h.queue_free()
+
+
+## Lowest points of the light model in one pose: of the body without hips and thighs, where the hem of a skirt may hang lower
+## (the road hides it), of the head, and of everything.
+func _lowest(h: HumanAvatar, src: Array, skin: Skin) -> Vector3:
+	var s := h.skeleton()
+	var per := (src[Mesh.ARRAY_BONES] as PackedInt32Array).size() / (src[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var m: Array[Transform3D] = []; var head := -1; var hem: PackedInt32Array = []
+	for i in skin.get_bind_count():
+		var b := s.find_bone(skin.get_bind_name(i)) if skin.get_bind_name(i) != &"" else skin.get_bind_bone(i)
+		if s.get_bone_name(b) == "head": head = i
+		if s.get_bone_name(b) in ["pelvis", "thigh_l", "thigh_r"] or (h.info().side_saddle and s.get_bone_name(b).begins_with("calf")): hem.append(i)
+		m.append(s.get_bone_global_pose(b) * s.get_bone_global_rest(b).affine_inverse())
+	var out := Vector3(9, 9, 9)
+	var v: PackedVector3Array = src[Mesh.ARRAY_VERTEX]; var bi: PackedInt32Array = src[Mesh.ARRAY_BONES]; var bw: PackedFloat32Array = src[Mesh.ARRAY_WEIGHTS]
+	for i in v.size():
+		var y := 0.0; var in_head := 0.0; var in_hem := 0.0
+		for j in per:
+			var w := bw[i * per + j]
+			if w > 0.0: y += (m[bi[i * per + j]] * v[i]).y * w; in_head += w if bi[i * per + j] == head else 0.0; in_hem += w if hem.has(bi[i * per + j]) else 0.0
+		out.z = minf(out.z, y)
+		if in_hem < 0.5: out.x = minf(out.x, y)
+		if in_head > 0.8: out.y = minf(out.y, y)
+	return out
+
+
+func test_nobody_sinks_into_the_ground_or_hits_the_head() -> void:
+	for look in HumanBody.ids().size():
+		var h := _avatar(look)
+		var mi := h.find_child("LOD2", true, false) as MeshInstance3D
+		var src := mi.mesh.surface_get_arrays(0)
+		var said := ""
+		for id: String in HumanClips.library().get_animation_list():
+			var f := HumanClips.facts(id)
+			if not f.has("floor"): continue
+			var deep := 9.0; var high := -9.0; var head := 9.0
+			for i in 13:
+				_set_pose(h, id, float(f.seconds) * i / 12.0)
+				var low := _lowest(h, src, mi.skin)
+				if h.info().sex == "f" and f.floor != "kneel" and (f.loop or id == "sit_up" or (id != "get_up" and i > 3)): low += Vector3.ONE * HumanAvatar.WIDE_HIPS_M
+				deep = minf(deep, low.x); high = maxf(high, low.z); head = minf(head, low.y)
+			said += " %s %.0f/%.0f/%.0f" % [id, deep * 100.0, high * 100.0, head * 100.0]
+			check(deep > -0.06, "%s %s: %.1f cm in the ground" % [h.body_id, id, -deep * 100.0])
+			check(high < 0.05, "%s %s: floats %.1f cm above the ground" % [h.body_id, id, high * 100.0])
+			check(head > 0.0, "%s %s: head %.1f cm in the ground" % [h.body_id, id, -head * 100.0])
+		print("      [m] %s, lowest/highest contact/head in cm:%s" % [h.body_id, said])
+		h.queue_free()
+
+
+func test_standing_helpers_keep_their_feet() -> void:
+	var h := _avatar(0)
+	var s := h.skeleton()
+	for id: String in ["shock", "point", "film_phone", "wave_over", "argue", "stop_hand", "wave_on", "notebook", "salute", "carry_idle", "kneel_help"]:
+		var n := int(float(HumanClips.facts(id).seconds) * 30.0)
+		var slip := 0.0
+		for side: String in ["_l", "_r"]:
+			var sole := _sole(s, side)
+			var was: PackedVector3Array = []
+			for i in n:
+				_set_pose(h, id, i / 30.0)
+				var p := _points(s, sole)
+				if not was.is_empty(): for k in 3: if p[k].y < 0.004 and was[k].y < 0.004: slip = maxf(slip, Vector2(p[k].x - was[k].x, p[k].z - was[k].z).length())
+				was = p
+		check(slip < 0.012, "%s: a planted foot slips %.1f cm in a frame" % [id, slip * 100.0])
+	var grip := HumanClips.vec(HumanClips.facts("carry").grip)
+	for i in 8:
+		_set_pose(h, "carry", i * 0.15)
+		for side in 2:
+			var hb := s.get_bone_global_pose(s.find_bone(["hand_l", "hand_r"][side]))
+			var arm: HumanIk.Limb = h.ik().arms[side]
+			var fist := hb.origin + hb.basis.orthonormalized() * (arm.along * HumanIk.PALM_REACH + arm.palm * HumanIk.PALM_DEPTH)
+			check(fist.distance_to(grip * Vector3(1 if side == 0 else -1, 1, 1)) < 0.03, "carry: fist at %s, handle at %s" % [fist, grip])
+	h.queue_free()
+
+
+func test_lying_on_a_stretcher() -> void:
+	var bed := Node3D.new(); add_child(bed); bed.global_position = Vector3(2, 0.87, 1); bed.rotation.y = 0.5
+	var h := _avatar(2)
+	h.play("lie_stretcher"); h.sit_at(bed)
+	for i in 60: h.advance(1.0 / 60.0)
+	var j := _joints(h)
+	var head := bed.global_transform.affine_inverse() * j[2]
+	var hips := bed.global_transform.affine_inverse() * j[0]
+	check(head.z < -0.4 and absf(head.x) < 0.15, "head lies at %s of the bed" % head)
+	check(Vector2(hips.x, hips.z).length() < 0.04 and hips.y > 0.05 and hips.y < 0.16, "hips lie at %s of the bed" % hips)
+	h.queue_free(); bed.queue_free()
 
 
 func test_gaze_turns_the_head() -> void:

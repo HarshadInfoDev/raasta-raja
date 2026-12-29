@@ -40,8 +40,14 @@ func _ready() -> void:
 	_toggle(pair, "ui_left_handed", "left_handed")
 	_toggle(pair, "ui_haptics", "haptics")
 	_slider(_pages[1], "ui_volume_master", "volume_master", 0.0, 1.0)
-	_slider(_pages[1], "ui_volume_vehicle", "volume_vehicle", 0.0, 1.0)
-	_slider(_pages[1], "ui_volume_city", "volume_city", 0.0, 1.0)
+	var talk := PhoneScreen.row(24)  # two side by side, five rows would not fit
+	var street := PhoneScreen.row(24)
+	_pages[1].add_child(talk)
+	_pages[1].add_child(street)
+	_slider(talk, "ui_volume_voice", "volume_voice", 0.0, 1.0, true)
+	_slider(talk, "ui_volume_comic", "volume_comic", 0.0, 1.0, true)
+	_slider(street, "ui_volume_vehicle", "volume_vehicle", 0.0, 1.0, true)
+	_slider(street, "ui_volume_city", "volume_city", 0.0, 1.0, true)
 	var langs: Array = []
 	for code: String in UiText.LANGUAGES: langs.append([UiText.LANGUAGES[code], code])
 	_choice(_pages[2], "ui_graphics", "graphics", [["ui_low", 0], ["ui_medium", 1], ["ui_high", 2]])
@@ -120,12 +126,17 @@ func _mark_toggle(b: KitButton, on: bool) -> void:
 	b.icon = UiKit.icon("check" if on else "close")
 
 
-func _slider(to: VBoxContainer, title: String, key: String, low: float, high: float) -> void:
-	var h := PhoneScreen.row(16)
-	h.custom_minimum_size.y = UiKit.TOUCH_MIN
+## `half`: the name stands above, so that two fit beside each other.
+func _slider(to: Container, title: String, key: String, low: float, high: float, half: bool = false) -> void:
+	var h: BoxContainer = VBoxContainer.new() if half else PhoneScreen.row(16)
+	if half:
+		h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_theme_constant_override("separation", -18)
+	else: h.custom_minimum_size.y = UiKit.TOUCH_MIN
 	var l := UiKit.label(title, "StrongLabel")
-	l.custom_minimum_size.x = 176
-	l.add_theme_font_size_override("font_size", 29)
+	if not half: l.custom_minimum_size.x = 176
+	l.add_theme_font_size_override("font_size", 25 if half else 29)
 	h.add_child(l)
 	var s := HSlider.new()
 	s.min_value = low
@@ -135,6 +146,7 @@ func _slider(to: VBoxContainer, title: String, key: String, low: float, high: fl
 	s.focus_mode = Control.FOCUS_NONE
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s.size_flags_vertical = Control.SIZE_FILL
+	if half: s.custom_minimum_size.y = UiKit.TOUCH_MIN - 8.0  # as tall as the page allows
 	s.value_changed.connect(func(v: float) -> void: settings.put(key, snappedf(v, 0.01)))
 	controls[key] = s
 	h.add_child(s)

@@ -1,0 +1,204 @@
+{
+ "driver": {
+  "role": [
+   "driver"
+  ],
+  "sex": "m",
+  "age": "adult",
+  "bodies": [
+   "m1_driver"
+  ]
+ },
+ "amit": {
+  "role": [
+   "passenger",
+   "pedestrian",
+   "traffic"
+  ],
+  "sex": "m",
+  "age": "adult",
+  "bodies": [
+   "m2_office",
+   "m6_bearded"
+  ]
+ },
+ "dada": {
+  "role": [
+   "passenger",
+   "pedestrian",
+   "traffic",
+   "shopkeeper"
+  ],
+  "sex": "m",
+  "age": "elder",
+  "bodies": [
+   "m3_elder"
+  ]
+ },
+ "jay": {
+  "role": [
+   "passenger",
+   "pedestrian",
+   "traffic"
+  ],
+  "sex": "m",
+  "age": "young",
+  "bodies": [
+   "m4_student"
+  ]
+ },
+ "mansukh": {
+  "role": [
+   "passenger",
+   "pedestrian",
+   "traffic",
+   "shopkeeper"
+  ],
+  "sex": "m",
+  "age": "adult",
+  "bodies": [
+   "m5_shopkeeper",
+   "m1_driver"
+  ]
+ },
+ "raghu": {
+  "role": [
+   "pedestrian",
+   "traffic"
+  ],
+  "sex": "m",
+  "age": "adult",
+  "bodies": [
+   "m6_bearded",
+   "m5_shopkeeper"
+  ]
+ },
+ "vikas": {
+  "role": [
+   "pedestrian",
+   "traffic"
+  ],
+  "sex": "m",
+  "age": "adult",
+  "bodies": [
+   "m1_driver",
+   "m2_office"
+  ]
+ },
+ "savita": {
+  "role": [
+   "passenger",
+   "pedestrian",
+   "traffic",
+   "shopkeeper"
+  ],
+  "sex": "f",
+  "age": "adult",
+  "bodies": [
+   "w1_saree"
+  ]
+ },
+ "meera": {
+  "role": [
+   "passenger",
+   "pedestrian",
+   "traffic"
+  ],
+  "sex": "f",
+  "age": "adult",
+  "bodies": [
+   "w4_office"
+  ]
+ },
+ "nisha": {
+  "role": [
+   "passenger",
+   "pedestrian",
+   "traffic"
+  ],
+  "sex": "f",
+  "age": "young",
+  "bodies": [
+   "w2_salwar",
+   "w3_kurti",
+   "w6_tee"
+  ]
+ },
+ "kavya": {
+  "role": [
+   "pedestrian",
+   "traffic"
+  ],
+  "sex": "f",
+  "age": "young",
+  "bodies": [
+   "w3_kurti",
+   "w2_salwar"
+  ]
+ },
+ "riya": {
+  "role": [
+   "pedestrian",
+   "traffic"
+  ],
+  "sex": "f",
+  "age": "young",
+  "bodies": [
+   "w6_tee",
+   "w4_office"
+  ]
+ },
+ "ba": {
+  "role": [
+   "passenger",
+   "pedestrian",
+   "traffic",
+   "shopkeeper"
+  ],
+  "sex": "f",
+  "age": "elder",
+  "bodies": [
+   "w5_elder"
+  ]
+ },
+ "police_m": {
+  "role": [
+   "police"
+  ],
+  "sex": "m",
+  "age": "adult",
+  "bodies": [
+   "m7_police"
+  ]
+ },
+ "police_w": {
+  "role": [
+   "police"
+  ],
+  "sex": "f",
+  "age": "adult",
+  "bodies": [
+   "w7_police"
+  ]
+ },
+ "medic_m": {
+  "role": [
+   "medic"
+  ],
+  "sex": "m",
+  "age": "adult",
+  "bodies": [
+   "m8_medic"
+  ]
+ },
+ "medic_w": {
+  "role": [
+   "medic"
+  ],
+  "sex": "f",
+  "age": "adult",
+  "bodies": [
+   "w8_medic"
+  ]
+ }
+}
