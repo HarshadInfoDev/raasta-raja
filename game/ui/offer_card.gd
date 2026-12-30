@@ -1,6 +1,6 @@
 class_name OfferCard
 extends Control
-## A ride request. Sits at the top so the road and both thumbs stay free.
+## A ride request. It comes up from below, over the own vehicle, so the road and its signals stay in view.
 
 var rides: RideManager
 var accept: KitButton
@@ -24,16 +24,16 @@ func _init() -> void:
 
 func setup(manager: RideManager) -> void:
 	rides = manager
-	size = Vector2(740, 330)
+	size = Vector2(760, 284)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var back := Panel.new()
-	back.add_theme_stylebox_override("panel", UiKit.framed(UiKit.IVORY, UiKit.INDIGO_DEEP, 8, 26))
+	back.add_theme_stylebox_override("panel", UiKit.sheet())
 	back.size = size
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(back)
 	var col := VBoxContainer.new()
-	col.position = Vector2(28, 18)
-	col.size = size - Vector2(56, 38)
+	col.position = Vector2(26, 14)
+	col.size = size - Vector2(52, 34)
 	col.add_theme_constant_override("separation", 10)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(col)
@@ -84,14 +84,15 @@ func setup(manager: RideManager) -> void:
 	acts.add_child(decline)
 	acts.add_child(accept)
 	col.add_child(acts)
-	wish.position = Vector2(26, size.y + 6.0)
+	wish.position = Vector2(26, -60.0)
 	add_child(wish)
 	visible = false
 
 
-func place(center_x: float, y: float) -> void:
-	_home_y = y
-	position = Vector2(center_x - size.x * 0.5, y)
+## `foot`: middle of the lower edge.
+func place(foot: Vector2) -> void:
+	_home_y = foot.y - size.y
+	position = Vector2(foot.x - size.x * 0.5, _home_y)
 
 
 func open() -> void:
@@ -99,7 +100,7 @@ func open() -> void:
 	_total = maxf(rides.time_left(), 1.0)
 	visible = true
 	if _tw != null: _tw.kill()
-	position.y = _home_y - 70.0
+	position.y = _home_y + 70.0
 	modulate.a = 0.0
 	_tw = create_tween().set_parallel()
 	_tw.tween_property(self, "position:y", _home_y, UiKit.MOTION).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)

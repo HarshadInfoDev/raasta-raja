@@ -21,7 +21,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	_panel.add_theme_stylebox_override("panel", UiKit.framed(UiKit.IVORY, UiKit.INDIGO_DEEP, 8, 26))
+	_panel.add_theme_stylebox_override("panel", UiKit.sheet())
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_panel)
 	_band.title = "ui_paused"
@@ -48,8 +48,8 @@ func _layout() -> void:
 	var h := 620.0
 	_panel.size = Vector2(w, h)
 	_panel.position = ((size - _panel.size) * 0.5).floor()
-	_band.position = Vector2(8, 8)
-	_band.size = Vector2(w - 16, 88)
+	_band.position = Vector2(2, 2)
+	_band.size = Vector2(w - 4, 94)
 	_left.position = Vector2(34, 122)
 	_left.size = Vector2(360, 0)
 	settings_view.position = Vector2(430, 122)

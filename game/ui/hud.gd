@@ -1,6 +1,7 @@
 class_name Hud
 extends CanvasLayer
-## Everything on the glass while driving. Read at the top, touch at the bottom.
+## Everything on the glass while driving. The upper part of the picture belongs to the road and its signals: only one
+## slim strip stands there. Steering, map, instrument and pedals share the lower edge, over the own vehicle.
 ## Owner: call bind() once, after RideManager.setup(). The HUD never ticks the RideManager.
 
 signal camera_changed(mode: int)
@@ -23,6 +24,8 @@ var controls := TouchControls.new()
 var minimap := MiniMap.new()
 var turn_card := TurnCard.new()
 var meter := MeterPlate.new()
+var signal_chip := SignalChip.new()
+var picker := CameraPicker.new()
 var offer := OfferCard.new()
 var phone := PhonePanel.new()
 var notices := Notices.new()
@@ -40,6 +43,8 @@ var _vehicle: RideVehicle
 var _rides: RideManager
 var _world: Node
 var _root := Control.new()
+var _rules: TrafficRules
+var _garage: Garage
 var _state: int = -1
 var _guide_in := 0.0
 var _reroute_in := 0.0
@@ -59,18 +64,18 @@ func _ready() -> void:
 	settings.apply(get_viewport())
 	settings.changed.connect(_on_setting)
 	get_tree().quit_on_go_back = false
-	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.theme = UiKit.theme()
 	add_child(_root)
 	controls.settings = settings
-	for c: Control in [controls, minimap, turn_card, meter, notices, bubble, memo_slip, wish]: _root.add_child(c)
+	for c: Control in [controls, minimap, turn_card, signal_chip, meter, notices, bubble, memo_slip, wish]: _root.add_child(c)
 	pause_button = KitButton.make("", "HudButton", "pause")
 	camera_button = KitButton.make("", "HudButton", "camera")
 	phone_button = KitButton.make("", "HudButton", "phone")
 	for b: KitButton in [camera_button, pause_button, phone_button]:
 		_root.add_child(b)
 		b.size = Vector2(96, 96)  # after it has its theme, or the raw icon size sticks
+	_root.add_child(picker)
 	_root.add_child(offer)
 	_root.add_child(phone)
 	pause_menu.settings_view.settings = settings
@@ -78,6 +83,13 @@ func _ready() -> void:
 	minimap.guide = guide
 	pause_button.pressed.connect(set_paused.bind(true))
 	camera_button.pressed.connect(toggle_camera)
+	camera_button.held.connect(func() -> void: picker.open(_camera_mode()))
+	picker.picked.connect(set_camera)
+	controls.looked.connect(func(by: Vector2, pinch: float) -> void: _tell_camera(&"look_by", [by, pinch]))
+	controls.look_ended.connect(func() -> void:
+		_tell_camera(&"look_released", [])
+		var cam := get_viewport().get_camera_3d()
+		if cam != null and &"zoom" in cam: settings.put("camera_distance", snappedf(cam.get(&"zoom"), 0.01)))
 	phone_button.pressed.connect(_on_phone_button)
 	pause_menu.resumed.connect(set_paused.bind(false))
 	pause_menu.exit_pressed.connect(func() -> void:
@@ -90,7 +102,7 @@ func _ready() -> void:
 	controls.pause_requested.connect(set_paused.bind(true))
 	controls.horn_changed.connect(func(on: bool) -> void: Bus.horn_pressed.emit(on))
 	Bus.toast.connect(show_toast)
-	_root.resized.connect(layout)
+	get_viewport().size_changed.connect(layout)
 	layout()
 
 
@@ -112,55 +124,87 @@ func bind(vehicle: RideVehicle, rides: RideManager, world: Node) -> void:
 	rides.state_changed.connect(_on_state)
 	rides.passenger_said.connect(_on_said)
 	rides.ride_ended.connect(_on_ended)
+	var spec := vehicle.spec
+	if spec != null:
+		controls.bar_kind = "wheel_car" if spec.id == "car" else ("bar_bike" if spec.kind == VehicleSpec.Kind.BIKE else "bar_auto")
+		meter.top_kmh = spec.top_speed_kmh * 1.05
+		meter.electric = spec.electric
+	if world is CityWorld: minimap.streets = (world as CityWorld).layout
 	layout()
 	_on_state(rides.state, rides.ride)
 
 
+## Speed limit and the next signal come from the one who also writes the memos.
+func watch(rules: TrafficRules) -> void: _rules = rules
+
+
 func layout() -> void:
 	if not is_inside_tree(): return
+	UiKit.zoom = UiKit.hud_zoom(get_viewport(), settings.value("hud_size"))
+	_root.scale = Vector2.ONE * UiKit.zoom
+	_root.size = get_viewport().get_visible_rect().size / UiKit.zoom
 	var m := UiKit.safe_margins(get_viewport())
-	UiMesh.px = 1.0 / maxf(get_viewport().get_screen_transform().get_scale().x, 0.1)
+	UiMesh.px = 1.0 / maxf(get_viewport().get_screen_transform().get_scale().x * UiKit.zoom, 0.1)
 	var vs := _root.size
 	var lefty: bool = settings.value("left_handed")
 	var put := func(c: Control, x: float, y: float) -> void:
 		c.position = Vector2((vs.x - m.z - (x - m.x) - c.size.x) if lefty else x, y)
-	put.call(minimap, m.x, m.y)
-	put.call(turn_card, m.x + 218.0, m.y)
-	put.call(meter, m.x + 218.0 + 342.0, m.y)
 	var right := vs.x - m.z
+	var foot := vs.y - m.w
+	# the strip at the top
+	put.call(turn_card, m.x, m.y)
+	put.call(signal_chip, m.x + TurnCard.WIDE.x + 12.0, m.y)
 	put.call(phone_button, right - 96.0, m.y)
-	put.call(camera_button, right - 96.0 * 2 - 12.0, m.y)
-	if phone.visible: put.call(pause_button, right - PhonePanel.WIDTH - 16.0 - 96.0, vs.y - m.w - 96.0)
-	else: put.call(pause_button, right - 96.0 * 3 - 24.0, m.y)
+	put.call(camera_button, right - 96.0 * 2, m.y)
+	if phone.visible: put.call(pause_button, right - PhonePanel.WIDTH - 16.0 - 96.0, foot - 96.0)
+	else: put.call(pause_button, right - 96.0 * 3, m.y)
+	picker.place(Vector2(m.x if lefty else right, m.y + 98.0), not lefty)
+	# the lower edge
+	var beside := m.x + controls.steering_width() + 18.0
+	put.call(minimap, m.x if phone.visible else beside, foot - MiniMap.WIDTH)
+	meter.position = Vector2((vs.x - meter.size.x) * 0.5, foot - meter.size.y)
 	if _rides != null:
 		phone.place(Vector2(m.x if lefty else right - PhonePanel.WIDTH, m.y), minf(vs.y - m.y - m.w, 760.0))
-		offer.place(vs.x * 0.5 + (60.0 if lefty else -60.0), m.y)
-	notices.size = Vector2(600, 0)
-	put.call(notices, m.x + 218.0 + 342.0, m.y + 162.0)
-	if phone.visible: put.call(notices, right - PhonePanel.WIDTH - 20.0 - 600.0, m.y + 220.0)
-	var clash := phone.visible and Rect2(meter.position, meter.size).intersects(Rect2(phone.position, phone.size))
+		offer.place(Vector2(vs.x * 0.5, foot))
 	var asking := offer.visible
-	meter.visible = not clash and not asking
-	minimap.visible = not asking and _target != Vector3.INF
-	turn_card.visible = not asking
-	if not minimap.visible: turn_card.position.x = minimap.position.x if not lefty else minimap.position.x + minimap.size.x - turn_card.size.x
+	var covered := phone.visible and Rect2(meter.position, meter.size).intersects(Rect2(phone.position, phone.size))
+	meter.visible = not asking and not covered
+	minimap.visible = not asking
 	_place_talk()
 
 
-## The memo slip stands between the top buttons and the horn, or under the map while the phone is there.
-## The driver's bubble stands low beside the steering. Both leave the middle of the road free.
+## What is said stands low, left and right of the instrument; notes of the game run through the strip at the top.
+## The memo slip hangs under the top buttons, or under the turn strip while the phone is there.
 func _place_talk() -> void:
 	var m := UiKit.safe_margins(get_viewport())
 	var vs := _root.size
 	var lefty: bool = settings.value("left_handed")
 	var on_left := lefty != phone.visible
 	memo_slip.from_left = on_left
-	memo_slip.position = Vector2(m.x if on_left else vs.x - m.z - MemoSlip.WIDTH, m.y + (222.0 if phone.visible else 104.0))
-	var z := controls.zones()
-	var steering := (z["ind_left"] as Rect2).merge(z["ind_right"])
-	var foot := Vector2(steering.position.x - 16.0 if lefty else steering.end.x + 16.0, vs.y - m.w - 8.0)
-	var room := foot.x - vs.x * 0.58 if lefty else vs.x * 0.42 - foot.x
-	bubble.place(foot, minf(room, 340.0), not lefty)
+	memo_slip.position = Vector2(m.x if on_left else vs.x - m.z - MemoSlip.WIDTH, m.y + (150.0 if phone.visible else 100.0))
+	# the driver and people outside: over the map
+	var map := Rect2(minimap.position, minimap.size)
+	var edge := map.end.x if lefty else map.position.x
+	var room := edge - vs.x * 0.60 if lefty else vs.x * 0.40 - edge
+	bubble.place(Vector2(edge, (offer.position.y if offer.visible else map.position.y) - 10.0), clampf(room, 250.0, 360.0), not lefty)
+	# the passenger: on the other side of the instrument, or beside the phone
+	var side := meter.position.x - 12.0 if lefty else meter.position.x + meter.size.x + 12.0
+	var pedals: Rect2 = controls.zones()["brake"]
+	var wide := (side - pedals.end.x if lefty else pedals.position.x - side) - 12.0
+	var low := vs.y - m.w
+	if phone.visible:
+		side = phone.position.x + phone.size.x + 18.0 if lefty else phone.position.x - 18.0
+		notices.place(_strip(m, vs, lefty), Vector2(side, meter.position.y - 12.0), 340.0, lefty)
+	else: notices.place(_strip(m, vs, lefty), Vector2(side, low), clampf(wide, 210.0, 340.0), not lefty)
+
+
+## Free room at the top between the turn strip with its signal and the buttons.
+func _strip(m: Vector4, vs: Vector2, lefty: bool) -> Rect2:
+	var a := m.x + TurnCard.WIDE.x + SignalChip.WIDE.x + 28.0
+	var b := vs.x - m.z - 96.0 * 3 - 12.0
+	if phone.visible: b = vs.x - m.z - PhonePanel.WIDTH - 18.0
+	if b - a < 320.0: a = b - 320.0
+	return Rect2(vs.x - b if lefty else a, m.y, b - a, 60.0)
 
 
 ## The goals of the day: on the phone's money page, and a short note when something happens.
@@ -176,6 +220,7 @@ func show_goals(goals: DailyGoals) -> void:
 
 ## The garage on the phone, and a note when the vehicle wants something.
 func show_garage(garage: Garage) -> void:
+	_garage = garage
 	phone.garage.show_garage(garage)
 	garage.fuel_low.connect(show_toast.bind("ui_charge_low" if garage.is_electric() else "ui_fuel_low", {}))
 	garage.fuel_empty.connect(show_toast.bind("ui_charge_empty" if garage.is_electric() else "ui_fuel_empty", {}))
@@ -238,7 +283,8 @@ func _on_setting(key: String) -> void:
 	match key:
 		"language": UiText.set_language(settings.value("language"))
 		"graphics": settings.apply_graphics(get_viewport())
-		"left_handed": layout()
+		"left_handed", "hud_size", "steering": layout()
+		"camera_distance", "camera_lens": _apply_shake()
 		"camera_shake": _apply_shake()
 		_: if key.begins_with("volume_"): settings.apply_volume(key)
 
@@ -344,14 +390,34 @@ func toggle_camera() -> void:
 	if cam == null or not (&"mode" in cam):
 		push_error("Hud: the active camera has no 'mode' to switch")
 		return
-	cam.set(&"mode", 1 - int(cam.get(&"mode")))
-	camera_changed.emit(int(cam.get(&"mode")))
+	set_camera(cam.call(&"next_mode") if cam.has_method(&"next_mode") else 1 - int(cam.get(&"mode")))
+
+
+func set_camera(to: int) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or not (&"mode" in cam): return
+	cam.set(&"mode", to)
+	picker.show_name(to)
+	camera_changed.emit(to)
+
+
+func _camera_mode() -> int:
+	var cam := get_viewport().get_camera_3d()
+	return int(cam.get(&"mode")) if cam != null and &"mode" in cam else 0
+
+
+func _tell_camera(what: StringName, args: Array) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam != null and cam.has_method(what): cam.callv(what, args)
 
 
 ## The camera can be swapped at any time, so the setting is handed to whichever one is active.
 func _apply_shake() -> void:
 	var cam := get_viewport().get_camera_3d()
-	if cam != null and &"shake_enabled" in cam: cam.set(&"shake_enabled", settings.value("camera_shake"))
+	if cam == null: return
+	if &"shake_enabled" in cam: cam.set(&"shake_enabled", settings.value("camera_shake"))
+	if &"fov_wish" in cam: cam.set(&"fov_wish", settings.value("camera_lens"))
+	if &"zoom" in cam and not controls.is_looking(): cam.set(&"zoom", settings.value("camera_distance"))
 
 
 func _notification(what: int) -> void:
@@ -381,9 +447,9 @@ func _process(delta: float) -> void:
 		if _linger <= 0.0: _show_for_state()
 	meter.show_speed(absf(_vehicle.speed_mps) * 3.6)
 	if first_steps != null:
-		var middle := _root.size.x * (0.46 if settings.value("left_handed") else 0.54)
+		var middle := _root.size.x * 0.5
 		if phone.visible: middle = _root.size.x - middle if settings.value("left_handed") else _root.size.x * 0.40
-		first_steps.tick(delta, phone.visible or offer.visible, Vector2(middle, _root.size.y - 40.0))
+		first_steps.tick(delta, phone.visible or offer.visible, Vector2(middle, meter.position.y - 12.0))
 	_guide_in -= delta
 	_reroute_in -= delta
 	if _guide_in <= 0.0:
@@ -406,11 +472,17 @@ func _guide() -> void:
 	else: guide.set_route(PackedVector3Array())
 	minimap.has_stop = _target != Vector3.INF
 	minimap.show_until(info.distance)
+	var road := _rules.ahead() if _rules != null else {}
+	meter.show_limit(int(road.get("limit", 0)))
+	signal_chip.show_ahead(road if not phone.visible and not get_tree().paused else {})
+	meter.lights = driver_input.headlight
+	if _garage != null: meter.show_fuel(_garage.mine.fuel)
 	var place := ""
 	var stop := _rides.target_stop()
 	if not stop.is_empty(): place = tr(stop.name_key)
 	wish.ride(_rides)
 	wish.position = Vector2(turn_card.position.x, turn_card.position.y + turn_card.size.y + 8.0)
+	if settings.value("left_handed"): wish.position.x = turn_card.position.x + turn_card.size.x - wish.size.x
 	wish.visible = wish.visible and turn_card.visible and not phone.visible
 	turn_card.show_state(info.turn, UiText.distance(info.distance) if info.turn != "none" else "", _status_text(), place)
 
@@ -458,4 +530,5 @@ func _refresh_texts() -> void:
 
 
 func _exit_tree() -> void:
+	UiKit.zoom = 1.0
 	get_tree().paused = false

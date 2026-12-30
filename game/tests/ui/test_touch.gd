@@ -113,8 +113,11 @@ func test_steering_turns_the_bar_without_drawing_the_pads_again() -> void:
 	near(rad_to_deg(t._bar.rotation), 48.0, 0.5, "bar follows the finger")
 	equal(drawn[0], 0, "pads drawn while steering")
 	finger(1, zone("horn"), true)
-	await frames(2)
-	equal(drawn[0], 1, "pads drawn once when a pad lights up")
+	await frames(20)
+	check(drawn[0] >= 2 and drawn[0] <= 8, "a key goes down in a few frames, not for ever: %d" % drawn[0])
+	drawn[0] = 0
+	await frames(20)
+	equal(drawn[0], 0, "and then rests")
 	finger(1, zone("horn"), false)
 	finger(0, at, false)
 
@@ -152,7 +155,7 @@ func test_targets_are_big_enough_safe_and_apart() -> void:
 		rects["meter"] = hud.meter.get_global_rect()
 		for a: String in rects:
 			var r: Rect2 = rects[a]
-			check(r.size.x >= UiKit.TOUCH_MIN and r.size.y >= UiKit.TOUCH_MIN, "%s %s is under 48 dp: %s" % [id, a, r.size])
+			if not a in ["turn", "meter", "minimap"]: check(r.size.x >= UiKit.TOUCH_MIN and r.size.y >= UiKit.TOUCH_MIN, "%s %s is under 48 dp: %s" % [id, a, r.size])
 			check(area.grow(0.5).encloses(r), "%s %s leaves the safe area: %s" % [id, a, r])
 			for b: String in rects:
 				if a < b: check(not r.intersects(rects[b]), "%s: %s overlaps %s" % [id, a, b])

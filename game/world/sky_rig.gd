@@ -102,6 +102,7 @@ func _shadow_state() -> void:
 	## Overcast and moonlight cast no useful shadow, so they are free.
 	sun.shadow_enabled = shadows and night < 0.6 and rain < 0.6 and sun.light_energy > 0.15
 	sun.directional_shadow_max_distance = shadow_distance
+	ShadeCard.light(sun.basis.z, sun.light_energy * (1.0 - rain) * (1.0 - night), sun.shadow_enabled)
 
 # ---- colour grading ----
 

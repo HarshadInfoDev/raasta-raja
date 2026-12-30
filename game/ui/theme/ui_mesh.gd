@@ -3,7 +3,7 @@ extends RefCounted
 ## Collects flat shapes with soft edges into one triangle list, so a whole widget is one draw call.
 ## Later shapes cover earlier ones. Add everything, then call draw() inside _draw().
 
-const CUT_TRIM := 1.4   ## StyleBoxFlat cuts its corners this much deeper than asked; panels must match buttons
+const CORNER := 5       ## steps in each round corner
 
 static var px := 1.0  ## one physical pixel in canvas units; the HUD sets it when the window changes
 
@@ -28,15 +28,29 @@ func poly(outline: PackedVector2Array, color: Color) -> void:
 	_fill(_grow(outline, -0.5 * px, clockwise), color)
 
 
-## A panel with cut corners, the same shape as UiKit.plate() and UiKit.framed().
+## A pane of smoked glass: a soft shadow round it, a little darker towards the bottom, and a thin bright rim.
+func glass(r: Rect2, radius: float, fill := UiKit.GLASS, line := UiKit.GLASS_LINE) -> void:
+	_ring(chamfer(r.grow(-2.0), radius - 2.0), chamfer(Rect2(r.position + Vector2(-9, -6), r.size + Vector2(18, 21)), radius + 9.0), Color(0, 0, 0, 0.26), Color(0, 0, 0, 0))
+	var inner := chamfer(r.grow(-1.5), radius - 1.5)
+	var base := _points.size()
+	_fill(inner, fill)
+	for i in range(base, _points.size()):
+		var u := (_points[i].y - r.position.y) / maxf(r.size.y, 1.0)
+		_colors[i] = Color(fill.lightened(0.10 * (1.0 - u)), clampf(fill.a * lerpf(0.88, 1.14, u), 0.0, 1.0))
+	var outer := chamfer(r, radius)
+	_ring(_grow(outer, -0.5 * px), _grow(outer, 0.5 * px), line, Color(line, 0.0))
+	_ring(inner, _grow(outer, -0.5 * px), line, line)
+
+
+## A panel with round corners, the same shape as UiKit.plate() and UiKit.framed().
 func plate(r: Rect2, fill: Color, cut: float, line := Color.TRANSPARENT, width: float = 0.0) -> void:
-	var outer := chamfer(r, cut + CUT_TRIM)
+	var outer := chamfer(r, cut)
 	var edge := line if width > 0.0 else fill
 	_ring(_grow(outer, -0.5 * px), _grow(outer, 0.5 * px), edge, Color(edge, 0.0))
 	if width <= 0.0:
 		_fill(_grow(outer, -0.5 * px), fill)
 		return
-	var inner := chamfer(r.grow(-width), maxf(cut + CUT_TRIM - width, 0.0))
+	var inner := chamfer(r.grow(-width), maxf(cut - width, 0.0))
 	_ring(inner, _grow(outer, -0.5 * px), line, line)
 	_fill(inner, fill)
 
@@ -74,11 +88,14 @@ func stroke(pts: PackedVector2Array, width: float, color: Color, closed: bool = 
 		for k in 3: _index.append_array([p + k, q + k, q + k + 1, p + k, q + k + 1, p + k + 1])
 
 
+## A rectangle with round corners, clockwise. Every radius gives the same number of points.
 static func chamfer(r: Rect2, cut: float) -> PackedVector2Array:
-	var a := r.position
-	var b := r.end
-	return PackedVector2Array([Vector2(a.x + cut, a.y), Vector2(b.x - cut, a.y), Vector2(b.x, a.y + cut), Vector2(b.x, b.y - cut),
-		Vector2(b.x - cut, b.y), Vector2(a.x + cut, b.y), Vector2(a.x, b.y - cut), Vector2(a.x, a.y + cut)])
+	var k := clampf(cut, 0.6, maxf(minf(r.size.x, r.size.y) * 0.5 - 0.8, 0.6))
+	var out := PackedVector2Array()
+	for c in 4:
+		var at := Vector2(r.position.x + k if c in [0, 3] else r.end.x - k, r.position.y + k if c < 2 else r.end.y - k)
+		for i in CORNER + 1: out.append(at + Vector2.from_angle(PI + (c + float(i) / CORNER) * PI * 0.5) * k)
+	return out
 
 
 static func _circle(c: Vector2, radius: float, from: float, to: float, steps: int) -> PackedVector2Array:

@@ -65,20 +65,20 @@ func _ready() -> void:
 	play = KitButton.make("", "", "play")
 	resume_available = resume_available
 	play.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	play.custom_minimum_size = Vector2(296, 112)
+	play.custom_minimum_size = Vector2(262, 104)
 	play.add_theme_font_size_override("font_size", 36)
 	play.focus_mode = Control.FOCUS_ALL
 	play.pressed.connect(func() -> void: play_pressed.emit())
-	settings_button = KitButton.make("", "HudButton", "settings")
-	settings_button.custom_minimum_size = Vector2(112, 112)
+	settings_button = KitButton.make("", "DarkButton", "settings")
+	settings_button.custom_minimum_size = Vector2(104, 104)
 	settings_button.add_theme_constant_override("icon_max_width", 56)
 	settings_button.pressed.connect(show_settings.bind(true))
 	_row.add_theme_constant_override("separation", 12)
 	_row.add_child(play)
 	for kind: String in UiSettings.VEHICLES:
-		var v := KitButton.make("", "HudButton", kind)
-		v.custom_minimum_size = Vector2(118, 112)
-		v.add_theme_constant_override("icon_max_width", 90)
+		var v := KitButton.make("", "DarkButton", kind)
+		v.custom_minimum_size = Vector2(104, 104)
+		v.add_theme_constant_override("icon_max_width", 80)
 		v.pressed.connect(func() -> void: settings.put("vehicle", kind))
 		vehicle_buttons[kind] = v
 		_row.add_child(v)
@@ -87,7 +87,7 @@ func _ready() -> void:
 	add_child(_row)
 	_langs.add_theme_constant_override("separation", 10)
 	for code: String in UiText.LANGUAGES:
-		var b := KitButton.make(UiText.LANGUAGES[code], "HudButton")
+		var b := KitButton.make(UiText.LANGUAGES[code], "DarkButton")
 		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		b.custom_minimum_size = Vector2(162, 96)
 		b.pressed.connect(func() -> void: settings.put("language", code))
@@ -96,7 +96,7 @@ func _ready() -> void:
 	add_child(_langs)
 	_cities.add_theme_constant_override("separation", 10)
 	for c: Dictionary in Cities.list():
-		var b := KitButton.make("", "HudButton")
+		var b := KitButton.make("", "DarkButton")
 		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		b.custom_minimum_size = Vector2(210, 80)
 		b.pressed.connect(func() -> void: settings.put("city", c.id))
@@ -108,7 +108,7 @@ func _ready() -> void:
 	settings_panel.visible = false
 	_band.title = "ui_settings"
 	settings_view.settings = settings
-	close = KitButton.make("", "HudButton", "close")
+	close = KitButton.make("", "DarkButton", "close")
 	UiKit.bare(close)
 	close.pressed.connect(show_settings.bind(false))
 	for c: Control in [_band, settings_view, close]: settings_panel.add_child(c)
@@ -148,7 +148,7 @@ func _on_setting(key: String) -> void:
 
 func _mark_language() -> void:
 	for code: String in language_buttons:
-		(language_buttons[code] as KitButton).theme_type_variation = "QuietButton" if code == settings.value("language") else "HudButton"
+		(language_buttons[code] as KitButton).theme_type_variation = "QuietButton" if code == settings.value("language") else "DarkButton"
 	_mark_city()
 
 
@@ -156,12 +156,12 @@ func _mark_city() -> void:
 	for id: String in city_buttons:
 		var b := city_buttons[id] as KitButton
 		b.text = Cities.title(id, settings.value("language"))
-		b.theme_type_variation = "QuietButton" if id == settings.value("city") else "HudButton"
+		b.theme_type_variation = "QuietButton" if id == settings.value("city") else "DarkButton"
 
 
 func _mark_vehicle() -> void:
 	for kind: String in vehicle_buttons:
-		(vehicle_buttons[kind] as KitButton).theme_type_variation = "QuietButton" if kind == vehicle else "HudButton"
+		(vehicle_buttons[kind] as KitButton).theme_type_variation = "QuietButton" if kind == vehicle else "DarkButton"
 
 
 func show_settings(on: bool) -> void:

@@ -48,6 +48,7 @@ var _ik: HumanIk
 var _info: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 var _seat: Node3D
+var _shade: MeshInstance3D          ## dark ground under the feet
 var _helmet: Node3D
 var _phone: Node3D
 var _faces: Array[MeshInstance3D] = []
@@ -88,6 +89,7 @@ func setup(rng_seed: int, p_role: String, force_look: int = -1) -> void:
 	_rng.seed = hash(rng_seed)
 	look_id = HumanBody.pick(_rng, p_role) if force_look < 0 else clampi(force_look, 0, HumanBody.ids().size() - 1)
 	_build(rng_seed)
+	_shade = MeshInstance3D.new(); _shade.mesh = ShadeCard.person_mesh(); _shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_shade)
 	play("idle")
 	_player.seek(_rng.randf() * _player.current_animation_length, true)
 	_clip_t = _player.current_animation_position
@@ -470,6 +472,7 @@ func _on_finished(id: StringName) -> void:
 
 func _process(dt: float) -> void:
 	if _player == null: return
+	_shade.visible = _seat == null and global_basis.y.y > 0.9
 	_held += dt
 	if _lips_t >= 0.0: _lips_t += dt * _lips_rate       # the sound does not wait for a person who is out of sight
 	if _held < _step: return

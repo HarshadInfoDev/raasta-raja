@@ -31,6 +31,9 @@ const WRAP := 256.0                ## seconds after which the clock starts again
 var _mm: Array[MultiMesh] = []
 var _mat: Array[ShaderMaterial] = []
 var _n: PackedInt32Array = []
+var _cards: MultiMesh               ## the dark ground under each of them, all in one draw
+var _card_node: MultiMeshInstance3D
+var _card_n := 0
 var _now := 0.0
 static var _data: Array[HumanCrowdBody] = []
 
@@ -90,10 +93,13 @@ func setup(capacity: int = 24) -> void:
 		node.custom_aabb = AABB(Vector3(-600, -5, -600), Vector3(1200, 30, 1200))
 		add_child(node)
 	_n.resize(_mm.size())
+	_cards = MultiMesh.new(); _cards.transform_format = MultiMesh.TRANSFORM_3D; _cards.mesh = ShadeCard.person_mesh(); _cards.instance_count = capacity * 4; _cards.visible_instance_count = 0
+	_card_node = MultiMeshInstance3D.new(); _card_node.multimesh = _cards; _card_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _card_node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_card_node.custom_aabb = AABB(Vector3(-600, -5, -600), Vector3(1200, 30, 1200)); add_child(_card_node)
 
 
 func set_shadows(on: bool) -> void:
-	for n: MultiMeshInstance3D in get_children(): n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for n: MultiMeshInstance3D in get_children(): if n != _card_node: n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func set_box(b: AABB) -> void:
@@ -102,6 +108,7 @@ func set_box(b: AABB) -> void:
 
 func begin() -> void:
 	_n.fill(0)
+	_card_n = 0
 
 
 ## Returns false when this body's list is full. tint is any number from tint_for().
@@ -112,10 +119,12 @@ func put(body: int, xf: Transform3D, clip: int, phase: float, rate: float, tint:
 	mm.set_instance_transform(n, xf)
 	mm.set_instance_custom_data(n, Color(clip, fposmod(phase - rate * _now, 1.0) if rate != 0.0 else phase, rate, tint))
 	_n[body] = n + 1
+	if _card_n < _cards.instance_count: _cards.set_instance_transform(_card_n, xf); _card_n += 1
 	return true
 
 
 func commit() -> void:
+	if _cards.visible_instance_count != _card_n: _cards.visible_instance_count = _card_n
 	for i in _mm.size(): if _mm[i].visible_instance_count != _n[i]: _mm[i].visible_instance_count = _n[i]
 
 

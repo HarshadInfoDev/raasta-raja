@@ -383,14 +383,20 @@ func _update_beams() -> void:
 	if traffic != null: traffic.set_beams(_volumetrics and sky.night > 0.4, 0.05 + 0.07 * _rain)
 
 func _make_signals() -> void:
-	var b := MeshBuf.new(); b.tube(Vector3.ZERO, Vector3(0, 0, 0.02), 0.115, 0.11, 10, Color.WHITE, MeshBuf.PLAIN, true)
+	var b := MeshBuf.new(); b.tube(Vector3.ZERO, Vector3(0, 0, 0.02), 0.135, 0.13, 12, Color.WHITE, MeshBuf.PLAIN, true)
 	var m := ArrayMesh.new(); b.surface(m, null)
 	_signal_mm = MultiMesh.new(); _signal_mm.transform_format = MultiMesh.TRANSFORM_3D; _signal_mm.use_colors = true; _signal_mm.mesh = m; _signal_mm.instance_count = builder.signal_heads.size() * 6
 	for i in builder.signal_heads.size():
 		_signal_state.append(-1)
-		for k in 6: _signal_mm.set_instance_transform(i * 6 + k, builder.signal_heads[i][0] * Transform3D(Basis.IDENTITY, PropKit.SIGNAL_LAMPS[k]))
+		for k in 6: _signal_mm.set_instance_transform(i * 6 + k, builder.signal_heads[i][0] * Transform3D(Basis.IDENTITY if k < 3 or not builder.signal_heads[i][3] else Basis.from_scale(Vector3.ONE * 0.001), PropKit.SIGNAL_LAMPS[k if k < 3 or not builder.signal_heads[i][3] else 0]))
 	var mat := StandardMaterial3D.new(); mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mat.vertex_color_use_as_albedo = true
 	var n := MultiMeshInstance3D.new(); n.multimesh = _signal_mm; n.material_override = mat; n.layers = 1 | MIRROR_LAYER; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(n)
+	_glow_mm = MultiMesh.new(); _glow_mm.transform_format = MultiMesh.TRANSFORM_3D; _glow_mm.use_colors = true; _glow_mm.mesh = QuadMesh.new(); (_glow_mm.mesh as QuadMesh).size = Vector2(2, 2); _glow_mm.instance_count = builder.signal_heads.size() * 2
+	var glow := ShaderMaterial.new(); glow.shader = load(SHADERS + "signal_glow.gdshader")
+	var g := MultiMeshInstance3D.new(); g.multimesh = _glow_mm; g.material_override = glow; g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; g.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	var town := layout.bounds.grow(60.0); g.custom_aabb = AABB(Vector3(town.position.x, -5, town.position.y), Vector3(town.size.x, 40, town.size.y)); add_child(g)
+var _glow_mm: MultiMesh
+const GLOWS: Array[Color] = [Color(0.10, 1.0, 0.42), Color(1.0, 0.62, 0.08), Color(1.0, 0.12, 0.08)]
 
 func _physics_process(dt: float) -> void:
 	if graph == null: return
@@ -399,6 +405,9 @@ func _physics_process(dt: float) -> void:
 		var h: Array = builder.signal_heads[i]; var st := graph.arm_light(layout.nodes[h[1]], h[2])
 		if st == _signal_state[i]: continue
 		_signal_state[i] = st
+		for k in 2:
+			var up: bool = k == 1 and not h[3]
+			_glow_mm.set_instance_transform(i * 2 + k, (h[0] as Transform3D) * Transform3D(Basis.IDENTITY if k == 0 or up else Basis.from_scale(Vector3.ONE * 0.0001), PropKit.SIGNAL_LAMPS[st + (3 if up else 0)] if k == 0 or up else Vector3(0, -50, 0))); _glow_mm.set_instance_color(i * 2 + k, GLOWS[st])
 		for k in 6:
 			var on := (k % 3) == st      # 0 green, 1 yellow, 2 red, the same order as the lamps
 			_signal_mm.set_instance_color(i * 6 + k, ([Color(0.1, 2.2, 0.7), Color(2.4, 1.5, 0.1), Color(2.8, 0.18, 0.08)][k % 3]) if on else ([Color(0.02, 0.09, 0.04), Color(0.10, 0.07, 0.01), Color(0.10, 0.02, 0.015)][k % 3]))

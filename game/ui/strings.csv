@@ -254,3 +254,14 @@ ui_speed_send,"Send a screenshot of this page to the maker of the game.","આ �
 ui_speed_copy,Copy,કોપી કરો,कॉपी करें
 ui_speed_copied,Copied,કોપી થઈ ગયું,कॉपी हो गया
 ui_speed_close,Close,બંધ કરો,बंद करें
+ui_cam_chase,Chase,પાછળથી,पीछे से
+ui_cam_wide,Wide,દૂરથી,दूर से
+ui_cam_driver,Driver's eyes,ડ્રાઇવરની નજરે,ड्राइवर की नज़र
+ui_cam_cockpit,Dashboard,ડેશબોર્ડ,डैशबोर्ड
+ui_cam_bonnet,Bonnet,બોનેટ,बोनट
+ui_cam_cinematic,Cinema,ફિલ્મી,फ़िल्मी
+ui_cam_free,Free look,ફરતે જુઓ,चारों ओर
+ui_set_camera,View,કેમેરા,कैमरा
+ui_camera_distance,Distance,અંતર,दूरी
+ui_camera_lens,Wide lens,પહોળો લેન્સ,चौड़ा लेंस
+ui_hud_size,Button size,બટનની સાઇઝ,बटन का साइज़

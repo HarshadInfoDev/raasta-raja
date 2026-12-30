@@ -21,11 +21,11 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	visible = false
-	_box.add_theme_stylebox_override("panel", UiKit.framed(UiKit.IVORY, UiKit.INDIGO, 3, 18, Vector2(16, 6)))
+	_box.add_theme_stylebox_override("panel", UiKit.framed(Color(UiKit.IVORY, 0.95), Color(1, 1, 1, 0.9), 2, 24, Vector2(18, 6)))
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_box)
 	label = UiKit.label("", "StrongLabel")
-	label.add_theme_font_size_override("font_size", 27)
+	label.add_theme_font_size_override("font_size", 25)
 	label.add_theme_constant_override("line_spacing", -6)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -84,5 +84,5 @@ func _draw() -> void:
 	var y := size.y - 24.0
 	var tail := PackedVector2Array([Vector2(x, y - 14.0), Vector2(tip, y + 4.0), Vector2(x, y + 12.0)])
 	if not tail_right: tail.reverse()
-	m.poly(tail, UiKit.INDIGO)
+	m.poly(tail, Color(UiKit.IVORY, 0.95))
 	m.draw(self)

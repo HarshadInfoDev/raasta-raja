@@ -99,6 +99,10 @@ enum Kind { AUTO, BIKE, CAR }
 @export var headlight_spread_m: float = 0.0              ## 0 = one lamp, else the distance between two
 @export var eye: Vector3 = Vector3(0.0, 1.38, -0.25)
 @export var eye_down_deg: float = 4.0                    ## first-person view below the horizon
+@export var cockpit_eye: Vector3 = Vector3(0.0, 1.40, 0.16)   ## further back: dashboard, steering and windscreen frame in view
+@export var cockpit_down_deg: float = 8.0
+@export var bonnet_eye: Vector3 = Vector3(0.0, 1.05, -1.30)   ## in front of the windscreen, over the nose
+@export var bonnet_down_deg: float = 4.0
 @export var camera_distance: float = 4.6
 @export var camera_height: float = 2.2
 

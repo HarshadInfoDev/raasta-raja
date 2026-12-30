@@ -33,7 +33,7 @@ func _init() -> void:
 func setup(manager: RideManager) -> void:
 	rides = manager
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_frame.add_theme_stylebox_override("panel", UiKit.framed(UiKit.IVORY, UiKit.INDIGO_DEEP, 8, 26))
+	_frame.add_theme_stylebox_override("panel", UiKit.sheet())
 	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_frame)
 	add_child(band)
@@ -71,8 +71,8 @@ func place(at: Vector2, h: float) -> void:
 	position = at
 	size = Vector2(WIDTH, h)
 	_frame.size = size
-	band.position = Vector2(8, 8)
-	band.size = Vector2(WIDTH - 16, 88)
+	band.position = Vector2(2, 2)
+	band.size = Vector2(WIDTH - 4, 94)
 	close.position = Vector2(WIDTH - 8 - 96, 0)
 	close.size = Vector2(96, 96)
 	tabs.position = Vector2(18, h - 114)

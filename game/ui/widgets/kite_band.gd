@@ -1,6 +1,8 @@
 class_name KiteBand
 extends Control
-## The painted board at the top of a panel: sign lettering on folded kite paper with a pinstripe.
+## The head of a panel: its name on deep blue, one fold of kite paper and a short marigold line.
+
+const RADIUS := 28.0
 
 var title := "":
 	set(v):
@@ -20,17 +22,19 @@ func _notification(what: int) -> void:
 
 
 func _draw() -> void:
-	var w := size.x
-	var h := size.y
-	var cut := 18.0  # follows the cut corners of the panel frame
+	var r := Rect2(Vector2.ZERO, size)
 	var m := UiMesh.new()
-	m.poly(PackedVector2Array([Vector2(0, cut), Vector2(cut, 0), Vector2(w - cut, 0), Vector2(w, cut), Vector2(w, h), Vector2(0, h)]), fill)
-	var fold := fill.lightened(0.09)
-	m.poly(PackedVector2Array([Vector2(w, cut), Vector2(w - cut, 0), Vector2(w - h * 1.6, 0), Vector2(w, h)]), fold)
-	m.poly(PackedVector2Array([Vector2(w - h * 1.6, 0), Vector2(w - h * 2.7, h), Vector2(w - h * 0.62, h * 0.62)]), fill.lightened(0.045))
-	m.rect(Rect2(0, h - 7, w, 7), UiKit.MARIGOLD)
+	var top := UiMesh.chamfer(Rect2(r.position, r.size + Vector2(0, 60)), RADIUS)     # round above, straight below
+	var shape := PackedVector2Array()
+	for p in top: shape.append(Vector2(p.x, minf(p.y, size.y)))
+	m.poly(shape.slice(0, 2 * (UiMesh.CORNER + 1)) + PackedVector2Array([Vector2(size.x, size.y), Vector2(0, size.y)]), fill)
+	m.poly(PackedVector2Array([Vector2(size.x - 150, 0), Vector2(size.x - RADIUS, 0), Vector2(size.x, RADIUS), Vector2(size.x, size.y), Vector2(size.x - 236, size.y)]), fill.lightened(0.07))
+	m.rect(Rect2(28, size.y - 15, 46, 5), UiKit.MARIGOLD)
 	m.draw(self)
-	paint(self, Vector2(26, h * 0.5 - 4), tr(title), font_size, UiKit.MARIGOLD, UiKit.INDIGO_DEEP, w - 130)
+	var font := UiKit.bold_font()
+	var fs := font_size - 6
+	while fs > 24 and font.get_string_size(tr(title), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > size.x - 140.0: fs -= 2
+	draw_text(self, font, Vector2(28, size.y * 0.5 - 6 + fs * 0.34), tr(title), fs, UiKit.IVORY)
 
 
 ## Sign-painter lettering: a hard drop shade and one flat colour. `mid_left` is the middle of the left edge.

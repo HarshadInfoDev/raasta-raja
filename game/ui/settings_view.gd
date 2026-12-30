@@ -1,8 +1,9 @@
 class_name SettingsView
 extends VBoxContainer
-## Settings, used by the phone, the pause menu and the title. Five short pages, no scrolling.
+## Settings, used by the phone, the pause menu and the title. Six short pages, no scrolling.
 
-const PAGES: Array[String] = ["ui_set_controls", "ui_set_sound", "ui_graphics", "ui_language", "ui_set_memes"]
+const PAGES: Array[String] = ["ui_set_controls", "ui_set_sound", "ui_graphics", "ui_language", "ui_set_memes", "ui_set_camera"]
+const PICTURES: Array[String] = ["cam_cockpit", "speaker", "star", "globe", "horn", "camera"]
 var settings: UiSettings
 var page := 0
 var controls: Dictionary = {}  ## setting key -> the control that changes it (for tests)
@@ -17,16 +18,22 @@ func _init() -> void:
 
 func _ready() -> void:
 	if settings == null: settings = UiSettings.shared()
-	var tabs := PhoneScreen.row(5)
+	var tabs := PhoneScreen.row(4)
 	for i in PAGES.size():
-		var b := KitButton.make(PAGES[i], "QuietButton")
+		var b := KitButton.make(PAGES[i], "QuietButton", PICTURES[i])
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.custom_minimum_size.x = 80.0        # six share the width of the phone
+		b.clip_text = true
+		b.add_theme_constant_override("icon_max_width", 38)
+		b.add_theme_constant_override("v_separation", 0)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 21)
+		b.add_theme_font_size_override("font_size", 17)
 		b.pressed.connect(show_page.bind(i))
 		tab_buttons.append(b)
 		tabs.add_child(b)
 		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", 10 if i < 4 else 0)
+		v.add_theme_constant_override("separation", 0 if i == 4 else 10)
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_pages.append(v)
 	add_child(tabs)
@@ -58,7 +65,6 @@ func _ready() -> void:
 	var looks := PhoneScreen.row(10)
 	_pages[2].add_child(looks)
 	_toggle(looks, "ui_motion_blur", "motion_blur")
-	_toggle(looks, "ui_camera_shake", "camera_shake")
 	_choice(_pages[3], "ui_language", "language", langs, false)
 	_toggle(_pages[3], "ui_voice_jokes", "voice_jokes")
 	var fun := PhoneScreen.row(10)
@@ -75,6 +81,10 @@ func _ready() -> void:
 	var spoken: Array = [["ui_as_menu", "auto"]]
 	for code: String in UiText.LANGUAGES: spoken.append([UiText.LANGUAGES[code], code])
 	_choice(_pages[4], "ui_voice_language", "voice_language", spoken, true, 23)
+	_slider(_pages[5], "ui_camera_distance", "camera_distance", 0.7, 1.6)
+	_slider(_pages[5], "ui_camera_lens", "camera_lens", -10.0, 12.0, false, 1.0)
+	_slider(_pages[5], "ui_hud_size", "hud_size", 0.8, 1.15)
+	_toggle(_pages[5], "ui_camera_shake", "camera_shake")
 	settings.changed.connect(_on_changed)
 	show_page(0)
 
@@ -85,7 +95,7 @@ func show_page(i: int) -> void:
 		_pages[k].visible = k == i
 		var look := "PickedButton" if k == i else "QuietButton"
 		tab_buttons[k].theme_type_variation = look
-		for n in ["normal", "hover", "pressed"]:  # five tabs share the width, so their sides are tighter
+		for n in ["normal", "hover", "pressed"]:  # six tabs share the width, so their sides are tighter
 			var s := UiKit.theme().get_stylebox(n, look).duplicate() as StyleBoxFlat
 			s.content_margin_left = 2.0
 			s.content_margin_right = 2.0
@@ -147,7 +157,7 @@ func _mark_toggle(b: KitButton, on: bool) -> void:
 
 
 ## `half`: the name stands above, so that two fit beside each other.
-func _slider(to: Container, title: String, key: String, low: float, high: float, half: bool = false) -> void:
+func _slider(to: Container, title: String, key: String, low: float, high: float, half: bool = false, step: float = 0.05) -> void:
 	var h: BoxContainer = VBoxContainer.new() if half else PhoneScreen.row(16)
 	if half:
 		h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -161,7 +171,7 @@ func _slider(to: Container, title: String, key: String, low: float, high: float,
 	var s := HSlider.new()
 	s.min_value = low
 	s.max_value = high
-	s.step = 0.05
+	s.step = step
 	s.value = settings.value(key)
 	s.focus_mode = Control.FOCUS_NONE
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL

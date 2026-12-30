@@ -13,6 +13,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label = UiKit.label("", "StrongLabel")
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.add_theme_font_size_override("font_size", 26)
 	add_child(label)
 	visible = false
 
@@ -41,5 +42,5 @@ func _write(text: String, fill: Color, ink: Color) -> void:
 	_shown = now
 	label.text = text
 	label.add_theme_color_override("font_color", ink)
-	add_theme_stylebox_override("panel", UiKit.framed(fill, UiKit.INDIGO_DEEP, 4, 14, Vector2(18, 4)))
+	add_theme_stylebox_override("panel", UiKit.plate(fill, 22, 6, Color.BLACK, Vector2(18, 3)))
 	size = Vector2.ZERO

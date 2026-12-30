@@ -131,10 +131,14 @@ func signal_post() -> MeshBuf:
 	b.tube(Vector3.ZERO, Vector3(0, 5.2, 0), 0.09, 0.07, 7, Color(0.82, 0.70, 0.20), MeshBuf.PLAIN)
 	for i in 5: b.tube(Vector3(0, 0.1 + i * 0.5, 0), Vector3(0, 0.35 + i * 0.5, 0), 0.093, 0.092, 7, Color(0.12, 0.12, 0.12), MeshBuf.PLAIN)
 	b.tube(Vector3(0, 5.1, 0), Vector3(2.6, 5.5, 0), 0.05, 0.04, 5, Color(0.82, 0.70, 0.20), MeshBuf.PLAIN)
-	for q: Array in [[Vector3(0, 2.6, 0.1)], [Vector3(2.5, 4.6, 0.1)]]:
-		var a: Vector3 = q[0]; b.box(a + Vector3(-0.19, 0, 0), a + Vector3(0.19, 1.05, 0.16), Color(0.09, 0.09, 0.09), MeshBuf.PLAIN)
-		for i in 3: b.box(a + Vector3(-0.14, 0.33 * i + 0.30, 0.16), a + Vector3(0.14, 0.33 * i + 0.33, 0.32), Color(0.07, 0.07, 0.07), MeshBuf.PLAIN)
+	for a: Vector3 in [Vector3(0, 2.6, 0.1), Vector3(2.5, 4.6, 0.1)]: _signal_box(b, a)
 	return b
+## One head alone, at the height of the lower one: it hangs on the post across the junction, for those who wait here.
+func signal_head() -> MeshBuf:
+	var b := MeshBuf.new(); _signal_box(b, Vector3(0, 2.6, 0.1)); return b
+func _signal_box(b: MeshBuf, a: Vector3) -> void:
+		b.box(a + Vector3(-0.19, 0, 0), a + Vector3(0.19, 1.05, 0.16), Color(0.09, 0.09, 0.09), MeshBuf.PLAIN)
+		for i in 3: b.box(a + Vector3(-0.14, 0.33 * i + 0.30, 0.16), a + Vector3(0.14, 0.33 * i + 0.33, 0.32), Color(0.07, 0.07, 0.07), MeshBuf.PLAIN)
 ## Lamp centres on signal_post, bottom (green) to top (red), for both heads.
 const SIGNAL_LAMPS: Array[Vector3] = [Vector3(0, 2.78, 0.27), Vector3(0, 3.11, 0.27), Vector3(0, 3.44, 0.27), Vector3(2.5, 4.78, 0.27), Vector3(2.5, 5.11, 0.27), Vector3(2.5, 5.44, 0.27)]
 

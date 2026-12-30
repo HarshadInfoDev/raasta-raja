@@ -248,7 +248,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key: InputEventKey = event as InputEventKey
 	if key == null or not key.pressed or key.echo or not with_player: return
 	match key.keycode:
-		KEY_C: camera.mode = 1 - camera.mode
+		KEY_C: camera.mode = camera.next_mode()
 		KEY_V: _spawn((_kind + 1) % 3)
 		KEY_H: vehicle.input.headlight = not vehicle.input.headlight
 		KEY_Q: vehicle.input.indicator = 0 if vehicle.input.indicator < 0 else -1

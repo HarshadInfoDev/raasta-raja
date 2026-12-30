@@ -121,7 +121,7 @@ func setup(w: CityWorld, mat: Material, seed: int) -> void:
 	_make_beams()
 
 func _multi(b: MeshBuf, mat: Material, n: int) -> MultiMesh:
-	var m := ArrayMesh.new(); b.surface(m, mat)
+	var m := ArrayMesh.new(); b.surface(m, mat); ShadeCard.add_to(m, m.get_aabb().grow(-0.05))
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = m; mm.instance_count = n
 	for i in n: mm.set_instance_transform(i, HIDDEN); mm.set_instance_custom_data(i, Color(0.7, 0.7, 0.7, 0))
 	var node := MultiMeshInstance3D.new(); node.multimesh = mm; node.layers = 1 | CityWorld.MIRROR_LAYER; node.custom_aabb = _world.draw_box(Vector3.ZERO, 0.0); add_child(node); _nodes.append(node)

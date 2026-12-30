@@ -13,7 +13,7 @@ const STEER_BUTTONS := 1
 const STEER_TILT := 2
 const DEFAULTS: Dictionary = {
 	"language": "", "steering": STEER_WHEEL, "sensitivity": 1.0, "left_handed": false,
-	"camera_shake": true, "haptics": true, "voice_jokes": true,
+	"camera_shake": true, "camera_distance": 1.0, "camera_lens": 0.0, "hud_size": 1.0, "haptics": true, "voice_jokes": true,
 	"meme_audio": true, "meme_mode": "clean", "voice_language": "auto",
 	"volume_master": 1.0, "volume_voice": 1.0, "volume_comic": 1.0, "volume_music": 0.8, "volume_vehicle": 1.0, "volume_city": 1.0,
 	"graphics": 1, "auto_quality": true, "motion_blur": true,  ## the last two are applied by core/

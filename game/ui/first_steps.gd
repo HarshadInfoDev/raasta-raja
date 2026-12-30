@@ -22,12 +22,12 @@ var _bye := 0.0
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_stylebox_override("panel", UiKit.framed(UiKit.IVORY, UiKit.MARIGOLD, 5, 16, Vector2(18, 8)))
+	add_theme_stylebox_override("panel", UiKit.framed(UiKit.IVORY, UiKit.MARIGOLD, 4, 24, Vector2(18, 6)))
 	label = UiKit.label("", "StrongLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.custom_minimum_size.x = TOP_WIDTH - 46.0
-	label.add_theme_font_size_override("font_size", 28)
+	label.add_theme_font_size_override("font_size", 25)
 	add_child(label)
 	visible = false
 

@@ -7,7 +7,10 @@ signal horn_changed(on: bool)
 signal indicator_changed(side: int)
 signal camera_requested
 signal pause_requested
+signal looked(by: Vector2, zoom: float)   ## a free finger drags the view, two pinch it. by: shares of the screen height
+signal look_ended
 
+const WHEEL := 240.0
 const WHEEL_TURN := 95.0     ## degrees of on-screen turn for full lock at sensitivity 1
 const KICK := 0.3            ## steering given at once by a button press, the rest follows quickly
 const BUTTON_RATE := 5.0     ## full steering per second for buttons and keys
@@ -31,6 +34,12 @@ var _armed := false          ## indicator has seen its turn begin
 var _blink := 0.0
 var _bar := Control.new()
 var _look: Array = []
+var _eyes: Dictionary = {}   ## fingers on the road itself: index -> place
+var _sunk: Dictionary = {}  ## zone -> 0..1, how far the picture of the key has gone down
+var _lights_mine := false    ## the player has used the switch; until day and night change it stays that way
+var _lights_wanted := false
+var bar_kind := "bar_auto":  ## picture on the steering disc: wheel_car, bar_auto or bar_bike
+	set(v): bar_kind = v; _bar.queue_redraw()
 
 
 func _init() -> void:
@@ -58,19 +67,21 @@ func layout() -> void:
 	var left := m.x
 	var right := vs.x - m.z
 	var mode: int = settings.value("steering")
+	var span := WHEEL if mode == UiSettings.STEER_WHEEL else 292.0
+	var above := 0.0
 	if mode == UiSettings.STEER_WHEEL:
-		_zones["steer"] = Rect2(left, bottom - 280, 280, 280)
+		_zones["steer"] = Rect2(left, bottom - WHEEL, WHEEL, WHEEL)
+		above = WHEEL + 10.0
 	elif mode == UiSettings.STEER_BUTTONS:
-		_zones["steer_left"] = Rect2(left, bottom - 180, 158, 180)
-		_zones["steer_right"] = Rect2(left + 174, bottom - 180, 158, 180)
-	var ind_y := bottom - (396 if mode == UiSettings.STEER_WHEEL else 296 if mode == UiSettings.STEER_BUTTONS else 100)
-	var ind_w := 132.0 if mode == UiSettings.STEER_WHEEL else 158.0
-	var span := 280.0 if mode == UiSettings.STEER_WHEEL else 332.0
-	_zones["ind_left"] = Rect2(left, ind_y, ind_w, 100)
-	_zones["ind_right"] = Rect2(left + span - ind_w, ind_y, ind_w, 100)
-	_zones["throttle"] = Rect2(right - 156, bottom - 250, 156, 250)
-	_zones["brake"] = Rect2(right - 156 - 18 - 166, bottom - 190, 166, 190)
-	_zones["horn"] = Rect2(right - 156 - 18 - 166, bottom - 190 - 16 - 104, 166, 104)
+		_zones["steer_left"] = Rect2(left, bottom - 150, 140, 150)
+		_zones["steer_right"] = Rect2(left + 152, bottom - 150, 140, 150)
+		above = 160.0
+	_zones["ind_left"] = Rect2(left, bottom - above - 96, 104, 96)
+	_zones["ind_right"] = Rect2(left + span - 104, bottom - above - 96, 104, 96)
+	_zones["throttle"] = Rect2(right - 140, bottom - 218, 140, 218)
+	_zones["brake"] = Rect2(right - 140 - 12 - 156, bottom - 156, 156, 156)
+	_zones["horn"] = Rect2(right - 140 - 12 - 156 + 24, bottom - 156 - 10 - 108, 108, 108)
+	_zones["lights"] = Rect2(right - 118, bottom - 218 - 8 - 96, 96, 96)
 	if settings.value("left_handed"):
 		for z: String in _zones:
 			# Left and right indicators and steering keys keep their order, the whole group moves.
@@ -98,8 +109,16 @@ func set_active(on: bool) -> void:
 	if not on: release_all()
 
 
+## How far the steering group reaches into the picture, for what stands beside it.
+func steering_width() -> float: return (_zones["ind_right"] as Rect2).end.x - (_zones["ind_left"] as Rect2).position.x
+
+
+func is_looking() -> bool: return not _eyes.is_empty()
+
+
 func release_all() -> void:
 	_finger_zone.clear()
+	_eyes.clear()
 	_keys.clear()
 	_wheel_angle = 0.0
 	_button_steer = 0.0
@@ -118,6 +137,7 @@ func _notification(what: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag: event = event.xformed_by(get_global_transform().affine_inverse())
 	if event is InputEventScreenTouch:
 		var t := event as InputEventScreenTouch
 		if t.pressed:
@@ -152,6 +172,23 @@ func _input(event: InputEvent) -> void:
 		_key(event as InputEventKey)
 
 
+## What no button and no key wanted: the road itself. One finger turns the view, two bring it closer.
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		var touch := event as InputEventScreenTouch
+		if touch.pressed and active and _eyes.size() < 2: _eyes[touch.index] = touch.position
+		elif not touch.pressed and _eyes.erase(touch.index) and _eyes.is_empty(): look_ended.emit()
+	elif event is InputEventScreenDrag and _eyes.has((event as InputEventScreenDrag).index):
+		var drag := event as InputEventScreenDrag
+		var high := maxf(get_viewport_rect().size.y, 1.0)
+		if _eyes.size() == 1: looked.emit((drag.position - (_eyes[drag.index] as Vector2)) / high, 1.0)
+		else:
+			var other := Vector2.ZERO
+			for i: int in _eyes: if i != drag.index: other = _eyes[i]
+			looked.emit(Vector2.ZERO, clampf(maxf(other.distance_to(_eyes[drag.index]), 20.0) / maxf(other.distance_to(drag.position), 20.0), 0.8, 1.25))
+		_eyes[drag.index] = drag.position
+
+
 func _zone_at(p: Vector2) -> String:
 	var best := ""
 	var best_d := INF
@@ -173,6 +210,7 @@ func _press(z: String, p: Vector2) -> void:
 		"ind_left": toggle_indicator(-1)
 		"ind_right": toggle_indicator(1)
 		"horn": Haptics.play("horn")
+		"lights": toggle_lights()
 		_: Haptics.play("tap")
 	_write()
 
@@ -200,7 +238,7 @@ func _key(k: InputEventKey) -> void:
 	match code:
 		KEY_Q: toggle_indicator(-1)
 		KEY_E: toggle_indicator(1)
-		KEY_L: driver_input.headlight = not driver_input.headlight
+		KEY_L: toggle_lights()
 		KEY_C: camera_requested.emit()
 		KEY_ESCAPE: pause_requested.emit()
 
@@ -212,6 +250,20 @@ func toggle_indicator(side: int) -> void:
 	Haptics.play("tap")
 	indicator_changed.emit(driver_input.indicator)
 	_refresh()
+
+
+func toggle_lights() -> void:
+	_lights_mine = true
+	driver_input.headlight = not driver_input.headlight
+	Haptics.play("tap")
+	_refresh()
+
+
+## The lamps follow the dark by themselves until the player uses the switch, and again after the next dusk or dawn.
+func auto_lights(dark: bool) -> void:
+	if dark != _lights_wanted: _lights_mine = false
+	_lights_wanted = dark
+	if not _lights_mine: driver_input.headlight = dark
 
 
 func _write() -> void:
@@ -270,7 +322,7 @@ func _physics_process(delta: float) -> void:
 func _refresh() -> void:
 	var held := _is_held("steer")
 	_bar.rotation = deg_to_rad(_wheel_angle if held else driver_input.steer * 60.0)
-	var look := [_finger_zone.values(), _keys.keys(), driver_input.indicator, _lit()]
+	var look := [_finger_zone.values(), _keys.keys(), driver_input.indicator, _lit(), driver_input.headlight]
 	if look == _look: return
 	_look = look
 	queue_redraw()
@@ -281,73 +333,92 @@ func _lit() -> bool:
 	return driver_input.indicator != 0 and fmod(_blink, 0.7) < 0.35
 
 
-## First every plate in one mesh, then every icon from one sheet, then the two words.
+## The keys go down and come up again in a few frames; only then are they drawn anew.
+func _process(delta: float) -> void:
+	var moved := false
+	for z: String in _zones:
+		if z == "steer": continue           # only its picture turns
+		var want := 1.0 if _hot(z) else 0.0
+		var now: float = _sunk.get(z, 0.0)
+		if now == want: continue
+		_sunk[z] = move_toward(now, want, delta * (14.0 if want > now else 7.0))
+		moved = true
+	if moved: queue_redraw()
+
+
+## Glass first, in one mesh, then the pictures from the two sheets.
 func _draw() -> void:
 	var m := UiMesh.new()
 	_bar.visible = _zones.has("steer")
 	for z: String in _zones:
 		var r: Rect2 = _zones[z]
 		match z:
-			"steer":
-				var c := r.get_center()
-				var rad := r.size.x * 0.5 - 14.0
-				m.disc(c, rad + 12.0, Color(UiKit.INDIGO_DEEP, 0.5))
-				m.arc(c, rad, 0, TAU, 72, 13.0, Color(UiKit.IVORY, 0.9))
-				_bar.position = c
-			"throttle": _add_pedal(m, r, _hot(z), 5)
-			"brake": _add_pedal(m, r, _hot(z), 3)
+			"steer": _bar.position = r.get_center()
+			"throttle", "brake": pass
 			"ind_left": _add_indicator(m, r, -1)
 			"ind_right": _add_indicator(m, r, 1)
-			_: m.plate(r, UiKit.MARIGOLD if _hot(z) else Color(UiKit.INDIGO_DEEP, 0.78), 18, Color(UiKit.IVORY, 0.85), 3)
+			"steer_left", "steer_right": m.glass(_down(z, r.grow(-3.0)), 30.0, UiKit.GLASS.lerp(UiKit.MARIGOLD, _sunk.get(z, 0.0)))
+			_:
+				var c := r.get_center()
+				var rad: float = (minf(r.size.x, r.size.y) * 0.5 - 6.0) * (1.0 - 0.06 * _sunk.get(z, 0.0))
+				m.glass(Rect2(c - Vector2.ONE * rad, Vector2.ONE * rad * 2.0), rad, UiKit.GLASS.lerp(UiKit.MARIGOLD, _sunk.get(z, 0.0)))
+				if z == "lights" and driver_input.headlight: m.arc(c, rad - 5.0, 0, TAU, 40, 3.5, Color("7FE3A8"))
 	m.draw(self)
-	for pair: Array in [["horn", "horn"], ["steer_left", "left"], ["steer_right", "right"]]:
+	for pair: Array in [["horn", "horn", 0.50], ["lights", "lights", 0.44], ["steer_left", "left", 0.50], ["steer_right", "right", 0.50]]:
 		if not _zones.has(pair[0]): continue
 		var r: Rect2 = _zones[pair[0]]
-		var s := minf(r.size.x, r.size.y) * 0.52
-		draw_texture_rect(UiKit.icon(pair[1]), Rect2(r.get_center() - Vector2(s, s) * 0.5, Vector2(s, s)), false,
-			UiKit.INDIGO_DEEP if _hot(pair[0]) else UiKit.IVORY)
-	for pair: Array in [["throttle", "ui_throttle"], ["brake", "ui_brake"]]:
-		if _zones.has(pair[0]): _write_word(_zones[pair[0]], tr(pair[1]), UiKit.INDIGO_DEEP if _hot(pair[0]) else UiKit.IVORY)
+		var s := minf(r.size.x, r.size.y) * float(pair[2])
+		var ink := Color("7FE3A8") if pair[0] == "lights" and driver_input.headlight else UiKit.IVORY
+		draw_texture_rect(UiKit.icon(pair[1]), Rect2(r.get_center() - Vector2(s, s) * 0.5, Vector2(s, s)), false, ink.lerp(UiKit.INDIGO_DEEP, _sunk.get(pair[0], 0.0)))
+	_draw_pedal("throttle", "pedal_go", "ui_throttle", Color("7FE3A8"))
+	_draw_pedal("brake", "pedal_stop", "ui_brake", Color("FF7484"))
 
 
 func _hot(z: String) -> bool:
 	return _is_held(z) or _keys.has({"throttle": "up", "brake": "down", "horn": "horn", "steer_left": "left", "steer_right": "right"}.get(z, ""))
 
 
+func _down(z: String, r: Rect2) -> Rect2:
+	var k: float = 1.0 - 0.05 * _sunk.get(z, 0.0)
+	return Rect2(r.get_center() - r.size * k * 0.5, r.size * k)
+
+
 func _add_indicator(m: UiMesh, r: Rect2, side: int) -> void:
 	var on := driver_input.indicator == side
 	var lit := on and _lit()
-	m.plate(r, UiKit.MARIGOLD if lit else Color(UiKit.INDIGO_DEEP, 0.78), 18, UiKit.MARIGOLD if on else Color(UiKit.IVORY, 0.55), 3)
-	# An open chevron, so it is not mistaken for the solid steering arrows.
 	var c := r.get_center()
-	var d := float(side)
-	for off: float in [-13.0, 11.0]:
-		m.stroke(PackedVector2Array([c + Vector2((off - 9.0) * d, -22), c + Vector2((off + 11.0) * d, 0), c + Vector2((off - 9.0) * d, 22)]),
-			9.0, UiKit.INDIGO_DEEP if lit else UiKit.MARIGOLD)
+	m.glass(Rect2(c - Vector2(46, 36), Vector2(92, 72)), 30.0, Color("23C274") if lit else UiKit.GLASS, Color("23C274") if on else UiKit.GLASS_LINE)
+	var d := float(side)                         # the open arrow of a real switch
+	var ink := UiKit.IVORY if lit or not on else Color("7FE3A8")
+	m.poly(PackedVector2Array([c + Vector2(26 * d, 0), c + Vector2(2 * d, -22), c + Vector2(2 * d, -9), c + Vector2(-24 * d, -9), c + Vector2(-24 * d, 9), c + Vector2(2 * d, 9), c + Vector2(2 * d, 22)]), ink)
 
 
-func _add_pedal(m: UiMesh, r: Rect2, held: bool, ribs: int) -> void:
-	m.plate(r, UiKit.MARIGOLD if held else Color(UiKit.INDIGO_DEEP, 0.78), 22, Color(UiKit.IVORY, 0.85), 3)
-	for i in ribs:
-		var y := r.position.y + 28.0 + i * 22.0
-		m.rect(Rect2(r.position.x + 32, y - 4, r.size.x - 64, 8), Color(UiKit.INDIGO_DEEP if held else UiKit.IVORY, 0.7))
+## A pedal goes down into the floor: it gets smaller and a line of light says that it is on.
+func _draw_pedal(z: String, art: String, word: String, light: Color) -> void:
+	if not _zones.has(z): return
+	var p: float = _sunk.get(z, 0.0)
+	var r: Rect2 = _zones[z]
+	var cell: Rect2 = UiKit.HUD_CELLS[art]
+	var pic: Vector2 = r.size * Vector2(cell.size.x / (cell.size.x - 30.0), cell.size.y / (cell.size.y - 30.0)) * (1.0 - 0.055 * p)
+	draw_texture_rect(UiKit.hud_art(art), Rect2(r.get_center() - pic * 0.5 + Vector2(0, 3.0 * p), pic), false, Color.WHITE.lerp(Color(0.80, 0.82, 0.90), p))
+	var k := 1.0 - 0.055 * p
+	var m := UiMesh.new()
+	var bar := Rect2(r.get_center().x - 24.0, r.get_center().y + (r.size.y * 0.5 - 20.0) * k, 48, 5)
+	m.plate(bar, light if p > 0.01 else Color(1, 1, 1, 0.20), 2.5)
+	m.draw(self)
+	_write_word(r, tr(word), light.lerp(UiKit.IVORY, 0.35 if p > 0.5 else 1.0), r.get_center().y + (r.size.y * 0.5 - 29.0) * k)
 
 
-func _write_word(r: Rect2, text: String, ink: Color) -> void:
+func _write_word(r: Rect2, text: String, ink: Color, y: float) -> void:
 	var font := UiKit.bold_font()
-	var fs := 32
-	while fs > 22 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 20: fs -= 1
+	var fs := 25
+	while fs > 18 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 34: fs -= 1
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	draw_string(font, Vector2(r.get_center().x - w * 0.5, r.end.y - 32), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
+	draw_string(font, Vector2(r.get_center().x - w * 0.5, y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
 
 
-## A rickshaw handlebar across the ring, so the turn is easy to see at the edge of the eye. It only rotates.
+## The steering itself, as this vehicle has it. It only rotates, so it is drawn once.
 func _draw_bar() -> void:
 	if not _zones.has("steer"): return
-	var rad := (_zones["steer"] as Rect2).size.x * 0.5 - 14.0
-	var m := UiMesh.new()
-	m.stroke(PackedVector2Array([Vector2(-rad, 14), Vector2(-52, 6), Vector2(-26, -12), Vector2(26, -12), Vector2(52, 6), Vector2(rad, 14)]), 13.0, UiKit.IVORY)
-	for s: float in [-1.0, 1.0]:
-		m.line(Vector2(s * (rad - 50.0), 13), Vector2(s * (rad + 8.0), 14), 28.0, UiKit.MARIGOLD if _is_held("steer") else UiKit.INDIGO_LIFT)
-	m.poly(PackedVector2Array([Vector2(0, -42), Vector2(17, -14), Vector2(0, 14), Vector2(-17, -14)]), UiKit.MARIGOLD)
-	m.draw(_bar)
+	var w := (_zones["steer"] as Rect2).size.x * 480.0 / 460.0
+	_bar.draw_texture_rect(UiKit.hud_art(bar_kind), Rect2(-w * 0.5, -w * 0.5, w, w), false, Color(1, 1, 1, 0.96))

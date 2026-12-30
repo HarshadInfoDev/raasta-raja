@@ -304,3 +304,11 @@ func arm_light(j: RoadLayout.JNode, arm: int) -> int:
 	var u := fposmod(signal_time + j.pos.x * 0.13, each * j.arms.size()) - arm * each
 	if u < 0.0 or u >= t.x + t.y: return 2
 	return 0 if u < t.x else 1
+
+## Seconds until the light for this arm changes.
+func light_left(j: RoadLayout.JNode, arm: int) -> float:
+	var t := layout.pack.signal_times
+	var each := t.x + t.y + t.z
+	var whole := each * j.arms.size()
+	var u := fposmod(signal_time + j.pos.x * 0.13 - arm * each, whole)
+	return t.x - u if u < t.x else (t.x + t.y - u if u < t.x + t.y else whole - u)

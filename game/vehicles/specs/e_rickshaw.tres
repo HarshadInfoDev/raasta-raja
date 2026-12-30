@@ -44,3 +44,7 @@ charm_pos = Vector3(0.22, 1.57, -0.83)
 eye = Vector3(0, 1.38, -0.4)
 camera_distance = 4.9
 camera_height = 2.3
+cockpit_eye = Vector3(0, 1.42, 0.02)
+cockpit_down_deg = 8.0
+bonnet_eye = Vector3(0, 1.10, -1.38)
+bonnet_down_deg = 4.0

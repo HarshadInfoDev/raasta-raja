@@ -1,6 +1,6 @@
 class_name HireFlag
 extends Control
-## The metal flag of an old fare meter. Up and red means free for hire, folded down means closed.
+## On duty or not: a wide switch that says so in words.
 
 var up := 0.0
 var words := "":
@@ -35,20 +35,17 @@ func _notification(what: int) -> void:
 
 
 func _draw() -> void:
-	var on := up > 0.5
-	var hinge := Vector2(50, 50)
-	var length := size.x - 62.0
 	var m := UiMesh.new()
-	# the slot the flag lies in, so the folded shape reads as "down"
-	m.plate(Rect2(Vector2.ZERO, size), UiKit.IVORY_SHADE, 14)
-	var swing := Transform2D(deg_to_rad(lerpf(3.2, 0.0, up)), hinge)
-	var h := 36.0
-	var tint := UiKit.KITE_DEEP.lerp(UiKit.KITE, up) if on else UiKit.INK_SOFT
-	m.poly(swing * PackedVector2Array([Vector2(0, -h), Vector2(length - 12, -h), Vector2(length - 44, 0), Vector2(length - 12, h), Vector2(0, h)]), tint)
-	m.poly(swing * PackedVector2Array([Vector2(0, -h), Vector2(length - 12, -h), Vector2(length - 21, -h + 11), Vector2(0, -h + 11)]), tint.lightened(0.18))
-	m.disc(hinge, 27, UiKit.INDIGO_DEEP)
-	m.disc(hinge, 13, UiKit.MARIGOLD)
+	var on := UiKit.LEAF
+	var tint := UiKit.INK_SOFT.lerp(on, up)
+	m.plate(Rect2(Vector2.ZERO, size), tint, 28)
+	m.plate(Rect2(Vector2(6, 6), Vector2(size.x - 12, size.y * 0.42)), Color(1, 1, 1, 0.07), 22)
+	var track := Rect2(size.x - 128, size.y * 0.5 - 28, 104, 56)
+	m.plate(track, Color(0, 0, 0, 0.28), 28)
+	m.disc(Vector2(lerpf(track.position.x + 28, track.end.x - 28, up), size.y * 0.5), 22, UiKit.IVORY)
+	m.disc(Vector2(lerpf(track.position.x + 28, track.end.x - 28, up), size.y * 0.5), 8, UiKit.MARIGOLD if up > 0.5 else UiKit.IVORY_LINE)
 	m.draw(self)
-	draw_set_transform_matrix(swing)
-	KiteBand.paint(self, Vector2(38, 2), tr(words), 46, UiKit.IVORY, UiKit.INK, length - 110)
-	draw_set_transform(Vector2.ZERO)
+	var font := UiKit.bold_font()
+	var fs := 40
+	while fs > 22 and font.get_string_size(tr(words), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > size.x - 170.0: fs -= 2
+	KiteBand.draw_text(self, font, Vector2(28, size.y * 0.5 + fs * 0.34), tr(words), fs, UiKit.IVORY)

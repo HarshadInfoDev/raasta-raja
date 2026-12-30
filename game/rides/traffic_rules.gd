@@ -118,6 +118,19 @@ func _track_own_speed(speed: float) -> void:
 	_own_mps = forward if throttle > 0.05 else minf(_own_mps, forward)
 
 
+## What the road ahead asks for: limit in km/h (0 unknown), and the next signal: light (-1 none), metres, seconds left.
+func ahead() -> Dictionary:
+	if _lane == null: return {"limit": 0, "light": -1}
+	var out := {"limit": roundi(_lane.limit * 3.6), "light": -1}
+	var j: RoadLayout.JNode = _graph.layout.nodes[_lane.end_node]
+	var metres := _lane.stop_s - _nose_s
+	if not j.signalled or metres < -2.5: return out
+	out.light = _graph.arm_light(j, _lane.arm)
+	out.light_m = metres
+	out.light_s = _graph.light_left(j, _lane.arm)
+	return out
+
+
 func _pushed() -> bool:
 	return _own_mps < maxf(float(_vehicle.get(&"speed_mps")), 0.0) * 0.5
 

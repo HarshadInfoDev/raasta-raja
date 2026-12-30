@@ -1,7 +1,8 @@
 class_name TurnCard
 extends Control
-## Next turn: a painted arrow, the distance, and one line that says what to do now.
+## Next turn as one slim strip in the top corner: arrow, distance, what to do now and where.
 
+const WIDE := Vector2(404, 84)
 var turn := "none"
 var distance_label: Label
 var status_label: Label
@@ -9,50 +10,53 @@ var place_label: Label
 
 
 func _init() -> void:
-	size = Vector2(330, 206)
+	size = WIDE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	distance_label = UiKit.label("", "LightTitleLabel")
-	distance_label.position = Vector2(126, 18)
-	distance_label.size = Vector2(196, 74)
-	status_label = UiKit.label("", "LightStrongLabel")
-	status_label.position = Vector2(18, 108)
-	status_label.size = Vector2(300, 42)
-	status_label.add_theme_font_size_override("font_size", 28)
+	distance_label = _line("LightStrongLabel", 42)
+	distance_label.add_theme_font_override("font", UiKit.number_font())
+	status_label = _line("LightLabel", 23)
 	status_label.add_theme_color_override("font_color", UiKit.MARIGOLD)
-	place_label = UiKit.label("", "LightLabel")
-	place_label.position = Vector2(18, 148)
-	place_label.size = Vector2(300, 42)
-	place_label.add_theme_font_size_override("font_size", 27)
-	for l: Label in [distance_label, status_label, place_label]:
-		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		l.clip_text = true
-		add_child(l)
+	place_label = _line("LightStrongLabel", 25)
+	_arrange(false, false)
 
 
-## With no route only the status line shows, and the card shrinks to fit it.
+func _line(kind: String, fs: int) -> Label:
+	var l := UiKit.label("", kind)
+	l.add_theme_font_size_override("font_size", fs)
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.clip_text = true
+	add_child(l)
+	return l
+
+
+## With no route only the status stands there, and the strip shrinks to fit it.
 func show_state(new_turn: String, distance: String, status: String, place: String) -> void:
 	var guided := new_turn != "none"
+	var longer := distance.length() != distance_label.text.length()
 	distance_label.text = distance
-	distance_label.visible = guided
 	status_label.text = status
 	place_label.text = place
-	place_label.visible = place != ""
-	var top := 108.0 if guided else 14.0
-	status_label.position.y = top
-	place_label.position.y = top + 40.0
-	var h := top + (98.0 if place != "" else 56.0)
-	if turn != new_turn or not is_equal_approx(size.y, h):
-		turn = new_turn
-		size.y = h
-		queue_redraw()
+	if turn != new_turn or place_label.visible != (place != "") or longer: turn = new_turn; _arrange(guided, place != "")
+
+
+func _arrange(guided: bool, placed: bool) -> void:
+	distance_label.visible = guided
+	place_label.visible = placed
+	var left := 86.0 if guided else 20.0
+	var w := UiKit.number_font().get_string_size(distance_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 42).x + 14.0 if guided else 0.0
+	distance_label.position = Vector2(left, 2); distance_label.size = Vector2(w, 48)
+	status_label.position = Vector2(left + w, 9 if guided else 8); status_label.size = Vector2(WIDE.x - left - w - 14.0, 36)
+	place_label.position = Vector2(left, 43 if guided else 38); place_label.size = Vector2(WIDE.x - left - 14.0, 36)
+	size = Vector2(WIDE.x, WIDE.y if guided or placed else 52.0)
+	queue_redraw()
 
 
 func _draw() -> void:
 	var m := UiMesh.new()
-	m.plate(Rect2(Vector2.ZERO, size), UiKit.INDIGO_DEEP, 20, UiKit.INDIGO_LIFT, 3)
+	m.glass(Rect2(Vector2.ZERO, size), 24.0)
 	if turn != "none":
-		m.plate(Rect2(16, 16, 96, 82), UiKit.MARIGOLD, 14)
-		add_arrow(m, Rect2(22, 18, 84, 78), turn, UiKit.INDIGO_DEEP)
+		m.plate(Rect2(9, 9, 66, 66), UiKit.MARIGOLD, 18)
+		add_arrow(m, Rect2(14, 13, 56, 58), turn, UiKit.INDIGO_DEEP)
 	m.draw(self)
 
 

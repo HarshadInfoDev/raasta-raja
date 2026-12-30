@@ -355,7 +355,7 @@ func _begin(t: Talk) -> void:
 ## The kind of vehicle the camera sits in, or "" from outside.
 func _kind_around() -> String:
 	var cam: Object = _main.get(&"camera")
-	return _rides.vehicle_kind if cam != null and int(cam.get(&"mode")) == ChaseCamera.FIRST_PERSON else ""
+	return _rides.vehicle_kind if cam != null and &"mode" in cam and ChaseCamera.is_inside(int(cam.get(&"mode"))) else ""
 
 
 func _free_speaker() -> VoiceSpeaker:

@@ -476,14 +476,25 @@ func _signals(names: Array) -> void:
 	for n: String in names:
 		var j: RoadLayout.JNode = lay.nodes[n]
 		if not j.signalled: continue
+		var posts: Array[Transform3D] = []
 		for i in j.arms.size():
 			var a := j.arms[i]; var e := a.edge
 			## On the left kerb of arriving traffic, looking at it.
 			var side := 1.0 if a.starts else -1.0; var s := a.s(a.cut + 3.9)
 			var p := e.off(s, side * (e.half + 0.45)); var z := Vector3(a.out.x, 0, a.out.y)
 			var t := Transform3D(Basis(Vector3.UP.cross(z), Vector3.UP, z), Vector3(p.x, 0.15, p.y))
-			_put_buf(props.signal_post(), t); signal_heads.append([t, n, i]); ch.posts.append([t.origin, 0.12, 5.0]); _take(e, side, "path", s - 1.2, s + 1.2)
+			_put_buf(props.signal_post(), t); signal_heads.append([t, n, i, false]); posts.append(t); ch.posts.append([t.origin, 0.12, 5.0]); _take(e, side, "path", s - 1.2, s + 1.2)
 			_near_places.append([j.pos, "PLACE_CIRCLE"])
+		## Who waits at the line stands under the own signal and cannot see it: every arm has a second head on the post that
+		## is farthest ahead, over that post's own head and turned to the waiting ones.
+		for i in posts.size():
+			var out := j.arms[i].out; var z := Vector3(out.x, 0, out.y); var best := -1; var far := 4.0
+			for k in posts.size():
+				var ahead := (posts[k].origin - posts[i].origin).dot(-z); var aside := absf((posts[k].origin - posts[i].origin).cross(z).y)
+				if k != i and ahead - aside * 0.5 > far: far = ahead - aside * 0.5; best = k
+			if best < 0: continue
+			var t := Transform3D(Basis(Vector3.UP.cross(z), Vector3.UP, z), posts[best].origin + Vector3(0, 1.15, 0))
+			_put_buf(props.signal_head(), t); signal_heads.append([t, n, i, true])
 
 ## Turns a kerb-side frame so its board looks at the traffic on this side. In left-hand traffic the kerb is on
 ## the left of arriving drivers, which is local +X here on both sides of the road.

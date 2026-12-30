@@ -73,6 +73,8 @@ func start(kind: String) -> void:
 
 	vehicle = (load(VEHICLES[kind]) as PackedScene).instantiate()
 	add_child(vehicle)
+	var s := vehicle.spec
+	add_child(ShadeCard.under(vehicle, AABB(Vector3(-s.hull_half_width_m, 0, -s.hull_front_m), Vector3(s.hull_half_width_m * 2.0, s.hull_top_m, s.hull_front_m + s.hull_back_m))))
 	vehicle.teleport(world.spawn_transform())
 	world.set_player(vehicle)
 
@@ -116,6 +118,7 @@ func start(kind: String) -> void:
 	traffic_rules.setup(vehicle, world, rides.wallet)
 	traffic_rules.memo_issued.connect(func(_m: Memo) -> void: rides.save_now())
 	traffic_rules.memo_issued.connect(hud.show_memo)
+	hud.watch(traffic_rules)
 	goals = DailyGoals.new()
 	add_child(goals)
 	goals.setup(rides, vehicle, traffic_rules)
@@ -175,11 +178,10 @@ func _measure_phone() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 50
 	var label := Label.new()
-	label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)      # over the strip that is only sky
 	label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	label.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	label.add_theme_font_size_override("font_size", 20)
-	label.add_theme_constant_override("outline_size", 6)
+	label.add_theme_font_size_override("font_size", 15)
+	label.add_theme_constant_override("outline_size", 4)
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	layer.add_child(label)
 	add_child(layer)
@@ -219,6 +221,7 @@ func _process(dt: float) -> void:
 	vehicle.grip_scale = lerpf(1.0, 0.7, rain)
 	var lamp: SpotLight3D = vehicle.visual.headlight
 	world.set_headlight(lamp.get_global_transform_interpolated(), lamp.visible)
+	driver.visible = camera.sees_driver()
 	_sky_in -= dt
 	if _sky_in <= 0.0:
 		_sky_in = 1.0
@@ -236,7 +239,7 @@ func _refresh_sky() -> void:
 	world.set_time(hour)
 	ambience.set_time(hour)
 	VehicleVisual.fog_amount = maxf(rain, 0.35 if world.is_night else 0.0)
-	hud.driver_input.headlight = world.is_night or rain > 0.4
+	hud.controls.auto_lights(world.is_night or rain > 0.4)
 
 func apply_quality() -> void:
 	var preset := int(_settings.value("graphics"))
@@ -278,8 +281,8 @@ func _on_ride_state(state: int, ride: Ride) -> void:
 		RideManager.State.OFFLINE, RideManager.State.ONLINE:
 			if not director.is_leaving(): director.clear()
 
-func _on_camera(mode: int) -> void:
-	driver.visible = mode == ChaseCamera.CHASE
+func _on_camera(_mode: int) -> void:
+	driver.visible = camera.sees_driver()
 
 ## Puts the vehicle back on the nearest lane if it has fallen over or left the map.
 func _rescue(dt: float) -> void:
