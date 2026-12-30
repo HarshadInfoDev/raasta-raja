@@ -21,6 +21,9 @@ class Prefab:
 const FLOOR := 3.1
 const DARK := Color(0.10, 0.09, 0.08)
 var rng: RandomNumberGenerator
+## Colours have their own random numbers. The city people play in was built without any for them (the export had dropped
+## the colours, see CONVENTIONS.md), and it must stay where it is.
+var tint_rng := RandomNumberGenerator.new()
 var pack: CityPack
 var p: Prefab
 var wall_col: Color
@@ -28,12 +31,12 @@ var trim_col: Color
 var skin: int
 
 func _init(pk: CityPack, r: RandomNumberGenerator) -> void:
-	pack = pk; rng = r
+	pack = pk; rng = r; tint_rng.seed = 1960
 
 func _start(kind: String, w: float, d: float) -> void:
 	p = Prefab.new(); p.kind = kind; p.w = w; p.d = d
-	wall_col = pack.wall_tints[rng.randi() % pack.wall_tints.size()] if pack.wall_tints.size() > 0 else Color.WHITE
-	trim_col = pack.trim_tints[rng.randi() % pack.trim_tints.size()] if pack.trim_tints.size() > 0 else Color.GRAY
+	wall_col = pack.wall_tints[tint_rng.randi() % pack.wall_tints.size()] if pack.wall_tints.size() > 0 else Color.WHITE
+	trim_col = pack.trim_tints[tint_rng.randi() % pack.trim_tints.size()] if pack.trim_tints.size() > 0 else Color.GRAY
 	p.tint = wall_col
 	skin = MeshBuf.PLASTER if rng.randf() < 0.84 else MeshBuf.LIME
 

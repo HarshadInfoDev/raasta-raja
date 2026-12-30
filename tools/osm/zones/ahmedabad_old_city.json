@@ -81,8 +81,8 @@
   {"type": "yard", "rect": "Rect2(1204, 218, 122, 46)", "trees": 12, "barrows": 52, "rows": "ns", "name_key": "PLACE_BHADRA"},
   {"type": "three_gates", "road": "gandhi", "at": 170, "name_key": "PLACE_TEEN"},
   {"type": "yard", "rect": "Rect2(822, 178, 94, 146)", "buses": 10, "rows": "wn", "name_key": "PLACE_LAL_STAND"},
-  {"type": "bastion", "pos": [757, 498], "yaw": 180, "name_key": "PLACE_BURJ", "open": true},
-  {"type": "garden", "pos": [757, 503], "cells": 3},
+  {"type": "bastion", "pos": [757, 500.8], "yaw": 180, "name_key": "PLACE_BURJ", "open": true},
+  {"type": "garden", "pos": [757, 506], "cells": 3},
   {"type": "garden", "pos": [925, 545], "cells": 7}
  ],
  "landmarks": [

@@ -145,3 +145,6 @@ Reference studied for its mechanics only (event-triggered lines, a switch for ch
 
 ### Height of the road
 Everything stood at y 0 until bridges came. Use `world.layout.lift(Vector2)` or `lift3(Vector3)` for the ground height, never a plain 0. A road added to a finished city pack gets `"late": true` and goes to the end of the list; nothing that exists may move.
+
+## The APK is not the project
+Godot 4.8 dropped every list in the city packs (wall and trim colours, languages, traffic by hour) when it turned `.tres` files into binary ones for the APK. All versions up to 0.8.0 were played like that: grey houses, English place names only, full traffic at night. `editor/export/convert_text_resources_to_binary=false` stops it, and `tools/check_export.sh <apk> <imported copy>` proves for every release that nothing was lost. Wall colours draw from their own random numbers (`BuildingKit.tint_rng`), so the houses stand where players have always seen them.

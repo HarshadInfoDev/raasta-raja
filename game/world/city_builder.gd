@@ -155,6 +155,7 @@ func new_streets(plan: RoadLayout, full: RoadLayout, which: int, spots: Array) -
 	if ch.gone.is_valid(): _clear_away()
 	rng = own; kit.rng = own; props.rng = own
 
+var homeless: PackedStringArray = []  ## sights that found no room; must stay empty
 var signs: Array = []              ## [Transform3D, name key, ink, metres per pixel]
 var kites: PackedVector3Array = []
 var lawns: Array[Vector2] = []
@@ -246,7 +247,7 @@ func monuments() -> void:
 		if s == null: continue
 		var tl := t; tl.origin -= t.basis.x * s.size.x * 0.5
 		var l := lot_at(tl, s.size.x, -s.size.z, 0.0, s.size.y)
-		if not fits(l, 0.1, 0.0): push_error("No room for %s at %s" % [m.type, t.origin]); continue
+		if not fits(l, 0.1, 0.0): homeless.append(m.type); push_error("No room for %s at %s" % [m.type, t.origin]); continue
 		claim(l); ch.fr3(t.origin).city.add(s.full, t); ch.fr3(t.origin).masses.add(s.plain, t)
 		for b: Array in s.blocks: ch.blocks.append([t * Transform3D(Basis.IDENTITY, b[0]), b[1]])
 		for q: Array in s.lamps: lamps.append([t * (q[0] as Vector3), q[1], q[2]])

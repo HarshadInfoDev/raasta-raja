@@ -1617,7 +1617,7 @@
    "type": "bastion",
    "pos": [
     757,
-    498
+    500.8
    ],
    "yaw": 180,
    "name_key": "PLACE_BURJ",
@@ -1628,7 +1628,7 @@
    "type": "garden",
    "pos": [
     757,
-    503
+    506
    ],
    "cells": 3,
    "late": 2

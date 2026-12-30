@@ -15,8 +15,10 @@ func test_build_time_and_geometry() -> void:
 	check(w.pack.sign_sheet != null, "sign sheet missing")
 
 func test_layout_has_not_moved() -> void:
-	## Taken before the material pass of 29 December 2026. Change these only when a layout change was asked for.
-	var want := {"boxes": 1488, "boxes_hash": 750141445, "posts_hash": 2821905254, "ground_hash": 3333051733, "lots_hash": 3578874374, "stops_hash": 2607674581, "lamps_hash": 1867850884, "hull_hash": 2495672762}
+	## Read from the 0.8.0 APK on 30 December 2026: the district as people play it. (Until then the project itself had
+	## slightly different houses, because the export had dropped the wall colours.) Change these only when a layout change
+	## was asked for.
+	var want := {"boxes": 1497, "boxes_hash": 2313974961, "posts_hash": 2611242424, "ground_hash": 3333051733, "lots_hash": 2571405650, "stops_hash": 2607674581, "lamps_hash": 1384312169, "hull_hash": 2279594212}
 	for k: String in want: equal(world().layout_print[k], want[k], "layout " + k)
 
 func test_no_building_overlaps_a_road_or_pavement() -> void:

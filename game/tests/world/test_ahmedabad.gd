@@ -66,10 +66,11 @@ func test_sights_stand_where_they_should() -> void:
 	equal(near, 4, "each has its own ground")
 	equal(w.builder.signs.size(), 3, "names on three of them")
 	for s: Array in w.builder.signs: check((w.pack.place_texts[s[1]] as Dictionary).has("gu"), "a Gujarati name")
+	equal(w.builder.homeless, PackedStringArray(), "every sight found its ground")
 	## The old city: every sight on its own ground, and the gate over the middle of its street.
 	for o: Array in [["jali_mosque", 10.5], ["fort", 19.0], ["bastion", 5.0]]:
 		var m: Dictionary = w.pack.monuments.filter(func(q: Dictionary) -> bool: return q.type == o[0])[0]; var found := false
-		for l in w.builder.lots: if l.center.distance_to(m.pos) < 12.0 and l.half.x >= o[1]: found = true
+		for l in w.builder.lots: if l.center.distance_to(m.pos) < 8.0 and l.half.x >= o[1]: found = true
 		check(found, "%s stands at %s" % [o[0], m.pos])
 	var gate: Dictionary = w.pack.monuments.filter(func(q: Dictionary) -> bool: return q.type == "three_gates")[0]; var at := w.layout.locate(gate.road, gate.at)
 	near((at[0] as RoadLayout.Edge).at(at[1]).x, 1492.0, 12.0, "Teen Darwaja, metres east of the origin (OSM 1492)")
