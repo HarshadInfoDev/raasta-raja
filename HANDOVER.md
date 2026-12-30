@@ -54,7 +54,7 @@ All areas run together on `main`, 29 December 2026, 22:50: **243 passed, 0 faile
 
 1. Done: faults 1 to 3, all tests together.
 2. Done: 0.2.0 built, pushed to `main` and sent. Waiting for the owner's answer: the line at the bottom of the screen (FPS, step, lines, script, draw, gpu), whether the voice speaks, how the car feels.
-**Now (30 December, 11:00):** 0.9.0. Test results: @@.
+**Now (30 December, 11:00):** 0.9.0. All areas on the same commit: world 47, incident 7, core 29, audio 51, rides 89, ui 48, garage 16, vehicles 47, people 22, characters 10 = 366 passed, 0 failed. Also fixed: traffic stopped dead in front of a player who caught up with it (`TrafficField`, obstacle `soon`); a figure on a stretcher could vanish with it.
 Old city: `tools/osm/README.md` "Streets that join later"; `CityBuilder.new_streets(plan, full, level, spots)`, `RoadLayout.new(pack, upto)`; sights in `monument_kit.gd` (`jali_mosque`, `fort`, `three_gates`, `bastion`) and `CityBuilder._yard`. Against the 0.8.0 APK: 12 of 1170 lots (houses and trees) and 23 of 4988 boxes gone, all on the new streets; every old stop stands. The demo town is unchanged.
 The export had dropped the lists in the city packs since the first version, see "The APK is not the project" in `CONVENTIONS.md`. Run `tools/check_export.sh` for every release.
 A larger town: people live within 260 m of the player (`CrowdField._follow`), vehicles appear on near lanes, everything drawn in one go has a box that follows the player (`CityWorld.draw_box`), firm ground is as large as the plan, police and ambulance start from roads near the scene (`RoadGraph.places_between`). Walkways are worked out on a second core; building Ahmedabad takes 3.4 s here (0.8.0: 2.5 s).
