@@ -3,7 +3,7 @@ extends Node
 ## All in one run: PREVIEW_ALL="outdir" with PREVIEW_LANGS="en,gu" writes one picture per screen.
 const SCREENS: PackedStringArray = ["title", "title_settings", "home_off", "home_on", "drive_online", "offer", "pickup", "pickup_buttons",
 	"lefty", "waiting", "otp", "otp_wrong", "otp_right", "driving", "trip", "trip_cancel", "arrived", "pay_qr", "pay_cash", "bill", "stars", "earnings",
-	"set_controls", "set_sound", "set_graphics", "set_language", "set_memes", "goals", "garage_care", "garage_upgrades", "garage_paint", "pause", "notch", "memo", "quip", "offer_wish", "driving_wish", "driving_train", "bill_wish", "first_go", "first_otp"]
+	"set_controls", "set_sound", "set_graphics", "set_language", "set_memes", "set_camera", "goals", "garage_care", "garage_upgrades", "garage_paint", "pause", "notch", "memo", "quip", "offer_wish", "driving_wish", "driving_train", "bill_wish", "first_go", "first_otp"]
 var manual := false  ## set by tests, which call show_screen() themselves
 var stage: Node3D
 var hud: Hud
@@ -86,7 +86,7 @@ func show_screen(id: String, lang: String) -> void:
 		return
 	if id in ["earnings", "goals"] or id.begins_with("set_"):
 		hud.open_phone(hud.phone.settings_page if id.begins_with("set_") else hud.phone.earnings)
-		if id.begins_with("set_"): hud.phone.settings_view.show_page(["set_controls", "set_sound", "set_graphics", "set_language", "set_memes"].find(id))
+		if id.begins_with("set_"): hud.phone.settings_view.show_page(["set_controls", "set_sound", "set_graphics", "set_language", "set_memes", "set_camera"].find(id))
 		return
 	if id.begins_with("first"): hud.teach()
 	rides.go_online()

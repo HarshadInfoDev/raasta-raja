@@ -112,7 +112,7 @@ func test_a_hundred_people_are_few_draws() -> void:
 		c.commit()
 		t = mini(t, Time.get_ticks_usec() - t0)
 	equal(shown, mini(100, 30 * bodies), "people shown")
-	check(c.draws() <= bodies and c.get_child_count() == bodies, "%d draws for %d bodies" % [c.draws(), bodies])
+	check(c.draws() <= bodies + 1 and c.get_child_count() == bodies + 1, "%d draws for %d bodies" % [c.draws(), bodies])
 	check(not c.put(0, Transform3D.IDENTITY, 0, 0, 0, 0) or bodies > 3, "a full list still takes people")
 	print("      [m] placing 100 people takes %d us, %d draws" % [t, c.draws()])
 	check(t < 500, "placing 100 people takes %d us" % t)

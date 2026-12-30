@@ -95,6 +95,7 @@ func feed(dt: float) -> void:
 		if _trying > 0:                          # the step on trial was too much: only that one goes back
 			_trying = 0
 			_tries[step] = int(_tries.get(step, 0)) + 1
+			_burned[step] = true
 			_go(step + 1)
 			return
 		var far := fps < goal * FAR_BELOW

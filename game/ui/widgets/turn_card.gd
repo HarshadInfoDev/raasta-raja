@@ -12,11 +12,11 @@ var place_label: Label
 func _init() -> void:
 	size = WIDE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	distance_label = _line("LightStrongLabel", 42)
+	distance_label = _line("LightStrongLabel", 38)
 	distance_label.add_theme_font_override("font", UiKit.number_font())
 	status_label = _line("LightLabel", 23)
 	status_label.add_theme_color_override("font_color", UiKit.MARIGOLD)
-	place_label = _line("LightStrongLabel", 25)
+	place_label = _line("LightStrongLabel", 24)
 	_arrange(false, false)
 
 
@@ -43,10 +43,10 @@ func _arrange(guided: bool, placed: bool) -> void:
 	distance_label.visible = guided
 	place_label.visible = placed
 	var left := 86.0 if guided else 20.0
-	var w := UiKit.number_font().get_string_size(distance_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 42).x + 14.0 if guided else 0.0
-	distance_label.position = Vector2(left, 2); distance_label.size = Vector2(w, 48)
+	var w := UiKit.number_font().get_string_size(distance_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x + 14.0 if guided else 0.0
+	distance_label.position = Vector2(left, -1); distance_label.size = Vector2(w, 48)
 	status_label.position = Vector2(left + w, 9 if guided else 8); status_label.size = Vector2(WIDE.x - left - w - 14.0, 36)
-	place_label.position = Vector2(left, 43 if guided else 38); place_label.size = Vector2(WIDE.x - left - 14.0, 36)
+	place_label.position = Vector2(left, 46 if guided else 38); place_label.size = Vector2(WIDE.x - left - 14.0, 36)
 	size = Vector2(WIDE.x, WIDE.y if guided or placed else 52.0)
 	queue_redraw()
 

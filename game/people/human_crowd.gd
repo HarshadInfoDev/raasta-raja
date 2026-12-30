@@ -128,11 +128,11 @@ func commit() -> void:
 	for i in _mm.size(): if _mm[i].visible_instance_count != _n[i]: _mm[i].visible_instance_count = _n[i]
 
 
-## Bodies on screen now: this many draws.
+## Bodies on screen now and the shade under all of them: this many draws.
 func draws() -> int:
 	var k := 0
 	for n in _n: if n > 0: k += 1
-	return k
+	return k + (1 if _card_n > 0 else 0)
 
 
 ## Turns of a clip a second. For walking clips give the speed over the ground in m/s and the feet stay planted.
