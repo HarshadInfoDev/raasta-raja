@@ -148,7 +148,7 @@ func test_hard_hits_wear_soft_ones_do_not() -> void:
 func test_upgrades_cost_more_each_time_and_change_only_this_vehicle() -> void:
 	for kind: String in SCENES:
 		_wipe()
-		var shared: VehicleSpec = load("res://vehicles/specs/%s.tres" % ("auto_rickshaw" if kind == "auto" else kind))
+		var shared: VehicleSpec = load("res://vehicles/specs/%s.tres" % {"auto": "auto_rickshaw", "erick": "e_rickshaw"}.get(kind, kind))
 		var torque := shared.peak_torque_nm
 		var brakes := shared.brake_mps2
 		var mu := shared.mu

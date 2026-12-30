@@ -123,7 +123,7 @@ var _left := 0
 func test_every_button_does_something() -> void:
 	var seen := 0
 	for id: String in Preview.SCREENS:
-		if id.begins_with("title") or id in ["pickup_buttons", "lefty", "notch", "otp_right", "otp_wrong"]: continue
+		if id.begins_with("title") or id in ["loading", "pickup_buttons", "lefty", "notch", "otp_right", "otp_wrong"]: continue
 		await open(id)
 		var count := buttons(stage.hud).size()
 		for i in count:

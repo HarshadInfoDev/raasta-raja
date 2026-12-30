@@ -41,10 +41,14 @@ Status words: `todo`, `doing`, `done`, `blocked`. Done means it was run and chec
 - [x] New glass HUD, seven views, second signal heads across the junction, signal countdown
 - [x] Meme music with recorded instruments: 15 stings, 5 songs
 - [x] Ground shadows on every quality step; quality climbs back when there is room
+- [x] Name RideWala: logo, launcher icon, splash, loading page, title
+- [ ] New home screen (waits for the owner's yes to a sample)
+- [ ] Gandhinagar in the place of Sabarpur (branch `wip/gandhinagar`)
 - [ ] Manek Chowk, Khanpur (next map addition)
 - [ ] Fleet, events, photo mode
 
 ## Phase 4: release
+- [ ] Trademark search for RideWala; terms of the AI tool behind the logo
 - [ ] Device tests, accessibility, privacy policy, store art
 - [ ] AAB with the official Android SDK
 - [ ] Play closed test: 12 testers for 14 days in a row
