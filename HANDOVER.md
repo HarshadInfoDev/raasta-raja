@@ -1,14 +1,16 @@
 # HANDOVER
 
 For the next Claude session (either account). Read this first, then `CONVENTIONS.md`, `GAME_DESIGN.md` and `TASKS.md`.
-Updated 30 December 2026, 11:00 IST. Version 0.9.0 (code 11) follows 0.8.0: the old city on the east bank from OpenStreetMap, and a quality control that keeps the picture good at a steady 30 FPS.
+Updated 30 December 2026, 14:20 IST. The game is now called **RideWala**. Version 0.10.0 (code 12) follows 0.9.0: battery rickshaw, meme music with recorded instruments, a new HUD that keeps signals visible, seven views, new name, logo and loading page.
 
 ## Branches
 
 | Branch | Meaning |
 |---|---|
 | `main` | Tested work only |
-| `wip/live` | `main` plus unfinished work: the new pedestrian code and the new human bodies |
+| `wip/live` | `main` plus unfinished work. Next here: the new home screen |
+| `rel/0.10.0` | 0.10.0 with these notes, for `main` |
+| `wip/gandhinagar` | Second real city, Gandhinagar, in the place of the demo town Sabarpur. Started from 0.10.0, not finished |
 | `old-session-wip` | Old work of the first account, before the two sessions diverged. Kept for reference, never merge it |
 
 **Start:** `git fetch origin`, compare the dates of `main` and `wip/live`, check out `wip/live`, run all tests, then go to "Next steps". Bring a part to `main` when it passes. Only one session may work at a time.
@@ -26,7 +28,7 @@ Updated 30 December 2026, 11:00 IST. Version 0.9.0 (code 11) follows 0.8.0: the 
 
 ## State of each part
 
-All areas run together on `main`, 29 December 2026, 22:50: **243 passed, 0 failed** (core 17, rides 84, ui 44, vehicles 43, world 29, characters 10, people 16). The files inside the 0.2.0 APK start with all three vehicles and show 0 memory errors under valgrind. Not yet measured on the tablet.
+This table is history up to 0.4.0; what came later stands under "Next steps". All areas run together on `main`, 29 December 2026, 22:50: **243 passed, 0 failed** (core 17, rides 84, ui 44, vehicles 43, world 29, characters 10, people 16). The files inside the 0.2.0 APK start with all three vehicles and show 0 memory errors under valgrind. Not yet measured on the tablet.
 
 | Part | State | Tests | Where |
 |---|---|---|---|
@@ -45,16 +47,28 @@ All areas run together on `main`, 29 December 2026, 22:50: **243 passed, 0 faile
 ### Known faults
 1. Fixed: `test_auto_third_day`. The traffic was right. The test driver looked ahead along one thin line and missed a scooter waiting at the side of the lane; it now looks over the vehicle's full width. The limit is unchanged.
 2. Fixed: endless jams at junctions. A vehicle further back could claim the junction before the one in front of it, and then both waited for each other for ever (seen: over 200 s). `TrafficField._may_enter` now lets vehicles claim in lane order. The 60-run standstill count was not repeated.
-3. Fixed: the name is Bhopu on the title screen, the icon and the auto's windscreen. The save file is still called `raasta_raja_save.json` on purpose.
+3. Fixed: the name is RideWala on the title screen, the icon and the auto's windscreen. The save file is still called `raasta_raja_save.json` on purpose.
 4. People: shoulders of shirts are a little puffy; long kurtas show the trousers through at the back slit.
 5. Ahmedabad: Khanpur, Manek Chowk and everything east of Gheekanta are missing. Gujarati and Hindi names of some streets are transliterated and need the owner's check.
-6. All test runs share `user://`. Set a different `XDG_DATA_HOME` for each parallel run, or they corrupt each other.
+6. Harmless: test logs show "UiMesh: outline cannot be filled" from `loading_screen.gd`. The headless test window is 100 pixels wide, so one pixel counts as 10 units and the 10 unit high bar has no solid part. At real sizes (`UiMesh.px` up to 8) the bar is drawn.
+7. All test runs share `user://`. Set a different `XDG_DATA_HOME` for each parallel run, or they corrupt each other.
 
 ## Next steps, in order
 
 1. Done: faults 1 to 3, all tests together.
 2. Done: 0.2.0 built, pushed to `main` and sent. Waiting for the owner's answer: the line at the bottom of the screen (FPS, step, lines, script, draw, gpu), whether the voice speaks, how the car feels.
-**Now (30 December, 11:00):** 0.9.0. All areas on the same commit: world 47, incident 7, core 29, audio 51, rides 89, ui 48, garage 16, vehicles 47, people 22, characters 10 = 366 passed, 0 failed. Also fixed: traffic stopped dead in front of a player who caught up with it (`TrafficField`, obstacle `soon`); a figure on a stretcher could vanish with it.
+**Now (30 December, 14:20):** 0.10.0. All areas on the same commit 0e678ea: world 47, incident 7, core 34, audio 51, rides 89, ui 56, garage 16, vehicles 58, people 22, characters 10 = 390 passed, 0 failed. Two of them (`test_upgrades_cost_more...` in garage, `test_every_button_does_something` in ui) had stopped at a script error in the test itself, which the runner counts as passed. Both tests are corrected and pass to the end; no game code changed. After a run always search the logs for `SCRIPT ERROR`.
+APK `RideWala-0.10.0.apk`, 147 MB, built from commit 0e678ea; start-up with all four vehicles checked on its files, 0 memory errors under valgrind. Not tried on the tablet.
+Battery rickshaw: `vehicles/e_rickshaw.tscn`, kind `erick`, up to 25 km/h, own fare in `FareCalculator.RATES`, own motor sound and horn; `electric` in its spec turns fuel into battery and charging in the garage and leaves out the lines about petrol. Model from `art/erickshaw`.
+Meme band: 15 stings and 5 songs, own melodies played by `tools/voice/make_meme_band.py` with recorded instruments (FluidR3, MIT; VSCO 2, CC0). `meme.json` says which event plays what. It replaces the synthetic music.
+HUD: smoked glass, `ui/hud.gd`, `ui/theme/ui_mesh.gd`. The road window (20 to 80 % of the width, 16 to 56 % of the height) stays empty, `test_glass.gd`. `test_signal_view.gd` asks for four vehicles, six views, four screens and four distances up to 40 m whether a lamp of the own signal is in free view: 3456 of 3456. With `NEAR_ONLY=1`, that is without the second heads, the test finds it hidden in 671 of 3456. The seventh view, cinema, moves by itself and is not part of that test. The strip on top also shows the next signal with a countdown (`signal_chip.gd`).
+Second signal heads across the junction: `CityBuilder.signal_heads`, fourth value `true`; no post, building or stop has moved for them.
+Seven views (`vehicles/chase_camera.gd`): chase, wide, driver, dashboard, bonnet, cinema, free look. A tap changes, holding the button opens the choice.
+Ground shadows: `world/shade_card.gd`, one card under every vehicle and person, on every quality step.
+Quality control climbs back: the tablet photo of 0.9.0 showed step 6, 713 lines, steady 30, no shadows, although the graphics chip needed only 22.8 of 33 ms. Now a lost step is tried again after 16 calm seconds if the chip has room, twice at most (`QualityGovernor._may_try`).
+Name: RideWala, decided by the owner. Logo, launcher icon, splash (`tools/brand/make_brand.py`), title and `ui/loading_screen.gd`. Package id, signing key, save file and repository keep their old names, so the APK installs over the old one. Never rename them.
+Not proven: frame rate on the real tablet, how the music sounds to a person, the Gujarati and Hindi texts by a native speaker, the trademark (ipindia.gov.in, classes 9 and 41), and the licence terms of the AI tool that made the logo.
+**Before:** 0.9.0 (30 December, 11:00). All areas on the same commit: world 47, incident 7, core 29, audio 51, rides 89, ui 48, garage 16, vehicles 47, people 22, characters 10 = 366 passed, 0 failed. Also fixed: traffic stopped dead in front of a player who caught up with it (`TrafficField`, obstacle `soon`); a figure on a stretcher could vanish with it.
 Old city: `tools/osm/README.md` "Streets that join later"; `CityBuilder.new_streets(plan, full, level, spots)`, `RoadLayout.new(pack, upto)`; sights in `monument_kit.gd` (`jali_mosque`, `fort`, `three_gates`, `bastion`) and `CityBuilder._yard`. Against the 0.8.0 APK: 12 of 1170 lots (houses and trees) and 23 of 4988 boxes gone, all on the new streets; every old stop stands. The demo town is unchanged.
 The export had dropped the lists in the city packs since the first version, see "The APK is not the project" in `CONVENTIONS.md`. Run `tools/check_export.sh` for every release.
 A larger town: people live within 260 m of the player (`CrowdField._follow`), vehicles appear on near lanes, everything drawn in one go has a box that follows the player (`CityWorld.draw_box`), firm ground is as large as the plan, police and ambulance start from roads near the scene (`RoadGraph.places_between`). Walkways are worked out on a second core; building Ahmedabad takes 3.4 s here (0.8.0: 2.5 s).
@@ -66,7 +80,7 @@ Bridges: `RoadLayout.decks`/`lift()` give the height, `RoadLayout.new(pack, fals
 Sights: `world/monument_kit.gd` (own designs), placed from `monuments` in the zone file; `world/kite_field.gd`. Speed test: pause menu, `core/speed_test.gd` circles the vehicle eight times with one part switched off each time and `ui/speed_card.gd` shows one page to photograph or copy. Read it like this: if "half pixels" is much faster the graphics chip is the limit; if "no traffic" or "no people" is, the scripts are.
 Not proven: frame rate and memory on the tablet since 0.1.1, the Android file picker for own sound packs, how the voices sound to a person, and the Gujarati and Hindi texts by a native speaker. Drift, jump, U-turn and overtake were only tested with simulated motion.
 3. Owner listens to the voices (are the Gujarati lines natural, too often, too loud?) and tries an accident. Tune in `voice_events.gd` and `incident_director.gd`.
-4. E-rickshaw (battery) as the fourth vehicle: nothing written yet. Manek Chowk and Khanpur as the next addition (level 3). Denser traffic and crowds if the tablet has room.
+4. New home screen: a sample goes to the owner first, build it only after his yes. Then the city Gandhinagar (`wip/gandhinagar`), which takes the place of Sabarpur in the choice of cities. Manek Chowk and Khanpur as the next addition (level 3). Denser traffic and crowds if the tablet has room.
 5. Later: more vehicles, hired drivers, events, Play Store bundle. Old people in `assets/characters` (all but `helmet*` and `person.gdshader`) can go; they are already left out of the APK.
 
 ## Setting up a new cloud workspace
