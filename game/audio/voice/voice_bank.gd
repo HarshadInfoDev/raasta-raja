@@ -56,6 +56,7 @@ var _asked: Dictionary = {}        ## path -> true while it loads
 
 
 ## One for the whole session, so nobody repeats himself after a visit to the title screen.
+var left_out: PackedStringArray = []  ## lines that make no sense in the vehicle of today
 static func shared() -> VoiceBank:
 	if _shared == null:
 		_shared = VoiceBank.new()
@@ -194,7 +195,7 @@ func pick(event: String, role: String, who: Variant, lang: String, rng: RandomNu
 	var fit: Array[Line] = []
 	var voiced: Array[Line] = []
 	for l: Line in pool(event, role):
-		if l.cheeky and not unfiltered: continue
+		if l.cheeky and not unfiltered or left_out.has(l.id): continue
 		if (l.clips.get(lang, {}) as Dictionary).has(voice): voiced.append(l)      # whoever recorded it may say it
 		elif _suits(l.sex, facts.get("sex", "any")) and _suits(l.age, facts.get("age", "any")): fit.append(l)
 	if not voiced.is_empty(): fit = voiced

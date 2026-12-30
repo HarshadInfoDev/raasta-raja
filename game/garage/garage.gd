@@ -29,7 +29,7 @@ const GAIN: Dictionary = {"engine": 0.07, "brakes": 0.06, "tyres": 0.04, "seats"
 const PRICES: Dictionary = {"engine": [25000, 60000, 140000], "brakes": [15000, 40000, 90000],
 	"tyres": [18000, 45000, 100000], "seats": [12000, 30000, 70000]}
 ## Repairs of a wreck, and the factor for upgrades.
-const KINDS: Dictionary = {"bike": {"repair": 9000, "factor": 70}, "auto": {"repair": 15000, "factor": 100}, "car": {"repair": 32000, "factor": 160}}
+const KINDS: Dictionary = {"bike": {"repair": 9000, "factor": 70}, "auto": {"repair": 15000, "factor": 100}, "car": {"repair": 32000, "factor": 160}, "erick": {"repair": 11000, "factor": 75}}
 const PAINT_PAISE := 15000
 const FACTORY := "factory"
 const PAINTS: Dictionary = {"factory": Color.WHITE, "marigold": Color("D98A12"), "plum": Color("6A2C6C"), "kite": Color("A3203F"),
@@ -105,6 +105,10 @@ func tick(dt: float) -> void:
 
 
 # --- What it costs, in paise. Always whole rupees. ---
+
+## A battery instead of a tank.
+func is_electric() -> bool: return _base != null and _base.electric
+
 
 func fuel_price() -> int:
 	return _rupees((1.0 - mine.fuel) * RANGE_KM * float(FareCalculator.RATES[kind].running_per_km) * FUEL_SHARE)

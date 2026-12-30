@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://vehicles/ride_vehicle.gd" id="1"]
+[ext_resource type="Resource" path="res://vehicles/specs/e_rickshaw.tres" id="2"]
+
+[node name="ERickshaw" type="RigidBody3D"]
+script = ExtResource("1")
+spec = ExtResource("2")

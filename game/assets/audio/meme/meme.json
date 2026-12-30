@@ -1,106 +1,194 @@
 {
- "dhol_drop.ogg": {
+ "big_boom.ogg": {
   "events": [
-   "overtake",
-   "drift",
-   "combo_calm",
-   "goal_step"
+   "near_miss",
+   "stunt_jump",
+   "overtaken",
+   "police_near",
+   "wrong_turn"
   ],
   "kind": "sting",
-  "s": 3.38
+  "s": 2.06
  },
- "flute_surprise.ogg": {
+ "serial_shock.ogg": {
   "events": [
-   "pickup_wait",
+   "otp_wrong",
+   "cancel",
+   "mission_failed",
    "wrong_turn",
-   "uturn_wrong",
-   "tip",
-   "near_miss"
+   "low_rating",
+   "pickup_wait"
   ],
   "kind": "sting",
-  "s": 2.6
+  "s": 5.13
  },
- "band_gag.ogg": {
+ "sad_violin.ogg": {
+  "events": [
+   "low_rating",
+   "cancel",
+   "mission_failed",
+   "engine_dead",
+   "memo_speeding"
+  ],
+  "kind": "sting",
+  "s": 6.4
+ },
+ "bidaai_shehnai.ogg": {
+  "events": [
+   "mission_failed",
+   "engine_dead",
+   "memo_signal",
+   "memo_wrong_side",
+   "cancel"
+  ],
+  "kind": "sting",
+  "s": 6.6
+ },
+ "trombone_fail.ogg": {
   "events": [
    "crash_small",
-   "crash_big",
-   "horn_spam",
-   "stunt_jump",
-   "overtaken"
+   "uturn_wrong",
+   "memo_signal",
+   "memo_speeding",
+   "memo_wrong_side",
+   "low_rating"
   ],
   "kind": "sting",
-  "s": 4.08
+  "s": 4.44
  },
- "suspense_tabla.ogg": {
-  "events": [
-   "police_near",
-   "red_light_wait",
-   "otp_wrong"
-  ],
-  "kind": "sting",
-  "s": 4.92
- },
- "victory_shehnai.ogg": {
+ "baraat_band.ogg": {
   "events": [
    "mission_done",
    "high_rating",
    "day_record",
-   "police_escape"
+   "goal_step"
   ],
   "kind": "sting",
-  "s": 3.67
+  "s": 6.2
  },
- "defeat_harmonium.ogg": {
+ "hero_entry.ogg": {
   "events": [
-   "mission_failed",
-   "low_rating",
-   "cancel",
-   "engine_dead",
-   "memo_signal",
-   "memo_speeding",
-   "memo_wrong_side"
+   "day_record",
+   "police_escape",
+   "mission_done",
+   "stunt_jump",
+   "drift",
+   "overtake"
   ],
   "kind": "sting",
-  "s": 4.53
+  "s": 5.8
  },
- "cow_parade.ogg": {
+ "sneaky_pizz.ogg": {
+  "events": [
+   "police_near",
+   "red_light_wait",
+   "pickup_wait"
+  ],
+  "kind": "sting",
+  "s": 4.6
+ },
+ "clumsy_tuba.ogg": {
   "events": [
    "cow_ahead",
+   "ride_slow",
+   "uturn_wrong"
+  ],
+  "kind": "sting",
+  "s": 4.27
+ },
+ "scratch_crickets.ogg": {
+  "events": [
+   "wrong_turn",
+   "otp_wrong",
+   "uturn_wrong",
    "ride_slow"
   ],
   "kind": "sting",
-  "s": 3.92
+  "s": 5.27
  },
- "coin_dance.ogg": {
+ "chappal.ogg": {
+  "events": [
+   "crash_small",
+   "horn_spam",
+   "overtaken"
+  ],
+  "kind": "sting",
+  "s": 3.4
+ },
+ "horn_party.ogg": {
+  "events": [
+   "overtake",
+   "combo_calm",
+   "goal_step",
+   "horn_spam"
+  ],
+  "kind": "sting",
+  "s": 3.8
+ },
+ "paisa_sitar.ogg": {
   "events": [
    "pay_cash",
    "pay_upi",
    "tip"
   ],
   "kind": "sting",
-  "s": 2.31
+  "s": 3.19
+ },
+ "wow_harp.ogg": {
+  "events": [
+   "tip",
+   "high_rating",
+   "near_miss"
+  ],
+  "kind": "sting",
+  "s": 3.8
+ },
+ "dhol_drop.ogg": {
+  "events": [
+   "drift",
+   "combo_calm",
+   "police_escape",
+   "mission_done",
+   "overtake"
+  ],
+  "kind": "sting",
+  "s": 5.0
  },
  "chase_groove.ogg": {
   "events": [
    "police_chase"
   ],
   "kind": "loop",
-  "s": 25.92
+  "s": 33.84
  },
- "sleepy_raga.ogg": {
+ "chai_break.ogg": {
   "events": [
    "long_jam",
    "traffic_jam",
    "red_light_wait"
   ],
   "kind": "loop",
-  "s": 33.0
+  "s": 40.32
  },
  "kite_day.ogg": {
   "events": [
    "ride_start"
   ],
   "kind": "loop",
-  "s": 28.0
+  "s": 43.78
+ },
+ "gali_groove.ogg": {
+  "events": [
+   "ride_start"
+  ],
+  "kind": "loop",
+  "s": 38.4
+ },
+ "raat_ride.ogg": {
+  "events": [
+   "ride_start"
+  ],
+  "kind": "loop",
+  "s": 41.44
  }
 }

@@ -3,7 +3,7 @@ extends TestCase
 const FakeVehicle := preload("res://tests/rides/fake_vehicle.gd")
 const S := RideManager.State
 const SAVE := "user://test_garage.json"
-const SCENES: Dictionary = {"auto": "res://vehicles/auto_rickshaw.tscn", "bike": "res://vehicles/bike.tscn", "car": "res://vehicles/car.tscn"}
+const SCENES: Dictionary = {"auto": "res://vehicles/auto_rickshaw.tscn", "bike": "res://vehicles/bike.tscn", "car": "res://vehicles/car.tscn", "erick": "res://vehicles/e_rickshaw.tscn"}
 
 class Dents:
 	extends Node

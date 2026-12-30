@@ -2,7 +2,7 @@ extends Node3D
 ## Joins the areas: title, city, vehicle, people, ride loop, HUD, sound, weather and automatic quality.
 
 const DAY_MINUTES := 48.0
-const VEHICLES := {"auto": "res://vehicles/auto_rickshaw.tscn", "bike": "res://vehicles/bike.tscn", "car": "res://vehicles/car.tscn"}
+const VEHICLES := {"auto": "res://vehicles/auto_rickshaw.tscn", "bike": "res://vehicles/bike.tscn", "car": "res://vehicles/car.tscn", "erick": "res://vehicles/e_rickshaw.tscn"}
 const SAVE_PATH := "user://raasta_raja_save.json"
 const STUCK_S := 3.0
 const QUALITY_PATH := "user://quality.cfg"
@@ -59,7 +59,7 @@ func show_title() -> void:
 	_title_layer.add_child(title)
 	title.play_pressed.connect(func() -> void: start(str(_settings.value("vehicle"))))
 
-## Builds the city and everything in it. `kind` is "auto", "bike" or "car".
+## Builds the city and everything in it. `kind` is one of VEHICLES.
 func start(kind: String) -> void:
 	if world != null: return
 	await get_tree().process_frame
@@ -79,7 +79,7 @@ func start(kind: String) -> void:
 	driver = HumanAvatar.new()
 	add_child(driver)
 	driver.setup(1, "driver")
-	driver.play("drive_" + kind)
+	driver.play("drive_" + HumanAvatar.pose_kind(kind))
 	driver.sit_at(vehicle.mount_point("SeatDriver"))
 	driver.set_hand_targets(vehicle.mount_point("HandL"), vehicle.mount_point("HandR"))
 

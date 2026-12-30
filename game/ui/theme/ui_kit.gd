@@ -38,7 +38,7 @@ const ICON_CELLS: Dictionary = {
 	"cash": Rect2(612,4,96,96), "chat": Rect2(764,4,96,96), "check": Rect2(4,108,96,96), "close": Rect2(156,108,96,96),
 	"earnings": Rect2(308,108,96,96), "erase": Rect2(460,108,96,96), "globe": Rect2(612,108,96,96), "grabber": Rect2(764,108,60,72),
 	"home": Rect2(4,212,96,96), "horn": Rect2(156,212,96,96), "leave": Rect2(308,212,96,96), "left": Rect2(460,212,96,96),
-	"car": Rect2(4,420,144,96), "garage": Rect2(156,420,96,96),
+	"car": Rect2(4,420,144,96), "garage": Rect2(156,420,96,96), "erick": Rect2(308,420,144,96),
 	"pause": Rect2(612,212,96,96), "person": Rect2(764,212,96,96), "phone": Rect2(4,316,96,96), "play": Rect2(156,316,96,96),
 	"right": Rect2(308,316,96,96), "settings": Rect2(460,316,96,96), "star": Rect2(612,316,96,96), "trip": Rect2(764,316,96,96),
 }

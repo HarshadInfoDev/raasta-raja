@@ -49,6 +49,7 @@ enum Kind { AUTO, BIKE, CAR }
 @export var lateral_g_free: float = 0.80                 ## full stick lateral g, assist off
 
 @export_group("Engine")
+@export var electric: bool = false                       ## a battery instead of a tank: other words, and it is silent at rest
 @export var peak_torque_nm: float = 15.0
 @export var torque_curve: PackedFloat32Array = PackedFloat32Array([0.7, 0.85, 0.95, 1.0, 0.95, 0.75, 0.0]) ## over rpm 0..max
 @export var idle_rpm: float = 1100.0

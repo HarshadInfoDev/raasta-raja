@@ -20,8 +20,10 @@ const PITCH := 0.03                ## a little different every time
 ## Strangers are a little louder than the player's own people, because they call across a street.
 const STRANGER_DB := 3.0
 ## From inside the vehicle, by kind: how much softer, and above which frequency the distance dulls a voice.
-const OUTSIDE_DB := {"auto": -2.5, "car": -6.0, "bike": 0.0}
-const OUTSIDE_HZ := {"auto": 2600.0, "car": 1400.0, "bike": 3500.0}
+## Not said in a vehicle that runs on a battery.
+const PETROL_LINES: PackedStringArray = ["engine_dead_01", "cancel_03", "horn_spam_05"]
+const OUTSIDE_DB := {"auto": -2.5, "car": -6.0, "bike": 0.0, "erick": -1.0}
+const OUTSIDE_HZ := {"auto": 2600.0, "car": 1400.0, "bike": 3500.0, "erick": 3400.0}
 const OPEN_AIR_HZ := 3500.0
 const OWN: PackedStringArray = ["driver", "passenger"]
 
@@ -86,6 +88,8 @@ func bind(main: Node) -> void:
 	_main = main
 	if settings == null: settings = UiSettings.shared()
 	if bank == null: bank = VoiceBank.shared()
+	var own: Object = main.get(&"vehicle")
+	bank.left_out = PETROL_LINES if own != null and own.get(&"spec") != null and own.get(&"spec").electric else PackedStringArray()
 	for b: StringName in [SoundBank.BUS_VOICE, SoundBank.BUS_COMIC, SoundBank.BUS_CITY, SoundBank.BUS_VEHICLE]: SoundBank.bus(b)
 	_duckers = [SoundBank.ducker(SoundBank.BUS_CITY), SoundBank.ducker(SoundBank.BUS_VEHICLE)]
 	for i in SPEAKERS:

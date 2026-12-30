@@ -7,6 +7,7 @@ const HATCHBACK: Dictionary = {"base": 5500, "per_km": 1800, "per_min": 200, "co
 const RATES: Dictionary = {
 	"bike": {"base": 2000, "per_km": 800, "per_min": 100, "commission_pct": 15, "running_per_km": 220},
 	"auto": {"base": 3000, "per_km": 1400, "per_min": 150, "commission_pct": 15, "running_per_km": 380},
+	"erick": {"base": 2000, "per_km": 1000, "per_min": 120, "commission_pct": 12, "running_per_km": 90},
 	"car": HATCHBACK, "hatchback": HATCHBACK,
 }
 

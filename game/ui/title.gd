@@ -65,7 +65,7 @@ func _ready() -> void:
 	play = KitButton.make("", "", "play")
 	resume_available = resume_available
 	play.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	play.custom_minimum_size = Vector2(330, 112)
+	play.custom_minimum_size = Vector2(296, 112)
 	play.add_theme_font_size_override("font_size", 36)
 	play.focus_mode = Control.FOCUS_ALL
 	play.pressed.connect(func() -> void: play_pressed.emit())
@@ -77,8 +77,8 @@ func _ready() -> void:
 	_row.add_child(play)
 	for kind: String in UiSettings.VEHICLES:
 		var v := KitButton.make("", "HudButton", kind)
-		v.custom_minimum_size = Vector2(128, 112)
-		v.add_theme_constant_override("icon_max_width", 92)
+		v.custom_minimum_size = Vector2(118, 112)
+		v.add_theme_constant_override("icon_max_width", 90)
 		v.pressed.connect(func() -> void: settings.put("vehicle", kind))
 		vehicle_buttons[kind] = v
 		_row.add_child(v)

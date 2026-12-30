@@ -177,8 +177,8 @@ func show_goals(goals: DailyGoals) -> void:
 ## The garage on the phone, and a note when the vehicle wants something.
 func show_garage(garage: Garage) -> void:
 	phone.garage.show_garage(garage)
-	garage.fuel_low.connect(show_toast.bind("ui_fuel_low", {}))
-	garage.fuel_empty.connect(show_toast.bind("ui_fuel_empty", {}))
+	garage.fuel_low.connect(show_toast.bind("ui_charge_low" if garage.is_electric() else "ui_fuel_low", {}))
+	garage.fuel_empty.connect(show_toast.bind("ui_charge_empty" if garage.is_electric() else "ui_fuel_empty", {}))
 	garage.worn.connect(show_toast.bind("ui_worn", {}))
 
 

@@ -11,6 +11,7 @@ var page_buttons: Array[KitButton] = []
 var fuel_button: KitButton
 var service_button: KitButton
 var fuel_bar: ProgressBar
+var fuel_label: Label
 var health_bar: ProgressBar
 var upgrade_buttons: Dictionary = {}
 var paint_buttons: Dictionary = {}
@@ -66,7 +67,9 @@ func _care() -> Control:
 		inner.add_theme_constant_override("separation", 0)
 		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var line := row(14)
-		line.add_child(UiKit.label(r[0], "CaptionLabel"))
+		var name_ := UiKit.label(r[0], "CaptionLabel")
+		if r[0] == "ui_fuel": fuel_label = name_
+		line.add_child(name_)
 		line.add_child(r[1])
 		inner.add_child(line)
 		inner.add_child(r[2])
@@ -105,16 +108,18 @@ func refresh() -> void:
 	note.text = UiText.t("ui_garage_later") if not free and page > 0 else UiText.t("ui_garage_money", {"sum": UiText.money(money, false)})
 	match page:
 		0:
+			var battery := garage.is_electric()
+			fuel_label.text = "ui_charge" if battery else "ui_fuel"
 			fuel_bar.value = garage.mine.fuel
 			health_bar.value = 1.0 - garage.mine.wear
-			_offer(fuel_button, "ui_fuel_fill", garage.fuel_price(), "ui_fuel_full", money >= 100)
+			_offer(fuel_button, "ui_charge_fill" if battery else "ui_fuel_fill", garage.fuel_price(), "ui_charge_full" if battery else "ui_fuel_full", money >= 100)
 			_offer(service_button, "ui_service", garage.service_price(), "ui_service_good", free and money >= garage.service_price())
 		1:
 			for what: String in upgrade_buttons:
 				var b := upgrade_buttons[what] as KitButton
 				var price := garage.upgrade_price(what)
 				var level: int = garage.mine.levels[what]
-				b.text = "%s  %s\n%s" % [UiText.t(NAMES[what]), "%d / %d" % [level, Garage.MAX_LEVEL],
+				b.text = "%s  %s\n%s" % [UiText.t("ui_up_motor" if what == "engine" and garage.is_electric() else NAMES[what]), "%d / %d" % [level, Garage.MAX_LEVEL],
 					UiText.money(price, false) if price > 0 else UiText.t("ui_up_best")]
 				b.disabled = price <= 0 or not free or money < price
 		2:

@@ -181,6 +181,50 @@ def engine(kind, layer, rng):
     return quiet_start(level(x, [0.17, 0.19, 0.20, 0.21][step]))
 
 
+# ---------------------------------------------------------------- electric motor
+MOTOR = {"idle": 300, "low": 1000, "mid": 2000, "high": 3000}
+
+
+def motor(layer, rng):
+    """A hub motor with a worn reduction gear: no beat at all, a rising whine and a little tyre-like hush."""
+    rpm = MOTOR[layer]
+    rev = rpm / 60.0
+    n = round(round(2.4 * rev) / rev * SR)
+    x = np.zeros(n)
+    # Gear teeth, their overtone, and the magnets passing by; each breathes a little, a whole number of times per loop.
+    for k, (order, gain) in enumerate([(9, 0.55), (18, 0.42), (27, 0.16), (44, 0.30), (88, 0.12)]):
+        hz = order * rev
+        if hz > 7000: continue
+        sway = 1.0 + 0.22 * np.sin(2 * np.pi * (3 + 2 * k) * np.arange(n) / n + rng.uniform(0, 6.28))
+        x += gain * sway * np.sin(turns(SR, n, hz) + 0.10 * np.sin(2 * np.pi * (5 + k) * np.arange(n) / n)) * (1.0 if hz > 120 else hz / 120)
+    hush = shaped_noise(n, SR, band(300, 2600, 1), rng)
+    x = x / np.sqrt(np.mean(x ** 2)) + hush / np.sqrt(np.mean(hush ** 2)) * {"idle": 0.5, "low": 0.35, "mid": 0.30, "high": 0.32}[layer]
+    return level(x, 0.13)
+
+
+def bulb_horn(rng):
+    """A brass horn with a rubber bulb: "paa-pom". Squeezing sounds bright and a little sharp, letting go falls back."""
+    n = round(0.98 * SR)
+    t = np.arange(n) / SR
+    env, hz = np.zeros(n), np.full(n, 240.0)
+    for start, length, top, low, loud in [(0.0, 0.40, 262.0, 236.0, 1.0), (0.46, 0.44, 212.0, 178.0, 0.9)]:
+        u = np.clip((t - start) / length, 0, 1)
+        on = (t >= start) & (t < start + length)
+        env[on] = (loud * np.sin(np.pi * u ** 0.42) ** 0.8)[on]
+        hz[on] = (low + (top - low) * np.exp(-((u - 0.22) / 0.30) ** 2))[on]
+    phase = 2 * np.pi * np.cumsum(hz) / SR
+    reed = np.tanh(3.2 * np.sin(phase) + 1.1 * np.sin(2 * phase + 0.4))
+    def bell(f):          # what the brass funnel lets out: it honks where small speakers can follow
+        g = 0.10
+        for c, w, a in [(720, 260, 1.0), (1450, 380, 1.0), (2500, 520, 0.6)]: g = g + a * np.exp(-((f - c) / w) ** 2)
+        return g * band(180, 7000)(f)
+    tone = circ_filter(reed * env, SR, bell)
+    tone /= np.abs(tone).max()
+    puff = shaped_noise(n, SR, band(700, 4200, 1), rng) * env
+    x = tone + 0.05 * puff / np.sqrt(np.mean(puff ** 2))
+    return level(x, 0.22)
+
+
 # ---------------------------------------------------------------- horns and road
 
 
@@ -360,6 +404,9 @@ for _l in ENGINES["car"]["layers"]:
     LOOPS["engine_car_%s" % _l] = (SR, lambda rng, l=_l: engine("car", l, rng))
 # Two notes a third apart, the polite horn of a small car.
 LOOPS["horn_car"] = (SR, lambda rng: horn(415, 494, [(850, 320, 1.0), (1750, 450, .75), (2800, 650, .3)], 2.2))
+for _l in MOTOR:
+    LOOPS["engine_erick_%s" % _l] = (SR, lambda rng, l=_l: motor(l, rng))
+LOOPS["horn_erick"] = (SR, bulb_horn)
 SHOTS = {
     "ui_tap": (SR, ui_tap), "payment_success": (SR, payment_success), "otp_ok": (SR, otp_ok),
     "otp_wrong": (SR, otp_wrong), "collision_thud": (SR, collision_thud), "indicator_tick": (SR, indicator_tick),

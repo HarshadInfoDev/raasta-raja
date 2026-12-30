@@ -6,7 +6,7 @@ extends Node
 ## A vehicle with a door (the car) has it opened before anybody passes and shut before the ride goes on.
 
 const REACH_M := 0.12
-const RIDE_ANIM := {"auto": "sit_auto", "bike": "sit_bike", "car": "sit_car"}
+const RIDE_ANIM := {"auto": "sit_auto", "bike": "sit_bike", "car": "sit_car", "erick": "sit_auto"}
 
 signal seated
 signal left

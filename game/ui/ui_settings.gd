@@ -5,7 +5,7 @@ extends RefCounted
 signal changed(key: String)
 
 const PATH := "user://settings.cfg"
-const VEHICLES: Array[String] = ["auto", "bike", "car"]
+const VEHICLES: Array[String] = ["auto", "bike", "car", "erick"]
 const MEME_MODES: Array[String] = ["clean", "unfiltered"]
 const VOICE_LANGUAGES: Array[String] = ["auto", "en", "gu", "hi"]  ## auto = as the menu
 const STEER_WHEEL := 0

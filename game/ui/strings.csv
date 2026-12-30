@@ -197,6 +197,12 @@ ui_fuel_fill,Fill up,ભરાવો,भरवाएँ
 ui_fuel_full,Tank is full,ટાંકી ભરેલી છે,टंकी भरी है
 ui_fuel_low,"Fuel is low. Fill up in the garage.","બળતણ ઓછું છે. ગેરેજમાં ભરાવો.","ईंधन कम है। गैराज में भरवाएँ।"
 ui_fuel_empty,"Tank is empty! Fill up in the garage.","ટાંકી ખાલી! ગેરેજમાં ભરાવો.","टंकी खाली! गैराज में भरवाएँ।"
+ui_charge,Battery,બેટરી,बैटरी
+ui_charge_fill,Charge,ચાર્જ કરો,चार्ज करें
+ui_charge_full,Fully charged,પૂરી ચાર્જ છે,पूरी चार्ज है
+ui_charge_low,"The battery is low. Charge it in the garage.","બેટરી ઓછી છે. ગેરેજમાં ચાર્જ કરો.","बैटरी कम है। गैराज में चार्ज करें।"
+ui_charge_empty,"The battery is empty! Charge it in the garage.","બેટરી ખાલી! ગેરેજમાં ચાર્જ કરો.","बैटरी खाली! गैराज में चार्ज करें।"
+ui_up_motor,Motor,મોટર,मोटर
 ui_condition,Condition,હાલત,हालत
 ui_service,Service,સર્વિસ,सर्विस
 ui_service_good,All in good shape,બધું બરાબર છે,सब ठीक है

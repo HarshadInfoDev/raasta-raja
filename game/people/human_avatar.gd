@@ -275,7 +275,12 @@ func leave_seat(new_parent: Node, where: Transform3D) -> void:
 	reset_physics_interpolation()
 
 
-## Where to stand and look before board(): a transform next to the seat. kind is auto, bike or car.
+## Vehicles that are sat in, driven and climbed into like another one share its clips.
+const SAME_POSE := {"erick": "auto"}
+static func pose_kind(kind: String) -> String: return SAME_POSE.get(kind, kind)
+
+
+## Where to stand and look before board(): a transform next to the seat. kind is auto, bike, car or erick.
 func board_from(seat: Node3D, kind: String) -> Transform3D:
 	var id := _climb("get_on_", kind)
 	var f := HumanClips.facts(id)
@@ -292,7 +297,7 @@ func board(seat: Node3D, kind: String) -> void:
 	var id := _climb("get_on_", kind)
 	_boarding = "on"
 	_seat = seat
-	_start("sit_" + kind, id, 0.18)
+	_start("sit_" + pose_kind(kind), id, 0.18)
 	if get_parent() != seat: reparent(seat, true)
 	_from = seat.global_transform.orthonormalized().affine_inverse() * _from
 	_climb_step(0.0)
@@ -317,7 +322,7 @@ func is_climbing() -> bool:
 
 
 func _climb(prefix: String, kind: String) -> String:
-	var id := prefix + kind
+	var id := prefix + pose_kind(kind)
 	return id + "_side" if kind == "bike" and _info.get("side_saddle", false) else id
 
 

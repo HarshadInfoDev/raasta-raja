@@ -133,21 +133,21 @@ func test_nobody_is_symmetric_or_in_step() -> void:
 
 
 func _vehicle(kind: String) -> Node3D:
-	var v := (load("res://assets/vehicles/%s.glb" % {"auto": "auto_rickshaw", "bike": "bike", "car": "car"}[kind]) as PackedScene).instantiate() as Node3D
+	var v := (load("res://assets/vehicles/%s.glb" % {"auto": "auto_rickshaw", "bike": "bike", "car": "car", "erick": "e_rickshaw"}[kind]) as PackedScene).instantiate() as Node3D
 	v.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF      # the test moves it between frames
 	add_child(v)
 	return v
 
 
 func _kinds() -> PackedStringArray:
-	return ["auto", "bike", "car"] if ResourceLoader.exists("res://assets/vehicles/car.glb") else ["auto", "bike"]
+	return ["auto", "bike", "car", "erick"]
 
 
 func test_hands_hold_the_grips() -> void:
 	for kind in _kinds():
 		var v := _vehicle(kind)
 		var h := _avatar(0, "driver")
-		h.play("drive_" + kind)
+		h.play("drive_" + HumanAvatar.pose_kind(kind))
 		h.sit_at(v.find_child("SeatDriver", true, false) as Node3D)
 		h.set_hand_targets(v.find_child("HandL", true, false) as Node3D, v.find_child("HandR", true, false) as Node3D)
 		var pivot := v.find_child("SteerPivot", true, false) as Node3D
