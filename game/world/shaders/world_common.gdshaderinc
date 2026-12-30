@@ -14,3 +14,14 @@ vec3 lamp_light(vec3 wp, vec3 wn) {
 	vec3 l = texture(lamp_map, u).rgb;
 	return l * (1.0 + l) * 1.25 * h * (0.72 + 0.28 * wn.y) * night;
 }
+
+// The player's headlight on the road. A real lamp that low hardly lights flat ground in a lambert model, while real
+// tar and paint throw it back, so its pool is painted here. head_at: lamp position and strength, head_dir: heading.
+uniform vec4 head_at = vec4(0.0);
+uniform vec2 head_dir = vec2(0.0, -1.0);
+vec3 head_light(vec3 p) {
+	if (head_at.w <= 0.0) return vec3(0.0);
+	vec2 r = p.xz - head_at.xz; float f = dot(r, head_dir); float s = dot(r, vec2(-head_dir.y, head_dir.x));
+	float w = 0.9 + f * 0.17;
+	return vec3(1.0, 0.86, 0.62) * (smoothstep(0.4, 4.5, f) * smoothstep(48.0, 14.0, f) * exp(-s * s / (w * w)) * head_at.w);
+}

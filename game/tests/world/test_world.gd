@@ -145,6 +145,15 @@ func test_traffic_bodies_stand_only_near_the_player() -> void:
 		if not _errors.is_empty(): break
 	check(close > 0 and away > 0, "both cases seen"); w.set_player(null); me.free()
 
+func test_headlight_lights_the_road_only_while_on() -> void:
+	var w := world(); var t := Transform3D(Basis.IDENTITY, Vector3(3, 1, 5))
+	w.set_headlight(t, true)
+	for k: String in ["asphalt", "paint"]:
+		var h: Vector4 = w._mats[k].get_shader_parameter("head_at"); check(h.w > 0.0 and is_equal_approx(h.x, 3.0), k + " is lit")
+		equal(w._mats[k].get_shader_parameter("head_dir"), Vector2(0, -1), "ahead of the lamp")
+	w.set_headlight(t, false)
+	for k: String in ["asphalt", "paint"]: equal((w._mats[k].get_shader_parameter("head_at") as Vector4).w, 0.0, k + " is dark again")
+
 func test_quality_and_weather_switches() -> void:
 	var w := world()
 	for q in 3:

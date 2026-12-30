@@ -24,6 +24,12 @@ static func grade(kind: String, strength: float, speed: float) -> int:
 	if kind == "person": return 1 if speed < 2.0 else (2 if speed < 5.0 else 3)
 	return 0 if strength < 2.5 else (1 if strength < 5.0 else (2 if strength < 9.0 else 3))
 
+## The same point, but not over the parapet when this happened on a bridge.
+func firm(p: Vector3) -> Vector3:
+	if room == INF: return p
+	var out := (p - lane_point).dot(left)
+	return p + left * (clampf(out, -(lane_right * 2.0 + kerb + room), kerb + room) - out)
+
 ## A point `along` metres down the road and `out` metres left of the kerb (negative: on the road).
 func beside(along: float, out: float) -> Vector3:
 	var p := lane_point + dir * along + left * (kerb + minf(out, room))

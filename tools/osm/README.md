@@ -26,9 +26,13 @@ Street lines, junction positions, crossing angles, distance between the two carr
 | Gujarati and Hindi names | Transliterated by us; OSM has none for these streets. To be checked by a local reader |
 
 ## Differences from the real place
-- Nehru Bridge and Swami Vivekananda (Ellis) Bridge cross **over** the Riverfront road. The engine has one level, so the western approaches meet it at a crossroads and the bridges end there.
+- Nehru Bridge and Swami Vivekananda (Ellis) Bridge cross **over** the Riverfront road. Here they meet it at a crossroads with signals, rise over the water and can be driven.
+- The bridges and the riverside road on the east bank come from `extra` in the zone file (see below). They follow the water line of the pack and are **not** measured from OSM. The houses beside that road are our own building kit in old-town style. The streets behind it do not exist yet.
 - Ellis Flyover, the railway and the metro are left out. Streets that only connect through them are left out as well.
 - The Riverfront road, Surendra Mangaldas Road and the northern link have one wide lane each way, because the lane graph cannot yet drop a lane at a corner.
 - Ashram Road ends at the northern and southern junction of the zone. Roundabouts are plain junctions.
 - `lead` in the zone file bends the first 25 to 30 m of three streets so that neighbours leave a junction at a usable angle.
 - `water_dir` is 1.8 long instead of 1, only to make the ground reach the western edge.
+
+## Additions that OSM does not give
+`extra` in the zone file holds them; `python3 tools/osm/apply_extra.py tools/osm/zones/ahmedabad_zone1.json` puts them into the pack. Run it after every import. Roads marked `late` are built after everything else with their own random numbers, so no house, tree or stop that was there before moves. `deck` makes a straight road a bridge: `rise` metres high, `flat` metres level at both ends, `ramp` metres to climb.

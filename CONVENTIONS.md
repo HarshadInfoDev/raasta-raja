@@ -142,3 +142,6 @@ Reference studied for its mechanics only (event-triggered lines, a switch for ch
 - `MemeAudio` = the present VoiceDirector plus: stings by event, background loops, and settings `meme_audio` (on/off: comic lines, comic sounds and stings; the plain useful lines stay), `meme_mode` (`clean` default, `unfiltered`), `voice_language` (`auto` = as the menu, en, gu, hi), `volume_music`. Loops duck by 8 dB under speech and stop while it is serious.
 - Custom packs: folders in `user://meme_packs/<name>/` and, through the Android file picker, single files. A clip is bound to an event by its file name (`crash_big_1.mp3`) or in the pack screen. MP3, WAV and OGG, at most 8 s and 2 MB each, at most 60 clips. Checked while loading, never on the main thread for long, broken files are reported and skipped. The player's clips take the place of the comic line of that event; `replace` or `mix` per pack. Nothing is uploaded anywhere.
 - Cost as before: 0.15 ms of script per frame, 2 ms to start a clip, at most 12 MB of audio in memory.
+
+### Height of the road
+Everything stood at y 0 until bridges came. Use `world.layout.lift(Vector2)` or `lift3(Vector3)` for the ground height, never a plain 0. A road added to a finished city pack gets `"late": true` and goes to the end of the list; nothing that exists may move.

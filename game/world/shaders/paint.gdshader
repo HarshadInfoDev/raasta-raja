@@ -19,5 +19,5 @@ void fragment() {
 	ALBEDO = COLOR.rgb * mix(1.0, 0.6, wet) * mix(0.8, 1.1, g);
 	ALPHA = clamp(a, 0.0, 1.0);
 	ROUGHNESS = mix(0.8, 0.25, wet);
-	EMISSION = ALBEDO * lamp_light(wp, vec3(0.0, 1.0, 0.0));
+	EMISSION = ALBEDO * (lamp_light(wp, vec3(0.0, 1.0, 0.0)) + head_light(wp) * 1.3);
 }

@@ -205,6 +205,7 @@ func _fall(k: CrowdField.Walker, v: float) -> void:
 	_world.crowd.take(g)
 	_borrow(k)
 	var a := SceneActor.of_walker(k, _world.crowd, "victim"); victims.append(a)
+	if incident.room < INF: a.firm = incident.firm
 	_mind_the_mood()
 	var aside := (_vehicle.global_transform.affine_inverse() * k.pos).x
 	var away := _vehicle.global_basis.x * (1.0 if aside >= 0.0 else -1.0)
@@ -228,6 +229,7 @@ func _borrow(k: CrowdField.Walker) -> void:
 
 func _add(k: CrowdField.Walker, role: String, delay: float) -> SceneActor:
 	var a := SceneActor.of_walker(k, _world.crowd, role); people.append(a)
+	if incident.room < INF: a.firm = incident.firm
 	a.act("idle", delay).face(incident.at)
 	return a
 
@@ -358,6 +360,7 @@ func _crew(kind: String, e: EmergencyVehicle) -> void:
 	for n in 2:
 		var b := HumanAvatar.new(); add_child(b); b.setup(rng.randi(), "passenger", ids[n % ids.size()]); b.visible = false
 		var a := SceneActor.of_body(b, "officer" if duty == "police" else "medic", e.global_position, 0.0); a.ride = e; crew.append(a)
+		if incident.room < INF: a.firm = incident.firm
 
 
 func _of(role: String) -> Array[SceneActor]:
@@ -452,7 +455,7 @@ func _hurt() -> SceneActor:
 
 
 func _beside_victim() -> Vector3:
-	var p := victims[0].pos - incident.dir * 0.2 + incident.left * 0.95; p.y = _world.layout.lift3(p)
+	var p := victims[0].pos - incident.dir * 0.2 + incident.left * (0.95 if incident.room == INF else -0.95); p.y = _world.layout.lift3(p)
 	return p
 
 

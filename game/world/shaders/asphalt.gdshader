@@ -69,7 +69,7 @@ void fragment() {
 	ROUGHNESS = clamp(rough, 0.04, 1.0);
 	SPECULAR = mix(0.35, 0.55, wet);
 	NORMAL = normalize((VIEW_MATRIX * vec4(nn, 0.0)).xyz);
-	vec3 e = ALBEDO * lamp_light(wp, wn);
+	vec3 e = ALBEDO * (lamp_light(wp, wn) + head_light(wp));
 	if (wet > 0.02) {
 		float f = 0.04 + 0.96 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
 		// Without the mirror camera, stretch the lamp map towards the viewer: warm streaks under every lamp.

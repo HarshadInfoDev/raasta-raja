@@ -19,6 +19,8 @@ var clip := "idle"
 var left := 0.0                    ## seconds of the present step
 var attached := false              ## sits or lies on something that carries the figure itself
 var ride: Node3D                   ## while set, the person is carried along by this node
+## Set on a bridge: moves a point back between the parapets.
+var firm := Callable()
 var _led := false                 ## the figure is leading just now
 var _shown := ""
 var _shown_v := -1.0
@@ -69,6 +71,7 @@ func tick(dt: float) -> void:
 					clip = "idle"; steps.pop_front(); continue
 				if left <= 0.0: _place(f); left = s[3]; _led = true; (s[1] as Callable).call(f)
 				left -= dt
+				if firm.is_valid(): f.global_position = _firm(f.global_position)
 				pos = f.global_position; pos.y = _ground(pos.y); yaw = f.global_rotation.y; clip = f.current_anim; _shown = clip
 				if left > 0.0 and not (s[2] as Callable).call(f): break
 				left = 0.0; _led = false; steps.pop_front()
@@ -98,7 +101,11 @@ func _turn(want: float, dt: float) -> bool:
 	return absf(angle_difference(yaw, want)) < 0.06
 
 
+func _firm(p: Vector3) -> Vector3: return firm.call(p) if firm.is_valid() else p
+
+
 func _walk(to: Vector3, mps: float, dt: float) -> bool:
+	to = _firm(to)
 	var d := Vector3(to.x - pos.x, 0.0, to.z - pos.z); var l := d.length()
 	if l < 0.10: return true
 	var want := atan2(-d.x, -d.z)

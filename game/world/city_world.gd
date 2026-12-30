@@ -410,6 +410,17 @@ func _update_mirror() -> void:
 	for k: String in ["asphalt", "water"]: _mats[k].set_shader_parameter("mirror", want)
 	_mirror_cam.environment.ambient_light_color = sky.env.ambient_light_color; _mirror_cam.environment.ambient_light_energy = sky.env.ambient_light_energy
 
+var head_strength := 11.0
+var _head_on := false
+## Lights the road in front of the player's lamp. Costs nothing while it is off.
+func set_headlight(lamp: Transform3D, on: bool) -> void:
+	if not on and not _head_on: return
+	_head_on = on
+	var d := -lamp.basis.z; var flat := Vector2(d.x, d.z).normalized()
+	for k: String in ["asphalt", "paint"]:
+		var m: ShaderMaterial = _mats[k]
+		m.set_shader_parameter("head_at", Vector4(lamp.origin.x, lamp.origin.y, lamp.origin.z, head_strength if on else 0.0)); m.set_shader_parameter("head_dir", flat)
+
 func _process(_dt: float) -> void:
 	if _mirror == null or _mirror.render_target_update_mode == SubViewport.UPDATE_DISABLED: return
 	var cam := get_viewport().get_camera_3d()

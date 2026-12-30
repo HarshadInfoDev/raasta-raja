@@ -210,6 +210,8 @@ func _process(dt: float) -> void:
 		_weather_left = _rng.randf_range(120.0, 200.0) if _rain_goal > 0.0 else _rng.randf_range(200.0, 420.0)
 	rain = move_toward(rain, _rain_goal, dt / 20.0)
 	vehicle.grip_scale = lerpf(1.0, 0.7, rain)
+	var lamp: SpotLight3D = vehicle.visual.headlight
+	world.set_headlight(lamp.get_global_transform_interpolated(), lamp.visible)
 	_sky_in -= dt
 	if _sky_in <= 0.0:
 		_sky_in = 1.0
