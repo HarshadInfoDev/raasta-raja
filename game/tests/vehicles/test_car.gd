@@ -181,7 +181,7 @@ func test_title_offers_the_car() -> void:
 	check(title.vehicle_buttons.has("car"), "no car button")
 	var button: KitButton = title.vehicle_buttons.get("car")
 	if button != null:
-		check(button.icon != null, "no picture on the car button")
+		check((title.vehicle_buttons["car"] as MenuCard).plate._mat.get_shader_parameter("picture") is Texture2D, "no picture on the car button")
 		button.pressed.emit()
 	equal(cfg.value("vehicle"), "car", "chosen vehicle")
 	var again := UiSettings.new()

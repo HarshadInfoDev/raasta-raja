@@ -19,6 +19,7 @@ const RIDES_AT := Rect2(38, 639, 558, 131)
 const PLAY_AT := Rect2(38, 804, 596, 98)
 const BAR_AT := Rect2(1222, 33, 339, 56)
 const GEAR_AT := Rect2(1579, 31, 70, 60)
+const RIDE_NAMES: Dictionary = {"auto": "ui_ride_auto", "bike": "ui_ride_bike", "car": "ui_ride_car", "erick": "ui_ride_erick"}
 const SHORT_LANGUAGES: Dictionary = {"en": "EN"}     ## the others stand with their full name
 
 ## "auto", "bike", "car" or "erick", the player's choice. Kept in the setting "vehicle".
@@ -113,7 +114,7 @@ func _make_rides() -> void:
 		var x := (w - s.x) * 0.5; var y := 97.0 - s.y
 		var b := MenuCard.card(Rect2(RIDES_AT.position + Vector2((w + gap) * i, 0), Vector2(w, RIDES_AT.size.y)),
 			{"picture": pic, "place": Vector4(x / w, y / RIDES_AT.size.y, (x + s.x) / w, (y + s.y) / RIDES_AT.size.y)})
-		b.words.text = "ui_ride_" + kind; b.words_size = 22.0; b.words_at = 0.815
+		b.words.text = RIDE_NAMES[kind]; b.words_size = 22.0; b.words_at = 0.815
 		b.pressed.connect(func() -> void: settings.put("vehicle", kind))
 		vehicle_buttons[kind] = b; _page.add_child(b)
 	_mark_vehicle()

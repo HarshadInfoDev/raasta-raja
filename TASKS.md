@@ -42,7 +42,7 @@ Status words: `todo`, `doing`, `done`, `blocked`. Done means it was run and chec
 - [x] Meme music with recorded instruments: 15 stings, 5 songs
 - [x] Ground shadows on every quality step; quality climbs back when there is room
 - [x] Name RideWala: logo, launcher icon, splash, loading page, title
-- [ ] New home screen (waits for the owner's yes to a sample)
+- [x] New home screen, the owner gave the final picture himself
 - [x] The second city is called Gandhinagar now; its map is still the invented one, by the owner's wish
 - [x] Home screen exactly after the owner's picture, loading page with real progress (0.11.0)
 - [ ] Van as a fifth vehicle: the owner said not now
