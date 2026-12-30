@@ -357,7 +357,7 @@ func test_brand() -> void:
 func test_loading_goes_forward() -> void:
 	var l := LoadingScreen.new("Ahmedabad", 0, "bike"); add_child(l)
 	await l.step(0.08); var last := l.bar; var at := l._ride.position.x
-	for part: String in ["roads", "road_mesh", "buildings", "meshes", "collision", "life"]:
+	for part: String in ["roads", "road_mesh", "buildings", "meshes", "collision", "life", "people", "hud", "rules"]:
 		l.tick(part)
 		check(l.bar > last and l._ride.position.x > at, "%s brings the vehicle on" % part)
 		last = l.bar; at = l._ride.position.x

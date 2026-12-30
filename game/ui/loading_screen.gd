@@ -6,7 +6,8 @@ extends Control
 
 const TIPS := 6
 const AFTER: Dictionary = {"roads": [0.20, "ui_load_buildings"], "road_mesh": [0.32, "ui_load_buildings"], "buildings": [0.52, "ui_load_buildings"],
-	"meshes": [0.62, "ui_load_life"], "collision": [0.70, "ui_load_life"], "life": [0.80, "ui_load_vehicle"]}   ## finished part of the city: how far, what comes next
+	"meshes": [0.62, "ui_load_life"], "collision": [0.70, "ui_load_life"], "life": [0.80, "ui_load_vehicle"],
+	"people": [0.87, "ui_load_vehicle"], "hud": [0.93, "ui_load_vehicle"], "rules": [0.97, "ui_load_vehicle"]}   ## finished part of the city: how far, what comes next
 const ROAD_AT := Rect2(62, 560, 530, 62)
 
 var bar := 0.0

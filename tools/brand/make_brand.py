@@ -15,8 +15,8 @@ alpha = Image.fromarray(np.where(out, 0, 255).astype("uint8")).filter(ImageFilte
 logo = im.convert("RGBA"); logo.putalpha(alpha); box = Image.fromarray(((np.asarray(alpha) > 20) * (far > 30) * 255).astype("uint8")).getbbox(); box = (max(box[0] - 8, 0), max(box[1] - 8, 0), min(box[2] + 8, 1254), min(box[3] + 8, 1254))
 logo = logo.crop(box); logo.save(f"{GAME}/brand/logo.png", optimize=True)
 start = Image.new("RGB", (1600, 900), tuple(int(v) for v in NIGHT)); w = 860; s = logo.resize((w, logo.height * w // logo.width), Image.LANCZOS); start.paste(s, ((1600 - w) // 2, (900 - s.height) // 2 - 46), s)
-f = ImageFont.truetype(os.environ.get('ANEK', '/home/claude/run/fonts/AnekLatin.ttf'), 50); f.set_variation_by_axes([112, 700])          # Anek Latin, OFL
-d = ImageDraw.Draw(start); words = 'Apna Sheher.  Apni Sawari.  Apni Kamai.'; d.text((800 - d.textlength(words, f) / 2, 744), words, font=f, fill=(255, 176, 31)); start.save(f"{GAME}/brand/start.png", optimize=True)
+f = ImageFont.truetype(f"{GAME}/fonts/montserrat-latin-800-italic.ttf", 40)          # as on the home screen, OFL
+d = ImageDraw.Draw(start); words = 'Apna Sheher. Apni Sawari. Apni Kamai.'; d.text((800 - d.textlength(words, f) / 2, 744), words, font=f, fill=(255, 243, 220)); start.save(f"{GAME}/brand/start.png", optimize=True)
 
 # --- the rickshaw alone
 FACE = [(411, 480), (411, 368), (414, 345), (424, 328), (440, 314), (494, 277), (508, 262), (528, 249), (560, 241), (625, 239), (700, 244), (760, 256), (787, 266), (802, 281), (815, 304), (820, 325), (822, 345), (826, 372),

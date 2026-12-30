@@ -1,16 +1,15 @@
 # HANDOVER
 
 For the next Claude session (either account). Read this first, then `CONVENTIONS.md`, `GAME_DESIGN.md` and `TASKS.md`.
-Updated 30 December 2026, 14:20 IST. The game is now called **RideWala**. Version 0.10.0 (code 12) follows 0.9.0: battery rickshaw, meme music with recorded instruments, a new HUD that keeps signals visible, seven views, new name, logo and loading page.
+Updated 30 December 2026, 14:35 IST. The game is now called **RideWala**. Version 0.11.0 (code 13): home screen and loading page exactly after the owner's own picture. Version 0.10.0 (code 12) followed 0.9.0: battery rickshaw, meme music with recorded instruments, a new HUD that keeps signals visible, seven views, new name, logo and loading page.
 
 ## Branches
 
 | Branch | Meaning |
 |---|---|
 | `main` | Tested work only |
-| `wip/live` | `main` plus unfinished work. Next here: the new home screen |
+| `wip/live` | `main` plus unfinished work. Same as `main` after 0.11.0 |
 | `rel/0.10.0` | 0.10.0 with these notes, for `main` |
-| `wip/gandhinagar` | Second real city, Gandhinagar, in the place of the demo town Sabarpur. Started from 0.10.0, not finished |
 | `old-session-wip` | Old work of the first account, before the two sessions diverged. Kept for reference, never merge it |
 
 **Start:** `git fetch origin`, compare the dates of `main` and `wip/live`, check out `wip/live`, run all tests, then go to "Next steps". Bring a part to `main` when it passes. Only one session may work at a time.
@@ -39,7 +38,7 @@ This table is history up to 0.4.0; what came later stands under "Next steps". Al
 | Human motion: 41 clips, `HumanAvatar`, foot and hand IK, baked crowd | done, **not connected yet** | 16/16 on three bodies | `art/people_motion`, `game/people`, `game/assets/people/clips.*` |
 | Human bodies (MakeHuman, CC0) | done: all twelve, connected as driver, passengers and pedestrians. One body takes 30 s to build. Needs `static.` and `files.makehumancommunity.org` allowed | people 16/16 | `art/people`, `game/assets/people` |
 | Pedestrian behaviour | done: keep apart, cross only while traffic has red, always clear the player | world 43/43 | `game/world/crowd_field.gd`, `crowd_paths.gd`, `crowd_look.gd` |
-| City choice: Ahmedabad (default) and Sabarpur; `packs/cities.json` lists them | done; money and ratings go along, a running ride does not | core 19/19 | `game/world/cities.gd`, `ui/title.gd` |
+| City choice: Ahmedabad (default) and Gandhinagar (only a new name for the invented town, id and pack stay `sabarpur`, owner's decision of 30 December); `packs/cities.json` lists them | done; money and ratings go along, a running ride does not | core 19/19 | `game/world/cities.gd`, `ui/title.gd` |
 | Voice and comedy: recorded lines in three languages (Kokoro, Apache 2.0), 3D playback, lip sync, five volume sliders | done; nobody has listened yet | audio 32 | `game/audio/voice`, `game/assets/voice`, `tools/voice` |
 | Accidents: people stop, help, phone and film; police with cones and fine; ambulance with stretcher; traffic slows and gives way | done, about 60 to 130 s per scene, 0.1 to 0.2 ms of script | incident 7 | `game/incident`, `art/emergency`, `game/vehicles/damage_look.gd` |
 | Pictures for checking | | | `game/tools/incident_shot.tscn`, `title_shot.tscn`, `play_shot.tscn` |
@@ -58,6 +57,8 @@ This table is history up to 0.4.0; what came later stands under "Next steps". Al
 1. Done: faults 1 to 3, all tests together.
 2. Done: 0.2.0 built, pushed to `main` and sent. Waiting for the owner's answer: the line at the bottom of the screen (FPS, step, lines, script, draw, gpu), whether the voice speaks, how the car feels.
 **Now (30 December, 14:20):** 0.10.0. All areas on the same commit 0e678ea: world 47, incident 7, core 34, audio 51, rides 89, ui 56, garage 16, vehicles 58, people 22, characters 10 = 390 passed, 0 failed. Two of them (`test_upgrades_cost_more...` in garage, `test_every_button_does_something` in ui) had stopped at a script error in the test itself, which the runner counts as passed. Both tests are corrected and pass to the end; no game code changed. After a run always search the logs for `SCRIPT ERROR`.
+**0.11.0, home screen:** the owner gave a finished picture and wants it exactly like that (`art/brand/ridewala_home_owner.png`). `tools/brand/make_home.py` takes buttons and words out of it and cuts the cards; `ui/title.gd` puts live buttons back at the same places, all written in units of that picture (1672 x 941). `ui/widgets/home_street.gd` is the street (moving light in `street_life.gdshader`, still on low graphics), `menu_plate.gdshader` draws every plate, `menu_card.gd` is a choice. A new city needs `assets/brand/home/city_<id>.webp` (2:1) or gets a plain plate. Do not change the look without the owner.
+Loading page: same street; the vehicle on the road stands for work that is done (`CityWorld.progress` names each finished part, `LoadingScreen.tick` draws straight to the renderer because building blocks the main thread). Settings of the home screen use `UiKit.night_theme()`; pause menu and phone keep the light one.
 APK `RideWala-0.10.0.apk`, 147 MB, built from commit 0e678ea; start-up with all four vehicles checked on its files, 0 memory errors under valgrind. Not tried on the tablet.
 Battery rickshaw: `vehicles/e_rickshaw.tscn`, kind `erick`, up to 25 km/h, own fare in `FareCalculator.RATES`, own motor sound and horn; `electric` in its spec turns fuel into battery and charging in the garage and leaves out the lines about petrol. Model from `art/erickshaw`.
 Meme band: 15 stings and 5 songs, own melodies played by `tools/voice/make_meme_band.py` with recorded instruments (FluidR3, MIT; VSCO 2, CC0). `meme.json` says which event plays what. It replaces the synthetic music.
@@ -80,7 +81,7 @@ Bridges: `RoadLayout.decks`/`lift()` give the height, `RoadLayout.new(pack, fals
 Sights: `world/monument_kit.gd` (own designs), placed from `monuments` in the zone file; `world/kite_field.gd`. Speed test: pause menu, `core/speed_test.gd` circles the vehicle eight times with one part switched off each time and `ui/speed_card.gd` shows one page to photograph or copy. Read it like this: if "half pixels" is much faster the graphics chip is the limit; if "no traffic" or "no people" is, the scripts are.
 Not proven: frame rate and memory on the tablet since 0.1.1, the Android file picker for own sound packs, how the voices sound to a person, and the Gujarati and Hindi texts by a native speaker. Drift, jump, U-turn and overtake were only tested with simulated motion.
 3. Owner listens to the voices (are the Gujarati lines natural, too often, too loud?) and tries an accident. Tune in `voice_events.gd` and `incident_director.gd`.
-4. New home screen: a sample goes to the owner first, build it only after his yes. Then the city Gandhinagar (`wip/gandhinagar`), which takes the place of Sabarpur in the choice of cities. Manek Chowk and Khanpur as the next addition (level 3). Denser traffic and crowds if the tablet has room.
+4. A van and a real map of Gandhinagar were asked for and called off the same day ("hal na"). Do not start them without a new word from the owner.
 5. Later: more vehicles, hired drivers, events, Play Store bundle. Old people in `assets/characters` (all but `helmet*` and `person.gdshader`) can go; they are already left out of the APK.
 
 ## Setting up a new cloud workspace

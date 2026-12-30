@@ -116,6 +116,7 @@ func start(kind: String) -> void:
 	rides.state_changed.connect(_on_ride_state)
 	rides.setup(vehicle, world, _rng.randi())
 
+	_loading.tick("people")
 	hud = (load("res://ui/hud.tscn") as PackedScene).instantiate()
 	add_child(hud)
 	hud.exit_to_title.connect(_leave)
@@ -141,6 +142,7 @@ func start(kind: String) -> void:
 	career.setup(rides)
 	hud.show_missions(special, career)
 	if rides.rides_done == 0: hud.teach()
+	_loading.tick("hud")
 	voices = VoiceDirector.new()
 	voices.rng.seed = _rng.seed  # its own generator, so the weather and the rides stay as they were
 	add_child(voices)
@@ -160,6 +162,7 @@ func start(kind: String) -> void:
 	chase.bind(self)
 	hud.show_chase(chase)
 
+	_loading.tick("rules")
 	var sound := VehicleAudio.new()
 	vehicle.add_child(sound)
 	sound.bind(vehicle, kind)
