@@ -26,11 +26,15 @@ var signal_heads: Array = []       ## [Transform3D, node name, arm]
 var parked_boxes: Array = []       ## [Transform3D, size] also used by tests
 var _lot_grid: Dictionary = {}
 var _busy: Dictionary = {}         ## [edge id, side, "road"|"path"] -> Array of Vector2(s0, s1)
+var late_blocks: Array = []        ## bridge parapets: these belong where late roads run
+var late_lamps: Array = []
 var _near_places: Array = []       ## [Vector2, name_key]
 const LG := 16.0
+var todo: Array[RoadLayout.Edge] = []  ## the streets being furnished now
+var area: Rect2                        ## where the second row of houses goes
 
 func _init(pk: CityPack, l: RoadLayout, c: CityChunks, r: RandomNumberGenerator) -> void:
-	pack = pk; lay = l; ch = c; rng = r
+	pack = pk; lay = l; ch = c; rng = r; todo = l.edges; area = l.bounds.grow(26.0)
 	kit = BuildingKit.new(pk, r); props = PropKit.new(pk, r)
 
 # ---- frames ----
@@ -55,6 +59,8 @@ func _take(e: RoadLayout.Edge, side: float, what: String, a: float, b: float) ->
 func waterside(e: RoadLayout.Edge, s: float, side: float) -> bool:
 	if pack.river.is_empty(): return false
 	var p := e.off(s, side * (e.half + e.pavement)); var wd: Vector2 = pack.river.water_dir
+	if e.late and not e.deck and (RoadLayout.right(e.dir(s)) * side).dot(wd) < -0.6:
+		var w := RoadMesher.far_line(pack.river); return Geometry2D.segment_intersects_segment(p, p - wd.normalized() * 34.0, w[0], w[1]) != null
 	if (RoadLayout.right(e.dir(s)) * side).dot(wd) < 0.6: return false
 	var bank: PackedVector2Array = pack.river.bank
 	for i in bank.size() - 1:
@@ -69,8 +75,55 @@ func _over_water(p: Vector2) -> bool:
 	if pack.river.is_empty(): return false
 	var wd: Vector2 = pack.river.water_dir; var bank: PackedVector2Array = pack.river.bank
 	for i in bank.size() - 1:
-		if Geometry2D.segment_intersects_segment(p, p - wd * 700.0, bank[i], bank[i + 1]) != null: return true
+		if Geometry2D.segment_intersects_segment(p, p - wd * 700.0, bank[i], bank[i + 1]) != null:
+			if not pack.river.get("far_land", false): return true
+			var w := RoadMesher.far_line(pack.river)
+			return Geometry2D.segment_intersects_segment(p, p + wd * 700.0, w[0], w[1]) != null
 	return false
+
+## The district of today: everything on the plan without late roads. What stands where a late road now runs is left out.
+## `full` is the plan with all roads.
+func old_town(full: RoadLayout, median_spots: Array) -> void:
+	for d in full.decks:
+		for back: bool in [false, true]:
+			var at: Vector2 = d[0] if not back else d[0] + d[1] * d[2]
+			ch.holes.append([at, d[1] if not back else -d[1], 60.0, d[3] + 3.7])
+	landmarks(); make_stops(); buildings(); street(); median(median_spots); far_bank(); river_garden(); bridges(full)
+	var keep := func(p: Vector3) -> bool: return not ch.in_hole(Vector2(p.x, p.z))
+	if ch.holes.is_empty(): lamps.append_array(late_lamps); return
+	ch.blocks = ch.blocks.filter(func(b: Array) -> bool: return keep.call((b[0] as Transform3D).origin))
+	ch.posts = ch.posts.filter(func(q: Array) -> bool: return keep.call(q[0]))
+	lamps = lamps.filter(func(l: Array) -> bool: return keep.call(l[0]))
+	beams = beams.filter(keep)
+	stops = stops.filter(func(q: Dictionary) -> bool: return keep.call(q.position))
+	ch.holes.clear(); ch.blocks.append_array(late_blocks); lamps.append_array(late_lamps)
+
+## Roads that came later get their own houses, trees, lamps and stops, with their own random numbers.
+func new_streets(full: RoadLayout, spots: Array) -> void:
+	lay = full; todo = full.edges.filter(func(e: RoadLayout.Edge) -> bool: return e.late and not e.deck)
+	var own := rng; rng = RandomNumberGenerator.new(); rng.seed = RoadMesher.LATE_SEED; kit.rng = rng; props.rng = rng
+	area = Rect2(todo[0].pts[0], Vector2.ZERO) if not todo.is_empty() else Rect2()
+	for e in todo: for q in e.pts: area = area.expand(q)
+	area = area.grow(70.0)
+	_signals(pack.nodes.keys().filter(func(n: String) -> bool: return pack.nodes[n].get("late_signal", false)))
+	make_stops(); buildings(); street(); median(spots)
+	for n: String in pack.nodes:
+		if pack.nodes[n].get("late", false): _green(pack.nodes[n].pos)
+	rng = own; kit.rng = own; props.rng = own
+
+## A small park round a corner where nothing else stands: grass wherever there is room, trees and flowers on it.
+func _green(at: Vector2) -> void:
+	const CELL := 7.0; const N := 8
+	for i in range(-N, N):
+		for k in range(-N, N):
+			var q := at + Vector2(i, k) * CELL; var c := q + Vector2.ONE * CELL * 0.5
+			if c.distance_to(at) > N * CELL or _over_water(q) or _over_water(q + Vector2.ONE * CELL) or _over_water(q + Vector2(0, CELL)) or _over_water(q + Vector2(CELL, 0)): continue
+			var l := Lot.new(); l.center = c; l.x = Vector2.RIGHT; l.half = Vector2.ONE * CELL * 0.5; l.h = 0.2
+			if not fits(l, 0.0, 0.4): continue
+			_flat([q, q + Vector2(CELL, 0), q + Vector2.ONE * CELL, q + Vector2(0, CELL)], -0.1, MeshBuf.lay(GRASS * rng.randf_range(0.94, 1.06), MeshBuf.DIRT), 0.33)
+			var spot := c + Vector2(rng.randf_range(-2.0, 2.0), rng.randf_range(-2.0, 2.0)); var g := Vector3(spot.x, -0.12, spot.y)
+			if rng.randf() < 0.34: _tree(["neem", "neem", "peepal", "palm", "ashoka"][rng.randi() % 5], g)
+			elif rng.randf() < 0.4: _shrubs(Transform3D(Basis(Vector3.UP, rng.randf() * TAU), g), 4)
 
 # ---- lots ----
 
@@ -128,7 +181,7 @@ func _pick_type(mix: Array) -> String:
 	return mix[-1][0]
 
 func buildings() -> void:
-	for e in lay.edges:
+	for e in todo:
 		for side: float in [-1.0, 1.0]:
 			var s := e.cut_a - 3.0; var end := e.length - e.cut_b + 3.0
 			while s < end - 4.0:
@@ -194,7 +247,7 @@ func _neon(b: MeshBuf, t: Transform3D, r: Rect2, z: float) -> void:
 	lamps.append([t * Vector3(x, y, z + 1.4), Color(1.0, 0.45, 0.55) if rng.randf() < 0.5 else Color(0.4, 0.8, 1.0), 0.45])
 
 func _second_row() -> void:
-	var g := lay.bounds.grow(26.0); var made := 0
+	var g := area; var made := 0
 	for tries in 900:
 		var p := Vector2(rng.randf_range(g.position.x, g.end.x), rng.randf_range(g.position.y, g.end.y))
 		if _over_water(p): continue
@@ -249,7 +302,10 @@ func landmarks() -> void:
 			"direction":
 				var t := kerb(e, s, side, 0.55, 0.15); _put_buf(props.direction(lm.board), _face_traffic(t)); _take(e, side, "path", s - 1.0, s + 1.0)
 			_: push_error("Unknown landmark type %s" % lm.type)
-	for n: String in lay.nodes:
+	_signals(lay.nodes.keys())
+
+func _signals(names: Array) -> void:
+	for n: String in names:
 		var j: RoadLayout.JNode = lay.nodes[n]
 		if not j.signalled: continue
 		for i in j.arms.size():
@@ -295,7 +351,7 @@ func _shrubs(t: Transform3D, n: int) -> void:
 # ---- stops ----
 
 func make_stops() -> void:
-	for e in lay.edges:
+	for e in todo:
 		var r: Dictionary = pack.roads[e.road]
 		for side: float in ([-1.0] if e.one_way else [-1.0, 1.0]):
 			var s := e.cut_a + 16.0
@@ -318,7 +374,7 @@ func street() -> void:
 	var pole := [props.pole(true), props.pole(false)]
 	var rl := props.river_lamp()
 	var bin := props.bin(); var rub := [props.rubble(), props.rubble()]; var tufts := [props.tuft(), props.tuft()]
-	for e in lay.edges:
+	for e in todo:
 		var c: Dictionary = pack.road_classes[e.cls]
 		for side: float in [-1.0, 1.0]:
 			var a := e.cut_a + 1.0; var b := e.length - e.cut_b - 1.0
@@ -442,58 +498,75 @@ func river_garden() -> void:
 
 # ---- bridges over the river, seen from the bank ----
 
-## pack.river.bridges: [{at: Vector2 on the riverside road, style: "arch" or "flat"}]. Scenery for now: the traffic
-## network has one level, so barriers stand at the head of each bridge.
-func bridges() -> void:
+## pack.river.bridges: [{at: Vector2 on the riverside road, style: "arch" or "flat", road: id of the road on it}].
+## Without a road it is scenery and concrete blocks stand at its head.
+func bridges(full: RoadLayout) -> void:
 	for d: Dictionary in pack.river.get("bridges", []):
 		var wd := (pack.river.water_dir as Vector2).normalized(); var at: Vector2 = d.at; var bank := _bank_at(pack.river.bank, wd, at)
 		if bank == Vector2.INF: push_error("Bridge without a bank at %s" % at); continue
 		var edge := 9.0
 		while lay.clearance(at + wd * edge, 30.0)[0] < 0.3 and edge < 40.0: edge += 0.5
-		var near := at + wd * (edge + 1.0); var over := near.distance_to(bank) + 215.0
-		var x := Vector3(wd.x, 0, wd.y); var z := Vector3(-wd.y, 0, wd.x); var o := Vector3(near.x, 0, near.y)
+		var near := at + wd * (edge + 1.0); var over := near.distance_to(bank) + 215.0; var dry := near.distance_to(bank); var wet := INF
 		var up := func(l: float) -> float: return 0.12 + 2.1 * smoothstep(0.0, 34.0, l)
-		var steel := Color(0.50, 0.52, 0.53) if d.style == "arch" else Color(1.0, 0.96, 0.90); var half := 5.2; var span := 48.0
+		var drive: bool = d.has("road"); var rail := 1.0; var half := 5.2; var span := 48.0; var step := 8.0
+		if drive:
+			var e: RoadLayout.Edge = full.road_edges[full.road_index(d.road)][0]
+			wd = e.dir(e.length * 0.5); near = e.at(e.cut_a); over = e.length - e.cut_a - e.cut_b; half = e.half + e.pavement; rail = 1.35; step = 4.0
+			var from := near; dry = near.distance_to(bank)
+			var w := RoadMesher.far_line(pack.river); var hit: Variant = Geometry2D.line_intersects_line(near, wd, w[0], w[1] - w[0]); wet = near.distance_to(hit)
+			up = func(l: float) -> float: return full.lift(from + wd * l) - 0.3
+		var x := Vector3(wd.x, 0, wd.y); var z := Vector3(-wd.y, 0, wd.x); var o := Vector3(near.x, 0, near.y)
+		var steel := Color(0.50, 0.52, 0.53) if d.style == "arch" else Color(1.0, 0.96, 0.90)
 		var deck := MeshBuf.lay(Color(0.62, 0.61, 0.60), MeshBuf.CONCRETE); var stone := MeshBuf.lay(Color(0.95, 0.92, 0.86), MeshBuf.STONE)
 		var l := 0.0
-		while l < over:
-			var m := minf(l + 8.0, over); var y0: float = up.call(l); var y1: float = up.call(m); var a := o + x * l; var b := o + x * m
-			for buf: MeshBuf in [ch.f3((a + b) * 0.5).city, ch.f3((a + b) * 0.5).masses]:
+		while l < over - 0.01:
+			var m := minf(l + step, over); var y0: float = up.call(l); var y1: float = up.call(m); var a := o + x * l; var b := o + x * m
+			for buf: MeshBuf in [ch.fr3((a + b) * 0.5).city, ch.fr3((a + b) * 0.5).masses]:
 				buf.quad_to(Vector3.UP, a - z * half + Vector3.UP * y0, b - z * half + Vector3.UP * y1, b + z * half + Vector3.UP * y1, a + z * half + Vector3.UP * y0, Vector2(l, 0) / 3.0, Vector2(m, 0) / 3.0, Vector2(m, half * 2.0) / 3.0, Vector2(l, half * 2.0) / 3.0, deck, deck)
 				for side: float in [-1.0, 1.0]:
-					var p := a + z * half * side; var q := b + z * half * side; var low := -3.4 if l < near.distance_to(bank) else -0.9
-					buf.quad_to(z * side, p + Vector3.UP * minf(y0 + low, y0 - 0.9), q + Vector3.UP * minf(y1 + low, y1 - 0.9), q + Vector3.UP * (y1 + 1.0), p + Vector3.UP * (y0 + 1.0), Vector2(l, 1.6) / 2.4, Vector2(m, 1.6) / 2.4, Vector2(m, 0) / 2.4, Vector2(l, 0) / 2.4, stone, stone)
-					buf.quad_to(-z * side, p + Vector3.UP * y0, q + Vector3.UP * y1, q + Vector3.UP * (y1 + 1.0), p + Vector3.UP * (y0 + 1.0), Vector2(l, 1) / 2.4, Vector2(m, 1) / 2.4, Vector2(m, 0) / 2.4, Vector2(l, 0) / 2.4, stone, stone)
+					var p := a + z * half * side; var q := b + z * half * side; var low := -3.4 if l < dry or m > wet else -0.9
+					buf.quad_to(z * side, p + Vector3.UP * minf(y0 + low, y0 - 0.9), q + Vector3.UP * minf(y1 + low, y1 - 0.9), q + Vector3.UP * (y1 + rail), p + Vector3.UP * (y0 + rail), Vector2(l, 1.6) / 2.4, Vector2(m, 1.6) / 2.4, Vector2(m, 0) / 2.4, Vector2(l, 0) / 2.4, stone, stone)
+					var ip := p - z * side * (0.14 if drive else 0.0); var iq := q - z * side * (0.14 if drive else 0.0)
+					buf.quad_to(-z * side, ip + Vector3.UP * y0, iq + Vector3.UP * y1, iq + Vector3.UP * (y1 + rail), ip + Vector3.UP * (y0 + rail), Vector2(l, 1) / 2.4, Vector2(m, 1) / 2.4, Vector2(m, 0) / 2.4, Vector2(l, 0) / 2.4, stone, stone)
+					if drive: buf.quad_to(Vector3.UP, p + Vector3.UP * (y0 + rail), q + Vector3.UP * (y1 + rail), iq + Vector3.UP * (y1 + rail), ip + Vector3.UP * (y0 + rail), Vector2(l, 0) / 2.4, Vector2(m, 0) / 2.4, Vector2(m, 0.1) / 2.4, Vector2(l, 0.1) / 2.4, stone, stone)
+			if drive:
+				for side: float in [-1.0, 1.0]:
+					late_blocks.append([Transform3D(Basis(z, Vector3.UP, -x), (a + b) * 0.5 + z * side * (half + 0.12) + Vector3.UP * ((y0 + y1) * 0.5 + 0.9)), Vector3(0.3, 2.4, m - l + 0.05)])
 			l = m
 		## Piers in the water, and over each span two bowed steel ribs with hangers and cross bracing.
-		var first := 9.0 if d.style == "arch" else maxf(near.distance_to(bank) - 4.0, 20.0); l = first
-		while l < over - 6.0:
-			var e := minf(l + span, over); var a := o + x * l; var top: float = up.call(l); var c := ch.f3(a).city
-			for side: float in [-1.0, 1.0]:
-				c.tube(a + z * side * 3.6 + Vector3(0, float(pack.river.water_y) - 1.0, 0), a + z * side * 3.6 + Vector3.UP * (top - 0.6), 0.9, 0.75, 8, Color(0.92, 0.89, 0.84), MeshBuf.STONE)
-				ch.f3(a).masses.tube(a + z * side * 3.6 + Vector3(0, float(pack.river.water_y) - 1.0, 0), a + z * side * 3.6 + Vector3.UP * (top - 0.6), 0.9, 0.75, 4, Color(0.92, 0.89, 0.84), MeshBuf.STONE)
+		var first := 9.0 if d.style == "arch" else maxf(dry - 4.0, 20.0); l = first
+		while l < over - (6.0 if not drive else 20.0):
+			var e := minf(l + span, over); var a := o + x * l; var top: float = up.call(l); var c := ch.fr3(a).city
+			if drive and over - e < 20.0: e = over - 9.0
+			if l < wet:
+				for side: float in [-1.0, 1.0]:
+					c.tube(a + z * side * 3.6 + Vector3(0, float(pack.river.water_y) - 1.0, 0), a + z * side * 3.6 + Vector3.UP * (top - 0.6), 0.9, 0.75, 8, Color(0.92, 0.89, 0.84), MeshBuf.STONE)
+					ch.fr3(a).masses.tube(a + z * side * 3.6 + Vector3(0, float(pack.river.water_y) - 1.0, 0), a + z * side * 3.6 + Vector3.UP * (top - 0.6), 0.9, 0.75, 4, Color(0.92, 0.89, 0.84), MeshBuf.STONE)
 			if d.style == "arch":
 				var n := 12
 				for i in n:
 					var u := float(i) / n; var v := float(i + 1) / n; var hu := 1.0 + 10.5 * 4.0 * u * (1.0 - u); var hv := 1.0 + 10.5 * 4.0 * v * (1.0 - v)
-					var pu := o + x * lerpf(l, e, u); var pv := o + x * lerpf(l, e, v); var buf := ch.f3(pu).city; var plain := ch.f3(pu).masses
+					var pu := o + x * lerpf(l, e, u); var pv := o + x * lerpf(l, e, v); var buf := ch.fr3(pu).city; var plain := ch.fr3(pu).masses
 					for side: float in [-1.0, 1.0]:
-						var w := z * side * (half - 0.15); var p0 := pu + w + Vector3.UP * (top + hu); var p1 := pv + w + Vector3.UP * (top + hv)
+						var w := z * side * (half - 0.15 if not drive else half + 0.25); var p0 := pu + w + Vector3.UP * (top + hu); var p1 := pv + w + Vector3.UP * (top + hv)
 						buf.tube(p0, p1, 0.36, 0.36, 4, steel, MeshBuf.PLAIN); plain.tube(p0, p1, 0.28, 0.28, 3, steel, MeshBuf.PLAIN)
 						if i > 0: buf.tube(pu + w + Vector3.UP * top, p0, 0.07, 0.07, 3, steel, MeshBuf.PLAIN)
 						if i > 0: buf.tube(pu + w + Vector3.UP * (top + 0.9), p1, 0.05, 0.05, 3, steel, MeshBuf.PLAIN)
 					if i > 2 and i < n - 1: buf.tube(pu - z * half + Vector3.UP * (top + hu), pu + z * half + Vector3.UP * (top + hu), 0.12, 0.12, 4, steel, MeshBuf.PLAIN)
 			l = e
-		## Closed to traffic: painted concrete blocks across the head.
-		for i in 6:
-			var t := Transform3D(Basis(z, Vector3.UP, -x), o + x * 1.4 + z * (i - 2.5) * 1.7 + Vector3.UP * 0.12); var b := MeshBuf.new()
-			b.box(Vector3(-0.78, 0, -0.28), Vector3(0.78, 0.9, 0.28), Color(0.95, 0.72, 0.12) if i % 2 == 0 else Color(0.25, 0.25, 0.25), MeshBuf.CONCRETE)
-			ch.f3(t.origin).city.add(b, t)
-		ch.blocks.append([Transform3D(Basis(z, Vector3.UP, -x), o + x * 1.4 + Vector3.UP * 0.6), Vector3(half * 2.0, 1.1, 0.7)])
+			if drive and e >= over - 9.5: break
+		if not drive:
+			## Closed to traffic: painted concrete blocks across the head.
+			for i in 6:
+				var t := Transform3D(Basis(z, Vector3.UP, -x), o + x * 1.4 + z * (i - 2.5) * 1.7 + Vector3.UP * 0.12); var b := MeshBuf.new()
+				b.box(Vector3(-0.78, 0, -0.28), Vector3(0.78, 0.9, 0.28), Color(0.95, 0.72, 0.12) if i % 2 == 0 else Color(0.25, 0.25, 0.25), MeshBuf.CONCRETE)
+				ch.f3(t.origin).city.add(b, t)
+			ch.blocks.append([Transform3D(Basis(z, Vector3.UP, -x), o + x * 1.4 + Vector3.UP * 0.6), Vector3(half * 2.0, 1.1, 0.7)])
 		for side: float in [-1.0, 1.0]:
-			for k in 4:
-				var t := Transform3D(Basis(Vector3.UP, 0.0), o + x * (18.0 + k * 46.0) + z * side * (half + 0.1) + Vector3.UP * (float(up.call(18.0 + k * 46.0)) + 1.0)); var rl := props.river_lamp()
-				ch.f3(t.origin).city.add(rl, t); lamps.append([t * Vector3(0, 4.0, 0), Color(1.0, 0.80, 0.50), 1.0])
+			for k in (4 if not drive else int((over - 20.0) / 40.0) + 1):
+				var along := 18.0 + k * (46.0 if not drive else 40.0)
+				var t := Transform3D(Basis(Vector3.UP, 0.0), o + x * along + z * side * (half + 0.1) + Vector3.UP * (float(up.call(along)) + rail)); var rl := props.river_lamp()
+				ch.fr3(t.origin).city.add(rl, t); late_lamps.append([t * Vector3(0, 4.0, 0), Color(1.0, 0.80, 0.50), 1.0])
 
 func _under_bridge(p: Vector2) -> bool:
 	for d: Dictionary in pack.river.get("bridges", []):
@@ -576,14 +649,28 @@ func far_bank() -> void:
 	if pack.river.is_empty(): return
 	var bank: PackedVector2Array = pack.river.bank; var wd: Vector2 = pack.river.water_dir; var far: float = pack.river.far; var wy: float = pack.river.water_y
 	var along := (bank[-1] - bank[0]).normalized(); var mid := (bank[0] + bank[-1]) * 0.5 + wd * far
+	var land: bool = pack.river.get("far_land", false)
 	var st := MeshBuf.lay(Color(0.9, 0.9, 0.9), MeshBuf.STONE); var L := 420.0
-	ch.f(mid).city.quad_to(Vector3(-wd.x, 0, -wd.y), RoadMesher.v3(mid - along * L, wy - 1), RoadMesher.v3(mid + along * L, wy - 1), RoadMesher.v3(mid + along * L, 0.6), RoadMesher.v3(mid - along * L, 0.6), Vector2(0, 2), Vector2(L, 2) / 1.2, Vector2(L, 0) / 1.2, Vector2.ZERO, st, st)
+	if not land: ch.f(mid).city.quad_to(Vector3(-wd.x, 0, -wd.y), RoadMesher.v3(mid - along * L, wy - 1), RoadMesher.v3(mid + along * L, wy - 1), RoadMesher.v3(mid + along * L, 0.6), RoadMesher.v3(mid - along * L, 0.6), Vector2(0, 2), Vector2(L, 2) / 1.2, Vector2(L, 0) / 1.2, Vector2.ZERO, st, st)
 	var s := -L
 	if _trees.is_empty(): _trees["neem"] = [props.tree("neem")]
 	while s < L:
 		var pf := _choose("backdrop", 15.0 if rng.randf() < 0.6 else 11.0)
 		var z := Vector3(-wd.x, 0, -wd.y); var p := mid + along * s + wd * rng.randf_range(14.0, 40.0)
+		## Where there is a street on that side now, the skyline stands behind its houses.
+		var back := Vector2.ZERO
+		if land: back = wd.normalized() * 62.0; p += back
 		var b := ch.f(mid + along * (floorf(s / 210.0) * 210.0))
 		b.city.add(pf.core, Transform3D(Basis(Vector3.UP.cross(z), Vector3.UP, z) * Basis.from_scale(Vector3(1.25, rng.randf_range(0.8, 1.7), 1.0)), RoadMesher.v3(p, 0.2)))
-		if rng.randf() < 0.7: b.leaf.add((_trees.values()[0][0] as PropKit.Prop).leaf, Transform3D(Basis(Vector3.UP, rng.randf() * 6.0).scaled(Vector3.ONE * 1.3), RoadMesher.v3(mid + along * (s + 9.0) + wd * 5.0, 0.3)))
+		if rng.randf() < 0.7: b.leaf.add((_trees.values()[0][0] as PropKit.Prop).leaf, Transform3D(Basis(Vector3.UP, rng.randf() * 6.0).scaled(Vector3.ONE * 1.3), RoadMesher.v3(mid + along * (s + 9.0) + wd * 5.0 + back, 0.3)))
 		s += rng.randf_range(20.0, 34.0)
+	if not land: return
+	## The skyline goes on along the longer water.
+	var own := RandomNumberGenerator.new(); own.seed = RoadMesher.LATE_SEED
+	for sign_: float in [-1.0, 1.0]:
+		s = L
+		while s < 600.0:
+			var pf: BuildingKit.Prefab = _prefabs["backdrop" + str(15.0)][own.randi() % (_prefabs["backdrop" + str(15.0)] as Array).size()]
+			var z := Vector3(-wd.x, 0, -wd.y).normalized(); var p := mid + along * s * sign_ + wd.normalized() * own.randf_range(86.0, 130.0)
+			ch.f(p).city.add(pf.core, Transform3D(Basis(Vector3.UP.cross(z), Vector3.UP, z) * Basis.from_scale(Vector3(1.25, own.randf_range(0.8, 1.7), 1.0)), RoadMesher.v3(p, 0.2)))
+			s += own.randf_range(20.0, 34.0)

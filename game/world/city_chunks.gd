@@ -20,6 +20,8 @@ var far: Dictionary = {}
 var near: Dictionary = {}
 var solid := MeshBuf.new()                      ## drivable and walkable ground for collision
 var blocks: Array = []                          ## [Transform3D, size] static boxes
+var holes: Array = []                           ## [start, direction, length, half width]: props set down in there vanish
+var _bin := Bucket.new()
 var posts: Array = []                           ## [position, radius, height] static cylinders
 
 static func _bucket(d: Dictionary, p: Vector2, size: float) -> Bucket:
@@ -28,5 +30,12 @@ static func _bucket(d: Dictionary, p: Vector2, size: float) -> Bucket:
 	return d[k]
 func f(p: Vector2) -> Bucket: return _bucket(far, p, FAR_SIZE)
 func nr(p: Vector2) -> Bucket: return _bucket(near, p, NEAR_SIZE)
-func f3(p: Vector3) -> Bucket: return _bucket(far, Vector2(p.x, p.z), FAR_SIZE)
-func nr3(p: Vector3) -> Bucket: return _bucket(near, Vector2(p.x, p.z), NEAR_SIZE)
+func f3(p: Vector3) -> Bucket: return _bucket(far, Vector2(p.x, p.z), FAR_SIZE) if holes.is_empty() or not in_hole(Vector2(p.x, p.z)) else _bin
+func nr3(p: Vector3) -> Bucket: return _bucket(near, Vector2(p.x, p.z), NEAR_SIZE) if holes.is_empty() or not in_hole(Vector2(p.x, p.z)) else _bin
+## f3 for what belongs there.
+func fr3(p: Vector3) -> Bucket: return _bucket(far, Vector2(p.x, p.z), FAR_SIZE)
+func in_hole(p: Vector2) -> bool:
+	for h in holes:
+		var r: Vector2 = p - h[0]; var l := r.dot(h[1])
+		if l > 0.0 and l < h[2] and absf(r.cross(h[1])) < h[3]: return true
+	return false

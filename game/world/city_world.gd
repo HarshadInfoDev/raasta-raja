@@ -47,16 +47,16 @@ func build(p: CityPack, seed: int) -> void:
 	pack = p; _rng.seed = seed
 	var t := Time.get_ticks_msec(); var t0 := t
 	_register_texts()
-	layout = RoadLayout.new(p); graph = RoadGraph.new(layout)
+	layout = RoadLayout.new(p); var old := RoadLayout.new(p, false) if layout.has_late else layout; graph = RoadGraph.new(layout)
 	t = _lap("roads", t)
 	var ch := CityChunks.new()
-	var roads := RoadMesher.new(layout, ch, _rng); roads.build(); roads.land()
+	var roads := RoadMesher.new(layout, ch, _rng); roads.build(old); roads.land()
 	t = _lap("road_mesh", t)
-	builder = CityBuilder.new(p, layout, ch, _rng)
-	builder.landmarks(); builder.make_stops(); builder.buildings()
+	builder = CityBuilder.new(p, old, ch, _rng)
+	builder.old_town(layout, roads.median_spots)
+	if layout.has_late: builder.new_streets(layout, roads.late_spots)
+	if p.river.get("far_land", false): _far_railing(roads)
 	t = _lap("buildings", t)
-	builder.street(); builder.median(roads.median_spots); builder.far_bank(); builder.river_garden(); builder.bridges()
-	t = _lap("street", t)
 	if OS.is_debug_build(): _count(ch); layout_print = _fingerprint(ch)
 	_make_materials(); _make_meshes(ch); _make_water(); _make_ropes(); _make_beams(); _make_signals()
 	t = _lap("meshes", t)
@@ -70,6 +70,29 @@ func build(p: CityPack, seed: int) -> void:
 	set_quality(quality); set_time(p.start_hour)
 	t = _lap("life", t)
 	build_ms["total"] = Time.get_ticks_msec() - t0
+
+## The same embankment on the far side as on this one, between and beside the bridges.
+func _far_railing(roads: RoadMesher) -> void:
+	var w := RoadMesher.far_line(pack.river); var along := (w[1] - w[0]).normalized(); var cuts: Array[Vector2] = []
+	for d in layout.decks:
+		var hit: Vector2 = Geometry2D.line_intersects_line(d[0], d[1], w[0], along)
+		var h: float = float(d[3]) / absf((d[1] as Vector2).cross(along)); var s := (hit - w[0]).dot(along); cuts.append(Vector2(s - h, s + h))
+	## Paved from the street to the wall.
+	var pc := MeshBuf.lay(Color(1.08, 1.03, 0.96), MeshBuf.PAVER); var h := RoadMesher.KERB_H - 0.005
+	for e in layout.edges:
+		if not e.late or e.deck: continue
+		var side := -signf(RoadLayout.right(e.dir(e.length * 0.5)).dot(pack.river.water_dir)); var n := maxi(1, int(e.length / 6.0)); var prev: Array = []
+		for i in n + 1:
+			var a := e.off(lerpf(e.cut_a, e.length - e.cut_b, float(i) / n), side * (e.half + e.pavement - 0.02)); var b := w[0] + along * (a - w[0]).dot(along)
+			if not prev.is_empty():
+				roads._up(roads.ch.f(a).ground, RoadMesher.v3(prev[0], h), RoadMesher.v3(a, h), RoadMesher.v3(b, h), RoadMesher.v3(prev[1], h), prev[0] * 0.5, a * 0.5, b * 0.5, (prev[1] as Vector2) * 0.5, pc, pc, pc, pc)
+				roads._up(roads.ch.solid, RoadMesher.v3(prev[0], h), RoadMesher.v3(a, h), RoadMesher.v3(b, h), RoadMesher.v3(prev[1], h), a, b, b, a, pc, pc, pc, pc)
+			prev = [a, b]
+	cuts.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+	var from := 0.0
+	for c in cuts + [Vector2(w[0].distance_to(w[1]), 0.0)]:
+		if c.x - from > 1.0: roads.railing(PackedVector2Array([w[0] + along * from, w[0] + along * c.x]), -(pack.river.water_dir as Vector2).normalized(), pack.river.water_y)
+		from = c.y
 
 func _lap(k: String, t: int) -> int:
 	var n := Time.get_ticks_msec(); build_ms[k] = n - t
@@ -292,8 +315,8 @@ func _make_water() -> void:
 	if pack.river.is_empty(): return
 	var bank: PackedVector2Array = pack.river.bank; var wd: Vector2 = pack.river.water_dir; var wy: float = pack.river.water_y
 	var c := (bank[0] + bank[-1]) * 0.5; var al := (bank[-1] - bank[0]).normalized()
-	var b := MeshBuf.new()
-	var p := c - wd * 6.0 - al * 420.0; var q := c - wd * 6.0 + al * 420.0; var f: Vector2 = wd * (float(pack.river.far) + 8.0)
+	var b := MeshBuf.new(); var reach := 640.0 if pack.river.get("far_land", false) else 420.0
+	var p := c - wd * 6.0 - al * reach; var q := c - wd * 6.0 + al * reach; var f: Vector2 = wd * (float(pack.river.far) + 8.0)
 	b.quad_to(Vector3.UP, RoadMesher.v3(p, wy), RoadMesher.v3(q, wy), RoadMesher.v3(q + f, wy), RoadMesher.v3(p + f, wy), Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Color.WHITE, Color.WHITE)
 	var m := ArrayMesh.new(); b.surface(m, _mats.water); _instance(m, false)
 

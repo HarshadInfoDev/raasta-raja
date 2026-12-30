@@ -105,7 +105,7 @@ func _make_lanes(e: RoadLayout.Edge, f: bool) -> void:
 		for k in n:
 			var t := lerpf(s0, s1, float(k) / (n - 1))
 			var q := e.off(t if f else s0 + s1 - t, -o if f else o)
-			s.pts.append(Vector3(q.x, 0.0, q.y))
+			s.pts.append(Vector3(q.x, layout.lift(q) if e.deck else 0.0, q.y))
 		_line(s)
 		var node: RoadLayout.JNode = layout.nodes[s.end_node]
 		s.stop_s = s.length - (4.6 if node.signalled else (1.5 if node.uturn else 2.6))

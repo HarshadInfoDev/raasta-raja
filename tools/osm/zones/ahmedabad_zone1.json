@@ -5,96 +5,652 @@
   "lat": 23.0265,
   "lon": 72.57
  },
- "bbox": [23.0195, 72.562, 23.0335, 72.579],
+ "bbox": [
+  23.0195,
+  72.562,
+  23.0335,
+  72.579
+ ],
  "rules": {
   "snap_m": 14.0,
-  "simplify_m": 0.35, "bend_radius_m": 12.0,
-  "median_m": [1.2, 4.0], "carriageway_m": 6.6,
+  "simplify_m": 0.35,
+  "bend_radius_m": 12.0,
+  "median_m": [
+   1.2,
+   4.0
+  ],
+  "carriageway_m": 6.6,
   "signal_radius_m": 30.0,
   "breaker_from_m": 70.0,
-  "breaker_every_m": {"cross": 0, "collector": 0, "ring": 260.0, "lane": 130.0},
+  "breaker_every_m": {
+   "cross": 0,
+   "collector": 0,
+   "ring": 260.0,
+   "lane": 130.0
+  },
   "pothole_from_m": 45.0,
   "pothole_every_m": 117.0
  },
  "classes": {
-  "main": {"lanes": 2, "lane_w": 3.3, "shoulder": 1.9, "median": 0.0, "measure_median": true, "pavement": 3.0, "limit_kmh": 45.0, "rank": 4, "bus": true, "poles": false, "lamps": "median", "trees": 0.5, "parked": 0.5},
-  "riverfront": {"lanes": 1, "lane_w": 4.2, "shoulder": 2.2, "median": 0.0, "measure_median": true, "pavement": 3.0, "limit_kmh": 50.0, "rank": 4, "bus": true, "poles": false, "lamps": "median", "trees": 0.7, "parked": 0.0},
-  "collector": {"lanes": 1, "lane_w": 4.0, "shoulder": 2.2, "median": 0.0, "pavement": 2.4, "limit_kmh": 40.0, "rank": 3, "bus": true, "poles": true, "lamps": "pole", "trees": 0.45, "parked": 0.35},
-  "cross": {"lanes": 2, "lane_w": 3.1, "shoulder": 1.2, "median": 0.0, "pavement": 2.4, "limit_kmh": 40.0, "rank": 3, "bus": true, "poles": true, "lamps": "pole", "trees": 0.45, "parked": 0.3},
-  "ring": {"lanes": 1, "lane_w": 3.5, "shoulder": 1.6, "median": 0.0, "pavement": 2.2, "limit_kmh": 35.0, "rank": 3, "bus": true, "poles": true, "lamps": "pole", "trees": 0.6, "parked": 0.45},
-  "lane": {"lanes": 1, "lane_w": 2.8, "shoulder": 0.7, "median": 0.0, "pavement": 1.0, "limit_kmh": 22.0, "rank": 1, "bus": false, "poles": true, "lamps": "wall", "trees": 0.2, "parked": 0.4}
+  "main": {
+   "lanes": 2,
+   "lane_w": 3.3,
+   "shoulder": 1.9,
+   "median": 0.0,
+   "measure_median": true,
+   "pavement": 3.0,
+   "limit_kmh": 45.0,
+   "rank": 4,
+   "bus": true,
+   "poles": false,
+   "lamps": "median",
+   "trees": 0.5,
+   "parked": 0.5
+  },
+  "riverfront": {
+   "lanes": 1,
+   "lane_w": 4.2,
+   "shoulder": 2.2,
+   "median": 0.0,
+   "measure_median": true,
+   "pavement": 3.0,
+   "limit_kmh": 50.0,
+   "rank": 4,
+   "bus": true,
+   "poles": false,
+   "lamps": "median",
+   "trees": 0.7,
+   "parked": 0.0
+  },
+  "collector": {
+   "lanes": 1,
+   "lane_w": 4.0,
+   "shoulder": 2.2,
+   "median": 0.0,
+   "pavement": 2.4,
+   "limit_kmh": 40.0,
+   "rank": 3,
+   "bus": true,
+   "poles": true,
+   "lamps": "pole",
+   "trees": 0.45,
+   "parked": 0.35
+  },
+  "cross": {
+   "lanes": 2,
+   "lane_w": 3.1,
+   "shoulder": 1.2,
+   "median": 0.0,
+   "pavement": 2.4,
+   "limit_kmh": 40.0,
+   "rank": 3,
+   "bus": true,
+   "poles": true,
+   "lamps": "pole",
+   "trees": 0.45,
+   "parked": 0.3
+  },
+  "ring": {
+   "lanes": 1,
+   "lane_w": 3.5,
+   "shoulder": 1.6,
+   "median": 0.0,
+   "pavement": 2.2,
+   "limit_kmh": 35.0,
+   "rank": 3,
+   "bus": true,
+   "poles": true,
+   "lamps": "pole",
+   "trees": 0.6,
+   "parked": 0.45
+  },
+  "lane": {
+   "lanes": 1,
+   "lane_w": 2.8,
+   "shoulder": 0.7,
+   "median": 0.0,
+   "pavement": 1.0,
+   "limit_kmh": 22.0,
+   "rank": 1,
+   "bus": false,
+   "poles": true,
+   "lamps": "wall",
+   "trees": 0.2,
+   "parked": 0.4
+  }
  },
  "roads": [
-  {"id": "ashram", "cls": "main", "name": "PLACE_ASHRAM", "ways": [244327259, 1382479646, 1304821344, 1382479644, 1304821341], "back": [244329796, 1382479645, 1382479643]},
-  {"id": "riverfront", "cls": "riverfront", "name": "PLACE_RIVERFRONT", "ways": [1287011161, 1287011160, 326198730, 326198749, 326198742], "back": [326198747, 1287011220, 326198744, 326198753, 326198735]},
-  {"id": "north_w", "cls": "collector", "name": "PLACE_MITHAKHALI", "ways": [175184613, 175184616, 175184614, 175184629], "back": [175183622, 175183626]},
-  {"id": "north_e", "cls": "collector", "name": "PLACE_RF_APPROACH", "lead": {"a_north": [3, 24]}, "ways": [1096683708, 1255884876, 326197904]},
-  {"id": "malvankar", "cls": "ring", "name": "PLACE_MALVANKAR", "ways": [36907635, 1257698836], "gap": 70.0},
-  {"id": "sm", "cls": "collector", "name": "PLACE_SM", "ways": [1546722762, 1546722765, 172932752, 1258102003], "back": [1546722764, 1258101999], "back_gap": 220.0},
-  {"id": "ellis", "cls": "cross", "name": "PLACE_ELLIS", "lead": {"a_ellis": [-12, 30]}, "ways": [173008338, 1201388425, 172926521], "back": [1055134023, 1201388426, 29376004]},
-  {"id": "circle_link", "cls": "ring", "name": "PLACE_FLOWER_PARK", "lead": {"a_ellis": [54, 26]}, "ways": [1258102006, 1258101997, 173008610, 1258101995]},
-  {"id": "nehru", "cls": "cross", "name": "PLACE_NEHRU", "ways": [1304821342, 1201383428, 166835332, 326969599], "back": [1304821343, 1201383429, 166830334, 326969598]},
-  {"id": "station_link", "cls": "ring", "name": "PLACE_GANDHIGRAM", "ways": [166835325, 166849264], "back": [166835321]},
-  {"id": "station_side", "cls": "ring", "name": "PLACE_GANDHIGRAM", "ways": [166830335, 317368692]},
-  {"id": "garden", "cls": "lane", "name": "PLACE_BHIKHABHAI", "ways": [761406514, 1047018733]},
-  {"id": "st_140", "cls": "lane", "name": "PLACE_BALGHAR", "ways": [757211197, 758637763]},
-  {"id": "station_north", "cls": "lane", "name": "PLACE_STATION_LANE", "ways": [166830331, 364381896, 364381895, 364381897, 1390412401]},
-  {"id": "library", "cls": "lane", "name": "PLACE_LIBRARY_LANE", "ways": [1042969336, 1042969337, 1056599555]},
-  {"id": "circle_east", "cls": "lane", "name": "PLACE_COLLEGE_LANES", "ways": [1194695914]},
-  {"id": "soc_a", "cls": "lane", "name": "PLACE_COLLEGE_LANES", "ways": [36907357]},
-  {"id": "soc_b", "cls": "lane", "name": "PLACE_COLLEGE_LANES", "ways": [378365825]},
-  {"id": "soc_49", "cls": "lane", "name": "PLACE_COLLEGE_LANES", "ways": [992658054, 378365827]},
-  {"id": "soc_94", "cls": "lane", "name": "PLACE_COLLEGE_LANES", "ways": [378365822]},
-  {"id": "soc_180", "cls": "lane", "name": "PLACE_MITHAKHALI_LANES", "ways": [185804937]},
-  {"id": "soc_c", "cls": "lane", "name": "PLACE_COLLEGE_LANES", "ways": [378365819]},
-  {"id": "soc_270", "cls": "lane", "name": "PLACE_MITHAKHALI_LANES", "ways": [185804941]},
-  {"id": "soc_380", "cls": "lane", "name": "PLACE_MITHAKHALI_LANES", "ways": [167182427]}
+  {
+   "id": "ashram",
+   "cls": "main",
+   "name": "PLACE_ASHRAM",
+   "ways": [
+    244327259,
+    1382479646,
+    1304821344,
+    1382479644,
+    1304821341
+   ],
+   "back": [
+    244329796,
+    1382479645,
+    1382479643
+   ]
+  },
+  {
+   "id": "riverfront",
+   "cls": "riverfront",
+   "name": "PLACE_RIVERFRONT",
+   "ways": [
+    1287011161,
+    1287011160,
+    326198730,
+    326198749,
+    326198742
+   ],
+   "back": [
+    326198747,
+    1287011220,
+    326198744,
+    326198753,
+    326198735
+   ]
+  },
+  {
+   "id": "north_w",
+   "cls": "collector",
+   "name": "PLACE_MITHAKHALI",
+   "ways": [
+    175184613,
+    175184616,
+    175184614,
+    175184629
+   ],
+   "back": [
+    175183622,
+    175183626
+   ]
+  },
+  {
+   "id": "north_e",
+   "cls": "collector",
+   "name": "PLACE_RF_APPROACH",
+   "lead": {
+    "a_north": [
+     3,
+     24
+    ]
+   },
+   "ways": [
+    1096683708,
+    1255884876,
+    326197904
+   ]
+  },
+  {
+   "id": "malvankar",
+   "cls": "ring",
+   "name": "PLACE_MALVANKAR",
+   "ways": [
+    36907635,
+    1257698836
+   ],
+   "gap": 70.0
+  },
+  {
+   "id": "sm",
+   "cls": "collector",
+   "name": "PLACE_SM",
+   "ways": [
+    1546722762,
+    1546722765,
+    172932752,
+    1258102003
+   ],
+   "back": [
+    1546722764,
+    1258101999
+   ],
+   "back_gap": 220.0
+  },
+  {
+   "id": "ellis",
+   "cls": "cross",
+   "name": "PLACE_ELLIS",
+   "lead": {
+    "a_ellis": [
+     -12,
+     30
+    ]
+   },
+   "ways": [
+    173008338,
+    1201388425,
+    172926521
+   ],
+   "back": [
+    1055134023,
+    1201388426,
+    29376004
+   ]
+  },
+  {
+   "id": "circle_link",
+   "cls": "ring",
+   "name": "PLACE_FLOWER_PARK",
+   "lead": {
+    "a_ellis": [
+     54,
+     26
+    ]
+   },
+   "ways": [
+    1258102006,
+    1258101997,
+    173008610,
+    1258101995
+   ]
+  },
+  {
+   "id": "nehru",
+   "cls": "cross",
+   "name": "PLACE_NEHRU",
+   "ways": [
+    1304821342,
+    1201383428,
+    166835332,
+    326969599
+   ],
+   "back": [
+    1304821343,
+    1201383429,
+    166830334,
+    326969598
+   ]
+  },
+  {
+   "id": "station_link",
+   "cls": "ring",
+   "name": "PLACE_GANDHIGRAM",
+   "ways": [
+    166835325,
+    166849264
+   ],
+   "back": [
+    166835321
+   ]
+  },
+  {
+   "id": "station_side",
+   "cls": "ring",
+   "name": "PLACE_GANDHIGRAM",
+   "ways": [
+    166830335,
+    317368692
+   ]
+  },
+  {
+   "id": "garden",
+   "cls": "lane",
+   "name": "PLACE_BHIKHABHAI",
+   "ways": [
+    761406514,
+    1047018733
+   ]
+  },
+  {
+   "id": "st_140",
+   "cls": "lane",
+   "name": "PLACE_BALGHAR",
+   "ways": [
+    757211197,
+    758637763
+   ]
+  },
+  {
+   "id": "station_north",
+   "cls": "lane",
+   "name": "PLACE_STATION_LANE",
+   "ways": [
+    166830331,
+    364381896,
+    364381895,
+    364381897,
+    1390412401
+   ]
+  },
+  {
+   "id": "library",
+   "cls": "lane",
+   "name": "PLACE_LIBRARY_LANE",
+   "ways": [
+    1042969336,
+    1042969337,
+    1056599555
+   ]
+  },
+  {
+   "id": "circle_east",
+   "cls": "lane",
+   "name": "PLACE_COLLEGE_LANES",
+   "ways": [
+    1194695914
+   ]
+  },
+  {
+   "id": "soc_a",
+   "cls": "lane",
+   "name": "PLACE_COLLEGE_LANES",
+   "ways": [
+    36907357
+   ]
+  },
+  {
+   "id": "soc_b",
+   "cls": "lane",
+   "name": "PLACE_COLLEGE_LANES",
+   "ways": [
+    378365825
+   ]
+  },
+  {
+   "id": "soc_49",
+   "cls": "lane",
+   "name": "PLACE_COLLEGE_LANES",
+   "ways": [
+    992658054,
+    378365827
+   ]
+  },
+  {
+   "id": "soc_94",
+   "cls": "lane",
+   "name": "PLACE_COLLEGE_LANES",
+   "ways": [
+    378365822
+   ]
+  },
+  {
+   "id": "soc_180",
+   "cls": "lane",
+   "name": "PLACE_MITHAKHALI_LANES",
+   "ways": [
+    185804937
+   ]
+  },
+  {
+   "id": "soc_c",
+   "cls": "lane",
+   "name": "PLACE_COLLEGE_LANES",
+   "ways": [
+    378365819
+   ]
+  },
+  {
+   "id": "soc_270",
+   "cls": "lane",
+   "name": "PLACE_MITHAKHALI_LANES",
+   "ways": [
+    185804941
+   ]
+  },
+  {
+   "id": "soc_380",
+   "cls": "lane",
+   "name": "PLACE_MITHAKHALI_LANES",
+   "ways": [
+    167182427
+   ]
+  }
  ],
  "nodes": {
-  "a_north": {"at": ["ashram", "north_w", "north_e"], "snap": 22.0, "free": 14.0},
-  "a_station": {"at": ["ashram", "station_north"]},
-  "a_nehru": {"at": ["ashram", "nehru", "station_link"]},
-  "a_garden": {"at": ["ashram", "garden"]},
-  "a_140": {"at": ["ashram", "st_140"]},
-  "a_flyover": {"at": ["ashram", "station_side"]},
-  "a_ellis": {"at": ["ashram", "sm", "ellis", "circle_link"], "centre": [1258102004, 1258102002], "snap": 30.0, "free": 24.0},
-  "r_north": {"at": ["riverfront", "north_e"]},
-  "r_nehru": {"at": ["riverfront", "nehru"]},
-  "r_garden": {"at": ["riverfront", "garden"]},
-  "r_ellis": {"at": ["riverfront", "ellis"]},
-  "r_circle": {"at": ["riverfront", "circle_link"], "centre": [1258101994], "free": 16.0},
-  "w_station": {"at": ["station_link", "station_side", "station_north"]},
-  "w_140": {"at": ["station_side", "st_140"]},
-  "w_library": {"at": ["station_side", "library"]},
-  "s_library": {"at": ["sm", "library"]},
-  "s_malvankar": {"at": ["sm", "malvankar"]},
-  "m_north": {"at": ["malvankar", "north_w"]},
-  "m_380": {"at": ["malvankar", "soc_380"]},
-  "m_270": {"at": ["malvankar", "soc_270"]},
-  "m_180": {"at": ["malvankar", "soc_180"]},
-  "m_94": {"at": ["malvankar", "soc_94"]},
-  "m_49": {"at": ["malvankar", "soc_49"]},
-  "m_circle": {"at": ["malvankar", "circle_east"], "centre": [1257698837], "snap": 26.0, "free": 18.0},
-  "q_270_380": {"at": ["soc_270", "soc_380"]},
-  "q_180_270": {"at": ["soc_180", "soc_270"]},
-  "q_180_a": {"at": ["soc_180", "soc_a"]},
-  "q_180_c": {"at": ["soc_180", "soc_c"]},
-  "q_94_c": {"at": ["soc_94", "soc_c"]},
-  "q_94_b": {"at": ["soc_94", "soc_b"]},
-  "q_49_b": {"at": ["soc_49", "soc_b"]},
-  "q_49_a": {"at": ["soc_49", "soc_a"]},
-  "q_circle_b": {"at": ["circle_east", "soc_b"]},
-  "q_circle_a": {"at": ["circle_east", "soc_a"]}
+  "a_north": {
+   "at": [
+    "ashram",
+    "north_w",
+    "north_e"
+   ],
+   "snap": 22.0,
+   "free": 14.0
+  },
+  "a_station": {
+   "at": [
+    "ashram",
+    "station_north"
+   ]
+  },
+  "a_nehru": {
+   "at": [
+    "ashram",
+    "nehru",
+    "station_link"
+   ]
+  },
+  "a_garden": {
+   "at": [
+    "ashram",
+    "garden"
+   ]
+  },
+  "a_140": {
+   "at": [
+    "ashram",
+    "st_140"
+   ]
+  },
+  "a_flyover": {
+   "at": [
+    "ashram",
+    "station_side"
+   ]
+  },
+  "a_ellis": {
+   "at": [
+    "ashram",
+    "sm",
+    "ellis",
+    "circle_link"
+   ],
+   "centre": [
+    1258102004,
+    1258102002
+   ],
+   "snap": 30.0,
+   "free": 24.0
+  },
+  "r_north": {
+   "at": [
+    "riverfront",
+    "north_e"
+   ]
+  },
+  "r_nehru": {
+   "at": [
+    "riverfront",
+    "nehru"
+   ]
+  },
+  "r_garden": {
+   "at": [
+    "riverfront",
+    "garden"
+   ]
+  },
+  "r_ellis": {
+   "at": [
+    "riverfront",
+    "ellis"
+   ]
+  },
+  "r_circle": {
+   "at": [
+    "riverfront",
+    "circle_link"
+   ],
+   "centre": [
+    1258101994
+   ],
+   "free": 16.0
+  },
+  "w_station": {
+   "at": [
+    "station_link",
+    "station_side",
+    "station_north"
+   ]
+  },
+  "w_140": {
+   "at": [
+    "station_side",
+    "st_140"
+   ]
+  },
+  "w_library": {
+   "at": [
+    "station_side",
+    "library"
+   ]
+  },
+  "s_library": {
+   "at": [
+    "sm",
+    "library"
+   ]
+  },
+  "s_malvankar": {
+   "at": [
+    "sm",
+    "malvankar"
+   ]
+  },
+  "m_north": {
+   "at": [
+    "malvankar",
+    "north_w"
+   ]
+  },
+  "m_380": {
+   "at": [
+    "malvankar",
+    "soc_380"
+   ]
+  },
+  "m_270": {
+   "at": [
+    "malvankar",
+    "soc_270"
+   ]
+  },
+  "m_180": {
+   "at": [
+    "malvankar",
+    "soc_180"
+   ]
+  },
+  "m_94": {
+   "at": [
+    "malvankar",
+    "soc_94"
+   ]
+  },
+  "m_49": {
+   "at": [
+    "malvankar",
+    "soc_49"
+   ]
+  },
+  "m_circle": {
+   "at": [
+    "malvankar",
+    "circle_east"
+   ],
+   "centre": [
+    1257698837
+   ],
+   "snap": 26.0,
+   "free": 18.0
+  },
+  "q_270_380": {
+   "at": [
+    "soc_270",
+    "soc_380"
+   ]
+  },
+  "q_180_270": {
+   "at": [
+    "soc_180",
+    "soc_270"
+   ]
+  },
+  "q_180_a": {
+   "at": [
+    "soc_180",
+    "soc_a"
+   ]
+  },
+  "q_180_c": {
+   "at": [
+    "soc_180",
+    "soc_c"
+   ]
+  },
+  "q_94_c": {
+   "at": [
+    "soc_94",
+    "soc_c"
+   ]
+  },
+  "q_94_b": {
+   "at": [
+    "soc_94",
+    "soc_b"
+   ]
+  },
+  "q_49_b": {
+   "at": [
+    "soc_49",
+    "soc_b"
+   ]
+  },
+  "q_49_a": {
+   "at": [
+    "soc_49",
+    "soc_a"
+   ]
+  },
+  "q_circle_b": {
+   "at": [
+    "circle_east",
+    "soc_b"
+   ]
+  },
+  "q_circle_a": {
+   "at": [
+    "circle_east",
+    "soc_a"
+   ]
+  }
  },
  "river": {
   "side": 1,
-  "dir": [1, 0],
-  "z": [-560, 600],
+  "dir": [
+   1,
+   0
+  ],
+  "z": [
+   -560,
+   600
+  ],
   "land_reach": 1.8
  },
  "zones": {
   "cell_m": 60,
-  "area": [-460, -540, 460, 600],
+  "area": [
+   -460,
+   -540,
+   460,
+   600
+  ],
   "default_levels": 4,
   "open_below": 0.04,
   "mid_from": 4,
@@ -102,69 +658,432 @@
   "fixed": []
  },
  "building_mix": {
-  "tall": [["office", 4], ["shops_flats", 4], ["flats", 1]],
-  "mid": [["shops_flats", 4], ["flats", 3], ["office", 1]],
-  "low": [["house", 5], ["flats", 2], ["shops_flats", 1]],
+  "tall": [
+   [
+    "office",
+    4
+   ],
+   [
+    "shops_flats",
+    4
+   ],
+   [
+    "flats",
+    1
+   ]
+  ],
+  "mid": [
+   [
+    "shops_flats",
+    4
+   ],
+   [
+    "flats",
+    3
+   ],
+   [
+    "office",
+    1
+   ]
+  ],
+  "low": [
+   [
+    "house",
+    5
+   ],
+   [
+    "flats",
+    2
+   ],
+   [
+    "shops_flats",
+    1
+   ]
+  ],
   "river": [],
   "open": []
  },
  "landmarks": [
-  {"type": "bus_stop", "road": "ashram", "near": [72.570514, 23.023027], "name_key": "PLACE_TOWN_HALL"},
-  {"type": "bus_stop", "road": "ashram", "near": [72.571695, 23.027357], "name_key": "PLACE_NEHRU"},
-  {"type": "bus_stop", "road": "ashram", "near": [72.570622, 23.02844], "name_key": "PLACE_ASHRAM"},
-  {"type": "bus_stop", "road": "malvankar", "near": [72.566424, 23.02346], "name_key": "PLACE_COLLEGE"},
-  {"type": "bus_stop", "road": "sm", "near": [72.569938, 23.02226], "name_key": "PLACE_SM"},
-  {"type": "tea_stall", "road": "station_side", "near": [72.569109, 23.02558], "name_key": "PLACE_WATER_TOWER"},
-  {"type": "tea_stall", "road": "station_link", "near": [72.569841, 23.02659], "name_key": "PLACE_GANDHIGRAM"},
-  {"type": "tea_stall", "road": "circle_link", "near": [72.572574, 23.021629], "name_key": "PLACE_FLOWER_PARK"},
-  {"type": "tea_stall", "road": "garden", "near": [72.572671, 23.025959], "name_key": "PLACE_BHIKHABHAI"},
-  {"type": "tea_stall", "road": "malvankar", "near": [72.566229, 23.027763]},
-  {"type": "hoarding", "road": "ashram", "near": [72.570231, 23.030108], "sign": 0},
-  {"type": "hoarding", "road": "ashram", "near": [72.571695, 23.027041], "sign": 2},
-  {"type": "hoarding", "road": "ashram", "near": [72.570914, 23.025643], "sign": 5},
-  {"type": "hoarding", "road": "ashram", "near": [72.571695, 23.0242], "sign": 1},
-  {"type": "hoarding", "road": "sm", "near": [72.56906, 23.021809], "sign": 3},
-  {"type": "hoarding", "road": "riverfront", "near": [72.572086, 23.028755], "sign": 7},
-  {"type": "hoarding", "road": "riverfront", "near": [72.573062, 23.024606], "sign": 4},
-  {"type": "hoarding", "road": "malvankar", "near": [72.567205, 23.022531], "sign": 6},
-  {"type": "cart", "road": "station_side", "near": [72.56906, 23.024696]},
-  {"type": "cart", "road": "station_link", "near": [72.569938, 23.026771]},
-  {"type": "cart", "road": "st_140", "near": [72.570329, 23.025147]},
-  {"type": "cart", "road": "ashram", "near": [72.570622, 23.02456]},
-  {"type": "cart", "road": "malvankar", "near": [72.567205, 23.024425]},
-  {"type": "cart", "road": "circle_link", "near": [72.572378, 23.02217]},
-  {"type": "cart", "road": "soc_a", "near": [72.567888, 23.027583]},
-  {"type": "transformer", "road": "station_side", "near": [72.56945, 23.024425]},
-  {"type": "transformer", "road": "malvankar", "near": [72.567205, 23.030108]},
-  {"type": "transformer", "road": "soc_270", "near": [72.567888, 23.029161]},
-  {"type": "direction", "road": "ashram", "near": [72.570622, 23.027267], "board": "to_river"},
-  {"type": "direction", "road": "ashram", "near": [72.570622, 23.022846], "board": "to_river"}
+  {
+   "type": "bus_stop",
+   "road": "ashram",
+   "near": [
+    72.570514,
+    23.023027
+   ],
+   "name_key": "PLACE_TOWN_HALL"
+  },
+  {
+   "type": "bus_stop",
+   "road": "ashram",
+   "near": [
+    72.571695,
+    23.027357
+   ],
+   "name_key": "PLACE_NEHRU"
+  },
+  {
+   "type": "bus_stop",
+   "road": "ashram",
+   "near": [
+    72.570622,
+    23.02844
+   ],
+   "name_key": "PLACE_ASHRAM"
+  },
+  {
+   "type": "bus_stop",
+   "road": "malvankar",
+   "near": [
+    72.566424,
+    23.02346
+   ],
+   "name_key": "PLACE_COLLEGE"
+  },
+  {
+   "type": "bus_stop",
+   "road": "sm",
+   "near": [
+    72.569938,
+    23.02226
+   ],
+   "name_key": "PLACE_SM"
+  },
+  {
+   "type": "tea_stall",
+   "road": "station_side",
+   "near": [
+    72.569109,
+    23.02558
+   ],
+   "name_key": "PLACE_WATER_TOWER"
+  },
+  {
+   "type": "tea_stall",
+   "road": "station_link",
+   "near": [
+    72.569841,
+    23.02659
+   ],
+   "name_key": "PLACE_GANDHIGRAM"
+  },
+  {
+   "type": "tea_stall",
+   "road": "circle_link",
+   "near": [
+    72.572574,
+    23.021629
+   ],
+   "name_key": "PLACE_FLOWER_PARK"
+  },
+  {
+   "type": "tea_stall",
+   "road": "garden",
+   "near": [
+    72.572671,
+    23.025959
+   ],
+   "name_key": "PLACE_BHIKHABHAI"
+  },
+  {
+   "type": "tea_stall",
+   "road": "malvankar",
+   "near": [
+    72.566229,
+    23.027763
+   ]
+  },
+  {
+   "type": "hoarding",
+   "road": "ashram",
+   "near": [
+    72.570231,
+    23.030108
+   ],
+   "sign": 0
+  },
+  {
+   "type": "hoarding",
+   "road": "ashram",
+   "near": [
+    72.571695,
+    23.027041
+   ],
+   "sign": 2
+  },
+  {
+   "type": "hoarding",
+   "road": "ashram",
+   "near": [
+    72.570914,
+    23.025643
+   ],
+   "sign": 5
+  },
+  {
+   "type": "hoarding",
+   "road": "ashram",
+   "near": [
+    72.571695,
+    23.0242
+   ],
+   "sign": 1
+  },
+  {
+   "type": "hoarding",
+   "road": "sm",
+   "near": [
+    72.56906,
+    23.021809
+   ],
+   "sign": 3
+  },
+  {
+   "type": "hoarding",
+   "road": "riverfront",
+   "near": [
+    72.572086,
+    23.028755
+   ],
+   "sign": 7
+  },
+  {
+   "type": "hoarding",
+   "road": "riverfront",
+   "near": [
+    72.573062,
+    23.024606
+   ],
+   "sign": 4
+  },
+  {
+   "type": "hoarding",
+   "road": "malvankar",
+   "near": [
+    72.567205,
+    23.022531
+   ],
+   "sign": 6
+  },
+  {
+   "type": "cart",
+   "road": "station_side",
+   "near": [
+    72.56906,
+    23.024696
+   ]
+  },
+  {
+   "type": "cart",
+   "road": "station_link",
+   "near": [
+    72.569938,
+    23.026771
+   ]
+  },
+  {
+   "type": "cart",
+   "road": "st_140",
+   "near": [
+    72.570329,
+    23.025147
+   ]
+  },
+  {
+   "type": "cart",
+   "road": "ashram",
+   "near": [
+    72.570622,
+    23.02456
+   ]
+  },
+  {
+   "type": "cart",
+   "road": "malvankar",
+   "near": [
+    72.567205,
+    23.024425
+   ]
+  },
+  {
+   "type": "cart",
+   "road": "circle_link",
+   "near": [
+    72.572378,
+    23.02217
+   ]
+  },
+  {
+   "type": "cart",
+   "road": "soc_a",
+   "near": [
+    72.567888,
+    23.027583
+   ]
+  },
+  {
+   "type": "transformer",
+   "road": "station_side",
+   "near": [
+    72.56945,
+    23.024425
+   ]
+  },
+  {
+   "type": "transformer",
+   "road": "malvankar",
+   "near": [
+    72.567205,
+    23.030108
+   ]
+  },
+  {
+   "type": "transformer",
+   "road": "soc_270",
+   "near": [
+    72.567888,
+    23.029161
+   ]
+  },
+  {
+   "type": "direction",
+   "road": "ashram",
+   "near": [
+    72.570622,
+    23.027267
+   ],
+   "board": "to_river"
+  },
+  {
+   "type": "direction",
+   "road": "ashram",
+   "near": [
+    72.570622,
+    23.022846
+   ],
+   "board": "to_river"
+  }
  ],
  "texts": {
-  "CITY_AHMEDABAD": ["Ahmedabad", "અમદાવાદ", "अहमदाबाद"],
-  "PLACE_ASHRAM": ["Ashram Road", "આશ્રમ રોડ", "आश्रम रोड"],
-  "PLACE_RIVERFRONT": ["Sabarmati Riverfront Road", "સાબરમતી રિવરફ્રન્ટ રોડ", "साबरमती रिवरफ्रंट रोड"],
-  "PLACE_MITHAKHALI": ["Mithakhali", "મીઠાખળી", "मीठाखली"],
-  "PLACE_RF_APPROACH": ["Riverfront Approach Road", "રિવરફ્રન્ટ એપ્રોચ રોડ", "रिवरफ्रंट एप्रोच रोड"],
-  "PLACE_MALVANKAR": ["Purshottam Malvankar Marg", "પુરુષોત્તમ માવળંકર માર્ગ", "पुरुषोत्तम मावलंकर मार्ग"],
-  "PLACE_SM": ["Surendra Mangaldas Road", "સુરેન્દ્ર મંગલદાસ રોડ", "सुरेंद्र मंगलदास रोड"],
-  "PLACE_ELLIS": ["Ellis Bridge, West End", "એલિસ બ્રિજ, પશ્ચિમ છેડો", "एलिस ब्रिज, पश्चिमी छोर"],
-  "PLACE_NEHRU": ["Nehru Bridge, West End", "નેહરુ બ્રિજ, પશ્ચિમ છેડો", "नेहरू ब्रिज, पश्चिमी छोर"],
-  "PLACE_FLOWER_PARK": ["Flower Park", "ફ્લાવર પાર્ક", "फ्लावर पार्क"],
-  "PLACE_GANDHIGRAM": ["Gandhigram Station", "ગાંધીગ્રામ સ્ટેશન", "गांधीग्राम स्टेशन"],
-  "PLACE_STATION_LANE": ["Station Lane", "સ્ટેશન ગલી", "स्टेशन गली"],
-  "PLACE_BHIKHABHAI": ["Bhikhabhai Garden", "ભીખાભાઈ ગાર્ડન", "भीखाभाई गार्डन"],
-  "PLACE_BALGHAR": ["Balghar School", "બાલઘર સ્કૂલ", "बालघर स्कूल"],
-  "PLACE_LIBRARY_LANE": ["M. J. Library Lane", "મા. જે. લાઇબ્રેરી ગલી", "मा. जे. लाइब्रेरी गली"],
-  "PLACE_COLLEGE_LANES": ["Ellisbridge Societies", "એલિસબ્રિજ સોસાયટી", "एलिसब्रिज सोसायटी"],
-  "PLACE_MITHAKHALI_LANES": ["Mithakhali Societies", "મીઠાખળી સોસાયટી", "मीठाखली सोसायटी"],
-  "PLACE_TOWN_HALL": ["Town Hall", "ટાઉન હોલ", "टाउन हॉल"],
-  "PLACE_COLLEGE": ["Gujarat College", "ગુજરાત કોલેજ", "गुजरात कॉलेज"],
-  "PLACE_WATER_TOWER": ["Gandhigram Water Tower", "ગાંધીગ્રામ પાણીની ટાંકી", "गांधीग्राम पानी की टंकी"],
-  "PLACE_CIRCLE": ["Char Rasta Signal", "ચાર રસ્તા સિગ્નલ", "चार रास्ता सिग्नल"]
+  "CITY_AHMEDABAD": [
+   "Ahmedabad",
+   "અમદાવાદ",
+   "अहमदाबाद"
+  ],
+  "PLACE_ASHRAM": [
+   "Ashram Road",
+   "આશ્રમ રોડ",
+   "आश्रम रोड"
+  ],
+  "PLACE_RIVERFRONT": [
+   "Sabarmati Riverfront Road",
+   "સાબરમતી રિવરફ્રન્ટ રોડ",
+   "साबरमती रिवरफ्रंट रोड"
+  ],
+  "PLACE_MITHAKHALI": [
+   "Mithakhali",
+   "મીઠાખળી",
+   "मीठाखली"
+  ],
+  "PLACE_RF_APPROACH": [
+   "Riverfront Approach Road",
+   "રિવરફ્રન્ટ એપ્રોચ રોડ",
+   "रिवरफ्रंट एप्रोच रोड"
+  ],
+  "PLACE_MALVANKAR": [
+   "Purshottam Malvankar Marg",
+   "પુરુષોત્તમ માવળંકર માર્ગ",
+   "पुरुषोत्तम मावलंकर मार्ग"
+  ],
+  "PLACE_SM": [
+   "Surendra Mangaldas Road",
+   "સુરેન્દ્ર મંગલદાસ રોડ",
+   "सुरेंद्र मंगलदास रोड"
+  ],
+  "PLACE_ELLIS": [
+   "Ellis Bridge, West End",
+   "એલિસ બ્રિજ, પશ્ચિમ છેડો",
+   "एलिस ब्रिज, पश्चिमी छोर"
+  ],
+  "PLACE_NEHRU": [
+   "Nehru Bridge, West End",
+   "નેહરુ બ્રિજ, પશ્ચિમ છેડો",
+   "नेहरू ब्रिज, पश्चिमी छोर"
+  ],
+  "PLACE_FLOWER_PARK": [
+   "Flower Park",
+   "ફ્લાવર પાર્ક",
+   "फ्लावर पार्क"
+  ],
+  "PLACE_GANDHIGRAM": [
+   "Gandhigram Station",
+   "ગાંધીગ્રામ સ્ટેશન",
+   "गांधीग्राम स्टेशन"
+  ],
+  "PLACE_STATION_LANE": [
+   "Station Lane",
+   "સ્ટેશન ગલી",
+   "स्टेशन गली"
+  ],
+  "PLACE_BHIKHABHAI": [
+   "Bhikhabhai Garden",
+   "ભીખાભાઈ ગાર્ડન",
+   "भीखाभाई गार्डन"
+  ],
+  "PLACE_BALGHAR": [
+   "Balghar School",
+   "બાલઘર સ્કૂલ",
+   "बालघर स्कूल"
+  ],
+  "PLACE_LIBRARY_LANE": [
+   "M. J. Library Lane",
+   "મા. જે. લાઇબ્રેરી ગલી",
+   "मा. जे. लाइब्रेरी गली"
+  ],
+  "PLACE_COLLEGE_LANES": [
+   "Ellisbridge Societies",
+   "એલિસબ્રિજ સોસાયટી",
+   "एलिसब्रिज सोसायटी"
+  ],
+  "PLACE_MITHAKHALI_LANES": [
+   "Mithakhali Societies",
+   "મીઠાખળી સોસાયટી",
+   "मीठाखली सोसायटी"
+  ],
+  "PLACE_TOWN_HALL": [
+   "Town Hall",
+   "ટાઉન હોલ",
+   "टाउन हॉल"
+  ],
+  "PLACE_COLLEGE": [
+   "Gujarat College",
+   "ગુજરાત કોલેજ",
+   "गुजरात कॉलेज"
+  ],
+  "PLACE_WATER_TOWER": [
+   "Gandhigram Water Tower",
+   "ગાંધીગ્રામ પાણીની ટાંકી",
+   "गांधीग्राम पानी की टंकी"
+  ],
+  "PLACE_CIRCLE": [
+   "Char Rasta Signal",
+   "ચાર રસ્તા સિગ્નલ",
+   "चार रास्ता सिग्नल"
+  ]
  },
  "look_from": "sabarpur.tres",
- "look_fields": ["wall_tints", "trim_tints", "dust", "sign_sheet", "shop_signs", "hoardings", "boards", "neon_signs", "traffic_by_hour", "traffic_mix"],
+ "look_fields": [
+  "wall_tints",
+  "trim_tints",
+  "dust",
+  "sign_sheet",
+  "shop_signs",
+  "hoardings",
+  "boards",
+  "neon_signs",
+  "traffic_by_hour",
+  "traffic_mix"
+ ],
  "sign_sheet": "res://assets/world/tex/signs_sabarpur.png",
  "max_traffic": 26,
  "cows": 2,
@@ -174,5 +1093,182 @@
   "road": "ashram",
   "at": 695.0,
   "dir": 1
+ },
+ "extra": {
+  "note": "Added to the pack by apply_extra.py. Both bridges and the riverside road on the east bank exist; their lines here follow the water line of the pack, they are not measured from OSM.",
+  "classes": {
+   "bridge": {
+    "lanes": 1,
+    "lane_w": 3.4,
+    "shoulder": 0.6,
+    "median": 0.0,
+    "pavement": 1.2,
+    "limit_kmh": 40.0,
+    "rank": 3,
+    "bus": true,
+    "poles": false,
+    "lamps": "none",
+    "trees": 0.0,
+    "parked": 0.0
+   }
+  },
+  "nodes": {
+   "e_nehru": {
+    "pos": [
+     625.34,
+     -33.16
+    ],
+    "late": true
+   },
+   "e_ellis": {
+    "pos": [
+     694.21,
+     442.13
+    ],
+    "late": true
+   }
+  },
+  "node_flags": {
+   "r_nehru": {
+    "late_signal": true
+   },
+   "r_ellis": {
+    "late_signal": true
+   }
+  },
+  "roads": [
+   {
+    "id": "nehru_bridge",
+    "cls": "bridge",
+    "name_key": "PLACE_NEHRU_BRIDGE",
+    "path": [
+     "r_nehru",
+     "e_nehru"
+    ],
+    "breakers": [],
+    "potholes": [],
+    "late": true,
+    "deck": {
+     "rise": 2.1,
+     "flat": 12.0,
+     "ramp": 32.0
+    }
+   },
+   {
+    "id": "ellis_bridge",
+    "cls": "bridge",
+    "name_key": "PLACE_ELLIS_BRIDGE",
+    "path": [
+     "r_ellis",
+     "e_ellis"
+    ],
+    "breakers": [],
+    "potholes": [],
+    "late": true,
+    "deck": {
+     "rise": 2.1,
+     "flat": 12.0,
+     "ramp": 32.0
+    }
+   },
+   {
+    "id": "riverfront_east",
+    "cls": "riverfront",
+    "name_key": "PLACE_RF_EAST",
+    "path": [
+     "e_nehru",
+     [
+      647.53,
+      120.0
+     ],
+     [
+      672.16,
+      290.0
+     ],
+     "e_ellis"
+    ],
+    "breakers": [],
+    "potholes": [
+     [
+      96.0,
+      2.7,
+      0.45
+     ],
+     [
+      262.0,
+      -2.4,
+      0.4
+     ],
+     [
+      390.0,
+      3.1,
+      0.45
+     ]
+    ],
+    "late": true
+   }
+  ],
+  "zones": [
+   {
+    "rect": "Rect2(600, -130, 300, 660)",
+    "kind": "old",
+    "backdrop": 4
+   }
+  ],
+  "building_mix": {
+   "old": [
+    [
+     "market",
+     3
+    ],
+    [
+     "pol",
+     5
+    ],
+    [
+     "shops_flats",
+     3
+    ]
+   ]
+  },
+  "texts": {
+   "PLACE_NEHRU_BRIDGE": [
+    "Nehru Bridge",
+    "નેહરુ બ્રિજ",
+    "नेहरू ब्रिज"
+   ],
+   "PLACE_ELLIS_BRIDGE": [
+    "Ellis Bridge",
+    "એલિસ બ્રિજ",
+    "एलिस ब्रिज"
+   ],
+   "PLACE_RF_EAST": [
+    "Riverfront Road, East",
+    "રિવરફ્રન્ટ રોડ, પૂર્વ",
+    "रिवरफ्रंट रोड, पूर्व"
+   ]
+  },
+  "river": {
+   "garden": true,
+   "far_land": true,
+   "bridges": [
+    {
+     "at": [
+      370.63,
+      442.13
+     ],
+     "style": "arch",
+     "road": "ellis_bridge"
+    },
+    {
+     "at": [
+      311.55,
+      -33.16
+     ],
+     "style": "flat",
+     "road": "nehru_bridge"
+    }
+   ]
+  }
  }
 }

@@ -25,6 +25,8 @@ class Edge:
 	var half: float                  ## centreline to kerb
 	var pavement: float
 	var cls: String
+	var late: bool = false           ## added after the district was first built, see CityPack.roads
+	var deck: bool = false           ## a bridge
 	func at(s: float) -> Vector2:
 		var i := _i(s)
 		return pts[i].lerp(pts[i + 1], (s - cum[i]) / (cum[i + 1] - cum[i]))
@@ -70,21 +72,29 @@ var edges: Array[Edge] = []
 var nodes: Dictionary = {}           ## name -> JNode
 var road_edges: Array = []           ## per road: Array[Edge] in order
 var bounds: Rect2
+## Bridges: [start, direction, length, half width, rise, flat, ramp]. The road network stays flat everywhere else.
+var decks: Array[Array] = []
+var has_late := false
 var _grid: Dictionary = {}           ## Vector2i -> Array of [Edge, station]
 const CELL := 12.0
 
 static func left(d: Vector2) -> Vector2: return Vector2(d.y, -d.x)
 static func right(d: Vector2) -> Vector2: return Vector2(-d.y, d.x)
 
-func _init(p: CityPack) -> void:
+## with_late false gives the district as it was before roads marked "late" were added. The builder places everything
+## that existed then on that plan, so nothing old ever moves when a road is added.
+func _init(p: CityPack, with_late := true) -> void:
 	pack = p
+	for r in p.roads: if r.get("late", false): has_late = true
 	for n: String in p.nodes:
+		if p.nodes[n].get("late", false) and not with_late: continue
 		var j := JNode.new()
 		var d: Dictionary = p.nodes[n]
-		j.name = n; j.pos = d.pos; j.signalled = d.get("signal", false); j.uturn = d.get("uturn", false)
+		j.name = n; j.pos = d.pos; j.signalled = d.get("signal", false) or (with_late and d.get("late_signal", false)); j.uturn = d.get("uturn", false)
 		j.median_open = d.get("median_open", true)
 		nodes[n] = j
-	for ri in p.roads.size(): _add_road(ri)
+	for ri in p.roads.size():
+		if with_late or not p.roads[ri].get("late", false): _add_road(ri)
 	for n: String in nodes: _junction(nodes[n])
 	bounds = Rect2(edges[0].pts[0], Vector2.ZERO)
 	for e in edges:
@@ -115,6 +125,7 @@ func _add_road(ri: int) -> void:
 		if names[i] != "":
 			e = Edge.new()
 			e.id = edges.size(); e.road = ri; e.a = names[i]; e.cls = r.cls
+			e.late = r.get("late", false); e.deck = r.has("deck")
 			e.one_way = r.get("one_way", false); e.lanes = c.lanes; e.lane_w = c.lane_w; e.median = c.median
 			e.shoulder = c.shoulder; e.pavement = c.pavement
 			e.half = c.median * 0.5 + c.lanes * c.lane_w * (0.5 if e.one_way else 1.0) + c.shoulder
@@ -142,6 +153,19 @@ func _add_road(ri: int) -> void:
 				arm.ang = arm.out.angle()
 				(nodes[e.a if starts else e.b] as JNode).arms.append(arm)
 	road_edges.append(list)
+	if not r.has("deck"): return
+	if list.size() != 1 or list[0].pts.size() < 2: push_error("Bridge %s must run straight between two junctions" % r.id); return
+	var k: Dictionary = r.deck; var o := list[0]
+	decks.append([o.pts[0], (o.pts[-1] - o.pts[0]).normalized(), o.length, o.half + o.pavement + 0.6, float(k.rise), float(k.flat), float(k.ramp)])
+
+## How high the road lies above the street level at p. Zero everywhere but on a bridge.
+func lift(p: Vector2) -> float:
+	for d in decks:
+		var r: Vector2 = p - d[0]; var l := r.dot(d[1])
+		if l <= d[5] or l >= d[2] - d[5] or absf(r.cross(d[1])) > d[3]: continue
+		return d[4] * smoothstep(0.0, d[6], minf(l, d[2] - l) - d[5])
+	return 0.0
+func lift3(p: Vector3) -> float: return lift(Vector2(p.x, p.z)) if not decks.is_empty() else 0.0
 
 func _junction(j: JNode) -> void:
 	j.arms.sort_custom(func(x: Arm, y: Arm) -> bool: return x.ang < y.ang)

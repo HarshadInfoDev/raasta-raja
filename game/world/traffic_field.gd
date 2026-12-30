@@ -37,6 +37,7 @@ class Agent:
 	var claim: RoadGraph.Seg
 	var wait: float
 	var light_wait: bool
+	var red_queue: bool          ## at a red light, or behind somebody who is
 	var slot: int
 	var body: AnimatableBody3D
 	var xf: Transform3D
@@ -220,6 +221,7 @@ func _look(a: Agent) -> void:
 			a.eager = a.claim == null and not a.light_wait
 			if a.claim == null and to_line < gap: gap = maxf(to_line + 0.9, 0.05); lv = 0.0
 		elif a.claim != null and _g.light_for(a.seg) == 2 and to_line > 1.0 and to_line > a.v * a.v / (2.0 * 5.0): _drop_claim(a)
+	a.red_queue = a.light_wait or (best[1] != null and (best[1] as Agent).seg == a.seg and (best[1] as Agent).red_queue)
 	## Player, cows and vehicles that swing out.
 	a.lat_goal = a.lat_home; var by_player := false
 	for o in _obs:
@@ -272,7 +274,7 @@ func _move(a: Agent, dt: float) -> void:
 	a.lat = move_toward(a.lat, a.lat_goal, rate)
 	if a.ghost != null and absf(a.lat - a.lat_home) < 0.5: a.ghost = null
 	a.wait = a.wait + dt if a.v < 0.3 else 0.0
-	a.stuck = a.stuck + dt if a.v < 0.3 and not a.light_wait else 0.0
+	a.stuck = a.stuck + dt if a.v < 0.3 and not a.red_queue else 0.0
 	var brake := a.acc < -0.7 or a.v < 0.2
 	if brake != a.brake: a.brake = brake; _dress(a)
 	a.think -= dt
@@ -408,7 +410,7 @@ func _pose(a: Agent, player_at: Vector3) -> void:
 	var f := _at(a, a.s + a.wb * 0.5); var r := _at(a, a.s - a.wb * 0.5)
 	var d := f - r
 	if d.length_squared() < 0.01: d = a.seg.dir(a.s)
-	f.y = _bump(a, a.s + a.wb * 0.5); r.y = _bump(a, a.s - a.wb * 0.5); d.y = f.y - r.y
+	f.y += _bump(a, a.s + a.wb * 0.5); r.y += _bump(a, a.s - a.wb * 0.5); d.y = f.y - r.y
 	a.xf = Transform3D(Basis.looking_at(d.normalized(), Vector3.UP), (f + r) * 0.5)
 	## Only the player can touch traffic, so only vehicles near the player need a body in the right place.
 	if a.xf.origin.distance_squared_to(player_at) < SOLID * SOLID: a.body.global_transform = a.xf; a.solid = true

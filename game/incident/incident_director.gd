@@ -103,6 +103,8 @@ func report(kind: String, at: Vector3, strength: float, who: CrowdField.Walker =
 	i.limit = lane.limit_mps; i.dir = lane.direction; i.lane_point = lane.point; i.left = Vector3(i.dir.z, 0.0, -i.dir.x)
 	var seg: RoadGraph.Seg = lane.lane
 	if seg.edge != null: i.kerb = seg.edge.lane_w * (seg.index + 0.5) + seg.edge.shoulder; i.lane_right = seg.edge.lane_w * 0.5
+	i.layout = _world.layout
+	if seg.edge != null and seg.edge.deck: i.room = seg.edge.pavement - 0.35
 	i.at_fault = kind == "person" or v > i.limit * 1.08 or strength > 7.0
 	people.clear(); victims.clear(); crew.clear(); _said.clear(); _wanted.clear(); _best.clear(); _tries = 0
 	_medics_done = true; _police_done = true
@@ -366,7 +368,7 @@ func _of(role: String) -> Array[SceneActor]:
 
 ## Steps out on the left (kerb) or right side, at the front doors.
 func _step_out(a: SceneActor, e: EmergencyVehicle, side: float, along := 0.6) -> void:
-	a.ride = null; a.pos = e.global_transform * Vector3(side * (e.size.x * 0.5 + 0.45), 0.0, -along); a.pos.y = 0.0
+	a.ride = null; a.pos = e.global_transform * Vector3(side * (e.size.x * 0.5 + 0.45), 0.0, -along); a.pos.y = _world.layout.lift3(a.pos)
 	a.yaw = e.global_rotation.y + side * -PI * 0.5; a.body.visible = true
 
 
@@ -390,14 +392,14 @@ func _police_here() -> void:
 	o[0].face(_vehicle.global_position if not incident.player_left else incident.at).act("salute", 1.3).then(func() -> void: speaks.emit("police_ask", o[0]))
 	o[0].act("notebook", 6.0).then(_judge).act("point", 1.6)
 	o[0].then(func() -> void: _police_done = true)
-	var post := police.global_position - incident.dir * 5.5 - incident.left * 0.4; post.y = 0.0
+	var post := police.global_position - incident.dir * 5.5 - incident.left * 0.4; post.y = _world.layout.lift3(post)
 	o[1].go(police.global_transform * Vector3(police.size.x * 0.5 + 0.5, 0.0, police.size.z * 0.5 + 0.8), 1.6).go(post, 1.6).face(post - incident.dir * 10.0)
 	o[1].then(_cones).act("stop_hand", 1.5).then(func() -> void: speaks.emit("police_move", o[1]))
 	for i in 14: o[1].act("wave_on", 4.0).act("stop_hand", 1.2)
 
 
 func _player_window() -> Vector3:
-	var p := _vehicle.global_transform * Vector3(-(_vehicle.spec.hull_half_width_m + 0.55), 0.0, -0.1); p.y = 0.0
+	var p := _vehicle.global_transform * Vector3(-(_vehicle.spec.hull_half_width_m + 0.55), 0.0, -0.1); p.y = _world.layout.lift3(p)
 	return p
 
 
@@ -418,7 +420,7 @@ func _left_scene() -> void:
 func _cones() -> void:
 	if police == null: return
 	for i in 3:
-		var p := police.global_position - incident.dir * (4.2 + i * 1.7) - incident.left * (0.55 - i * 0.55); p.y = 0.0
+		var p := police.global_position - incident.dir * (4.2 + i * 1.7) - incident.left * (0.55 - i * 0.55); p.y = _world.layout.lift3(p)
 		var c := _prop("cone"); c.global_position = p; _props.append(c)
 		var m := TrafficField.Obstacle.new(); m.pos = p; m.hw = 0.2; m.hl = 0.25; m.owner = self; _marks.append(m); _world.traffic.marks.append(m)
 
@@ -436,7 +438,7 @@ func _medics_here() -> void:
 	var m := _of("medic"); var hurt := _hurt()
 	if m.size() < 2 or hurt == null: _medics_done = true; return
 	speaks.emit("medic_arrive", m[0]); ambulance.doors_open = true
-	var back := ambulance.global_transform * Vector3(0.0, 0.0, ambulance.size.z * 0.5 + 1.3); back.y = 0.0
+	var back := ambulance.global_transform * Vector3(0.0, 0.0, ambulance.size.z * 0.5 + 1.3); back.y = _world.layout.lift3(back)
 	_stretcher = _prop("stretcher"); _stretcher.global_position = back; _stretcher.global_rotation.y = atan2(-incident.left.x, -incident.left.z)
 	for i in 2:
 		_step_out(m[i], ambulance, -1.0 if i == 0 else 1.0)
@@ -450,7 +452,7 @@ func _hurt() -> SceneActor:
 
 
 func _beside_victim() -> Vector3:
-	var p := victims[0].pos - incident.dir * 0.2 + incident.left * 0.95; p.y = 0.0
+	var p := victims[0].pos - incident.dir * 0.2 + incident.left * 0.95; p.y = _world.layout.lift3(p)
 	return p
 
 
@@ -498,7 +500,7 @@ func _at_victim() -> void:
 		_borrow(v.walker)
 		var f := v.figure()
 		if f != null: v.attached = true; f.play("lie_stretcher"); f.sit_at(lie)
-		var back := ambulance.global_transform * Vector3(0.0, 0.0, ambulance.size.z * 0.5 + 1.0); back.y = 0.0
+		var back := ambulance.global_transform * Vector3(0.0, 0.0, ambulance.size.z * 0.5 + 1.0); back.y = _world.layout.lift3(back)
 		_carry(back, _loaded))
 
 

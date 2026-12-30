@@ -124,7 +124,7 @@ func test_lanes_are_clear_and_solid() -> void:
 			x += 3.0
 		for i in 9:
 			var p := s.at(s.length * (0.013 + i * 0.121)); var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 1, 0), p - Vector3(0, 1, 0), 1))
-			if r.is_empty() or absf(r.position.y) > 0.11: miss += 1; if miss < 4: print("      no road at ", p, " hit ", r.get("position"))
+			if r.is_empty() or absf(r.position.y - p.y) > 0.11: miss += 1; if miss < 4: print("      no road at ", p, " hit ", r.get("position"))
 	equal(miss, 0, "holes or steps in the road")
 
 static func _rect(a: TrafficField.Agent) -> CityBuilder.Lot:
@@ -133,7 +133,7 @@ static func _rect(a: TrafficField.Agent) -> CityBuilder.Lot:
 
 func test_traffic_runs_without_collisions_or_deadlock() -> void:
 	var w := world(); w.traffic.enabled = false; w.set_time(19.0); w.set_physics_process(false); var t := w.traffic
-	for at: String in ["a_ellis", "a_nehru", "a_north", "r_circle", "m_circle", "q_94_b"]:
+	for at: String in ["a_ellis", "a_nehru", "a_north", "r_circle", "m_circle", "q_94_b", "r_nehru", "r_ellis", "e_nehru", "e_ellis"]:
 		var me := Node3D.new(); add_child(me); me.position = Vector3(w.layout.nodes[at].pos.x, 60, w.layout.nodes[at].pos.y); w.set_player(me); t._filled = false
 		var hits := 0; var worst := 0.0; var seen := {}; var moved := {}; var first := ""; var where := ""
 		for i in 3600:

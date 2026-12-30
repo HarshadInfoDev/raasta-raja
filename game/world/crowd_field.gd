@@ -286,7 +286,7 @@ func take(g: Party) -> void:
 
 ## Where somebody came from, to walk back to.
 func home_of(k: Walker) -> Vector3:
-	var q := paths.at(k.party.way, k.s, k.lat); return Vector3(q.x, 0.15, q.y)
+	var q := paths.at(k.party.way, k.s, k.lat); return Vector3(q.x, 0.15 + _world.layout.lift(q), q.y)
 
 ## Back to everyday life. Best called when they stand at home_of().
 func give_back(k: Walker) -> void:
@@ -452,7 +452,7 @@ func _in_player(q: Vector2) -> bool:
 	return absf(d.dot(_fwd)) < _hl + 0.45 and absf(d.x * _fwd.y - d.y * _fwd.x) < _hw + 0.40
 
 func _place(k: Walker) -> void:
-	var q := paths.at(k.party.way, k.s, k.lat); k.pos = Vector3(q.x, 0.15, q.y)
+	var q := paths.at(k.party.way, k.s, k.lat); k.pos = Vector3(q.x, 0.15 + _world.layout.lift(q), q.y)
 
 func _show(k: Walker) -> void:
 	k.xf = Transform3D(Basis(Vector3.UP, k.yaw), k.pos)
