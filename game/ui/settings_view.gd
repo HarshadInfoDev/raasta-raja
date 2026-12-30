@@ -5,6 +5,7 @@ extends VBoxContainer
 const PAGES: Array[String] = ["ui_set_controls", "ui_set_sound", "ui_graphics", "ui_language", "ui_set_memes", "ui_set_camera"]
 const PICTURES: Array[String] = ["cam_cockpit", "speaker", "star", "globe", "horn", "camera"]
 var settings: UiSettings
+var look: Theme = UiKit.theme()   ## the dark home screen gives its own
 var page := 0
 var controls: Dictionary = {}  ## setting key -> the control that changes it (for tests)
 var tab_buttons: Array[KitButton] = []
@@ -93,10 +94,10 @@ func show_page(i: int) -> void:
 	page = i
 	for k in _pages.size():
 		_pages[k].visible = k == i
-		var look := "PickedButton" if k == i else "QuietButton"
-		tab_buttons[k].theme_type_variation = look
+		var kind := "PickedButton" if k == i else "QuietButton"
+		tab_buttons[k].theme_type_variation = kind
 		for n in ["normal", "hover", "pressed"]:  # six tabs share the width, so their sides are tighter
-			var s := UiKit.theme().get_stylebox(n, look).duplicate() as StyleBoxFlat
+			var s := look.get_stylebox(n, kind).duplicate() as StyleBoxFlat
 			s.content_margin_left = 2.0
 			s.content_margin_right = 2.0
 			tab_buttons[k].add_theme_stylebox_override(n, s)
@@ -136,7 +137,7 @@ func _choice(to: VBoxContainer, title: String, key: String, options: Array, tran
 
 func _mark(b: KitButton, on: bool) -> void:
 	b.theme_type_variation = "PickedButton" if on else "QuietButton"
-	if b.get_meta("tight", false): UiKit.tight(b)
+	if b.get_meta("tight", false): UiKit.tight(b, 6.0, look)
 
 
 func _toggle(to: Container, title: String, key: String) -> void:

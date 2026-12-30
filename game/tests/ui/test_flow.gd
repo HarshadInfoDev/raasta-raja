@@ -243,29 +243,60 @@ func test_title() -> void:
 	t.play_pressed.connect(func() -> void: played[0] += 1)
 	tap(t.play)
 	equal(played[0], 1, "play emits play_pressed")
-	equal(t.play.text, "ui_play", "new game wording")
-	t.resume_available = true
-	equal(t.play.text, "ui_continue", "saved game wording")
-	tap(t.language_buttons["gu"])
-	equal(TranslationServer.get_locale(), "gu", "language changes on the first screen")
 	equal(t.vehicle, "auto", "auto-rickshaw by default")
-	tap(t.city_buttons["sabarpur"])
-	equal(stage.cfg.value("city"), "sabarpur", "city chosen and stored")
-	tap(t.city_buttons["ahmedabad"])
-	tap(t.vehicle_buttons["bike"])
-	equal([t.vehicle, stage.cfg.value("vehicle")], ["bike", "bike"], "bike chosen and stored")
-	tap(t.vehicle_buttons["auto"])
-	equal(t.vehicle, "auto", "and back")
-	for lang: String in UiText.LANGUAGES:
-		stage.cfg.put("language", lang)
-		await frames(2)
-		check(not t._row.get_global_rect().intersects(Rect2(t._emblem.position, t._emblem.size)), "title row runs into the logo in " + lang)
-		check(not Rect2(t._words.position, t._words.size).grow(4.0).intersects(Rect2(t._emblem.position, t._emblem.size)), "the tagline runs into the logo in " + lang)
+	for code: String in UiText.LANGUAGES:
+		tap(t.language_buttons[code])
+		equal([TranslationServer.get_locale(), stage.cfg.value("language")], [code, code], "language changes on the first screen and is kept")
+		_only_one(t.language_buttons, code)
+		for id: String in t.city_buttons: equal(t.city_buttons[id].words.text, Cities.title(id, code), "city in " + code)
+	for id: String in t.city_buttons:
+		tap(t.city_buttons[id])
+		equal(stage.cfg.value("city"), id, "city chosen and kept")
+		_only_one(t.city_buttons, id)
+		await get_tree().create_timer(0.4).timeout
+		for other: String in t.city_buttons: check(other == id or t.city_buttons[id].area.size.x > t.city_buttons[other].area.size.x + 20.0, "the chosen city is wider")
+	for kind: String in UiSettings.VEHICLES:
+		tap(t.vehicle_buttons[kind])
+		equal([t.vehicle, stage.cfg.value("vehicle")], [kind, kind], "vehicle chosen and kept")
+		_only_one(t.vehicle_buttons, kind)
 	tap(t.settings_button)
-	check(t.settings_panel.visible, "settings open")
+	check(t.settings_panel.visible and not t._page.visible, "settings open")
 	await frames(2)
+	stage.cfg.put("graphics", 0); check(t.street._street.material == null, "low graphics: the street stands still")
+	stage.cfg.put("graphics", 2); check(t.street._street.material != null, "and lives again")
 	tap(t.close)
-	check(not t.settings_panel.visible, "settings close")
+	check(not t.settings_panel.visible and t._page.visible, "settings close")
+
+func _only_one(all: Dictionary, chosen: String) -> void:
+	for id: String in all: equal((all[id] as MenuCard).plate.picked, id == chosen, "%s: only the chosen card has the green line" % id)
+
+## Every language on phones, tablets and with a camera hole: nothing over another thing, nothing cut, large enough to touch.
+func test_title_fits_everywhere() -> void:
+	await open("title")
+	var t := stage.get_child(-1) as TitleScreen
+	t.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	for shape: Vector2 in [Vector2(1280, 720), Vector2(1600, 720), Vector2(1720, 720), Vector2(1152, 720), Vector2(960, 720)]:
+		for hole: Variant in [null, Vector4(84, 0, 60, 30)]:
+			UiKit.safe_override = hole; t.size = shape; t.position = Vector2.ZERO
+			for lang: String in UiText.LANGUAGES:
+				stage.cfg.put("language", lang); await frames(2)
+				var name := "%s %s %s" % [shape, lang, "hole" if hole != null else ""]
+				var parts: Dictionary = {"logo": Rect2(t._emblem.position, t._emblem.size), "line 1": Rect2(t._words[0].position, t._words[0].size).grow_individual(0, -8, 0, -8), "play": t.play.seen(), "bar": Rect2(t._bar.position, t._bar.size), "gear": t.settings_button.seen()}
+				for id: String in t.city_buttons: parts["city " + id] = t.city_buttons[id].seen()
+				for id: String in t.vehicle_buttons: parts["ride " + id] = t.vehicle_buttons[id].seen()
+				var keys := parts.keys()
+				for i in keys.size():
+					var r: Rect2 = parts[keys[i]]
+					check(Rect2(Vector2.ZERO, shape).grow(0.5).encloses(r), "%s: %s leaves the screen %s" % [name, keys[i], r])
+					if hole != null: check(r.position.x >= 84.0 - 0.5 and r.end.x <= shape.x - 60.0 + 0.5, "%s: %s is under the camera hole" % [name, keys[i]])
+					for j in range(i + 1, keys.size()): check(not r.grow(-1.0).intersects((parts[keys[j]] as Rect2).grow(-1.0)), "%s: %s runs into %s" % [name, keys[i], keys[j]])
+				var cards: Array = [t.play] + t.city_buttons.values() + t.vehicle_buttons.values() + t.language_buttons.values() + [t.settings_button]
+				for c: MenuCard in cards:
+					check(c.size.y >= 74.0 and c.size.x >= 58.0, "%s: %s is small for a thumb %s" % [name, c.words.text, c.size])
+					if c.words.visible: check(c.words.get_theme_font("font").get_string_size(c.words.atr(c.words.text), HORIZONTAL_ALIGNMENT_LEFT, -1, c.words.get_theme_font_size("font_size")).x <= c.plate.size.x, "%s: %s is cut" % [name, c.words.text])
+				var l := t._play_row.get_child(1) as Label
+				check(l.get_minimum_size().x < t.play.size.x * 0.8 and l.get_theme_font_size("font_size") >= 20, "%s: start button %s" % [name, l.get_minimum_size()])
+	UiKit.safe_override = null
 
 func test_camera_button_and_shake_setting() -> void:
 	await open("pickup")
@@ -316,7 +347,22 @@ func test_brand() -> void:
 		for c: Dictionary in Cities.list():
 			for pick in LoadingScreen.TIPS:
 				var l := LoadingScreen.new(Cities.title(c.id, lang), pick); add_child(l); await frames(1)
-				check(l._what.text.contains(Cities.title(c.id, lang)), "names the city that is opened: " + l._what.text)
-				check(l._tip.get_minimum_size().x < l.size.x - 60.0 and not l.tr(l._tip.text).begins_with("ui_"), "%s tip %d fits" % [lang, pick])
+				equal(l._city.text, Cities.title(c.id, lang), "names the city that is opened")
+				check(l._tip.get_line_count() <= 3 and not l.tr(l._tip.text).begins_with("ui_"), "%s tip %d fits" % [lang, pick])
+				for part: String in LoadingScreen.AFTER: check(not l.tr(LoadingScreen.AFTER[part][1]).begins_with("ui_"), "stage has words in " + lang)
 				l.queue_free()
 	TranslationServer.set_locale("en")
+
+## The road goes only forward, as far as the work is.
+func test_loading_goes_forward() -> void:
+	var l := LoadingScreen.new("Ahmedabad", 0, "bike"); add_child(l)
+	await l.step(0.08); var last := l.bar; var at := l._ride.position.x
+	for part: String in ["roads", "road_mesh", "buildings", "meshes", "collision", "life"]:
+		l.tick(part)
+		check(l.bar > last and l._ride.position.x > at, "%s brings the vehicle on" % part)
+		last = l.bar; at = l._ride.position.x
+	await l.step(0.3); equal(l.bar, last, "never back")
+	l.tick("something else"); equal(l.bar, last, "an unknown part changes nothing")
+	await l.leave()
+	equal([l.bar, l.modulate.a, l.mouse_filter], [1.0, 0.0, Control.MOUSE_FILTER_IGNORE], "full, then gone and out of the way")
+	l.queue_free()

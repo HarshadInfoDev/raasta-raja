@@ -34,7 +34,7 @@ roads = [
  dict(id='pol_north', cls='pol', name_key='PLACE_POL_NORTH', path=['c3', P(104,-35), P(101,-70), 'p3m', P(93,-135), P(98,-168), 'pn'], one_way=True, breakers=[50.0], potholes=[[74.0, .5, .4], [140.0, -.5, .45]]),
  dict(id='weavers', cls='lane', name_key='PLACE_WEAVERS', path=['c4', P(-86,45), P(-95,85), P(-93,120), P(-83,155), 'ps'], breakers=[100.0], potholes=[[60.0, -.9, .45], [150.0, .8, .4]]),
  dict(id='garden', cls='market', name_key='PLACE_GARDEN', path=['m5', P(45,110), P(90,114), P(140,109), 'er'], breakers=[95.0], potholes=[[52.0, -1.5, .45], [140.0, 1.4, .4]])]
-texts = {'CITY_SABARPUR': ('Sabarpur', 'સાબરપુર', 'साबरपुर'), 'PLACE_RING': ('Riverside Ring', 'નદી કિનારો રિંગ', 'नदी किनारा रिंग'), 'PLACE_MAIN': ('Swagat Road', 'સ્વાગત રોડ', 'स्वागत रोड'),
+texts = {'CITY_SABARPUR': ('Gandhinagar', 'ગાંધીનગર', 'गांधीनगर'), 'PLACE_RING': ('Riverside Ring', 'નદી કિનારો રિંગ', 'नदी किनारा रिंग'), 'PLACE_MAIN': ('Swagat Road', 'સ્વાગત રોડ', 'स्वागत रोड'),
  'PLACE_CROSS': ('Nadi Cross Road', 'નદી ક્રોસ રોડ', 'नदी क्रॉस रोड'), 'PLACE_BAZAAR': ('Rangilo Bazaar', 'રંગીલો બજાર', 'रंगीलो बाज़ार'), 'PLACE_POL': ('Chabutara Pol', 'ચબૂતરાની પોળ', 'चबूतरा पोल'),
  'PLACE_POL_NORTH': ('Kothi Pol', 'કોઠીની પોળ', 'कोठी पोल'), 'PLACE_WEAVERS': ('Vankar Street', 'વણકર શેરી', 'वणकर गली'), 'PLACE_GARDEN': ('Bagicha Lane', 'બગીચા લેન', 'बगीचा लेन'),
  'PLACE_TEA': ('Garam Cha Stall', 'ગરમ ચાની કિટલી', 'गरम चाय की टपरी'), 'PLACE_TEMPLE': ('Deri Chowk', 'દેરી ચોક', 'देरी चौक'), 'PLACE_BUS_STOP': ('Lal Chaklo Bus Stop', 'લાલ ચકલો બસ સ્ટોપ', 'लाल चकलो बस स्टॉप'),

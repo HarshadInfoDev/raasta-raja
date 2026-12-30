@@ -55,7 +55,7 @@ func show_screen(id: String, lang: String) -> void:
 		return
 	if id == "loading":
 		UiText.set_language(lang)
-		var l := LoadingScreen.new(Cities.title("ahmedabad", lang), 1); l.bar = 0.6; add_child(l)
+		var l := LoadingScreen.new(Cities.title("ahmedabad", lang), 1); l.bar = 0.62; l._stage = "ui_load_life"; add_child(l)
 		return
 	if id == "pickup_buttons": cfg._values.steering = UiSettings.STEER_BUTTONS
 	if id == "lefty": cfg._values.left_handed = true

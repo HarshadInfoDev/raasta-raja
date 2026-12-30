@@ -23,6 +23,14 @@ const KITE_DEEP := Color("7E1230")
 const GLASS := Color(0.045, 0.058, 0.125, 0.66)      ## panels over the road
 const GLASS_LINE := Color(1, 1, 1, 0.16)
 
+## Menu and loading page: the colours of the owner's home screen
+const NIGHT := Color("080D23")
+const SLATE := Color("162137")
+const GOLD := Color("FFB021")
+const RIDE_GREEN := Color("22C55E")
+const CREAM := Color("FFF3DC")
+const MIST := Color("94A3B8")
+
 const TOUCH_MIN := 96.0  ## 48 dp
 const GAP := 16.0
 const MOTION := 0.18     ## seconds, every transition stays under 0.25
@@ -54,6 +62,7 @@ const HUD_CELLS: Dictionary = {"wheel_car": Rect2(0, 0, 480, 480), "bar_auto": R
 	"pedal_go": Rect2(480, 480, 216, 336), "pedal_stop": Rect2(704, 480, 256, 256)}
 
 static var _theme: Theme
+static var _night: Theme
 static var _fonts: Dictionary = {}
 static var _icons: Dictionary = {}
 static var zoom_override := 0.0          ## for tests and previews
@@ -76,6 +85,25 @@ static func bold_font() -> Font:
 ## Speed, distances and money on the glass: narrow, square figures that can be read in a blink.
 static func number_font() -> Font:
 	return _font("number", ["rajdhani-700", "mukta-vaani-gujarati-700", "mukta-devanagari-700"])
+
+
+static func menu_font() -> Font:
+	return _font("menu", ["montserrat-latin-700", "mukta-vaani-gujarati-700", "mukta-devanagari-700"])
+
+
+static func heavy_font() -> Font:
+	return _font("heavy", ["montserrat-latin-800", "mukta-vaani-gujarati-700", "mukta-devanagari-700"])
+
+
+## The slanted line under the logo. Gujarati and Hindi have no italic and stand upright: leaned over, their signs come apart.
+static func slant_font() -> Font:
+	return _font("slant", ["montserrat-latin-800-italic", "mukta-vaani-gujarati-700", "mukta-devanagari-700"])
+
+
+## The largest size up to `size` at which the words stay inside `width`.
+static func fit_size(font: Font, text: String, width: float, size: float) -> int:
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x / 100.0
+	return maxi(int(minf(size, width / maxf(w, 0.01))), 10)
 
 
 static func _font(id: String, files: Array[String]) -> Font:
@@ -211,6 +239,32 @@ static func theme() -> Theme:
 	return t
 
 
+## The same parts on the dark pages before the game: settings of the home screen.
+static func night_theme() -> Theme:
+	if _night != null: return _night
+	var t := theme().duplicate(true) as Theme
+	for n: String in ["StrongLabel", "TitleLabel"]: t.set_color("font_color", n, CREAM)
+	t.set_color("font_color", "CaptionLabel", MIST); t.set_color("font_color", "Label", CREAM)
+	_button(t, "QuietButton", Color("23314E"), NIGHT, CREAM)
+	_button(t, "PickedButton", Color("12813F"), NIGHT, Color.WHITE)
+	_button(t, "Button", GOLD, MARIGOLD_DEEP, NIGHT)
+	for n: String in ["QuietButton", "PickedButton"]:
+		for look: String in ["normal", "hover", "hover_pressed", "pressed"]:
+			var s := t.get_stylebox(look, n).duplicate() as StyleBoxFlat
+			s.set_border_width_all(2); s.border_color = RIDE_GREEN if n == "PickedButton" else Color("3A4A6B")
+			t.set_stylebox(look, n, s)
+	t.set_stylebox("slider", "HSlider", plate(Color("33415F"), 6, 0, Color.BLACK, Vector2(0, 7)))
+	for n: String in ["grabber_area", "grabber_area_highlight"]: t.set_stylebox(n, "HSlider", plate(RIDE_GREEN, 6, 0, Color.BLACK, Vector2(0, 7)))
+	_night = t
+	return t
+
+
+static func night_sheet() -> StyleBoxFlat:
+	var s := framed(SLATE, Color(1, 1, 1, 0.22), 2, 26)
+	s.shadow_color = Color(0, 0, 0, 0.5); s.shadow_size = 26; s.shadow_offset = Vector2(0, 8)
+	return s
+
+
 static func _label(t: Theme, type: String, font: Font, size: int, color: Color) -> void:
 	t.set_type_variation(type, "Label")
 	t.set_font("font", type, font)
@@ -303,9 +357,9 @@ static func bare(b: Button) -> void:
 
 
 ## Narrow sides, for several buttons in one row.
-static func tight(b: Button, side: float = 6.0) -> void:
+static func tight(b: Button, side: float = 6.0, from: Theme = null) -> void:
 	for n in ["normal", "hover", "pressed"]:
-		var s := theme().get_stylebox(n, b.theme_type_variation)
+		var s := (from if from != null else theme()).get_stylebox(n, b.theme_type_variation)
 		if not s is StyleBoxFlat: continue
 		var own := s.duplicate() as StyleBoxFlat
 		own.content_margin_left = side

@@ -1,4 +1,4 @@
 [
 	{"id": "ahmedabad", "pack": "res://world/packs/ahmedabad_zone1.tres", "name": {"en": "Ahmedabad", "gu": "અમદાવાદ", "hi": "अहमदाबाद"}},
-	{"id": "sabarpur", "pack": "res://world/packs/sabarpur.tres", "name": {"en": "Sabarpur", "gu": "સાબરપુર", "hi": "साबरपुर"}}
+	{"id": "sabarpur", "pack": "res://world/packs/sabarpur.tres", "name": {"en": "Gandhinagar", "gu": "ગાંધીનગર", "hi": "गांधीनगर"}}
 ]

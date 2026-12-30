@@ -82,7 +82,6 @@ ui_paused,Paused,થોભાવ્યું,रुका हुआ
 ui_resume,Resume,ચાલુ કરો,जारी रखें
 ui_exit_title,Main menu,મુખ્ય મેનુ,मुख्य मेनू
 ui_play,Start driving,ચાલો શરૂ કરીએ,गाड़ी शुरू करें
-ui_continue,Continue,આગળ વધો,आगे बढ़ें
 ui_st_offline,You are offline,તમે ઓફલાઇન છો,आप ऑफ़लाइन हैं
 ui_st_online,Looking for a ride,રાઇડ શોધીએ છીએ,राइड खोज रहे हैं
 ui_st_to_pickup,Pick up {name},{name}ને લેવા જાઓ,{name} को लेने जाएँ
@@ -266,11 +265,19 @@ ui_hud_size,Button size,બટનની સાઇઝ,बटन का साइ�
 ui_tagline_1,Apna Sheher.,આપણું શહેર.,अपना शहर.
 ui_tagline_2,Apni Sawari.,આપણી સવારી.,अपनी सवारी.
 ui_tagline_3,Apni Kamai.,આપણી કમાણી.,अपनी कमाई.
-ui_tagline_small,Drive. Ride. Earn. Explore.,ચલાવો. ફરો. કમાઓ. નવું શોધો.,चलाओ. घूमो. कमाओ. नया खोजो.
-ui_loading,Opening the streets of {city},{city}ના રસ્તા ખૂલી રહ્યા છે,{city} की सड़कें खुल रही हैं
 ui_tip_1,Hold the camera button to choose from seven views.,કેમેરા બટન દબાવી રાખો: સાતમાંથી કોઈ પણ વ્યૂ પસંદ કરો.,कैमरा बटन दबाए रखें: सात में से कोई भी व्यू चुनें।
 ui_tip_2,The small signal at the top counts down to the next light.,ઉપરનું નાનું સિગ્નલ કહે છે કે લાઇટ બદલાવામાં કેટલી વાર છે.,ऊपर का छोटा सिग्नल बताता है कि लाइट कब बदलेगी।
 ui_tip_3,Drag a finger over the road to look around.,આસપાસ જોવા રસ્તા પર આંગળી ફેરવો.,आसपास देखने के लिए सड़क पर उँगली फेरें।
 ui_tip_4,Smooth driving brings better ratings and tips.,આરામથી ચલાવો તો સારું રેટિંગ અને ટિપ મળે.,आराम से चलाओ तो अच्छी रेटिंग और टिप मिलती है।
 ui_tip_5,"When the number turns red, you are over the limit.",આંકડો લાલ થાય એટલે ઝડપ મર્યાદાથી વધારે છે.,"अंक लाल हो जाए, तो रफ़्तार सीमा से ज़्यादा है।"
 ui_tip_6,Use the indicator before a turn. The traffic notices.,વળતાં પહેલાં ઇન્ડિકેટર આપો. ટ્રાફિક ધ્યાન રાખે છે.,मुड़ने से पहले इंडिकेटर दें। ट्रैफ़िक ध्यान रखता है।
+ui_city,City,શહેર,शहर
+ui_vehicle,Vehicle,ગાડી,गाड़ी
+ui_ride_auto,Auto,ઓટો,ऑटो
+ui_ride_bike,Bike,બાઇક,बाइक
+ui_ride_car,Car,કાર,कार
+ui_ride_erick,E-rickshaw,ઈ-રિક્ષા,ई-रिक्शा
+ui_load_roads,Laying the roads,રસ્તા બની રહ્યા છે,सड़कें बन रही हैं
+ui_load_buildings,Raising the houses,મકાનો ઊભાં થાય છે,मकान खड़े हो रहे हैं
+ui_load_life,Calling people and traffic,લોકો અને ટ્રાફિક આવી રહ્યા છે,लोग और ट्रैफ़िक आ रहे हैं
+ui_load_vehicle,Starting your vehicle,તમારી ગાડી ચાલુ થાય છે,आपकी गाड़ी चालू हो रही है

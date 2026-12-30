@@ -52,11 +52,17 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--start=") and VEHICLES.has(a.trim_prefix("--start=")): start(a.trim_prefix("--start="))
 
+## The loading page gives way to the street.
+func _uncover(layer: CanvasLayer, page: LoadingScreen) -> void:
+	if layer == null: return
+	for c in layer.get_children(): if c != page: c.queue_free()
+	if page != null: await page.leave()
+	if is_instance_valid(layer): layer.queue_free()
+
 func show_title() -> void:
 	_title_layer = CanvasLayer.new()
 	add_child(_title_layer)
 	var title: TitleScreen = (load("res://ui/title.tscn") as PackedScene).instantiate()
-	title.resume_available = FileAccess.file_exists(SAVE_PATH)
 	_title_layer.add_child(title)
 	title.play_pressed.connect(func() -> void: start(str(_settings.value("vehicle"))))
 
@@ -64,14 +70,15 @@ func show_title() -> void:
 func start(kind: String) -> void:
 	if world != null or _loading != null: return
 	if city == "": city = _settings.value("city")
-	_loading = LoadingScreen.new(Cities.title(city, _settings.value("language")), _rng.randi() if session_seed == 0 else 0)
+	_loading = LoadingScreen.new(Cities.title(city, _settings.value("language")), _rng.randi() if session_seed == 0 else 0, kind)
 	_title_layer.add_child(_loading)
-	await _loading.step(0.12)
+	await _loading.step(0.08, "ui_load_roads")
 	CrowdLook.wanted = CrowdLook.HUMAN
 	world = CityWorld.new()
 	add_child(world)
+	world.progress = _loading.tick
 	world.build(load(Cities.pack_path(city)) as CityPack, 7)
-	await _loading.step(0.8)
+	await _loading.step(0.8, "ui_load_vehicle")
 	hour = world.pack.start_hour
 
 	vehicle = (load(VEHICLES[kind]) as PackedScene).instantiate()
@@ -170,7 +177,7 @@ func start(kind: String) -> void:
 	_settings.changed.connect(_on_setting)
 	_on_setting("graphics")
 	_refresh_sky()
-	if _title_layer != null: _title_layer.queue_free()
+	_uncover(_title_layer, _loading)
 	_title_layer = null; _loading = null
 	print("READY ", kind, " after ", Time.get_ticks_msec(), " ms")
 

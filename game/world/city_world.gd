@@ -23,6 +23,7 @@ var crowd: CrowdField
 var is_night: bool = false
 var quality: int = 1
 var fine: bool = true
+var progress := Callable()         ## told the name of every finished part of build(), for the loading page
 var build_ms: Dictionary = {}
 var layout_print: Dictionary = {}    ## see _fingerprint, debug builds only
 var stats: Dictionary = {}           ## triangles in the whole district by group
@@ -117,6 +118,7 @@ func _far_railing(roads: RoadMesher) -> void:
 
 func _lap(k: String, t: int) -> int:
 	var n := Time.get_ticks_msec(); build_ms[k] = n - t
+	if progress.is_valid(): progress.call(k)
 	return n
 
 func _register_texts() -> void:
