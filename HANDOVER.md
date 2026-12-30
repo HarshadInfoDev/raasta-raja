@@ -1,7 +1,7 @@
 # HANDOVER
 
 For the next Claude session (either account). Read this first, then `CONVENTIONS.md`, `GAME_DESIGN.md` and `TASKS.md`.
-Updated 30 December 2026, 10:30 IST. Version 0.8.0 (code 10) follows 0.7.0: public buildings, kite bridge, kites, speed test page.
+Updated 30 December 2026, 09:45 IST. Version 0.8.0 (code 10) follows 0.7.0: public buildings, kite bridge, kites, speed test page.
 
 ## Branches
 
@@ -54,7 +54,7 @@ All areas run together on `main`, 29 December 2026, 22:50: **243 passed, 0 faile
 
 1. Done: faults 1 to 3, all tests together.
 2. Done: 0.2.0 built, pushed to `main` and sent. Waiting for the owner's answer: the line at the bottom of the screen (FPS, step, lines, script, draw, gpu), whether the voice speaks, how the car feels.
-**Now (30 December, 09:20):** 0.7.0 is tested and on `main`. All areas on the same commit: world 44, incident 7, core 24, audio 51, rides 89, ui 48, garage 16, vehicles 47, people 22, characters 10 = 358 passed, 0 failed.
+**Now (30 December, 09:45):** 0.8.0 is tested and on `main`. All areas on the same commit: world 45, incident 7, core 26, audio 51, rides 89, ui 48, garage 16, vehicles 47, people 22, characters 10 = 361 passed, 0 failed.
 New: `game/garage/garage.gd` (fuel, wear, upgrades, paint per vehicle; the vehicle gets its own copy of its spec), `ui/phone/phone_garage.gd`, `rides/special_rides.gd` (five wishes, about one ride in three from the third ride on), `rides/career.gd` (ten levels, a prize each), `ui/first_steps.gd` (setting `first_steps`). An empty tank stops the engine for 3 s, which also makes the `engine_dead` lines heard. Prices are start values and nobody has played them yet. Voice clips: 1682, 19.0 MB, the budget is full.
 Bridges: `RoadLayout.decks`/`lift()` give the height, `RoadLayout.new(pack, false)` is the plan without late roads, `CityBuilder.old_town()` builds that one first and `new_streets()` the rest. Compared piece by piece with 0.6.0: 987 of 987 houses, 409 of 409 stops and all lamps outside the bridges stand where they stood.
 Sights: `world/monument_kit.gd` (own designs), placed from `monuments` in the zone file; `world/kite_field.gd`. Speed test: pause menu, `core/speed_test.gd` circles the vehicle eight times with one part switched off each time and `ui/speed_card.gd` shows one page to photograph or copy. Read it like this: if "half pixels" is much faster the graphics chip is the limit; if "no traffic" or "no people" is, the scripts are.
