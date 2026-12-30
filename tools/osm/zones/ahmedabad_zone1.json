@@ -1,5 +1,6 @@
 {
  "id": "ahmedabad_zone1",
+ "additions": ["ahmedabad_old_city.built.json"],
  "name_key": "CITY_AHMEDABAD",
  "origin": {
   "lat": 23.0265,

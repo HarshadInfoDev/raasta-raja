@@ -43,21 +43,33 @@ def merge_list(name, new, front=False):
     lines[i] = f'{name} = Array[Dictionary]([' + ', '.join(new + keep if front else keep + new) + '])'
 
 
-merge_dict('road_classes', x['classes'])
-merge_dict('nodes', {k: {**v, 'pos': V(v['pos'])} for k, v in x['nodes'].items()})
-i = field('nodes')
-for n, flags in x['node_flags'].items():
-    for k, v in flags.items():
-        m = re.search(r'"%s": \{[^}]*\}' % n, lines[i])
-        if f'"{k}"' not in m.group(0): lines[i] = lines[i].replace(m.group(0), m.group(0)[:-1] + f', "{k}": {gd(v)}}}')
-merge_list('roads', [{**r, 'path': [vec(p) for p in r['path']], } for r in x['roads']])
-merge_list('zones', x['zones'], front=True)
-merge_dict('building_mix', x['building_mix'])
-merge_dict('place_texts', {k: dict(zip(('en', 'gu', 'hi'), t)) for k, t in x['texts'].items()})
-r = dict(x['river']); r['bridges'] = [{k: vec(v) for k, v in b.items()} for b in r['bridges']]
-merge_dict('river', r)
-text = 'monuments = Array[Dictionary](' + gd([{k: vec(v) if k != 'spots' else [V(q) for q in v] for k, v in m.items()} for m in x.get('monuments', [])]) + ')'
+def put(x, first):
+    merge_dict('road_classes', x['classes'])
+    merge_dict('nodes', {k: {**v, 'pos': V(v['pos'])} for k, v in x['nodes'].items()})
+    i = field('nodes')
+    for n, flags in x['node_flags'].items():
+        for k, v in flags.items():
+            m = re.search(r'"%s": \{[^}]*\}' % n, lines[i])
+            if f'"{k}"' not in m.group(0): lines[i] = lines[i].replace(m.group(0), m.group(0)[:-1] + f', "{k}": {gd(v)}}}')
+    merge_list('roads', [{**r, 'path': [vec(p) for p in r['path']], } for r in x['roads']])
+    if 'zones' in x: merge_list('zones', x['zones'], front=first)
+    if 'building_mix' in x: merge_dict('building_mix', x['building_mix'])
+    merge_dict('place_texts', {k: dict(zip(('en', 'gu', 'hi'), t)) for k, t in x['texts'].items()})
+    if 'river' in x:
+        r = dict(x['river']); r['bridges'] = [{k: vec(v) for k, v in b.items()} for b in r['bridges']]
+        merge_dict('river', r)
+
+
+## Later additions, in the order of their `late` level: what import_late.py made of their plans.
+more = [json.load(open(os.path.join(os.path.dirname(sys.argv[1]), f))) for f in cfg.get('additions', [])]
+put(x, True)
+for m in more: put(m, True)
+sights = [m for q in [x] + more for m in q.get('monuments', [])]
+text = 'monuments = Array[Dictionary](' + gd([{k: vec(v) if k != 'spots' else [V(q) for q in v] for k, v in m.items()} for m in sights]) + ')'
 if any(l.startswith('monuments = ') for l in lines): lines[field('monuments')] = text
 else: lines.insert(field('landmarks') + 1, text)
+i = field('landmarks'); inner = lines[i].split(' = ', 1)[1].strip(); inner = inner[inner.index('[', inner.index('(')) + 1:-2]
+marks = [e for e in entries(inner) if '"late"' not in e] + [gd(l) for m in more for l in m.get('landmarks', [])]
+lines[i] = 'landmarks = Array[Dictionary]([' + ', '.join(marks) + '])'
 open(path, 'w').write('\n'.join(lines))
 print('wrote', path)

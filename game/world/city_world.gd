@@ -5,7 +5,7 @@ extends Node3D
 const TEX := "res://assets/world/tex/"
 const SHADERS := "res://world/shaders/"
 const MIRROR_LAYER := 1 << 24         ## what the reflections may draw; above the 20 layers normal cameras see
-const MAP_SIZE := 512
+const MAP_SIZE := 512                ## lamp picture; twice that for a plan wider than 1500 m
 const LOD_AT := 136.0                 ## metres to a 118 m piece's middle where plain blocks replace full facades
 
 @export var auto_pack: CityPack       ## set in demo scenes that build themselves
@@ -47,14 +47,16 @@ func build(p: CityPack, seed: int) -> void:
 	pack = p; _rng.seed = seed
 	var t := Time.get_ticks_msec(); var t0 := t
 	_register_texts()
-	layout = RoadLayout.new(p); var old := RoadLayout.new(p, false) if layout.has_late else layout; graph = RoadGraph.new(layout)
+	layout = RoadLayout.new(p); graph = RoadGraph.new(layout); var plans: Array[RoadLayout] = []
+	for level in layout.levels: plans.append(RoadLayout.new(p, level))
+	plans.append(layout)
 	t = _lap("roads", t)
 	var ch := CityChunks.new()
-	var roads := RoadMesher.new(layout, ch, _rng); roads.build(old); roads.land()
+	var roads := RoadMesher.new(layout, ch, _rng); roads.build(plans); roads.land()
 	t = _lap("road_mesh", t)
-	builder = CityBuilder.new(p, old, ch, _rng)
+	builder = CityBuilder.new(p, plans[0], ch, _rng)
 	builder.old_town(layout, roads.median_spots)
-	if layout.has_late: builder.new_streets(layout, roads.late_spots)
+	for level in range(1, plans.size()): builder.new_streets(plans[level], layout, level, roads.late_spots[level - 1])
 	if p.river.get("far_land", false): _far_railing(roads)
 	_name_boards()
 	t = _lap("buildings", t)
@@ -93,7 +95,9 @@ func _far_railing(roads: RoadMesher) -> void:
 	var pc := MeshBuf.lay(Color(1.08, 1.03, 0.96), MeshBuf.PAVER); var h := RoadMesher.KERB_H - 0.005
 	for e in layout.edges:
 		if not e.late or e.deck: continue
-		var side := -signf(RoadLayout.right(e.dir(e.length * 0.5)).dot(pack.river.water_dir)); var n := maxi(1, int(e.length / 6.0)); var prev: Array = []
+		var side := -signf(RoadLayout.right(e.dir(e.length * 0.5)).dot(pack.river.water_dir))
+		if not builder.waterside(e, e.length * 0.5, side): continue
+		var n := maxi(1, int(e.length / 6.0)); var prev: Array = []
 		for i in n + 1:
 			var a := e.off(lerpf(e.cut_a, e.length - e.cut_b, float(i) / n), side * (e.half + e.pavement - 0.02)); var b := w[0] + along * (a - w[0]).dot(along)
 			if not prev.is_empty():
@@ -213,8 +217,8 @@ func _make_materials() -> void:
 
 ## Every lamp is painted into one top-down picture that all ground and wall shaders read. No real lights needed.
 func _lamp_image() -> Image:
-	var g := layout.bounds.grow(25.0); var side := maxf(g.size.x, g.size.y); var k := MAP_SIZE / side
-	var img := Image.create(MAP_SIZE, MAP_SIZE, false, Image.FORMAT_RGBA8); img.fill(Color(0, 0, 0, 1))
+	var g := layout.bounds.grow(25.0); var side := maxf(g.size.x, g.size.y); var n := MAP_SIZE if side < 1500.0 else MAP_SIZE * 2; var k := n / side
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8); img.fill(Color(0, 0, 0, 1))
 	var stamps: Dictionary = {}
 	for l: Array in builder.lamps:
 		var c: Color = l[1]; var s: float = l[2]; var key := [c, snappedf(s, 0.05)]

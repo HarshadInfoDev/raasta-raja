@@ -25,7 +25,7 @@ class Edge:
 	var half: float                  ## centreline to kerb
 	var pavement: float
 	var cls: String
-	var late: bool = false           ## added after the district was first built, see CityPack.roads
+	var late: int = 0                ## 0 = first plan; 1, 2 ... = added later, in this order, see CityPack.roads
 	var deck: bool = false           ## a bridge
 	func at(s: float) -> Vector2:
 		var i := _i(s)
@@ -74,27 +74,27 @@ var road_edges: Array = []           ## per road: Array[Edge] in order
 var bounds: Rect2
 ## Bridges: [start, direction, length, half width, rise, flat, ramp]. The road network stays flat everywhere else.
 var decks: Array[Array] = []
-var has_late := false
+var levels := 0                      ## the highest `late` on the plan
 var _grid: Dictionary = {}           ## Vector2i -> Array of [Edge, station]
 const CELL := 12.0
 
 static func left(d: Vector2) -> Vector2: return Vector2(d.y, -d.x)
 static func right(d: Vector2) -> Vector2: return Vector2(-d.y, d.x)
 
-## with_late false gives the district as it was before roads marked "late" were added. The builder places everything
+## upto gives the district as it was before roads with a higher `late` were added. The builder places everything
 ## that existed then on that plan, so nothing old ever moves when a road is added.
-func _init(p: CityPack, with_late := true) -> void:
+func _init(p: CityPack, upto := 99) -> void:
 	pack = p
-	for r in p.roads: if r.get("late", false): has_late = true
+	for r in p.roads: levels = maxi(levels, int(r.get("late", 0)))
 	for n: String in p.nodes:
-		if p.nodes[n].get("late", false) and not with_late: continue
+		if int(p.nodes[n].get("late", 0)) > upto: continue
 		var j := JNode.new()
 		var d: Dictionary = p.nodes[n]
-		j.name = n; j.pos = d.pos; j.signalled = d.get("signal", false) or (with_late and d.get("late_signal", false)); j.uturn = d.get("uturn", false)
+		j.name = n; j.pos = d.pos; j.signalled = d.get("signal", false) or (upto > 0 and d.get("late_signal", false)); j.uturn = d.get("uturn", false)
 		j.median_open = d.get("median_open", true)
 		nodes[n] = j
 	for ri in p.roads.size():
-		if with_late or not p.roads[ri].get("late", false): _add_road(ri)
+		if int(p.roads[ri].get("late", 0)) <= upto: _add_road(ri)
 	for n: String in nodes: _junction(nodes[n])
 	bounds = Rect2(edges[0].pts[0], Vector2.ZERO)
 	for e in edges:
@@ -125,7 +125,7 @@ func _add_road(ri: int) -> void:
 		if names[i] != "":
 			e = Edge.new()
 			e.id = edges.size(); e.road = ri; e.a = names[i]; e.cls = r.cls
-			e.late = r.get("late", false); e.deck = r.has("deck")
+			e.late = int(r.get("late", 0)); e.deck = r.has("deck")
 			e.one_way = r.get("one_way", false); e.lanes = c.lanes; e.lane_w = c.lane_w; e.median = c.median
 			e.shoulder = c.shoulder; e.pavement = c.pavement
 			e.half = c.median * 0.5 + c.lanes * c.lane_w * (0.5 if e.one_way else 1.0) + c.shoulder
@@ -212,14 +212,15 @@ func _junction(j: JNode) -> void:
 		j.corners.append(c)
 
 ## Distance from the nearest centreline minus that road's half width: negative on the road surface.
-## Returns [clearance, Edge, station].
-func clearance(p: Vector2, max_d: float = 30.0) -> Array:
+## Returns [clearance, Edge, station]. With `above`, only roads added after that level count.
+func clearance(p: Vector2, max_d: float = 30.0, above := -1) -> Array:
 	var best := [max_d, null, 0.0]
 	var c := Vector2i((p / CELL).floor())
 	var k := int(ceilf(max_d / CELL))
 	for x in range(-k, k + 1):
 		for y in range(-k, k + 1):
 			for it: Array in _grid.get(c + Vector2i(x, y), []):
+				if (it[0] as Edge).late <= above: continue
 				var d: Vector2 = it[3]
 				var rel: Vector2 = p - it[2]
 				if absf(rel.dot(d)) > 2.2: continue

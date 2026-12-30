@@ -32,6 +32,8 @@ var _near_places: Array = []       ## [Vector2, name_key]
 const LG := 16.0
 var todo: Array[RoadLayout.Edge] = []  ## the streets being furnished now
 var area: Rect2                        ## where the second row of houses goes
+var final: RoadLayout                  ## the plan with every road
+var level := 0                         ## which additions are being furnished: 0 = the first plan
 
 func _init(pk: CityPack, l: RoadLayout, c: CityChunks, r: RandomNumberGenerator) -> void:
 	pack = pk; lay = l; ch = c; rng = r; todo = l.edges; area = l.bounds.grow(26.0)
@@ -68,7 +70,7 @@ func waterside(e: RoadLayout.Edge, s: float, side: float) -> bool:
 	return false
 
 func _zone(p: Vector2) -> Dictionary:
-	for z in pack.zones: if (z.rect as Rect2).has_point(p): return z
+	for z in pack.zones: if int(z.get("late", 0)) <= level and (z.rect as Rect2).has_point(p): return z
 	return pack.default_zone
 
 func _over_water(p: Vector2) -> bool:
@@ -84,38 +86,130 @@ func _over_water(p: Vector2) -> bool:
 ## The district of today: everything on the plan without late roads. What stands where a late road now runs is left out.
 ## `full` is the plan with all roads.
 func old_town(full: RoadLayout, median_spots: Array) -> void:
+	final = full
+	if full.levels > 1: ch.gone = _taken
 	for d in full.decks:
 		for back: bool in [false, true]:
 			var at: Vector2 = d[0] if not back else d[0] + d[1] * d[2]
 			ch.holes.append([at, d[1] if not back else -d[1], 60.0, d[3] + 3.7])
 	landmarks(); make_stops(); buildings(); street(); median(median_spots); far_bank(); river_garden(); bridges(full)
+	if ch.holes.is_empty() and not ch.gone.is_valid(): lamps.append_array(late_lamps); return
+	_clear_away(); ch.holes.clear(); ch.blocks.append_array(late_blocks); lamps.append_array(late_lamps)
+
+## Something of a later addition stands at p. Bridges have their own rule, the holes at their ends.
+func _taken(p: Vector2, grow := 0.6) -> bool:
+	var hit := final.clearance(p, 12.0, maxi(level, 1))
+	return hit[1] != null and hit[0] < (hit[1] as RoadLayout.Edge).pavement + grow
+
+func _lot_taken(l: Lot) -> bool:
+	var yy := Vector2(-l.x.y, l.x.x)
+	for a: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+		for b: float in [-1.0, 0.0, 1.0]: if _taken(l.center + l.x * l.half.x * a + yy * l.half.y * b, 0.0): return true
+	return false
+
+## Takes out what stands in the way of the next additions. The geometry never got into the buffers, see CityChunks.
+func _clear_away() -> void:
 	var keep := func(p: Vector3) -> bool: return not ch.in_hole(Vector2(p.x, p.z))
-	if ch.holes.is_empty(): lamps.append_array(late_lamps); return
 	ch.blocks = ch.blocks.filter(func(b: Array) -> bool: return keep.call((b[0] as Transform3D).origin))
 	ch.posts = ch.posts.filter(func(q: Array) -> bool: return keep.call(q[0]))
 	lamps = lamps.filter(func(l: Array) -> bool: return keep.call(l[0]))
 	beams = beams.filter(keep)
 	stops = stops.filter(func(q: Dictionary) -> bool: return keep.call(q.position))
-	ch.holes.clear(); ch.blocks.append_array(late_blocks); lamps.append_array(late_lamps)
+	if not ch.gone.is_valid(): return
+	var ends := func(w: Array) -> bool: return keep.call(w[0]) and keep.call(w[1])
+	wires = wires.filter(ends); bunting = bunting.filter(ends); lights = lights.filter(ends); garlands = garlands.filter(ends)
+	parked_boxes = parked_boxes.filter(func(b: Array) -> bool: return keep.call((b[0] as Transform3D).origin))
+	lots = lots.filter(func(l: Lot) -> bool: return not _lot_taken(l)); _lot_grid.clear()
+	for l in lots: _occupy(l)
 
 ## Roads that came later get their own houses, trees, lamps and stops, with their own random numbers.
-func new_streets(full: RoadLayout, spots: Array) -> void:
-	lay = full; todo = full.edges.filter(func(e: RoadLayout.Edge) -> bool: return e.late and not e.deck)
-	var own := rng; rng = RandomNumberGenerator.new(); rng.seed = RoadMesher.LATE_SEED; kit.rng = rng; props.rng = rng
+func new_streets(plan: RoadLayout, full: RoadLayout, which: int, spots: Array) -> void:
+	lay = plan; final = full; level = which; todo = plan.edges.filter(func(e: RoadLayout.Edge) -> bool: return e.late == which and not e.deck)
+	ch.gone = _taken if full.levels > which else Callable()
+	if which > 1: for l in skyline: _occupy(l)
+	var own := rng; rng = RandomNumberGenerator.new(); rng.seed = RoadMesher.LATE_SEED + which - 1; kit.rng = rng; props.rng = rng
 	area = Rect2(todo[0].pts[0], Vector2.ZERO) if not todo.is_empty() else Rect2()
 	for e in todo: for q in e.pts: area = area.expand(q)
-	area = area.grow(70.0)
-	monuments()
-	_signals(pack.nodes.keys().filter(func(n: String) -> bool: return pack.nodes[n].get("late_signal", false)))
+	area = area.grow(70.0); lawns.clear(); gardens.clear()
+	monuments(); if which > 1: landmarks()
+	_signals(pack.nodes.keys().filter(func(n: String) -> bool: return pack.nodes[n].get("late_signal", false) if which == 1 else int(pack.nodes[n].get("late", 0)) == which))
 	make_stops(); buildings(); street(); median(spots)
 	for n: String in pack.nodes:
-		if pack.nodes[n].get("late", false): _green(pack.nodes[n].pos)
+		if which == 1 and int(pack.nodes[n].get("late", 0)) == 1: _green(pack.nodes[n].pos)
 	for q in lawns: _green(q, 4)
+	for g: Dictionary in gardens: _green(g.pos, g.cells)
+	if ch.gone.is_valid(): _clear_away()
 	rng = own; kit.rng = own; props.rng = own
 
 var signs: Array = []              ## [Transform3D, name key, ink, metres per pixel]
 var kites: PackedVector3Array = []
 var lawns: Array[Vector2] = []
+var gardens: Array[Dictionary] = []
+
+## A gate that stands across a street. The houses keep clear of its two ends.
+func _over_street(mk: MonumentKit, m: Dictionary) -> void:
+	var loc := lay.locate(m.road, m.at); var e: RoadLayout.Edge = loc[0]; var p := e.at(loc[1]); var d := e.dir(loc[1]); var z := Vector3(d.x, 0, d.y)
+	var t := Transform3D(Basis(Vector3.UP.cross(z), Vector3.UP, z), Vector3(p.x, -0.02, p.y)); var s := mk.make(m.type)
+	ch.fr3(t.origin).city.add(s.full, t); ch.fr3(t.origin).masses.add(s.plain, t)
+	for b: Array in s.blocks: ch.blocks.append([t * Transform3D(Basis.IDENTITY, b[0]), b[1]])
+	for q: Array in s.lamps: lamps.append([t * (q[0] as Vector3), q[1], q[2]])
+	for side: float in [-1.0, 1.0]:
+		var in_ := e.half + e.pavement + 0.1; var out := s.size.x * 0.5 + 0.2
+		if out > in_: var f := front(e, loc[1], side); f.origin -= f.basis.x * 3.0; claim(lot_at(f, 6.0, -(out - in_), -0.1, 9.0))
+		_take(e, side, "road", loc[1] - 9.0, loc[1] + 9.0); _take(e, side, "path", loc[1] - 4.5, loc[1] + 4.5)
+	_near_places.append([p, m.name_key])
+
+## Houses in a row with their fronts on a square. The front line runs from a to b with the square on its left hand.
+func _row(a: Vector2, b: Vector2) -> void:
+	var x := (b - a).normalized(); var z := Vector3(x.y, 0, -x.x); var s := 0.0; var l := a.distance_to(b); var y := Basis(Vector3.UP.cross(z), Vector3.UP, z)
+	while s < l - 4.0:
+		var mix: Array = pack.building_mix.get(_zone(a + x * (s + 4.0) - Vector2(z.x, z.z) * 9.0).kind, [])
+		if mix.is_empty(): s += 6.0; continue
+		var kind := _pick_type(mix); var w: float = WIDTHS[kind][rng.randi() % WIDTHS[kind].size()]; var pf := _choose(kind, w)
+		var p := a + x * s - Vector2(z.x, z.z) * (pf.setback + 0.1); var t := Transform3D(y, Vector3(p.x, 0.05, p.y))
+		if y.x.dot(Vector3(x.x, 0, x.y)) < 0.0: t.origin += Vector3(x.x, 0, x.y) * w
+		var lot := lot_at(t, w, -pf.d, pf.setback, pf.h)
+		if s + w <= l + 2.0 and fits(lot, 0.05, 0.3): claim(lot); _stamp(pf, t); s += w + rng.randf_range(0.02, 0.4)
+		else: s += 1.5
+
+## A paved square: with trees and market barrows, or with shelters and waiting buses. `rows` are the sides with houses.
+func _yard(m: Dictionary) -> void:
+	var r: Rect2 = m.rect; var buses: int = m.get("buses", 0); var trees: int = m.get("trees", 0); var c := r.end
+	for side: String in m.get("rows", ""):
+		match side:
+			"n": _row(Vector2(c.x, r.position.y), r.position)
+			"s": _row(Vector2(r.position.x, c.y), c)
+			"w": _row(r.position, Vector2(r.position.x, c.y))
+			"e": _row(c, Vector2(c.x, r.position.y))
+	var step := 6.0; var nx := maxi(1, roundi(r.size.x / step)); var nz := maxi(1, roundi(r.size.y / step)); var k := MeshBuf.lay(Color(0.94, 0.90, 0.84), MeshBuf.PAVER)
+	for i in nx:
+		for j in nz:
+			var a := r.position + Vector2(r.size.x * i / nx, r.size.y * j / nz); var b := a + Vector2(r.size.x / nx, r.size.y / nz); var l := Lot.new(); l.center = (a + b) * 0.5; l.x = Vector2.RIGHT; l.half = (b - a) * 0.5
+			if fits(l, 0.0, 0.0): _flat([a, Vector2(b.x, a.y), b, Vector2(a.x, b.y)], -0.02, k, 0.5)
+	for i in buses:
+		var z := r.position.y + r.size.y * (i + 0.5) / buses
+		for h: Array in [[0.90, props.bus_stop(), Vector3(3.6, 2.4, 1.4)], [0.66, null, Vector3(2.6, 2.6, 10.0)], [0.36, null, Vector3(2.6, 2.6, 10.0)]]:
+			if h[1] == null and (i + int((h[0] as float) * 10.0)) % 3 == 2: continue
+			var at := Vector3(r.position.x + r.size.x * (h[0] as float), -0.02, z); var t := Transform3D(Basis(Vector3.UP, PI * 0.5), at); var l := lot_at(t.translated_local(Vector3(-h[2].x * 0.5, 0, 0)), h[2].x, -h[2].z * 0.5, h[2].z * 0.5, 3.0)
+			if not fits(l, 0.3, 1.0): continue
+			claim(l)
+			if h[1] != null: _put(h[1], t); lamps.append([t * Vector3(0, 2.4, 0.2), Color(0.85, 0.95, 1.0), 0.6])
+			else: ch.f3(at).city.add(_bus(), t)
+			ch.blocks.append([t * Transform3D(Basis.IDENTITY, Vector3(0, 1.3, 0)), h[2]])
+	## Barrows in rows with lanes to stroll between them.
+	for i in int(m.get("barrows", 0)):
+		var at := r.position + Vector2(r.size.x * 0.30 + (i / 4) * 5.2 + rng.randf_range(-0.5, 0.5), r.size.y * [0.25, 0.42, 0.62, 0.78][i % 4]); var t := Transform3D(Basis(Vector3.UP, (PI if i % 2 == 0 else 0.0) + rng.randf_range(-0.15, 0.15)), Vector3(at.x, -0.02, at.y)); var l := lot_at(t.translated_local(Vector3(-1.2, 0, 0)), 2.4, -0.9, 0.9, 2.4)
+		if not fits(l, 0.4, 1.0): continue
+		claim(l); _put(props.cart(), t); _block(t, Vector3(2.0, 1.2, 1.1), 0.6)
+		if i % 2 == 0: lamps.append([t * Vector3(0, 2.2, 0.3), Color(1.0, 0.92, 0.75), 0.45])
+	for i in trees:
+		var at := r.position + Vector2(rng.randf_range(4.0, r.size.x - 4.0), 5.0 if i % 2 == 0 else r.size.y - 5.0); var l := Lot.new(); l.center = at; l.x = Vector2.RIGHT; l.half = Vector2.ONE * 1.2; l.h = 5.0
+		if fits(l, 1.5, 1.0) and not _in_view(at): claim(l); _tree(["neem", "peepal", "neem"][rng.randi() % 3], Vector3(at.x, -0.05, at.y))
+
+var _parked_bus: MeshBuf
+func _bus() -> MeshBuf:
+	if _parked_bus == null: _parked_bus = props.bus().painted(Color(0.80, 0.16, 0.12))
+	return _parked_bus
 var views: Array[Vector2] = []     ## no trees in front of these
 func _in_view(p: Vector2) -> bool:
 	for q in views: if p.distance_to(q) < 21.0: return true
@@ -124,9 +218,13 @@ func _in_view(p: Vector2) -> bool:
 func monuments() -> void:
 	var mk := MonumentKit.new()
 	for m in pack.monuments:
+		if int(m.get("late", 1)) != level: continue
 		if m.type == "kite_bridge": _kite_bridge(mk, m.from, m.to); continue
 		if m.type == "kites": for q: Vector2 in m.spots: kites.append(Vector3(q.x, 0, q.y))
 		if m.type == "kites": continue
+		if m.type == "garden": gardens.append(m); continue
+		if m.type == "yard": _yard(m); _near_places.append([(m.rect as Rect2).get_center(), m.name_key]); continue
+		if m.type == "three_gates": _over_street(mk, m); continue
 		var t: Transform3D
 		if m.has("road"): var loc := lay.locate(m.road, m.at); t = front(loc[0], loc[1], m.side, m.get("back", 0.3), -0.1)
 		else: t = Transform3D(Basis(Vector3.UP, deg_to_rad(m.yaw)), Vector3(m.pos.x, -0.1, m.pos.y))
@@ -164,10 +262,12 @@ func _green(at: Vector2, N := 8) -> void:
 			if c.distance_to(at) > N * CELL or _over_water(q) or _over_water(q + Vector2.ONE * CELL) or _over_water(q + Vector2(0, CELL)) or _over_water(q + Vector2(CELL, 0)): continue
 			var l := Lot.new(); l.center = c; l.x = Vector2.RIGHT; l.half = Vector2.ONE * CELL * 0.5; l.h = 0.2
 			if not fits(l, 0.0, 0.4): continue
+			ch.off = ch.gone.is_valid() and _taken(c, 5.2)
 			_flat([q, q + Vector2(CELL, 0), q + Vector2.ONE * CELL, q + Vector2(0, CELL)], -0.1, MeshBuf.lay(GRASS * rng.randf_range(0.94, 1.06), MeshBuf.DIRT), 0.33)
 			var spot := c + Vector2(rng.randf_range(-2.0, 2.0), rng.randf_range(-2.0, 2.0)); var g := Vector3(spot.x, -0.12, spot.y)
 			if rng.randf() < 0.34 and not _in_view(c): _tree(["neem", "neem", "peepal", "palm", "ashoka"][rng.randi() % 5], g)
 			elif rng.randf() < 0.4: _shrubs(Transform3D(Basis(Vector3.UP, rng.randf() * TAU), g), 4)
+	ch.off = false
 
 # ---- lots ----
 
@@ -193,10 +293,11 @@ func fits(l: Lot, gap: float, road_gap: float) -> bool:
 		if _over_water(p): return false
 	return true
 
-func claim(l: Lot) -> void:
+func claim(l: Lot) -> void: _occupy(l); lots.append(l)
+func _occupy(l: Lot) -> void:
 	var c := Vector2i((l.center / LG).floor())
 	if not _lot_grid.has(c): _lot_grid[c] = []
-	_lot_grid[c].append(l); lots.append(l)
+	_lot_grid[c].append(l)
 
 func lot_at(t: Transform3D, w: float, z0: float, z1: float, h: float, x0: float = 0.0) -> Lot:
 	var l := Lot.new(); var c := t * Vector3(x0 + w * 0.5, 0, (z0 + z1) * 0.5)
@@ -252,6 +353,13 @@ func buildings() -> void:
 	_second_row()
 
 func _stamp(pf: BuildingKit.Prefab, t: Transform3D) -> void:
+	if not ch.gone.is_valid() or not _lot_taken(lots[-1]): _raise(pf, t); return
+	## A later street runs here: draw the same random numbers, but build nothing.
+	var n := [ch.blocks.size(), lamps.size(), lights.size(), garlands.size()]; ch.off = true
+	_raise(pf, t)
+	ch.off = false; ch.blocks.resize(n[0]); lamps.resize(n[1]); lights.resize(n[2]); garlands.resize(n[3])
+
+func _raise(pf: BuildingKit.Prefab, t: Transform3D) -> void:
 	var c := t * Vector3(pf.w * 0.5, 0, 0)
 	var f := ch.f3(c); var n := ch.nr3(c)
 	f.city.add(pf.core, t); f.mid.add(pf.mid, t); n.trim.add(pf.trim, t); n.leaf.add(pf.leaf, t)
@@ -317,6 +425,7 @@ func _second_row() -> void:
 
 func landmarks() -> void:
 	for lm in pack.landmarks:
+		if int(lm.get("late", 0)) != level: continue
 		var loc := lay.locate(lm.road, lm.at); var e: RoadLayout.Edge = loc[0]; var s: float = loc[1]; var side: float = lm.side
 		var fr := front(e, s, side, 0.1)
 		if lm.has("name_key"): _near_places.append([e.at(s), lm.name_key])
@@ -346,7 +455,7 @@ func landmarks() -> void:
 			"direction":
 				var t := kerb(e, s, side, 0.55, 0.15); _put_buf(props.direction(lm.board), _face_traffic(t)); _take(e, side, "path", s - 1.0, s + 1.0)
 			_: push_error("Unknown landmark type %s" % lm.type)
-	_signals(lay.nodes.keys())
+	if level == 0: _signals(lay.nodes.keys())
 
 func _signals(names: Array) -> void:
 	for n: String in names:
@@ -689,6 +798,15 @@ func median(spots: Array) -> void:
 			var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.8, 1.25))
 			ch.f3(t.origin).leaf.add(_shrub[rng.randi() % 5], Transform3D(b, t.origin + t.basis.x * rng.randf_range(-0.3, 0.3)))
 
+var skyline: Array[Lot] = []        ## the tall backdrop of the far side, for streets that come to stand among it
+## Whether a backdrop house may stay, and a note of where it stands.
+func _sky_house(pf: BuildingKit.Prefab, t: Transform3D) -> bool:
+	if final.levels < 2: return true
+	var l := lot_at(t, pf.w, -pf.d, 0.0, pf.h * t.basis.y.length()); l.half.x *= t.basis.x.length()
+	l.x = l.x.normalized()
+	if _lot_taken(l): return false
+	skyline.append(l); ch.blocks.append([Transform3D(t.basis.orthonormalized(), Vector3(l.center.x, 5.0, l.center.y)), Vector3(l.half.x * 2.0, 10.0, l.half.y * 2.0)]); return true
+
 func far_bank() -> void:
 	if pack.river.is_empty(): return
 	var bank: PackedVector2Array = pack.river.bank; var wd: Vector2 = pack.river.water_dir; var far: float = pack.river.far; var wy: float = pack.river.water_y
@@ -705,7 +823,8 @@ func far_bank() -> void:
 		var back := Vector2.ZERO
 		if land: back = wd.normalized() * 62.0; p += back
 		var b := ch.f(mid + along * (floorf(s / 210.0) * 210.0))
-		b.city.add(pf.core, Transform3D(Basis(Vector3.UP.cross(z), Vector3.UP, z) * Basis.from_scale(Vector3(1.25, rng.randf_range(0.8, 1.7), 1.0)), RoadMesher.v3(p, 0.2)))
+		var st_ := Transform3D(Basis(Vector3.UP.cross(z), Vector3.UP, z) * Basis.from_scale(Vector3(1.25, rng.randf_range(0.8, 1.7), 1.0)), RoadMesher.v3(p, 0.2))
+		if not land or _sky_house(pf, st_): b.city.add(pf.core, st_)
 		if rng.randf() < 0.7: b.leaf.add((_trees.values()[0][0] as PropKit.Prop).leaf, Transform3D(Basis(Vector3.UP, rng.randf() * 6.0).scaled(Vector3.ONE * 1.3), RoadMesher.v3(mid + along * (s + 9.0) + wd * 5.0 + back, 0.3)))
 		s += rng.randf_range(20.0, 34.0)
 	if not land: return
@@ -716,5 +835,6 @@ func far_bank() -> void:
 		while s < 600.0:
 			var pf: BuildingKit.Prefab = _prefabs["backdrop" + str(15.0)][own.randi() % (_prefabs["backdrop" + str(15.0)] as Array).size()]
 			var z := Vector3(-wd.x, 0, -wd.y).normalized(); var p := mid + along * s * sign_ + wd.normalized() * own.randf_range(86.0, 130.0)
-			ch.f(p).city.add(pf.core, Transform3D(Basis(Vector3.UP.cross(z), Vector3.UP, z) * Basis.from_scale(Vector3(1.25, own.randf_range(0.8, 1.7), 1.0)), RoadMesher.v3(p, 0.2)))
+			var t := Transform3D(Basis(Vector3.UP.cross(z), Vector3.UP, z) * Basis.from_scale(Vector3(1.25, own.randf_range(0.8, 1.7), 1.0)), RoadMesher.v3(p, 0.2))
+			if _sky_house(pf, t): ch.f(p).city.add(pf.core, t)
 			s += own.randf_range(20.0, 34.0)

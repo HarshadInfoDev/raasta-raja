@@ -1,6 +1,7 @@
 class_name MonumentKit
 extends RefCounted
-## Public buildings and sights of our own design, inspired by the kind of place, never a copy of the real one.
+## Public buildings and sights of our own design, inspired by the kind of place, never a copy of the real one. The old
+## city's gates, fort, bastion and mosque stand where the real ones have stood for centuries, in a simplified form.
 ## Every maker returns a Sight whose front looks along +Z and stands on z = 0, x centred.
 
 class Sight:
@@ -26,6 +27,10 @@ func make(kind: String) -> Sight:
 		"station": return station()
 		"water_tower": return water_tower()
 		"gate": return gate()
+		"jali_mosque": return jali_mosque()
+		"fort": return fort()
+		"three_gates": return three_gates()
+		"bastion": return bastion()
 	push_error("Unknown monument " + kind); return null
 
 ## A wall in the XY plane at depth z with a round-headed opening. Both faces are drawn when back is given, with the
@@ -197,3 +202,116 @@ func kite_bay(l: float, rise: float, i: int) -> MeshBuf:
 	b.box(Vector3(l * 0.5 - 0.1, h - 0.1, -w - 1.2), Vector3(l * 0.5 + 0.1, h + 0.1, w + 1.2), white, MeshBuf.PLAIN)
 	b.box(Vector3(l * 0.5 - 0.35, h - 0.35, -0.2), Vector3(l * 0.5 + 0.35, h - 0.2, 0.2), Color(1.0, 0.9, 0.7), MeshBuf.LAMP)
 	return b
+
+const OLD_STONE := Color(0.98, 0.84, 0.62)
+const OLD_BRICK := Color(1.0, 0.84, 0.74)
+
+## A tree of stone in a half-round window: one trunk, winding branches, leaves in the gaps. Lies in the plane z = 0,
+## foot at the origin, r wide to each side.
+static func jali(b: MeshBuf, r: float, seed_: int) -> void:
+	var dark := Color(0.10, 0.075, 0.055); var light := Color(1.0, 0.88, 0.68); var n := 14
+	for i in n:
+		var a := PI * i / n; var c := PI * (i + 1) / n
+		b.quad_to(Vector3.BACK, Vector3.ZERO, Vector3(cos(a) * r, sin(a) * r, 0), Vector3(cos(c) * r, sin(c) * r, 0), Vector3(0, 0.001, 0), Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, MeshBuf.lay(dark, MeshBuf.PLAIN), MeshBuf.lay(dark, MeshBuf.PLAIN))
+	var line := func(p: Vector2, q: Vector2, w0: float, w1: float) -> void:
+		var o := (q - p).normalized().orthogonal(); var k := MeshBuf.lay(light, MeshBuf.PLAIN); var z := 0.03
+		b.quad_to(Vector3.BACK, Vector3(p.x - o.x * w0, p.y - o.y * w0, z), Vector3(p.x + o.x * w0, p.y + o.y * w0, z), Vector3(q.x + o.x * w1, q.y + o.y * w1, z), Vector3(q.x - o.x * w1, q.y - o.y * w1, z), Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, k, k)
+	var leaf := func(p: Vector2, d: Vector2, s: float) -> void:
+		var o := d.orthogonal() * s * 0.42; var k := MeshBuf.lay(light, MeshBuf.PLAIN); var m := p + d * s * 0.5; var e := p + d * s; var z := 0.028
+		b.quad_to(Vector3.BACK, Vector3(p.x, p.y, z), Vector3(m.x + o.x, m.y + o.y, z), Vector3(e.x, e.y, z), Vector3(m.x - o.x, m.y - o.y, z), Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, k, k)
+	line.call(Vector2.ZERO, Vector2(0, r * 0.52), r * 0.045, r * 0.03); line.call(Vector2(0, r * 0.52), Vector2(0, r * 0.93), r * 0.03, r * 0.012)
+	for side: float in [-1.0, 1.0]:
+		for k in 5:
+			## Every branch leaves the trunk, swings out and curls back on itself.
+			var y0 := r * (0.10 + 0.15 * k); var p := Vector2(0, y0); var ang := deg_to_rad(3.0 + 14.0 * k + (4.0 if (seed_ + k) % 2 == 0 else 0.0)); var reach := sqrt(maxf(r * r - y0 * y0, 0.0)) * lerpf(0.88, 0.62, k / 4.0); var steps := 7; var w := r * 0.022
+			for i in steps:
+				var u := float(i) / steps; var d := Vector2(side * cos(ang), sin(ang)); var q := p + d * reach / steps
+				if q.length() > r * 0.95: break
+				line.call(p, q, w * (1.0 - u * 0.6), w * (1.0 - (u + 0.14) * 0.6))
+				if i > 0:
+					for v: float in [-1.0, 1.0]:
+						var g := d.rotated(v * 1.05); if (q + g * r * 0.10).length() < r * 0.97 and q.y + g.y * r * 0.1 > 0.0: leaf.call(q, g, r * 0.10)
+				p = q; ang += deg_to_rad(5.0 + 4.0 * ((seed_ + i + k) % 3))
+	## The rim.
+	for i in n: var a := PI * i / n; var c := PI * (i + 1) / n; line.call(Vector2(cos(a), sin(a)) * r, Vector2(cos(c), sin(c)) * r, 0.05, 0.05)
+	line.call(Vector2(-r, 0.02), Vector2(r, 0.02), 0.05, 0.05)
+
+func jali_mosque() -> Sight:
+	var o := Sight.new(); var b := o.full; o.size = Vector3(22, 9, 13); var s := OLD_STONE; var w := 9.6; var z0 := -11.6; var z1 := -1.6
+	b.box(Vector3(-10.6, 0, -12.6), Vector3(10.6, 0.6, -0.4), Color(1.0, 0.92, 0.78), MeshBuf.STONE, "d")
+	var hall := MeshBuf.new()
+	for i in 5: arch(hall, -w + i * w * 0.4, -w + (i + 1) * w * 0.4, 5.0, z1, -w + (i + 0.5) * w * 0.4, 1.35, 2.4, s, MeshBuf.STONE, z1 - 0.7)
+	hall.box(Vector3(-w, 0, z0), Vector3(w, 5.0, z0 + 0.5), s, MeshBuf.STONE, "d")
+	for x: float in [-w, w - 0.5]: hall.box(Vector3(x, 0, z0), Vector3(x + 0.5, 5.0, z1), s, MeshBuf.STONE, "dfb")
+	hall.box(Vector3(-w + 0.5, 0, z0 + 0.5), Vector3(w - 0.5, 0.02, z1), Color(0.62, 0.52, 0.40), MeshBuf.PAVER, "dlrfb")
+	hall.box(Vector3(-w - 0.25, 5.0, z0 - 0.25), Vector3(w + 0.25, 5.35, z1 + 0.35), TRIM, MeshBuf.STONE)
+	hall.box(Vector3(-w, 5.35, z0), Vector3(w, 6.0, z1), s, MeshBuf.CARVED, "d"); _merli(hall, -w, w, 6.0, z1 - 0.3, z1, s, MeshBuf.STONE)
+	for i in 4: for z: float in [-8.2, -4.9]: hall.tube(Vector3(-w * 0.6 + i * w * 0.4, 0, z), Vector3(-w * 0.6 + i * w * 0.4, 5.0, z), 0.26, 0.26, 6, s, MeshBuf.STONE)
+	for i in 3: dome(hall, Vector3((i - 1) * w * 0.62, 6.0, -6.6), 1.9, 1.25, 12, Color(0.92, 0.86, 0.74), MeshBuf.LIME)
+	b.add(hall, Transform3D(Basis.IDENTITY, Vector3(0, 0.6, 0)))
+	for s_: float in [-1.0, 1.0]:
+		var x := s_ * (w - 0.1)
+		b.tube(Vector3(x, 0.6, z1 + 0.1), Vector3(x, 7.4, z1 + 0.1), 0.85, 0.75, 10, s, MeshBuf.STONE); b.tube(Vector3(x, 7.4, z1 + 0.1), Vector3(x, 7.8, z1 + 0.1), 1.0, 1.0, 10, TRIM, MeshBuf.CARVED, true); b.tube(Vector3(x, 7.8, z1 + 0.1), Vector3(x, 9.6, z1 + 0.1), 0.5, 0.42, 8, s, MeshBuf.STONE); dome(b, Vector3(x, 9.6, z1 + 0.1), 0.5, 0.6, 8, s, MeshBuf.STONE)
+	## The famous windows: three in the back wall, one in each side.
+	for i in 3:
+		var j := MeshBuf.new(); jali(j, 1.75, i); b.add(j, Transform3D(Basis(Vector3.UP, PI), Vector3((i - 1) * 5.6, 3.0, z0 - 0.02)))
+	for s_: float in [-1.0, 1.0]:
+		for z: float in [-9.0, -4.4]: var j := MeshBuf.new(); jali(j, 1.35, int(z) + 9); b.add(j, Transform3D(Basis(Vector3.UP, s_ * PI * 0.5), Vector3(s_ * (w + 0.02), 3.2, z)))
+	o.plain.box(Vector3(-w, 0, z0), Vector3(w, 6.6, z1), Color(0.72, 0.58, 0.40), MeshBuf.PLAIN, "d")
+	for s_: float in [-1.0, 1.0]: o.plain.box(Vector3(s_ * w - 0.7, 0, z1 - 0.6), Vector3(s_ * w + 0.7, 9.6, z1 + 0.8), Color(0.72, 0.58, 0.40), MeshBuf.PLAIN, "d")
+	o.blocks = [[Vector3(0, 3.4, -6.5), Vector3(21.2, 6.8, 12.2)]]
+	o.lamps = [[Vector3(-7.0, 2.6, -14.5), Color(1.0, 0.72, 0.38), 1.0], [Vector3(0, 2.6, -14.5), Color(1.0, 0.72, 0.38), 1.1], [Vector3(7.0, 2.6, -14.5), Color(1.0, 0.72, 0.38), 1.0], [Vector3(0, 2.6, 0.6), Color(1.0, 0.80, 0.50), 0.9]]
+	return o
+
+## The gate of a citadel: two heavy round towers, a high pointed wall between them and curtain walls to both sides.
+func fort() -> Sight:
+	var o := Sight.new(); var b := o.full; o.size = Vector3(40, 16, 10); var s := OLD_BRICK; var L := MeshBuf.BRICK
+	arch(b, -4.0, 4.0, 11.0, -2.6, 0.0, 2.1, 4.4, s, L, -7.0); b.box(Vector3(-4.0, 11.0, -7.0), Vector3(4.0, 11.3, -2.6), TRIM, MeshBuf.STONE); _merli(b, -4.0, 4.0, 11.3, -3.1, -2.6, s, L)
+	b.box(Vector3(-3.4, 7.6, -2.6), Vector3(3.4, 8.2, -2.45), TRIM, MeshBuf.CARVED, "bd"); window(b, -1.5, 8.6, 0.9, 1.6, -2.56, MeshBuf.OLD_WINDOW); window(b, 1.5, 8.6, 0.9, 1.6, -2.56, MeshBuf.OLD_WINDOW)
+	for x: float in [-7.4, 7.4]:
+		b.tube(Vector3(x, -0.6, -4.6), Vector3(x, 12.4, -4.6), 4.35, 3.7, 18, s, L); b.tube(Vector3(x, 12.4, -4.6), Vector3(x, 12.8, -4.6), 4.0, 4.0, 18, TRIM, MeshBuf.STONE, true)
+		b.tube(Vector3(x, 4.2, -4.6), Vector3(x, 4.7, -4.6), 4.18, 4.15, 18, TRIM, MeshBuf.CARVED)
+		for i in 14: var a := TAU * i / 14.0; b.add(_tooth(s, L), Transform3D(Basis(Vector3.UP, -a), Vector3(x + cos(a) * 3.65, 12.8, -4.6 + sin(a) * 3.65)))
+	for q: float in [-1.0, 1.0]:
+		var x0 := 11.0 if q > 0.0 else -19.6; b.box(Vector3(x0, 0, -6.4), Vector3(x0 + 8.6, 7.4, -3.6), s, L, "d"); _merli(b, x0, x0 + 8.6, 7.4, -4.1, -3.6, s, L); b.box(Vector3(x0, 6.6, -3.6), Vector3(x0 + 8.6, 6.9, -3.5), TRIM, MeshBuf.STONE, "bd")
+	var p := o.plain; var k := Color(0.60, 0.40, 0.29)
+	for x: float in [-7.4, 7.4]: p.tube(Vector3(x, 0, -4.6), Vector3(x, 13.4, -4.6), 4.2, 3.7, 8, k, MeshBuf.PLAIN, true)
+	p.box(Vector3(-4, 6.0, -7), Vector3(4, 11.6, -2.6), k, MeshBuf.PLAIN)
+	for q: float in [-15.3, 15.3]: p.box(Vector3(q - 4.3, 0, -6.4), Vector3(q + 4.3, 7.7, -3.6), k, MeshBuf.PLAIN, "d")
+	o.blocks = [[Vector3(-7.4, 6.0, -4.6), Vector3(8.0, 12.0, 8.0)], [Vector3(7.4, 6.0, -4.6), Vector3(8.0, 12.0, 8.0)], [Vector3(0, 6.0, -4.8), Vector3(7.0, 12.0, 4.4)], [Vector3(-15.3, 3.7, -5.0), Vector3(8.6, 7.4, 2.8)], [Vector3(15.3, 3.7, -5.0), Vector3(8.6, 7.4, 2.8)]]
+	o.lamps = [[Vector3(-7.4, 2.5, 0.8), Color(1.0, 0.70, 0.36), 1.1], [Vector3(7.4, 2.5, 0.8), Color(1.0, 0.70, 0.36), 1.1], [Vector3(0, 3.0, -1.4), Color(1.0, 0.76, 0.42), 0.8]]
+	return o
+
+func _tooth(s: Color, l: int) -> MeshBuf:
+	var b := MeshBuf.new(); b.box(Vector3(-0.22, 0, -0.55), Vector3(0.22, 0.9, 0.55), s, l, "d"); return b
+
+## Three arches across a street, wide enough to drive through the middle one in both directions; the pavements run
+## through the side arches. Origin on the centreline, the street runs along Z.
+func three_gates() -> Sight:
+	var o := Sight.new(); var b := o.full; var s := OLD_STONE; var z0 := -2.4; var z1 := 2.4; o.size = Vector3(22, 12, 5)
+	const MID := 3.95; const PIER := 1.5; const SIDE := 1.55
+	var m := MID + PIER * 0.5; var x2 := MID + PIER + SIDE * 2.0
+	for q: Array in [[-m, m, 10.4, 0.0, MID, 4.3], [-x2 - 1.4, -m, 9.0, -(MID + PIER + SIDE), SIDE, 4.0], [m, x2 + 1.4, 9.0, MID + PIER + SIDE, SIDE, 4.0]]:
+		arch(b, q[0], q[1], q[2], z1, q[3], q[4], q[5], s, MeshBuf.STONE, z0); b.box(Vector3(q[0] - 0.1, q[2], z0 - 0.15), Vector3(q[1] + 0.1, q[2] + 0.35, z1 + 0.15), TRIM, MeshBuf.STONE)
+		for z: float in [z1 - 0.35, z0]: _merli(b, q[0], q[1], q[2] + 0.35, z, z + 0.35, s, MeshBuf.STONE)
+		for f: float in [1.0, -1.0]:
+			var z := z1 if f > 0.0 else z0 - 0.08; b.box(Vector3(q[0] + 0.5, q[2] - 0.95, z), Vector3(q[1] - 0.5, q[2] - 0.45, z + 0.08), TRIM, MeshBuf.CARVED, "d")
+	for x: float in [-x2 - 1.4, x2 + 1.4]: b.box(Vector3(x - 0.05, 0, z0), Vector3(x + 0.05, 9.0, z1), s, MeshBuf.STONE, "fbd")
+	for x: float in [-m, m]:
+		for z: float in [z0 - 0.15, z1 + 0.15]:
+			b.tube(Vector3(x, 0, z), Vector3(x, 9.8, z), 0.62, 0.46, 8, s, MeshBuf.CARVED); dome(b, Vector3(x, 9.8, z), 0.5, 0.6, 8, s, MeshBuf.STONE)
+	var k := Color(0.72, 0.58, 0.40)
+	o.plain.box(Vector3(-x2 - 1.4, 6.0, z0), Vector3(x2 + 1.4, 9.4, z1), k, MeshBuf.PLAIN)
+	for x: float in [-x2 - 0.7, -m, m, x2 + 0.7]: o.plain.box(Vector3(x - 0.72, 0, z0), Vector3(x + 0.72, 6.0, z1), k, MeshBuf.PLAIN, "ud")
+	for x: float in [-x2 - 0.7, -m, m, x2 + 0.7]: o.blocks.append([Vector3(x, 3.0, 0), Vector3(1.4, 6.0, 5.0)])
+	o.lamps = [[Vector3(0, 3.0, 3.4), Color(1.0, 0.76, 0.42), 1.0], [Vector3(0, 3.0, -3.4), Color(1.0, 0.76, 0.42), 1.0]]
+	return o
+
+## What is left of a town wall: one round brick bastion on a stone foot.
+func bastion() -> Sight:
+	var o := Sight.new(); var b := o.full; o.size = Vector3(11, 9, 11); var c := Vector3(0, 0, -5.5)
+	b.tube(c - Vector3(0, 0.6, 0), c + Vector3(0, 1.2, 0), 5.35, 4.9, 18, OLD_STONE, MeshBuf.STONE); b.tube(c + Vector3(0, 1.2, 0), c + Vector3(0, 7.6, 0), 4.8, 4.3, 18, OLD_BRICK, MeshBuf.BRICK); b.tube(c + Vector3(0, 7.6, 0), c + Vector3(0, 8.0, 0), 4.6, 4.6, 18, TRIM, MeshBuf.STONE, true)
+	for i in 14: var a := TAU * i / 14.0; b.add(_tooth(OLD_BRICK, MeshBuf.BRICK), Transform3D(Basis(Vector3.UP, -a), c + Vector3(cos(a) * 4.2, 8.0, sin(a) * 4.2)))
+	o.plain.tube(c, c + Vector3(0, 8.6, 0), 4.9, 4.3, 8, Color(0.60, 0.40, 0.29), MeshBuf.PLAIN, true)
+	o.blocks = [[c + Vector3(0, 4, 0), Vector3(9.2, 8, 7.0)], [c + Vector3(0, 4, 0), Vector3(7.0, 8, 9.2)]]; o.lamps = [[Vector3(0, 2.4, 0.8), Color(1.0, 0.72, 0.38), 0.9]]
+	return o

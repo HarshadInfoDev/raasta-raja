@@ -12,7 +12,7 @@ var lay: RoadLayout
 var ch: CityChunks
 var rng: RandomNumberGenerator
 const LATE_SEED := 90210
-var late_spots: Array = []       ## the same for late roads
+var late_spots: Array = []       ## per level of late roads: the same as median_spots
 var median_spots: Array = []     ## [Vector2 position, Vector2 direction, kind] for lamps and plants
 
 func _init(l: RoadLayout, c: CityChunks, r: RandomNumberGenerator) -> void:
@@ -22,9 +22,10 @@ static func v3(p: Vector2, y: float = 0.0) -> Vector3: return Vector3(p.x, y, p.
 ## The same, on top of a bridge where there is one.
 func on(p: Vector2, y: float = 0.0) -> Vector3: return Vector3(p.x, y + lay.lift(p), p.y)
 
-## old is the plan without late roads (or the same plan). Random numbers are drawn in its order, then from a second
-## stream for the late roads, so that everything after this step falls where it always did.
-func build(old: RoadLayout) -> void:
+## plans[0] is the plan without late roads, plans[1] with the first ones added, and so on. Random numbers are drawn in
+## its order, then from an own stream for every level, so that everything after this step falls where it always did.
+func build(plans: Array[RoadLayout]) -> void:
+	var old := plans[0]
 	for e in lay.edges:
 		_surface(e)
 		_marks(e)
@@ -33,13 +34,15 @@ func build(old: RoadLayout) -> void:
 	for e in old.edges:
 		if e.median > 0.0: _median_things(old, e)
 		_wear(e)
-	var own := rng; rng = RandomNumberGenerator.new(); rng.seed = LATE_SEED
-	var first := median_spots.size()
-	for e in lay.edges:
-		if not e.late or e.deck: continue
-		if e.median > 0.0: _median_things(lay, e)
-		_wear(e)
-	late_spots = median_spots.slice(first); median_spots.resize(first); rng = own
+	var own := rng; var first := median_spots.size()
+	for level in range(1, plans.size()):
+		rng = RandomNumberGenerator.new(); rng.seed = LATE_SEED + level - 1
+		for e in plans[level].edges:
+			if e.late != level or e.deck: continue
+			if e.median > 0.0: _median_things(plans[level], e)
+			_wear(e)
+		late_spots.append(median_spots.slice(first)); median_spots.resize(first)
+	rng = own
 	for n: String in lay.nodes: _junction(lay.nodes[n])
 
 ## Where the planted median starts and ends.
@@ -368,8 +371,10 @@ func land() -> void:
 	if r.get("far_land", false):
 		## Firm ground on the other side too. Its water line is straight.
 		var w := far_line(r); var along := (w[1] - w[0]).normalized(); var p := w[0]; var q := w[1]
+		var deep := 420.0
+		for c: Vector2 in [lay.bounds.position, lay.bounds.end, Vector2(lay.bounds.end.x, lay.bounds.position.y), Vector2(lay.bounds.position.x, lay.bounds.end.y)]: deep = maxf(deep, (c - w[0]).dot(wd.normalized()) + 260.0)
 		for k in 8:
-			var a := p.lerp(q, k / 8.0); var b := p.lerp(q, (k + 1) / 8.0); var d := wd.normalized() * 420.0
+			var a := p.lerp(q, k / 8.0); var b := p.lerp(q, (k + 1) / 8.0); var d := wd.normalized() * deep
 			_up(ch.f((a + b) * 0.5 + wd * 20.0).ground, v3(a, BASE_Y), v3(b, BASE_Y), v3(b + d, BASE_Y), v3(a + d, BASE_Y), a / 3.0, b / 3.0, (b + d) / 3.0, (a + d) / 3.0, soil, soil, soil, soil)
 	_river_edge(bank, wd, r.water_y)
 

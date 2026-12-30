@@ -27,6 +27,9 @@ func test_distances_match_openstreetmap() -> void:
 		check(absf(d - r[2]) < 1.0, "%s to %s is %.1f m, OSM says %.1f" % [r[0], r[1], d, r[2]])
 	var a: float = (n["a_140"].pos - n["a_nehru"].pos).angle_to(n["r_nehru"].pos - n["a_nehru"].pos)
 	near(absf(rad_to_deg(a)), 88.9, 3.0, "angle between Ashram Road and Nehru Bridge")
+	## The old city on the east bank, places read off the raw data of 29 December 2026 in the pack's own metres.
+	for o: Array in OLD_CITY: check(n[o[0]].pos.distance_to(o[1]) < 4.0, "%s is at %s, OSM says %s" % [o[0], n[o[0]].pos, o[1]])
+const OLD_CITY: Array = [["r_1340", Vector2(1343, 6)], ["r_1470", Vector2(1462, 8)], ["r_east", Vector2(1759, -122)], ["g_east", Vector2(1676, 235)], ["g_1335", Vector2(1332, 225)], ["b_1338", Vector2(1338, 345)], ["st_nw", Vector2(927, 163)]]
 const KNOWN: Array = [["a_nehru", "r_circle", 589.3], ["a_nehru", "w_station", 188.7], ["a_nehru", "s_malvankar", 671.7], ["m_180", "q_180_a", 119.9], ["m_270", "s_malvankar", 778.5], ["w_station", "q_circle_a", 169.8], ["m_north", "s_malvankar", 981.5], ["m_north", "a_nehru", 605.9], ["s_library", "s_malvankar", 190.8]]
 
 func test_every_lane_reaches_every_other() -> void:
@@ -54,15 +57,22 @@ func test_no_lane_ends_in_nothing() -> void:
 func test_sights_stand_where_they_should() -> void:
 	var w := world(); var kinds := {}
 	for m in w.pack.monuments: kinds[m.type] = true
-	equal(kinds.keys(), ["library", "town_hall", "station", "water_tower", "gate", "kite_bridge", "kites"], "sights in the pack")
+	equal(kinds.keys(), ["library", "town_hall", "station", "water_tower", "gate", "kite_bridge", "kites", "jali_mosque", "garden", "fort", "yard", "three_gates", "bastion"], "sights in the pack")
 	var near := 0
 	for m in w.pack.monuments:
-		if m.has("road"):
+		if m.has("road") and m.has("side"):
 			var loc := w.layout.locate(m.road, m.at); var p := (loc[0] as RoadLayout.Edge).off(loc[1], float(m.side) * ((loc[0] as RoadLayout.Edge).half + 12.0))
 			for l in w.builder.lots: if l.center.distance_to(p) < 14.0 and l.h >= 7.0 and l.half.x >= 5.0: near += 1; break
 	equal(near, 4, "each has its own ground")
 	equal(w.builder.signs.size(), 3, "names on three of them")
 	for s: Array in w.builder.signs: check((w.pack.place_texts[s[1]] as Dictionary).has("gu"), "a Gujarati name")
+	## The old city: every sight on its own ground, and the gate over the middle of its street.
+	for o: Array in [["jali_mosque", 10.5], ["fort", 19.0], ["bastion", 5.0]]:
+		var m: Dictionary = w.pack.monuments.filter(func(q: Dictionary) -> bool: return q.type == o[0])[0]; var found := false
+		for l in w.builder.lots: if l.center.distance_to(m.pos) < 12.0 and l.half.x >= o[1]: found = true
+		check(found, "%s stands at %s" % [o[0], m.pos])
+	var gate: Dictionary = w.pack.monuments.filter(func(q: Dictionary) -> bool: return q.type == "three_gates")[0]; var at := w.layout.locate(gate.road, gate.at)
+	near((at[0] as RoadLayout.Edge).at(at[1]).x, 1492.0, 12.0, "Teen Darwaja, metres east of the origin (OSM 1492)")
 	check(w.kites != null, "kites"); w.set_time(12.0); check(w.kites.visible, "by day"); w.set_time(22.0); check(not w.kites.visible, "not at night"); w.set_time(9.0)
 
 func test_junctions_leave_room_for_roads() -> void:
@@ -147,7 +157,7 @@ static func _rect(a: TrafficField.Agent) -> CityBuilder.Lot:
 
 func test_traffic_runs_without_collisions_or_deadlock() -> void:
 	var w := world(); w.traffic.enabled = false; w.set_time(19.0); w.set_physics_process(false); var t := w.traffic
-	for at: String in ["a_ellis", "a_nehru", "a_north", "r_circle", "m_circle", "q_94_b", "r_nehru", "r_ellis", "e_nehru", "e_ellis"]:
+	for at: String in ["a_ellis", "a_nehru", "a_north", "r_circle", "m_circle", "q_94_b", "r_nehru", "r_ellis", "e_nehru", "e_ellis", "ss_nw", "ss_sw", "l_stand", "sv_975", "g_1335", "g_teen", "r_1340", "r_east"]:
 		var me := Node3D.new(); add_child(me); me.position = Vector3(w.layout.nodes[at].pos.x, 60, w.layout.nodes[at].pos.y); w.set_player(me); t._filled = false
 		var hits := 0; var worst := 0.0; var seen := {}; var moved := {}; var first := ""; var where := ""
 		for i in 3600:
