@@ -1,6 +1,6 @@
 # Conventions and contracts (read fully before writing anything)
 
-**Game:** Raasta Raja, a multi-city Indian ride-hailing DRIVER simulator. Android first, iOS later. Ahmedabad is only the first city pack: never hard-code a city.
+**Game:** RideWala, a multi-city Indian ride-hailing DRIVER simulator. Android first, iOS later. Ahmedabad is only the first city pack: never hard-code a city.
 **First build goal:** a playable Android APK. Drive an auto-rickshaw or bike on one good-looking Indian street district, take one full ride: go online, request, pickup, OTP, drive, drop, payment, rating.
 **Money rule:** everything is free forever. No paid service, no asset with unclear rights. Make assets ourselves in code/Blender. Fonts only under OFL, taken from npm @fontsource packages.
 **Brand rule:** the player is a "Saarthi", never "Captain". Nothing resembling Rapido, Uber or Ola, real vehicle makers, real shops, UPI, or real number plates. Payment is "ChukaviQR". Brand: indigo #2B2F77, marigold #F2A71B, ivory #F6F0E4, ink #1C1D2B.
@@ -66,7 +66,7 @@ Do NOT run git. The lead commits. Report honestly: what you ran, what passed, wh
 ---
 # Update, 29 December 2026 evening (owner's feedback after playing 0.1.1 on an Android tablet)
 
-**New name: Bhopu** (ભોંપુ, भोंपू, "horn"). It replaces "Raasta Raja" everywhere the player can see it. Tagline idea: "Horn vagado, side lo!". Package id `com.bhopu.game`. Folder and class names stay.
+**Name: RideWala** (રાઇડવાલા, राइडवाला), final since 30 December 2026. It replaces "Bhopu" and "Raasta Raja" everywhere the player can see it. Tagline "Apna Sheher. Apni Sawari. Apni Kamai.", in English also "Drive. Ride. Earn. Explore." Never changed with a name: package id `com.bhopu.game`, signing key, repository, folder and class names, save file `raasta_raja_save.json`. APKs are called `RideWala-<version>.apk`. Pictures: `tools/brand/make_brand.py` from `art/brand/ridewala_logo_owner.png`. The word ભોંપુ in texts means a horn and stays.
 
 **Tone:** funny. After a crash the driver says a short, original joke in the style of Indian social-media humour. Never copy a real meme line, film dialogue, song, creator's catchphrase or a real person's voice. No insults to any community, religion, caste, gender, region or profession, no politics, no swearing, nothing about injury or death.
 

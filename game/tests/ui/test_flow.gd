@@ -259,7 +259,8 @@ func test_title() -> void:
 	for lang: String in UiText.LANGUAGES:
 		stage.cfg.put("language", lang)
 		await frames(2)
-		check(t._row.get_global_rect().end.x < t._emblem.position.x + 40.0, "title row runs into the emblem in " + lang)
+		check(not t._row.get_global_rect().intersects(Rect2(t._emblem.position, t._emblem.size)), "title row runs into the logo in " + lang)
+		check(not Rect2(t._words.position, t._words.size).grow(4.0).intersects(Rect2(t._emblem.position, t._emblem.size)), "the tagline runs into the logo in " + lang)
 	tap(t.settings_button)
 	check(t.settings_panel.visible, "settings open")
 	await frames(2)
@@ -305,3 +306,17 @@ func test_pages_fit_in_every_language() -> void:
 			var need := p.current.get_combined_minimum_size()
 			check(p.current.get_global_rect().end.y <= limit, "%s %s runs %d units over" % [id, lang, p.current.get_global_rect().end.y - limit])
 			check(need.x <= PhonePanel.WIDTH - 60.0 + 0.5, "%s %s is %d wide" % [id, lang, need.x])
+
+## The name everywhere the player reads it, and the loading page in every language on phone and tablet.
+func test_brand() -> void:
+	equal(ProjectSettings.get_setting("application/config/name"), "RideWala", "name of the application")
+	check(not FileAccess.get_file_as_string("res://ui/strings.csv").to_lower().contains("bhopu"), "the old name is gone")          # ભોંપુ stays as the word for a horn
+	for lang: String in UiText.LANGUAGES:
+		TranslationServer.set_locale(lang)
+		for c: Dictionary in Cities.list():
+			for pick in LoadingScreen.TIPS:
+				var l := LoadingScreen.new(Cities.title(c.id, lang), pick); add_child(l); await frames(1)
+				check(l._what.text.contains(Cities.title(c.id, lang)), "names the city that is opened: " + l._what.text)
+				check(l._tip.get_minimum_size().x < l.size.x - 60.0 and not l.tr(l._tip.text).begins_with("ui_"), "%s tip %d fits" % [lang, pick])
+				l.queue_free()
+	TranslationServer.set_locale("en")

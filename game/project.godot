@@ -1,12 +1,15 @@
 config_version=5
 
 [application]
-config/name="Bhopu"
+config/name="RideWala"
 config/version="0.10.0"
 config/features=PackedStringArray("4.8", "Mobile")
 run/main_scene="res://core/main.tscn"
 config/icon="res://assets/icons/icon.png"
-boot_splash/bg_color=Color(0.10, 0.12, 0.27, 1)
+boot_splash/bg_color=Color(0, 0.0235, 0.1255, 1)
+boot_splash/image="res://assets/brand/start.png"
+boot_splash/fullsize=true
+boot_splash/use_filter=true
 
 [autoload]
 Bus="*res://core/bus.gd"

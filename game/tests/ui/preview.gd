@@ -1,7 +1,7 @@
 extends Node
 ## Draws any UI state for a screenshot. Args after the scene, or the PREVIEW variable: "<screen> <lang>".
 ## All in one run: PREVIEW_ALL="outdir" with PREVIEW_LANGS="en,gu" writes one picture per screen.
-const SCREENS: PackedStringArray = ["title", "title_settings", "home_off", "home_on", "drive_online", "offer", "pickup", "pickup_buttons",
+const SCREENS: PackedStringArray = ["title", "title_settings", "loading", "home_off", "home_on", "drive_online", "offer", "pickup", "pickup_buttons",
 	"lefty", "waiting", "otp", "otp_wrong", "otp_right", "driving", "trip", "trip_cancel", "arrived", "pay_qr", "pay_cash", "bill", "stars", "earnings",
 	"set_controls", "set_sound", "set_graphics", "set_language", "set_memes", "set_camera", "goals", "garage_care", "garage_upgrades", "garage_paint", "pause", "notch", "memo", "quip", "offer_wish", "driving_wish", "driving_train", "bill_wish", "first_go", "first_otp"]
 var manual := false  ## set by tests, which call show_screen() themselves
@@ -52,6 +52,10 @@ func show_screen(id: String, lang: String) -> void:
 		t.settings = cfg
 		add_child(t)
 		if id == "title_settings": t.show_settings(true)
+		return
+	if id == "loading":
+		UiText.set_language(lang)
+		var l := LoadingScreen.new(Cities.title("ahmedabad", lang), 1); l.bar = 0.6; add_child(l)
 		return
 	if id == "pickup_buttons": cfg._values.steering = UiSettings.STEER_BUTTONS
 	if id == "lefty": cfg._values.left_handed = true

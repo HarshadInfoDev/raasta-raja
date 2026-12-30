@@ -102,7 +102,7 @@ func _finish() -> void:
 func report() -> String:
 	var w := get_window().size; var info := RenderingServer.get_video_adapter_name()
 	var out: PackedStringArray = [
-		"Bhopu %s   %s   %s" % [ProjectSettings.get_setting("application/config/version"), OS.get_model_name(), OS.get_version()],
+		"RideWala %s   %s   %s" % [ProjectSettings.get_setting("application/config/version"), OS.get_model_name(), OS.get_version()],
 		"%s   %d x %d   %d Hz   graphics %d   step %d   %d lines" % [info, w.x, w.y, roundi(maxf(DisplayServer.screen_get_refresh_rate(), 0.0)), int(_main._settings.value("graphics")), _step, roundi(w.y * get_viewport().scaling_3d_scale)],
 		"%d cores   %d MB used" % [OS.get_processor_count(), int(Performance.get_monitor(Performance.MEMORY_STATIC) + Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)) / 1048576], ""]
 	for r in results.slice(1):

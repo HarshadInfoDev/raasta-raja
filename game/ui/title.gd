@@ -1,8 +1,10 @@
 class_name TitleScreen
 extends Control
-## First screen: the painted name, a horn with a moustache that honks when touched, and three languages in plain sight.
+## First screen: the RideWala logo, which honks when touched, three languages, the cities and the vehicles in plain sight.
 
 signal play_pressed
+
+const LOGO := "res://assets/brand/logo.png"
 
 ## True when a saved game exists: the main button then says Continue.
 @export var resume_available: bool = false:
@@ -26,14 +28,12 @@ var close: KitButton
 var _emblem := TextureRect.new()
 var _horn := AudioStreamPlayer.new()
 var _honk_tween: Tween
-var _kites: Array[TextureRect] = []
-var _strings: Array[Vector2] = []
 var _row := HBoxContainer.new()
 var _langs := HBoxContainer.new()
 var _cities := HBoxContainer.new()
 var _band := KiteBand.new()
-var _time := 0.0
-var _name_at := Vector2.ZERO
+var _words := VBoxContainer.new()
+var _small: Label
 
 
 func _ready() -> void:
@@ -43,16 +43,8 @@ func _ready() -> void:
 	if settings == null: settings = UiSettings.shared()
 	settings.apply(get_viewport())
 	settings.changed.connect(_on_setting)
-	for k: Array in [["kite_ivory", 0.62], ["kite_leaf", 0.5]]:
-		var t := TextureRect.new()
-		t.texture = _art(k[0])
-		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		t.size = Vector2(160, 190) * float(k[1])
-		t.pivot_offset = t.size * 0.5
-		_kites.append(t)
-		add_child(t)
-	_emblem.texture = _art("emblem")
+	add_child(Backdrop.new())
+	_emblem.texture = load(LOGO)
 	_emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_emblem.gui_input.connect(func(e: InputEvent) -> void:
@@ -103,8 +95,20 @@ func _ready() -> void:
 		city_buttons[c.id] = b
 		_cities.add_child(b)
 	add_child(_cities)
+	_words.add_theme_constant_override("separation", -14)
+	_words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for k: String in ["ui_tagline_1", "ui_tagline_2", "ui_tagline_3"]:
+		var l := UiKit.label(k, "LightTitleLabel")
+		l.add_theme_font_size_override("font_size", 58)
+		if k == "ui_tagline_3": l.add_theme_color_override("font_color", UiKit.MARIGOLD)
+		_words.add_child(l)
+	_small = UiKit.label("ui_tagline_small", "LightLabel")
+	_small.add_theme_font_size_override("font_size", 25)
+	_small.add_theme_color_override("font_color", Color(UiKit.IVORY, 0.72))
+	add_child(_words)
+	add_child(_small)
 	_mark_language()
-	settings_panel.add_theme_stylebox_override("panel", UiKit.framed(UiKit.IVORY, UiKit.INDIGO_DEEP, 8, 26))
+	settings_panel.add_theme_stylebox_override("panel", UiKit.sheet())
 	settings_panel.visible = false
 	_band.title = "ui_settings"
 	settings_view.settings = settings
@@ -127,12 +131,6 @@ func honk() -> void:
 		_honk_tween.tween_property(_emblem, "scale", step[0], step[1])
 	_honk_tween.tween_interval(0.16)
 	_honk_tween.tween_callback(_horn.stop)
-
-
-func _art(file: String) -> Texture2D:
-	var t := load("res://ui/art/%s.svg" % file) as Texture2D
-	if t == null: push_error("TitleScreen: art missing " + file)
-	return t
 
 
 func _on_setting(key: String) -> void:
@@ -166,7 +164,7 @@ func _mark_vehicle() -> void:
 
 func show_settings(on: bool) -> void:
 	settings_panel.visible = on
-	for c: Control in [_row, _langs, _cities, _emblem]: c.visible = not on
+	for c: Control in [_row, _langs, _cities, _emblem, _words, _small]: c.visible = not on
 
 
 func _notification(what: int) -> void:
@@ -181,18 +179,21 @@ func _layout() -> void:
 	_langs.position = Vector2(left, m.y + 8.0)
 	_row.position = Vector2(left, size.y - m.w - 126.0)
 	_cities.position = Vector2(left, _langs.position.y + 108.0)
-	var top := _cities.position.y + 80.0
-	_name_at = Vector2(left, (top + _row.position.y) * 0.5)
-	var h := minf(size.y - 90.0, 610.0)
-	_emblem.size = Vector2(h, h)
+	# the logo takes the right side, as large as the row below it allows
+	var ratio := 1254.0 / 880.0
+	var wide := minf(size.x - m.z - left - 620.0, (_row.position.y - 24.0) * ratio)
+	_emblem.size = Vector2(wide, wide / ratio)
 	_emblem.pivot_offset = _emblem.size * 0.5
-	_emblem.position = Vector2(size.x - m.z - _emblem.size.x + 8.0, (size.y - h) * 0.5)
-	_strings = [Vector2(size.x * 0.49, size.y * 0.06), Vector2(size.x * 0.575, size.y * 0.30)]
+	_emblem.position = Vector2(size.x - m.z - wide - 24.0, maxf((_row.position.y - _emblem.size.y) * 0.5 + 6.0, 12.0))
+	_words.reset_size()
+	var top := _cities.position.y + 80.0
+	_words.position = Vector2(left, (top + _row.position.y - _words.get_combined_minimum_size().y - 34.0) * 0.5)
+	_small.position = Vector2(left, _words.position.y + _words.get_combined_minimum_size().y + 2.0)
 	var w := minf(700.0, size.x - m.x - m.z)
 	settings_panel.size = Vector2(w, 610)
 	settings_panel.position = ((size - settings_panel.size) * 0.5).floor()
-	_band.position = Vector2(8, 8)
-	_band.size = Vector2(w - 16, 88)
+	_band.position = Vector2(2, 2)
+	_band.size = Vector2(w - 4, 94)
 	close.position = Vector2(w - 104, 0)
 	close.size = Vector2(96, 96)
 	settings_view.position = Vector2(34, 116)
@@ -200,33 +201,8 @@ func _layout() -> void:
 	queue_redraw()
 
 
-func _process(delta: float) -> void:
-	_time += delta
-	for i in _kites.size():
-		var p := _time * (0.5 + 0.13 * i) + i * 2.1
-		_kites[i].position = _strings[i] + Vector2(sin(p) * 9.0, cos(p * 1.3) * 6.0)
-		_kites[i].rotation = sin(p * 0.9) * 0.09 + (0.22 if i == 1 else -0.18)
-
-
 func _draw() -> void:
-	var w := size.x
-	var h := size.y
-	draw_rect(Rect2(Vector2.ZERO, size), UiKit.INDIGO)
-	# the sky is one sheet of folded kite paper
-	draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2(w * 0.40, 0), Vector2(0, h * 0.78)]), UiKit.INDIGO.lightened(0.05))
-	draw_colored_polygon(PackedVector2Array([Vector2(w * 0.40, 0), Vector2(w, 0), Vector2(w, h * 0.45)]), UiKit.INDIGO.lightened(0.09))
-	draw_colored_polygon(PackedVector2Array([Vector2(w, h * 0.45), Vector2(w, h), Vector2(w * 0.32, h)]), UiKit.INDIGO.darkened(0.16))
-	# the name leans upwards, like a horn being lifted
-	var name_text := tr("ui_app_name")
-	var font := UiKit.display_font()
-	var fs := mini(270, int((_row.position.y - _cities.position.y - 80.0) * 0.52))
-	var room := _emblem.position.x - _name_at.x - 30.0
-	while fs > 80 and font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room: fs -= 4
-	draw_set_transform(_name_at + Vector2(4, -fs * 0.16), deg_to_rad(-4.0))
-	KiteBand.paint(self, Vector2.ZERO, name_text, fs, UiKit.MARIGOLD, UiKit.KITE)
-	draw_set_transform(Vector2.ZERO)
-	KiteBand.paint(self, Vector2(_name_at.x, _row.position.y - 48.0), tr("ui_tagline"), 48, UiKit.IVORY, UiKit.INDIGO_DEEP, room)
 	## The licences of the map and of the motion data ask for these words.
 	var thanks := "Map data © OpenStreetMap contributors (ODbL)   ·   Motion data: mocap.cs.cmu.edu"
 	var f := get_theme_default_font()
-	draw_string(f, Vector2(w - UiKit.safe_margins(get_viewport()).z - f.get_string_size(thanks, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x - 24.0, h - 14.0), thanks, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(1, 1, 1, 0.62))
+	draw_string(f, Vector2(size.x - UiKit.safe_margins(get_viewport()).z - f.get_string_size(thanks, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x - 24.0, size.y - 14.0), thanks, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(1, 1, 1, 0.62))

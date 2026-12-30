@@ -83,8 +83,6 @@ ui_resume,Resume,ચાલુ કરો,जारी रखें
 ui_exit_title,Main menu,મુખ્ય મેનુ,मुख्य मेनू
 ui_play,Start driving,ચાલો શરૂ કરીએ,गाड़ी शुरू करें
 ui_continue,Continue,આગળ વધો,आगे बढ़ें
-ui_app_name,Bhopu,ભોંપુ,भोंपू
-ui_tagline,"Honk, grin, squeeze through!","હોર્ન વગાડો, સાઇડ લો!","हॉर्न बजाओ, साइड लो!"
 ui_st_offline,You are offline,તમે ઓફલાઇન છો,आप ऑफ़लाइन हैं
 ui_st_online,Looking for a ride,રાઇડ શોધીએ છીએ,राइड खोज रहे हैं
 ui_st_to_pickup,Pick up {name},{name}ને લેવા જાઓ,{name} को लेने जाएँ
@@ -99,7 +97,7 @@ ui_end_missed,Request missed,રિક્વેસ્ટ ચૂકી ગયા,
 ui_end_passenger,The passenger cancelled,પેસેન્જરે રાઇડ રદ કરી,सवारी ने राइड रद्द की
 ui_end_driver,Ride cancelled,રાઇડ રદ થઈ,राइड रद्द हुई
 ui_voice_jokes,People talk,લોકોની વાતો,लोगों की बातें
-ui_memo_head,Bhopu e-Memo,ભોંપુ ઈ-મેમો,भोंपू ई-मेमो
+ui_memo_head,RideWala e-Memo,રાઇડવાલા ઈ-મેમો,राइडवाला ई-मेमो
 ui_memo_no,No. {n},નં. {n},नं. {n}
 ui_memo_paid,Cut from your wallet,વોલેટમાંથી કપાયા,वॉलेट से कट गए
 ui_memo_due,Still due: {sum},હજી બાકી: {sum},अभी बाकी: {sum}
@@ -238,7 +236,7 @@ ui_title_5,Shortcut Scholar,શોર્ટકટનો વિદ્વાન,�
 ui_title_6,Signal Saint,સિગ્નલનો સંત,सिग्नल का संत
 ui_title_7,Five Star Regular,ફાઇવ સ્ટારવાળો,फ़ाइव स्टार वाला
 ui_title_8,City Compass,શહેરનું હોકાયંત્ર,शहर का कंपास
-ui_title_9,Bhopu Master,ભોંપુ માસ્ટર,भोंपू मास्टर
+ui_title_9,RideWala Legend,રાઇડવાલા લેજન્ડ,राइडवाला लेजेंड
 ui_title_10,King of the Road,રસ્તાનો રાજા,रास्ते का राजा
 ui_first_go,Hold Go to drive,ચલાવવા માટે રેસ દબાવી રાખો,चलाने के लिए रेस दबाए रखें
 ui_first_steer,Turn the wheel with your left thumb,ડાબા અંગૂઠાથી સ્ટિયરિંગ ફેરવો,बाएँ अँगूठे से स्टीयरिंग घुमाएँ
@@ -265,3 +263,14 @@ ui_set_camera,View,કેમેરા,कैमरा
 ui_camera_distance,Distance,અંતર,दूरी
 ui_camera_lens,Wide lens,પહોળો લેન્સ,चौड़ा लेंस
 ui_hud_size,Button size,બટનની સાઇઝ,बटन का साइज़
+ui_tagline_1,Apna Sheher.,આપણું શહેર.,अपना शहर.
+ui_tagline_2,Apni Sawari.,આપણી સવારી.,अपनी सवारी.
+ui_tagline_3,Apni Kamai.,આપણી કમાણી.,अपनी कमाई.
+ui_tagline_small,Drive. Ride. Earn. Explore.,ચલાવો. ફરો. કમાઓ. નવું શોધો.,चलाओ. घूमो. कमाओ. नया खोजो.
+ui_loading,Opening the streets of {city},{city}ના રસ્તા ખૂલી રહ્યા છે,{city} की सड़कें खुल रही हैं
+ui_tip_1,Hold the camera button to choose from seven views.,કેમેરા બટન દબાવી રાખો: સાતમાંથી કોઈ પણ વ્યૂ પસંદ કરો.,कैमरा बटन दबाए रखें: सात में से कोई भी व्यू चुनें।
+ui_tip_2,The small signal at the top counts down to the next light.,ઉપરનું નાનું સિગ્નલ કહે છે કે લાઇટ બદલાવામાં કેટલી વાર છે.,ऊपर का छोटा सिग्नल बताता है कि लाइट कब बदलेगी।
+ui_tip_3,Drag a finger over the road to look around.,આસપાસ જોવા રસ્તા પર આંગળી ફેરવો.,आसपास देखने के लिए सड़क पर उँगली फेरें।
+ui_tip_4,Smooth driving brings better ratings and tips.,આરામથી ચલાવો તો સારું રેટિંગ અને ટિપ મળે.,आराम से चलाओ तो अच्छी रेटिंग और टिप मिलती है।
+ui_tip_5,"When the number turns red, you are over the limit.",આંકડો લાલ થાય એટલે ઝડપ મર્યાદાથી વધારે છે.,"अंक लाल हो जाए, तो रफ़्तार सीमा से ज़्यादा है।"
+ui_tip_6,Use the indicator before a turn. The traffic notices.,વળતાં પહેલાં ઇન્ડિકેટર આપો. ટ્રાફિક ધ્યાન રાખે છે.,मुड़ने से पहले इंडिकेटर दें। ट्रैफ़िक ध्यान रखता है।

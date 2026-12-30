@@ -191,7 +191,7 @@ static func theme() -> Theme:
 		g.border_color = GLASS_LINE
 		t.set_stylebox(n, "HudButton", g)
 	for n in ["icon_pressed_color", "icon_hover_pressed_color"]: t.set_color(n, "HudButton", INDIGO_DEEP)
-	_button(t, "DarkButton", Color(INDIGO_DEEP, 0.62), INDIGO_DEEP, IVORY)
+	_button(t, "DarkButton", Color("1B2663"), Color("060A24"), IVORY)
 	_button(t, "PickedButton", INDIGO, INDIGO_DEEP, IVORY)
 	var empty := StyleBoxEmpty.new()
 	t.set_stylebox("panel", "ScrollContainer", empty)

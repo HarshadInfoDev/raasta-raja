@@ -1,4 +1,4 @@
-# Voices and comic sounds of Bhopu
+# Voices and comic sounds of RideWala
 
 Everything is recorded beforehand on a normal computer, offline and free. The game only plays small OGG files.
 

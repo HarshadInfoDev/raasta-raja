@@ -33,6 +33,7 @@ var rain := 0.0
 
 var _settings: UiSettings
 var _title_layer: CanvasLayer
+var _loading: LoadingScreen     ## over the title while the city is built
 var _rain_goal := 0.0
 var _weather_left := 240.0
 var _sky_in := 0.0
@@ -61,14 +62,16 @@ func show_title() -> void:
 
 ## Builds the city and everything in it. `kind` is one of VEHICLES.
 func start(kind: String) -> void:
-	if world != null: return
-	await get_tree().process_frame
-	await get_tree().process_frame
+	if world != null or _loading != null: return
+	if city == "": city = _settings.value("city")
+	_loading = LoadingScreen.new(Cities.title(city, _settings.value("language")), _rng.randi() if session_seed == 0 else 0)
+	_title_layer.add_child(_loading)
+	await _loading.step(0.12)
 	CrowdLook.wanted = CrowdLook.HUMAN
 	world = CityWorld.new()
 	add_child(world)
-	if city == "": city = _settings.value("city")
 	world.build(load(Cities.pack_path(city)) as CityPack, 7)
+	await _loading.step(0.8)
 	hour = world.pack.start_hour
 
 	vehicle = (load(VEHICLES[kind]) as PackedScene).instantiate()
@@ -168,7 +171,7 @@ func start(kind: String) -> void:
 	_on_setting("graphics")
 	_refresh_sky()
 	if _title_layer != null: _title_layer.queue_free()
-	_title_layer = null
+	_title_layer = null; _loading = null
 	print("READY ", kind, " after ", Time.get_ticks_msec(), " ms")
 
 ## Once a second: tells the quality control how busy the graphics chip is. Test builds show it at the bottom: frame rate,

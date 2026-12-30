@@ -16,7 +16,9 @@ A ride-hailing driver simulator set in compact, recognisable Indian cities. Ahme
 
 ## 2. Name and brand
 
-**Bhopu** (ભોંપુ, भोंपू, "horn"), chosen on 29 December 2026 because the owner wanted something unique and funny. A quick web search showed no game with this name. A proper trademark and store search is still needed. Earlier ideas: Raasta Raja, Meter Chalu (too close to a 2018 film title).
+**RideWala**, chosen by the owner on 30 December 2026, without a subtitle. Tagline: "Apna Sheher. Apni Sawari. Apni Kamai."; English line: "Drive. Ride. Earn. Explore." The logo is the owner's (rickshaw, bike and taxi over the word); its rickshaw is the launcher icon. Colours: night #000620, marigold, ivory, green. The brand names no city, so every new city pack fits under it.
+
+Searches on that day found no game or app called RideWala, but many near ones: Auto Wala, AutoWala (whose slogan is "Drive. Ride. Earn."), Rickshaw Wala, Taxi Wala, Cab Wala. A trademark search (ipindia.gov.in, classes 9 and 41) is still needed before Google Play. The store title may have 30 characters. Earlier names: Bhopu, Raasta Raja.
 
 **Do not call the player "Captain".** Rapido uses that word for its real drivers and in the name of its driver app. The game will use **Saarthi** instead. This is the one change I recommend to the original brief on brand grounds.
 
