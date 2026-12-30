@@ -7,6 +7,7 @@ const SHADERS := "res://world/shaders/"
 const MIRROR_LAYER := 1 << 24         ## what the reflections may draw; above the 20 layers normal cameras see
 const MAP_SIZE := 512                ## lamp picture; twice that for a plan wider than 1500 m
 const LOD_AT := 136.0                 ## metres to a 118 m piece's middle where plain blocks replace full facades
+const HAZE := 1000.0                  ## nothing of a house is left in the haze beyond this
 
 @export var auto_pack: CityPack       ## set in demo scenes that build themselves
 @export var auto_seed: int = 7
@@ -60,6 +61,9 @@ func build(p: CityPack, seed: int) -> void:
 	if p.river.get("far_land", false): _far_railing(roads)
 	_name_boards()
 	t = _lap("buildings", t)
+	## Where people can walk takes long to find out and needs only the finished plan: a second core does it meanwhile.
+	var seeds := [_rng.randi(), _rng.randi()]; var found: Array = [null]
+	var job := WorkerThreadPool.add_task(func() -> void: found[0] = CrowdPaths.new(self, seeds[1]), true)
 	if OS.is_debug_build(): _count(ch); layout_print = _fingerprint(ch)
 	_make_materials(); _make_meshes(ch); _make_water(); _make_ropes(); _make_beams(); _make_signals()
 	t = _lap("meshes", t)
@@ -68,8 +72,9 @@ func build(p: CityPack, seed: int) -> void:
 	sky = SkyRig.new(); add_child(sky); sky.setup(_mats.noise)
 	for k: String in ["city", "moving", "asphalt", "paint", "leaf", "water", "bulb"]: sky.materials.append(_mats[k])
 	_make_mirror()
-	traffic = TrafficField.new(); add_child(traffic); traffic.setup(self, _mats.moving, _rng.randi())
-	crowd = CrowdField.new(); add_child(crowd); crowd.setup(self, _mats.moving, _rng.randi())
+	traffic = TrafficField.new(); add_child(traffic); traffic.setup(self, _mats.moving, seeds[0])
+	WorkerThreadPool.wait_for_task_completion(job)
+	crowd = CrowdField.new(); add_child(crowd); crowd.setup(self, _mats.moving, seeds[1], found[0])
 	set_quality(quality); set_time(p.start_hour)
 	t = _lap("life", t)
 	build_ms["total"] = Time.get_ticks_msec() - t0
@@ -140,6 +145,12 @@ func random_stop(rng: RandomNumberGenerator, near: Vector3, min_d: float, max_d:
 			var m := min_d - d if d < min_d else d - max_d
 			if m < miss: miss = m; best = s
 	return (fit[rng.randi() % fit.size()] if not fit.is_empty() else best).duplicate()
+
+## A box round `at` for things drawn in one go wherever they are. Small, so that shadows stay sharp and nothing is
+## drawn behind the camera's back; without a player it holds the whole district.
+func draw_box(at: Vector3, r: float) -> AABB:
+	if r <= 0.0: var g := layout.bounds.grow(60.0); return AABB(Vector3(g.position.x, -5, g.position.y), Vector3(g.size.x, 30, g.size.y))
+	return AABB(at - Vector3(r, 5.0 + at.y, r), Vector3(r * 2.0, 30, r * 2.0))
 
 func set_player(p: Node3D) -> void:
 	_player = p; ropes.target = p; traffic.player = p; crowd.player = p
@@ -257,7 +268,7 @@ func _make_meshes(ch: CityChunks) -> void:
 	for w: CityChunks.Bucket in wide.values():
 		var g := ArrayMesh.new(); w.asphalt.surface(g, _mats.asphalt); w.ground.surface(g, _mats.city)
 		if g.get_surface_count() > 0: _instance(g, false)
-		if w.paint.quads() > 0: var m := ArrayMesh.new(); w.paint.surface(m, _mats.paint); _instance(m, false)
+		if w.paint.quads() > 0: var m := ArrayMesh.new(); w.paint.surface(m, _mats.paint); _instance(m, false).visibility_range_end = 420.0
 		if w.leaf.quads() > 0: var m := ArrayMesh.new(); w.leaf.surface(m, _mats.leaf); _instance(m, true)
 	_make_light_city(ch); _make_shadow_blocks(ch)
 	for b: CityChunks.Bucket in ch.near.values():
@@ -277,7 +288,7 @@ func _make_light_city(ch: CityChunks) -> void:
 			for k in 4: m.v.append(src.v[i + k]); m.n.append(src.n[i + k]); m.uv.append(src.uv[i + k]); m.c.append(src.c[i + k])
 		if m.quads() == 0: continue
 		var a := ArrayMesh.new(); m.surface(a, _mats.city)
-		_instance(a, false, MIRROR_LAYER); _instance(a, false).visibility_range_begin = LOD_AT
+		_instance(a, false, MIRROR_LAYER); var far := _instance(a, false); far.visibility_range_begin = LOD_AT; far.visibility_range_end = HAZE
 
 ## Buildings, poles and walls throw their shadows through plain blocks: same outline, a fraction of the triangles.
 func _make_shadow_blocks(ch: CityChunks) -> void:
@@ -395,7 +406,7 @@ func _physics_process(dt: float) -> void:
 func _make_collision(ch: CityChunks) -> void:
 	var g := StaticBody3D.new(); g.collision_layer = 1; g.collision_mask = 0; g.name = "Ground"
 	var sh := ConcavePolygonShape3D.new(); sh.set_faces(ch.solid.faces()); var cs := CollisionShape3D.new(); cs.shape = sh; g.add_child(cs)
-	var base := BoxShape3D.new(); base.size = Vector3(1200, 2, 1200); var bs := CollisionShape3D.new(); bs.shape = base; bs.position = Vector3(layout.bounds.get_center().x, RoadMesher.BASE_Y - 1.0, layout.bounds.get_center().y); g.add_child(bs)
+	var base := BoxShape3D.new(); base.size = Vector3(maxf(1200.0, layout.bounds.size.x + 520.0), 2, maxf(1200.0, layout.bounds.size.y + 520.0)); var bs := CollisionShape3D.new(); bs.shape = base; bs.position = Vector3(layout.bounds.get_center().x, RoadMesher.BASE_Y - 1.0, layout.bounds.get_center().y); g.add_child(bs)
 	var s := StaticBody3D.new(); s.collision_layer = 2; s.collision_mask = 0; s.name = "Solids"
 	var cache: Dictionary = {}
 	for b: Array in ch.blocks:

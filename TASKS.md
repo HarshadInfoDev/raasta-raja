@@ -35,6 +35,9 @@ Status words: `todo`, `doing`, `done`, `blocked`. Done means it was run and chec
 - [x] Second city pack, proves the multi-city design
 - [x] Bridges with height, east riverside road
 - [x] Sights of Ahmedabad (own designs), kites, speed test page
+- [x] Old city of Ahmedabad from OpenStreetMap: 15 streets, Teen Darwaja, Sidi Saiyyed, Bhadra, bus stand
+- [x] Quality control: steady 30 with the full picture instead of a spoiled 60
+- [ ] Manek Chowk, Khanpur (next map addition)
 - [ ] Fleet, events, photo mode
 
 ## Phase 4: release

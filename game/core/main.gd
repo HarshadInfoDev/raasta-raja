@@ -23,6 +23,7 @@ var camera: ChaseCamera
 var director: PassengerDirector
 var driver: HumanAvatar
 var governor: QualityGovernor
+var clock: ScriptClock
 var blur: MotionBlur
 var ambience: CityAmbience
 var session_seed := 0          ## 0 = a different day every time; tests set a fixed one
@@ -158,7 +159,8 @@ func start(kind: String) -> void:
 	governor = QualityGovernor.new()
 	add_child(governor)
 	governor.step_changed.connect(func(_s: int) -> void: apply_quality())
-	if OS.is_debug_build(): _add_fps_label()
+	clock = ScriptClock.new(); add_child(clock)
+	_measure_phone()
 	_settings.changed.connect(_on_setting)
 	_on_setting("graphics")
 	_refresh_sky()
@@ -166,9 +168,10 @@ func start(kind: String) -> void:
 	_title_layer = null
 	print("READY ", kind, " after ", Time.get_ticks_msec(), " ms")
 
-## Test builds only: frame rate, how many quality steps the automatic control has gone down, height of the 3D picture,
-## and the worst script time, drawing preparation and graphics time in milliseconds (? = this phone does not tell).
-func _add_fps_label() -> void:
+## Once a second: tells the quality control how busy the graphics chip is. Test builds show it at the bottom: frame rate,
+## how many quality steps down (s = steady 30), height of the 3D picture, and per picture in milliseconds the game's own
+## code, the preparation of drawing and the graphics chip (? = this phone does not tell).
+func _measure_phone() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 50
 	var label := Label.new()
@@ -185,11 +188,14 @@ func _add_fps_label() -> void:
 	var timer := Timer.new()
 	timer.wait_time = 1.0
 	timer.autostart = true
+	layer.visible = OS.is_debug_build()
 	timer.timeout.connect(func() -> void:
 		var cpu := RenderingServer.viewport_get_measured_render_time_cpu(rid) + RenderingServer.get_frame_setup_time_cpu()
 		var gpu := RenderingServer.viewport_get_measured_render_time_gpu(rid)
-		label.text = "v%s  %d FPS  step %d  %d lines  script %.1f  draw %.1f  gpu %s ms" % [ProjectSettings.get_setting("application/config/version"), Engine.get_frames_per_second(), governor.step,
-			roundi(get_window().size.y * get_viewport().scaling_3d_scale), (Performance.get_monitor(Performance.TIME_PROCESS) + Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)) * 1000.0, cpu, ("%.1f" % gpu) if gpu > 0.0 else "?"])
+		governor.gpu_ms = gpu
+		if speed_test_runs(): return
+		label.text = "v%s  %d FPS  step %d%s  %d lines  code %.1f  draw %.1f  gpu %s ms" % [ProjectSettings.get_setting("application/config/version"), Engine.get_frames_per_second(), governor.step, "s" if governor.steady else "",
+			roundi(get_window().size.y * get_viewport().scaling_3d_scale), clock.take(), cpu, ("%.1f" % gpu) if gpu > 0.0 else "?"])
 	add_child(timer)
 
 func _physics_process(dt: float) -> void:
@@ -241,7 +247,7 @@ func apply_quality() -> void:
 	VehicleVisual.high_detail = governor.level(preset) > 0
 	blur.enabled = governor.motion_blur_on(preset) and bool(_settings.value("motion_blur"))
 	world.set_fine(governor.fine_surfaces_on(preset))
-	incidents.low = governor.level(preset) == 0 or governor.step >= 5
+	incidents.low = governor.level(preset) == 0 or governor.step >= 7
 	var vp := get_viewport()
 	vp.scaling_3d_scale = governor.render_scale(preset, get_window().size.y)
 	vp.msaa_3d = UiSettings.GRAPHICS[preset].msaa if governor.msaa_on(preset) else Viewport.MSAA_DISABLED
@@ -286,6 +292,8 @@ func _rescue(dt: float) -> void:
 	var at: Vector3 = lane["point"]
 	vehicle.teleport(Transform3D(Basis.looking_at(lane["direction"], Vector3.UP), at + Vector3.UP * 0.1))
 	camera.snap()
+
+func speed_test_runs() -> bool: return has_node("SpeedTest")
 
 ## Measures this phone and shows the result on one page.
 func _speed_test() -> void:

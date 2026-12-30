@@ -98,10 +98,24 @@ func old_town(full: RoadLayout, median_spots: Array) -> void:
 
 ## Something of a later addition stands at p. Bridges have their own rule, the holes at their ends.
 func _taken(p: Vector2, grow := 0.6) -> bool:
+	if not _later_box().has_point(p): return false
 	var hit := final.clearance(p, 12.0, maxi(level, 1))
 	return hit[1] != null and hit[0] < (hit[1] as RoadLayout.Edge).pavement + grow
 
+var _box_of := -1
+var _box: Rect2
+## Where the later additions are, so that the rest of the town can skip the question.
+func _later_box() -> Rect2:
+	if _box_of == level: return _box
+	_box_of = level; _box = Rect2()
+	for e in final.edges:
+		if e.late <= maxi(level, 1): continue
+		if _box.size == Vector2.ZERO: _box = Rect2(e.pts[0], Vector2.ONE * 0.01)
+		for q in e.pts: _box = _box.expand(q)
+	_box = _box.grow(24.0); return _box
+
 func _lot_taken(l: Lot) -> bool:
+	if not _later_box().grow(12.0).has_point(l.center): return false
 	var yy := Vector2(-l.x.y, l.x.x)
 	for a: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
 		for b: float in [-1.0, 0.0, 1.0]: if _taken(l.center + l.x * l.half.x * a + yy * l.half.y * b, 0.0): return true

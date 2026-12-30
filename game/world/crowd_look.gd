@@ -50,6 +50,10 @@ func setup(w: CityWorld, mat: Material, many: int, seed: int, close_up: bool) ->
 	for k in kinds: _pool.append([])
 	if close_up: _make_twins(seed)
 
+func set_box(b: AABB) -> void:
+	if _human != null: _human.set_box(b)
+	for n in _nodes: n.custom_aabb = b
+
 func _setup_human(many: int) -> void:
 	_human = (load(HUMAN_CROWD) as GDScript).new(); add_child(_human)
 	_human.setup(maxi(many, 1))
@@ -126,6 +130,8 @@ func borrow(k: CrowdField.Walker) -> bool:
 	return true
 
 func give_back(k: CrowdField.Walker) -> void:
+	## Somebody lying on a stretcher belongs to the stretcher for the moment, and would vanish with it.
+	if k.twin.get_parent() != self: k.twin.call("leave_seat", self, k.xf)
 	k.twin.visible = false; look_at_node(k, null); _pool[k.kind].append(k.twin); k.twin = null
 
 func look_at_node(k: CrowdField.Walker, who: Node3D) -> void:

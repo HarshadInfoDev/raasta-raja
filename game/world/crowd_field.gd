@@ -106,12 +106,16 @@ var _hw := 0.8                     ## half width and half length of the vehicle
 var _hl := 1.5
 var _last_at := Vector3.INF
 
-func setup(w: CityWorld, mat: Material, seed: int) -> void:
+## ready: paths that were worked out beforehand, on another thread.
+func setup(w: CityWorld, mat: Material, seed: int, ready: CrowdPaths = null) -> void:
 	_world = w; _rng.seed = seed
-	paths = CrowdPaths.new(w, seed)
+	paths = ready if ready != null else CrowdPaths.new(w, seed)
 	look = CrowdLook.new(); add_child(look); look.setup(w, mat, w.pack.crowd, seed, person_allowed); uses_person = look.uses_person
 	for q in paths.ways: _on_way[q] = []
 	_settle(w.pack.crowd)
+	_follow_rng.seed = seed + 5
+	## The first plan sets how lively a street is; what is added later is as lively.
+	_per_station = LIVELY * float(w.pack.crowd) / maxf(paths.first_stations, 1.0)
 
 # ---- who lives here ----
 
@@ -207,6 +211,49 @@ func _census() -> void:
 			k.out_now = want
 			if not want and k.twin != null: look.give_back(k)
 
+const LIVELY := 2.0                ## times as many round the player as if they were spread over the first plan
+const ROUND := 260.0               ## the people of the town live within this of the player
+var _per_station := 0.0            ## how crowded the walkways are where the player is
+var _follow_rng := RandomNumberGenerator.new()
+var _box_at := Vector3.INF
+## A town is too large to people everywhere. Whoever is far behind the player goes on living ahead, always further
+## away than anybody is drawn, until it is as lively there as the pack wants it.
+func _follow() -> void:
+	if player == null or parties.is_empty(): return
+	if _at.distance_to(_box_at) > 25.0: _box_at = _at; look.set_box(_world.draw_box(_at, FAR + 40.0))
+	if _world.layout.bounds.size.length() < ROUND * 3.0: return      # a district small enough to be alive all over
+	var here := 0; var away: Array[Party] = []
+	for g in parties:
+		var p := g.members[0].pos
+		if absf(p.x - _at.x) < ROUND and absf(p.z - _at.z) < ROUND: here += g.members.size()
+		elif not g.stays and g.spot == null and g.crossing == null and g.members.all(func(k: Walker) -> bool: return k.state == State.WALK and k.twin == null): away.append(g)
+	if away.is_empty(): return
+	var want := int(paths.stations_near(Vector2(_at.x, _at.z), ROUND) * _per_station)
+	for i in mini(4, away.size()):
+		if here >= want: return
+		var g := away[_follow_rng.randi() % away.size()]
+		if _move_in(g): here += g.members.size(); away.erase(g)
+
+func _move_in(g: Party) -> bool:
+	for tries in 6:
+		var c := Vector2(_at.x, _at.z) + Vector2.from_angle(_follow_rng.randf() * TAU) * _follow_rng.randf_range(FAR + 12.0, ROUND * 0.9)
+		var i := paths.any_near(c, 14.0, _follow_rng)
+		if i < 0 or paths.run_of[i] < 0 or paths.p[i].distance_to(Vector2(_at.x, _at.z)) < FAR + 8.0: continue
+		var r := paths.runs[paths.run_of[i]]
+		if r.narrow or r.count < 40: continue
+		var s := (i - r.way.first) * CrowdPaths.STEP; var ok := not _crowded(r.way, s)
+		if not r.closed: var k := posmod(i - r.way.first - r.a, r.way.count); ok = ok and k > 8 and k < r.count - 8
+		for k in g.members: ok = ok and paths.valid[paths.index(r.way, s - g.dir * 0.9 * k.nr)] != 0
+		if not ok: continue
+		for k in g.members: (_on_way[g.way] as Array).erase(k)
+		g.run = r; g.way = r.way; g.passed = null; g.turned = 0.0; _choose_side(g)
+		for k in g.members:
+			k.s = s - g.dir * 0.9 * k.nr; var j := paths.index(r.way, k.s)
+			k.lat = CrowdPaths.lat_of(CrowdPaths.nearest(paths.valid[j], CrowdPaths.place(paths.width[j] * 0.5))); k.yaw = paths.yaw_at(j, g.dir, 0.0); k.v = g.pace; k.want_lat = -1.0; k.aim = -1.0; k.stuck = 0.0; k.detour = 0.0
+			_on_way[g.way].append(k); _place(k); _show(k)
+		return true
+	return false
+
 func _taken(g: Party) -> bool:
 	for k in g.members: for o: Walker in _on_way[g.way]: if o.out_now and o.pos.distance_squared_to(k.pos) < 1.0: return true
 	return false
@@ -219,7 +266,7 @@ func tick(dt: float) -> void:
 	var h := minf(dt, 0.05)
 	_frame += 1; _age += h
 	_sweep -= h
-	if _sweep <= 0.0: _sweep = 0.5; _census()
+	if _sweep <= 0.0: _sweep = 0.5; _census(); _follow()
 	_watch_player(maxf(dt, 0.001))
 	var near := player != null
 	var careful := near and _speed > 0.8

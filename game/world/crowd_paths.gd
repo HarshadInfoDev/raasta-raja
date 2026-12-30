@@ -13,7 +13,7 @@ const SLIP := 3                  ## places to the side that one station forward 
 const CELL := 4.0
 const ZEBRA := 2.0               ## metres from the junction mouth to the middle of the painted crossing
 
-const PULL := {"market": 3.0, "main": 2.0, "cross": 1.8, "lane": 1.6, "pol": 1.4}
+const PULL := {"market": 3.0, "bazaar": 2.6, "avenue": 2.0, "galli": 1.6, "main": 2.0, "cross": 1.8, "lane": 1.6, "pol": 1.4}
 
 enum Kind {SHOP, PHONE, TALK, BUS, TEA}
 
@@ -73,6 +73,7 @@ func _init(w: CityWorld, seed: int) -> void:
 		var c := Vector2i((p[i] / CELL).floor())
 		if not _hash.has(c): _hash[c] = PackedInt32Array()
 		_hash[c].append(i)
+		var g := Vector2i((p[i] / 64.0).floor()); _count[g] = int(_count.get(g, 0)) + 1
 	_obstacles()
 	_connect_runs()
 	_make_crossings()
@@ -82,6 +83,18 @@ func _init(w: CityWorld, seed: int) -> void:
 	for s in _spots:
 		var i := index(s.run.way, s.s)
 		if run_of[i] >= 0: s.run = runs[run_of[i]]; s.run.spots.append(s)
+
+var first_stations := 0.0           ## how many of them the first plan of the town has
+var _count: Dictionary = {}         ## stations per 64 m square
+
+func stations_near(c: Vector2, r: float) -> int:
+	var o := 0; var a := Vector2i(((c - Vector2(r, r)) / 64.0).floor()); var b := Vector2i(((c + Vector2(r, r)) / 64.0).floor())
+	for x in range(a.x, b.x + 1): for y in range(a.y, b.y + 1): o += int(_count.get(Vector2i(x, y), 0))
+	return o
+## Some station within r of c, or -1.
+func any_near(c: Vector2, r: float, rng: RandomNumberGenerator) -> int:
+	var l := _around(c, r)
+	return l[rng.randi() % l.size()] if not l.is_empty() else -1
 
 # ---- reading ----
 
@@ -119,6 +132,7 @@ func _trace() -> void:
 			var ka := [a.edge.id, 1 if a.starts else -1, a.starts]; var kb := [b.edge.id, -1 if b.starts else 1, b.starts]
 			link[ka] = [kb, c.pts, c.outer, false]; link[kb] = [ka, c.pts, c.outer, true]
 	var done: Dictionary = {}
+	for e in _w.layout.edges: if e.late == 0: first_stations += maxf(e.length - e.cut_a - e.cut_b, 0.0) * 2.0 / STEP
 	for e in _w.layout.edges:
 		for side: int in [-1, 1]:
 			if done.has([e.id, side]): continue
@@ -194,6 +208,9 @@ func _box(x: Transform3D, size: Vector3) -> void:
 	if ux == Vector2.ZERO or uz == Vector2.ZERO: return
 	var h := Vector2(size.x * 0.5 + BODY, size.z * 0.5 + BODY)
 	for i in _around(c, h.length() + 6.0):
+		## Most boxes are houses that begin where the pavement ends: nothing to take away there.
+		var o := c - p[i]; var ni := n[i]; var ti := t[i]
+		if o.dot(ni) - absf(ux.dot(ni)) * h.x - absf(uz.dot(ni)) * h.y > width[i] or absf(o.dot(ti)) - absf(ux.dot(ti)) * h.x - absf(uz.dot(ti)) * h.y > STEP: continue
 		## The line from the kerb to the wall, cut by both pairs of sides; also a quarter metre before and behind.
 		for shift: float in [-STEP * 0.5, 0.0, STEP * 0.5]:
 			var d := p[i] + t[i] * shift - c; var l0 := -1.0; var l1 := 99.0; var hit := true
@@ -257,12 +274,14 @@ func _connect_runs() -> void:
 			for q in range(k - 1, a - 1, -1): var i := (from + q) % w.count; m = (_spread(m) if m != -1 else -1) & fwd[i]; valid[w.first + i] = m
 			_add_run(w, (from + a) % w.count, k - a, false)
 
-func _hold(open: PackedInt64Array, w: Way, q: Vector3) -> void:
+## open holds the whole walkway, or only as many stations as it has from number `from` on.
+func _hold(open: PackedInt64Array, w: Way, q: Vector3, from := 0) -> void:
 	var c := at(w, q.x, q.y)
 	for d in range(-2, 4):
 		var i := posmod(int(floorf(q.x / STEP)) + d, w.count); var g := w.first + i
 		var rel := c - p[g]; var b := rel.dot(n[g]); var h := 0.56 * 0.56 - rel.length_squared() + b * b
-		if h > 0.0: open[i] &= ~_span(b - sqrt(h), b + sqrt(h))
+		var o := posmod(i - from, w.count)
+		if h > 0.0 and o < open.size(): open[o] &= ~_span(b - sqrt(h), b + sqrt(h))
 
 func _add_run(w: Way, a: int, count: int, closed: bool) -> void:
 	var r := Run.new(); r.way = w; r.a = a; r.count = count; r.closed = closed
@@ -284,18 +303,22 @@ static func _ends(m: int) -> int:
 # ---- places to stand ----
 
 var _spots: Array[Spot] = []
+var _by_way: Dictionary = {}         ## Way -> where along it somebody stands
 
 ## Keeps a spot only if everybody fits and people can still walk past.
 func _offer(kind: int, r: Run, s: float, lat: float, places: Array[Vector3]) -> bool:
 	var w := r.way
 	for q in places: if not is_free(index(w, q.x), q.y) or not is_free(index(w, q.x + STEP), q.y): return false
-	for o in _spots: if o.run.way == w and absf(wrapf(o.s - s, -w.length * 0.5, w.length * 0.5)) < 2.4: return false
-	var open := free.slice(w.first, w.first + w.count)
-	for q in places: _hold(open, w, q)
-	var i0 := int(floorf(s / STEP)) - 7; var m := valid[w.first + posmod(i0, w.count)]
-	for k in 14: m = _spread(m) & open[posmod(i0 + k, w.count)] & valid[w.first + posmod(i0 + k, w.count)]
+	var there: Array = _by_way.get_or_add(w, [])
+	for o: float in there: if absf(wrapf(o - s, -w.length * 0.5, w.length * 0.5)) < 2.4: return false
+	## Only the seven metres round it matter, not the whole walkway.
+	var i0 := int(floorf(s / STEP)) - 7; var open: PackedInt64Array = []
+	for k in 14: open.append(free[w.first + posmod(i0 + k, w.count)])
+	for q in places: _hold(open, w, q, i0)
+	var m := valid[w.first + posmod(i0, w.count)]
+	for k in 14: m = _spread(m) & open[k] & valid[w.first + posmod(i0 + k, w.count)]
 	if m == 0: return false
-	var o := Spot.new(); o.kind = kind; o.run = r; o.s = s; o.lat = lat; o.places = places; _spots.append(o)
+	var o := Spot.new(); o.kind = kind; o.run = r; o.s = s; o.lat = lat; o.places = places; _spots.append(o); there.append(s)
 	return true
 
 func yaw_at(i: int, forwards: float, outwards: float) -> float:

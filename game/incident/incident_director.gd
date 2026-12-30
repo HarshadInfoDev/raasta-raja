@@ -326,16 +326,19 @@ func _once(event: String, who: SceneActor) -> void:
 
 # ---- police and ambulance ----
 
-## Looks for a place out of sight to come from, a few tries each tick, then sends the vehicle.
+var _starts: Array[Array] = []
+## Looks for a place out of sight to come from, one try each tick, then sends the vehicle.
 func _send() -> void:
 	if _wanted.is_empty(): return
 	var kind := _wanted[0]
 	if kind == "ambulance" and police != null and not police.on_scene and _t < 16.0: return      # police first, it shields the scene
 	_tries += 1
-	var lane := _world.graph.lanes[rng.randi() % _world.graph.lanes.size()]; var p := lane.at(lane.length * 0.5); var d := p.distance_to(incident.at)
-	if d > EMERGENCY_FROM.x and d < EMERGENCY_FROM.y and not _seen(p) and _clear_spot(p):
-		var l := _world.graph.route_length(_world.graph.find_route(p, incident.lane_point, lane.dir(lane.length * 0.5)))
-		if l > 60.0 and l < 650.0 and (_best.is_empty() or l < _best[0]): _best = [l, p, lane.dir(lane.length * 0.5)]
+	if _tries == 1: _starts = _world.graph.places_between(incident.at, EMERGENCY_FROM.x, EMERGENCY_FROM.y)
+	if _starts.is_empty(): return
+	var from: Array = _starts[rng.randi() % _starts.size()]; var lane: RoadGraph.Seg = from[0]; var p := lane.at(from[1])
+	if not _seen(p) and _clear_spot(p):
+		var l := _world.graph.route_length(_world.graph.find_route(p, incident.lane_point, lane.dir(from[1])))
+		if l > 60.0 and l < 650.0 and (_best.is_empty() or l < _best[0]): _best = [l, p, lane.dir(from[1])]
 	if _tries < 40 or _best.is_empty(): return
 	var e := EmergencyVehicle.new(); add_child(e); e.setup(kind, _world, not low)
 	if not e.drive(_best[1], incident.lane_point, 8.5 if kind == "police" else 17.0, _best[2]): e.queue_free(); _best.clear(); _tries = 0; return

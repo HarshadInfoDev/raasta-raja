@@ -57,7 +57,7 @@ func _process(_dt: float) -> void:
 	if _t < seconds * SETTLE: return
 	var rid := get_viewport().get_viewport_rid()
 	_ms.append(ms); _cpu += RenderingServer.viewport_get_measured_render_time_cpu(rid) + RenderingServer.get_frame_setup_time_cpu(); _gpu += RenderingServer.viewport_get_measured_render_time_gpu(rid)
-	_script += (Performance.get_monitor(Performance.TIME_PROCESS) + Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)) * 1000.0
+	_script += _main.clock.take()
 	_draws = maxi(_draws, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)); _tris = maxi(_tris, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	if _t >= seconds: _close_phase(); _next()
 
@@ -106,5 +106,5 @@ func report() -> String:
 		"%s   %d x %d   %d Hz   graphics %d   step %d   %d lines" % [info, w.x, w.y, roundi(maxf(DisplayServer.screen_get_refresh_rate(), 0.0)), int(_main._settings.value("graphics")), _step, roundi(w.y * get_viewport().scaling_3d_scale)],
 		"%d cores   %d MB used" % [OS.get_processor_count(), int(Performance.get_monitor(Performance.MEMORY_STATIC) + Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)) / 1048576], ""]
 	for r in results.slice(1):
-		out.append("%s:  %d FPS   %.0f ms, worst %.0f   script %.0f   draw %.0f   gpu %s   %d / %dk" % [r.name, roundi(r.fps), r.avg, r.p95, r.script, r.cpu, "%.0f" % r.gpu if r.gpu > 0.0 else "?", r.draws, r.tris / 1000])
+		out.append("%s:  %d FPS   %.0f ms, worst %.0f   code %.0f   draw %.0f   gpu %s   %d / %dk" % [r.name, roundi(r.fps), r.avg, r.p95, r.script, r.cpu, "%.0f" % r.gpu if r.gpu > 0.0 else "?", r.draws, r.tris / 1000])
 	return "\n".join(out)

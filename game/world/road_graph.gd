@@ -86,6 +86,16 @@ func _init(l: RoadLayout) -> void:
 			if not _grid.has(c): _grid[c] = {}
 			_grid[c][s] = true
 
+## Places on the lanes between lo and hi metres from `at`, one every 40 m: [lane, station].
+func places_between(at: Vector3, lo: float, hi: float) -> Array[Array]:
+	var o: Array[Array] = []
+	for l in lanes:
+		var n := maxi(1, int((l.length - 20.0) / 40.0))
+		for i in n:
+			var s := l.length * (i + 0.5) / n; var d := l.at(s).distance_to(at)
+			if d > lo and d < hi: o.append([l, s])
+	return o
+
 static func _line(s: Seg) -> void:
 	s.cum = PackedFloat32Array([0.0])
 	for i in range(1, s.pts.size()): s.cum.append(s.cum[-1] + s.pts[i].distance_to(s.pts[i - 1]))

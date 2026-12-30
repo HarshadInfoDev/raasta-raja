@@ -96,6 +96,10 @@ func set_shadows(on: bool) -> void:
 	for n: MultiMeshInstance3D in get_children(): n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+func set_box(b: AABB) -> void:
+	for n: MultiMeshInstance3D in get_children(): n.custom_aabb = b
+
+
 func begin() -> void:
 	_n.fill(0)
 

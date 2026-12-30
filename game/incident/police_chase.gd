@@ -158,14 +158,19 @@ func tick(dt: float) -> void:
 	if _leaving != null: _go_home(dt)
 
 
+var _from: Array[Array] = []
+var _from_at := Vector3.INF
 func _join() -> bool:
 	var others := 0
 	for m in _world.traffic.marks: others += int(m.owner is EmergencyVehicle)
 	if others >= AT_ONCE or _leaving != null: return false
-	var lane := _world.graph.lanes[rng.randi() % _world.graph.lanes.size()]
-	var at := lane.length * rng.randf_range(0.3, 0.7)
-	var p := lane.at(at)
 	var me := _vehicle.global_position
+	if me.distance_to(_from_at) > 15.0: _from_at = me; _from = _world.graph.places_between(me, FROM.x, FROM.y)
+	if _from.is_empty(): return false
+	var place: Array = _from[rng.randi() % _from.size()]
+	var lane: RoadGraph.Seg = place[0]
+	var at: float = place[1]
+	var p := lane.at(at)
 	var d := p.distance_to(me)
 	if d < FROM.x or d > FROM.y or _seen(p): return false
 	for a in _world.traffic.agents: if a.xf.origin.distance_squared_to(p) < 144.0: return false

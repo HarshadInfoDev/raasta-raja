@@ -1,7 +1,7 @@
 # HANDOVER
 
 For the next Claude session (either account). Read this first, then `CONVENTIONS.md`, `GAME_DESIGN.md` and `TASKS.md`.
-Updated 30 December 2026, 09:45 IST. Version 0.8.0 (code 10) follows 0.7.0: public buildings, kite bridge, kites, speed test page.
+Updated 30 December 2026, 11:00 IST. Version 0.9.0 (code 11) follows 0.8.0: the old city on the east bank from OpenStreetMap, and a quality control that keeps the picture good at a steady 30 FPS.
 
 ## Branches
 
@@ -47,20 +47,25 @@ All areas run together on `main`, 29 December 2026, 22:50: **243 passed, 0 faile
 2. Fixed: endless jams at junctions. A vehicle further back could claim the junction before the one in front of it, and then both waited for each other for ever (seen: over 200 s). `TrafficField._may_enter` now lets vehicles claim in lane order. The 60-run standstill count was not repeated.
 3. Fixed: the name is Bhopu on the title screen, the icon and the auto's windscreen. The save file is still called `raasta_raja_save.json` on purpose.
 4. People: shoulders of shirts are a little puffy; long kurtas show the trousers through at the back slit.
-5. Ahmedabad zone: no landmarks. The east bank has one road; its streets need the OSM extract (download.openstreetmap.fr is blocked in this session). Gujarati and Hindi names of some streets are transliterated and need the owner's check.
+5. Ahmedabad: Khanpur, Manek Chowk and everything east of Gheekanta are missing. Gujarati and Hindi names of some streets are transliterated and need the owner's check.
 6. All test runs share `user://`. Set a different `XDG_DATA_HOME` for each parallel run, or they corrupt each other.
 
 ## Next steps, in order
 
 1. Done: faults 1 to 3, all tests together.
 2. Done: 0.2.0 built, pushed to `main` and sent. Waiting for the owner's answer: the line at the bottom of the screen (FPS, step, lines, script, draw, gpu), whether the voice speaks, how the car feels.
-**Now (30 December, 09:45):** 0.8.0 is tested and on `main`. All areas on the same commit: world 45, incident 7, core 26, audio 51, rides 89, ui 48, garage 16, vehicles 47, people 22, characters 10 = 361 passed, 0 failed.
+**Now (30 December, 11:00):** 0.9.0. Test results: @@.
+Old city: `tools/osm/README.md` "Streets that join later"; `CityBuilder.new_streets(plan, full, level, spots)`, `RoadLayout.new(pack, upto)`; sights in `monument_kit.gd` (`jali_mosque`, `fort`, `three_gates`, `bastion`) and `CityBuilder._yard`. Against 0.8.0: 9 of 1173 lots and 18 of 4948 boxes gone, all on the new streets; every old stop stands. The demo town is unchanged.
+A larger town: people live within 260 m of the player (`CrowdField._follow`), vehicles appear on near lanes, everything drawn in one go has a box that follows the player (`CityWorld.draw_box`), firm ground is as large as the plan, police and ambulance start from roads near the scene (`RoadGraph.places_between`). Walkways are worked out on a second core; building Ahmedabad takes 3.4 s here (0.8.0: 2.5 s).
+Tablet, photo of 0.8.0 (10:16): 30 FPS, step 10, 540 lines, script 41.7, draw 2.8, gpu 19.1 ms. That "script" was the engine's worst frame of a second and includes waiting for the graphics chip, so it does not say who is slow. Now `core/script_clock.gd` measures the game's own code ("code" in the bottom line and in the speed test). Here the code takes 1 to 2 ms per picture. **Ask for the speed test page of 0.9.0.**
+Quality control: a phone short of 60 loses three extras, then settles on a steady 30 with the full picture (`steady`, "s" behind the step) and only then goes down further; pixel steps are passed over when the graphics chip is idle.
+**Before:** 0.8.0 is tested and on `main`. All areas on the same commit: world 45, incident 7, core 26, audio 51, rides 89, ui 48, garage 16, vehicles 47, people 22, characters 10 = 361 passed, 0 failed.
 New: `game/garage/garage.gd` (fuel, wear, upgrades, paint per vehicle; the vehicle gets its own copy of its spec), `ui/phone/phone_garage.gd`, `rides/special_rides.gd` (five wishes, about one ride in three from the third ride on), `rides/career.gd` (ten levels, a prize each), `ui/first_steps.gd` (setting `first_steps`). An empty tank stops the engine for 3 s, which also makes the `engine_dead` lines heard. Prices are start values and nobody has played them yet. Voice clips: 1682, 19.0 MB, the budget is full.
 Bridges: `RoadLayout.decks`/`lift()` give the height, `RoadLayout.new(pack, false)` is the plan without late roads, `CityBuilder.old_town()` builds that one first and `new_streets()` the rest. Compared piece by piece with 0.6.0: 987 of 987 houses, 409 of 409 stops and all lamps outside the bridges stand where they stood.
 Sights: `world/monument_kit.gd` (own designs), placed from `monuments` in the zone file; `world/kite_field.gd`. Speed test: pause menu, `core/speed_test.gd` circles the vehicle eight times with one part switched off each time and `ui/speed_card.gd` shows one page to photograph or copy. Read it like this: if "half pixels" is much faster the graphics chip is the limit; if "no traffic" or "no people" is, the scripts are.
 Not proven: frame rate and memory on the tablet since 0.1.1, the Android file picker for own sound packs, how the voices sound to a person, and the Gujarati and Hindi texts by a native speaker. Drift, jump, U-turn and overtake were only tested with simulated motion.
 3. Owner listens to the voices (are the Gujarati lines natural, too often, too loud?) and tries an accident. Tune in `voice_events.gd` and `incident_director.gd`.
-4. Streets of the old city behind the east riverside road (from OSM), landmarks, more zones of Ahmedabad. Denser traffic and crowds if the tablet has room.
+4. E-rickshaw (battery) as the fourth vehicle: nothing written yet. Manek Chowk and Khanpur as the next addition (level 3). Denser traffic and crowds if the tablet has room.
 5. Later: more vehicles, hired drivers, events, Play Store bundle. Old people in `assets/characters` (all but `helmet*` and `person.gdshader`) can go; they are already left out of the APK.
 
 ## Setting up a new cloud workspace

@@ -114,7 +114,7 @@ func setup(w: CityWorld, mat: Material, seed: int) -> void:
 	var meshes := {"car": kit.car(false), "car_tall": kit.car(true), "auto": kit.auto(), "bike": kit.bike(true), "scooter": kit.scooter(true), "bus": kit.bus(), "tempo": kit.tempo()}
 	for k: String in KINDS:
 		_mm[k] = _multi(meshes[k], mat, SLOTS if k != "bus" else 4); _slots[k] = []; _pool[k] = []; (_mm[k] as MultiMesh).visible_instance_count = 0
-	_cow_mm = _multi(kit.cow(), mat, maxi(w.pack.cows, 1))
+	_cow_mm = _multi(kit.cow(), mat, maxi(w.pack.cows, 1)); _nodes.pop_back()   # cows stay where they live
 	for i in w.pack.cows: _add_cow(i)
 	_make_beams()
 
@@ -122,7 +122,7 @@ func _multi(b: MeshBuf, mat: Material, n: int) -> MultiMesh:
 	var m := ArrayMesh.new(); b.surface(m, mat)
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = m; mm.instance_count = n
 	for i in n: mm.set_instance_transform(i, HIDDEN); mm.set_instance_custom_data(i, Color(0.7, 0.7, 0.7, 0))
-	var node := MultiMeshInstance3D.new(); node.multimesh = mm; node.layers = 1 | CityWorld.MIRROR_LAYER; node.custom_aabb = AABB(Vector3(-400, -5, -400), Vector3(800, 20, 800)); add_child(node)
+	var node := MultiMeshInstance3D.new(); node.multimesh = mm; node.layers = 1 | CityWorld.MIRROR_LAYER; node.custom_aabb = _world.draw_box(Vector3.ZERO, 0.0); add_child(node); _nodes.append(node)
 	return mm
 
 func _make_beams() -> void:
@@ -135,7 +135,7 @@ func _make_beams() -> void:
 	a[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7, 8, 9, 10, 8, 10, 11])
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	_beams = MultiMesh.new(); _beams.transform_format = MultiMesh.TRANSFORM_3D; _beams.mesh = m; _beams.instance_count = 40; _beams.visible_instance_count = 0
-	_beam_node = MultiMeshInstance3D.new(); _beam_node.multimesh = _beams; _beam_node.material_override = _beam_mat; _beam_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _beam_node.custom_aabb = AABB(Vector3(-400, -5, -400), Vector3(800, 20, 800)); _beam_node.visible = false
+	_beam_node = MultiMeshInstance3D.new(); _beam_node.multimesh = _beams; _beam_node.material_override = _beam_mat; _beam_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _beam_node.custom_aabb = _world.draw_box(Vector3.ZERO, 0.0); _beam_node.visible = false
 	_beam_node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(_beam_node)
 
 func set_beams(on: bool, strength: float) -> void:
@@ -426,8 +426,22 @@ func _bump(a: Agent, s: float) -> float:
 
 func focus() -> Vector3: return player.global_position if player != null and is_instance_valid(player) else _world.spawn_transform().origin
 
+var _nodes: Array[MultiMeshInstance3D] = []
+var _near_lanes: Array[RoadGraph.Seg] = []
+var _near_at := Vector3.INF
+## The lanes a vehicle could appear on, and the box everything is drawn in, looked up again every 30 m.
+func _look_round(at: Vector3) -> void:
+	if at.distance_to(_near_at) < 30.0: return
+	_near_at = at; _near_lanes.clear()
+	for l in _g.lanes:
+		if l.length < 34.0: continue
+		for i in range(0, l.pts.size(), 8): if l.pts[i].distance_to(at) < KEEP + 30.0: _near_lanes.append(l); break
+	var b := _world.draw_box(at, KEEP + 60.0)
+	for n in _nodes: n.custom_aabb = b
+	_beam_node.custom_aabb = b
+
 func _populate() -> void:
-	var at := focus()
+	var at := focus(); _look_round(at)
 	for i in range(agents.size() - 1, -1, -1):
 		var a := agents[i]; var d := a.xf.origin.distance_to(at)
 		if d > KEEP or (agents.size() > wanted() and d > 95.0) or (a.stuck > 40.0 and d > 60.0 and not _visible(a.xf.origin)): _remove(i)
@@ -441,8 +455,8 @@ func _visible(p: Vector3) -> bool:
 	return cam != null and cam.is_position_in_frustum(p) and cam.global_position.distance_to(p) < 120.0
 
 func _spawn(at: Vector3) -> bool:
-	var lane := _g.lanes[_rng.randi() % _g.lanes.size()]
-	if lane.length < 34.0: return false
+	if _near_lanes.is_empty(): return false
+	var lane := _near_lanes[_rng.randi() % _near_lanes.size()]
 	var s := _rng.randf_range(8.0, lane.length - 20.0); var p := lane.at(s); var d := p.distance_to(at)
 	if d > KEEP - 12.0 or d < (14.0 if not _filled else 60.0) or (_filled and _visible(p)): return false
 	var mix := _world.pack.traffic_mix; var sum := 0.0

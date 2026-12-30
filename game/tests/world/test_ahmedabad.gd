@@ -150,6 +150,33 @@ func test_lanes_are_clear_and_solid() -> void:
 			var p := s.at(s.length * (0.013 + i * 0.121)); var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 1, 0), p - Vector3(0, 1, 0), 1))
 			if r.is_empty() or absf(r.position.y - p.y) > 0.11: miss += 1; if miss < 4: print("      no road at ", p, " hit ", r.get("position"))
 	equal(miss, 0, "holes or steps in the road")
+	## Off the road too, in every corner of the district.
+	var g := w.layout.bounds.grow(20.0)
+	for c: Vector2 in [g.position, g.end, Vector2(g.end.x, g.position.y), Vector2(g.position.x, g.end.y), Vector2(1700, 60), Vector2(-300, 100)]:
+		check(not sp.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(c.x, 3, c.y), Vector3(c.x, -3, c.y), 1)).is_empty(), "firm ground at %s" % c)
+
+## The town is too large to people all of it: life goes where the player is, and nobody appears in plain sight.
+func test_life_follows_the_player() -> void:
+	var w := world(); var c := w.crowd; w.set_time(18.0); w.set_physics_process(false); c.set_process(false); c.set_limit(1.0); c.set_density(1.0)
+	var me := Node3D.new(); add_child(me); w.set_player(me); var popped := 0; var counts: Array = []
+	var way := w.graph.find_route(w.spawn_transform().origin, Vector3(1400, 0, 6)); var line := RoadGraph.Seg.new(); line.pts = PackedVector3Array(way); RoadGraph._line(line)
+	var s := 0.0; var was: Dictionary = {}; var i := 0; check(line.length > 1500.0, "a drive across the river, %.0f m" % line.length)
+	while s < line.length:
+		me.position = line.at(s); s += 9.0 / 30.0; i += 1
+		c.tick(1.0 / 30.0)
+		if i % 15: continue
+		for k in c.walkers:
+			if was.has(k) and k.pos.distance_to(me.position) < CrowdField.FAR and (was[k] as Vector3).distance_to(k.pos) > 8.0: popped += 1
+			was[k] = k.pos
+		if i % 300: continue
+		var near_ := 0
+		for k in c.walkers: if k.out_now and k.pos.distance_to(me.position) < CrowdField.FAR: near_ += 1
+		counts.append(near_); w.traffic.tick(1.0 / 60.0); var box: AABB = w.traffic._nodes[0].custom_aabb
+		for a in w.traffic.agents: check(box.has_point(a.xf.origin), "%s is drawn wherever it is" % a.kind)
+	var sum := 0; for n: int in counts: sum += n
+	print("      people in sight every 90 m: ", counts); equal(popped, 0, "people who jumped where they can be seen")
+	check(float(sum) / counts.size() > 7.0, "only %.1f people in sight on average" % (float(sum) / counts.size()))
+	w.set_player(null); me.free()
 
 static func _rect(a: TrafficField.Agent) -> CityBuilder.Lot:
 	var l := CityBuilder.Lot.new(); l.center = Vector2(a.xf.origin.x, a.xf.origin.z); l.x = Vector2(a.xf.basis.x.x, a.xf.basis.x.z).normalized(); l.half = Vector2(a.width * 0.5 - 0.04, a.length * 0.5 - 0.04)
