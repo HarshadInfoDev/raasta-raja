@@ -7,6 +7,9 @@ extends Node
 ## Fewer pixels help only when the graphics chip is the slow part, so those steps are passed over when it is not.
 ## It gives one step back only after a long calm period, and never the same step twice, so it cannot flicker.
 ## What it learned is remembered between sessions, so a slow phone starts smooth instead of learning it again.
+## At a steady 30 the graphics chip tells how much of the time it needs. With clear room to spare a lost step is tried
+## again, even one that was lost before: the start of a session is busier than the drive that follows. A step that
+## fails twice is left alone for good.
 
 signal step_changed(step: int)
 
@@ -26,6 +29,11 @@ const FEWEST_LINES := 432.0
 const PIXEL_STEPS: Dictionary = {4: 0.89, 5: 0.89, 7: 0.88, 10: 0.86} ## step -> what it leaves of the height
 const GPU_BUSY := 0.6           ## share of the frame from which on the graphics chip is what holds things up
 
+const TRY_AFTER_S := 16.0       ## calm time before a step is tried again at 30
+const TRIES := 2
+const ROOM := 0.90              ## share of the frame that the graphics chip may need after the step, by estimate
+const COST: Dictionary = {6: 1.22, 8: 1.12, 9: 1.10}  ## what a step that is not about pixels gives back to the chip, at most
+
 @export var target_fps := 60.0
 @export var low_share := 0.86   ## under 52 of 60 counts as slow
 @export var high_share := 0.97
@@ -41,6 +49,8 @@ var _frames := 0
 var _slow_windows := 0
 var _calm := 0.0
 var _warm := 0.0
+var _tries: Dictionary = {}     ## step -> how often it was tried again and failed
+var _trying := 0                ## seconds since a step was given back on trial, 0 = none
 var _burned: Array[bool] = []
 var _spared: Dictionary = {}    ## pixel steps that were passed over
 
@@ -50,7 +60,7 @@ func _init() -> void:
 ## Starts again from step 0, or from the step learned earlier under the same `key` (preset and app version).
 func reset(key: String = "") -> void:
 	_memory_key = key
-	step = 0; steady = false; _spared.clear()
+	step = 0; steady = false; _spared.clear(); _tries.clear(); _trying = 0
 	if enabled: _recall()
 	_time = 0.0
 	_frames = 0
@@ -82,6 +92,11 @@ func feed(dt: float) -> void:
 		_slow_windows += 1
 		if _slow_windows < 2 or step >= LAST_STEP: return
 		_slow_windows = 0
+		if _trying > 0:                          # the step on trial was too much: only that one goes back
+			_trying = 0
+			_tries[step] = int(_tries.get(step, 0)) + 1
+			_go(step + 1)
+			return
 		var far := fps < goal * FAR_BELOW
 		if fps_cap() > STEADY_FPS and (far or step >= EXTRAS):
 			steady = true; _spared.clear()
@@ -98,10 +113,25 @@ func feed(dt: float) -> void:
 	else:
 		_slow_windows = 0
 		_calm = _calm + WINDOW_S if fps >= goal * high_share else 0.0
-		if _calm >= CALM_S and step > 0 and not _burned[step - 1]:
+		if _trying > 0:
+			_trying += int(WINDOW_S)
+			if _trying > 30: _trying = 0         # it holds
+		if steady and _calm >= TRY_AFTER_S and step > 1 and _may_try(step - 1):
+			_calm = 0.0
+			_spared.erase(step)
+			_trying = 1
+			_go(step - 1)
+		elif _calm >= CALM_S and step > 0 and not _burned[step - 1]:
 			_calm = 0.0
 			_spared.erase(step)
 			_go(step - 1)
+
+func _may_try(to: int) -> bool:
+	if gpu_ms <= 0.0 or int(_tries.get(to, 0)) >= TRIES: return false
+	var more: float = COST.get(step, 1.04)
+	if PIXEL_STEPS.has(step) and not _spared.has(step): more = 1.0 / (PIXEL_STEPS[step] * PIXEL_STEPS[step])
+	return gpu_ms * more < 1000.0 / fps_cap() * ROOM
+
 
 func _go(to: int) -> void:
 	step = to
@@ -115,6 +145,7 @@ func _recall() -> void:
 	step = clampi(int(f.get_value("quality", "step", 0)), 0, LAST_STEP)
 	steady = bool(f.get_value("quality", "steady", false))
 	for i: int in f.get_value("quality", "spared", []): _spared[i] = true
+	_tries = f.get_value("quality", "tries", {})
 
 func _remember() -> void:
 	if memory_path == "" or _memory_key == "": return
@@ -123,6 +154,7 @@ func _remember() -> void:
 	f.set_value("quality", "step", step)
 	f.set_value("quality", "steady", steady)
 	f.set_value("quality", "spared", _spared.keys())
+	f.set_value("quality", "tries", _tries)
 	var err := f.save(memory_path)
 	if err != OK: push_error("QualityGovernor: cannot save %s (%s)" % [memory_path, error_string(err)])
 

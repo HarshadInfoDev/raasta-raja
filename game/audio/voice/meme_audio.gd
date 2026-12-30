@@ -5,9 +5,9 @@ extends Node
 
 const DIR := "res://assets/audio/meme/"
 const INDEX := DIR + "meme.json"
-const STING_GAP_S := 14.0
-const STING_DB := -6.0
-const LOOP_DB := -17.0
+const STING_GAP_S := 11.0
+const STING_DB := -5.0
+const LOOP_DB := -13.0
 const DUCK_DB := -8.0
 const FADE_IN := 0.5                 ## of full loudness a second
 const FADE_OUT := 1.2

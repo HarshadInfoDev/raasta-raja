@@ -23,7 +23,7 @@ func _end() -> void:
 	await ticks(3)
 
 func test_round_trip_over_the_river() -> void:
-	for kind in ["auto", "bike", "car"]:
+	for kind in ["auto", "bike", "car", "erick"]:
 		await _begin(); await main.start(kind)
 		_put(_spot("nehru", 120.0, 1.0)); await ticks(40)
 		var pilot := Autopilot.new(); add_child(pilot); pilot.begin(main)
@@ -31,7 +31,7 @@ func test_round_trip_over_the_river() -> void:
 		var high := 0.0; var gap := 0.0; var t := 0; var took: Array = []
 		for g: Vector3 in goals:
 			pilot.set_goal(g); var t0 := t
-			while t - t0 < 60 * 200:
+			while t - t0 < 60 * (200 if kind != "erick" else 330):
 				await get_tree().physics_frame
 				t += 1
 				var p: Vector3 = main.vehicle.global_position

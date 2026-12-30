@@ -53,3 +53,16 @@ func test_step_is_remembered() -> void:
 	_feed(g, 29.0, 11.0); check(g.steady, "settled"); g.reset("1 0.1"); check(g.steady and g.step == 1, "that is remembered too")
 	g.reset("2 0.1"); check(not g.steady, "fresh"); equal(g.step, 0, "another preset starts fresh"); g.reset("1 0.2"); equal(g.step, 0, "another version starts fresh")
 	g.enabled = false; g.reset("1 0.1"); equal(g.step, 0, "switched off means the full preset"); g.free(); DirAccess.remove_absolute(PATH)
+## The tablet photo of 0.9.0: step 6 at a steady 30, 713 lines, no shadows, but the chip needed only 22.8 of 33 ms.
+func test_room_to_spare_brings_the_picture_back() -> void:
+	var g := QualityGovernor.new(); g.steady = true; g.step = 6; for i in 6: g._burned[i] = true
+	var cost := func() -> float: return 10.0 + 12.8 * pow(g.lines(1, 1600.0) / 712.9, 2.0) + (3.5 if g.step < 6 else 0.0)
+	near(cost.call(), 22.8, 0.05, "as on the tablet")
+	for i in 12: g.gpu_ms = cost.call(); _feed(g, 30.0 if cost.call() < 33.0 else 26.0, 20.0)
+	check(g.step <= 4, "shadows and sharper lines are back, step %d" % g.step); check(cost.call() < 33.0, "and it still holds 30: %.1f ms" % cost.call()); check(g.level(1) == 1, "shadows")
+	var stays := g.step; for i in 10: g.gpu_ms = cost.call(); _feed(g, 30.0, 20.0)
+	equal(g.step, stays, "and rests there"); g.free()
+func test_a_step_that_fails_is_tried_twice_at_most() -> void:
+	var g := QualityGovernor.new(); g.steady = true; g.step = 6; g.gpu_ms = 20.0; var n := [0]; g.step_changed.connect(func(_s: int) -> void: n[0] += 1)
+	for i in 300: _feed(g, 30.0 if g.step >= 6 else 24.0, 2.0)
+	equal([g.step, n[0]], [6, 4], "two tries, two ways back"); g.free()

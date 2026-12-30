@@ -42,6 +42,8 @@ func setup(p_kind: String, world: CityWorld, lights: bool) -> void:
 		_light = OmniLight3D.new(); _light.position.y = size.y + 0.5; _light.omni_range = 11.0; _light.shadow_enabled = false; add_child(_light)
 	obstacle.hw = size.x * 0.5; obstacle.hl = size.z * 0.5; obstacle.owner = self
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	var dark := MeshInstance3D.new(); var m := ArrayMesh.new(); ShadeCard.add_to(m, AABB(Vector3(-size.x * 0.46, 0, -size.z * 0.48), Vector3(size.x * 0.92, size.y, size.z * 0.96)))
+	dark.mesh = m; dark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(dark)
 
 
 func _dress() -> void:

@@ -12,7 +12,7 @@ Everything is recorded beforehand on a normal computer, offline and free. The ga
 | `hear.py` | The speech recognition check |
 | `cast_check.py` | One sentence with every voice, for trying a new voice |
 | `make_street.py` | Sirens, crash, glass, skid, crowd murmur, radio (`siren_*`, `crowd_murmur` are seamless loops) |
-| `make_meme_music.py` | Meme music: eight stings and three background loops in `game/assets/audio/meme/`, and `meme.json` (which event plays what). Own melodies, written as scale steps |
+| `make_meme_band.py` | Meme music with recorded instruments (free sound font and CC0 samples, see the head of the file): 15 stings and five songs in `game/assets/audio/meme/`, and `meme.json` (which event plays what). Own melodies, written as scale steps |
 | `make_comic.py` | The comic effects `game/assets/audio/comic_*.ogg`, computed, no samples |
 
 ## Set up once (about 1.5 GB, folder in `BHOPU_TTS`, default `/home/claude/tts`)
@@ -32,7 +32,7 @@ Everything is recorded beforehand on a normal computer, offline and free. The ga
     $P make_voice.py encode      # compress again from the masters, BHOPU_KBPS=24
     # quicker: two processes, then one `pack`
     BHOPU_SHARDS=2 BHOPU_SHARD=0 $P make_voice.py & BHOPU_SHARDS=2 BHOPU_SHARD=1 $P make_voice.py; wait; $P make_voice.py pack
-    $P make_comic.py && $P make_street.py && $P make_meme_music.py
+    $P make_comic.py && $P make_street.py && $P make_meme_band.py
 
 `BHOPU_THREADS=2` uses two cores. Masters, log and `report.json` (worst clip first) are in `BHOPU_VOICE_WORK` (default `/home/claude/tts/work`).
 After a change let Godot import the new files once (`godot --headless --import`).

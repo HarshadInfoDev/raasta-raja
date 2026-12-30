@@ -28,7 +28,8 @@ Status words: `todo`, `doing`, `done`, `blocked`. Done means it was run and chec
 - [x] Twelve realistic people, new pedestrian behaviour
 - [x] Garage: fuel, service, upgrades, paint; fines
 - [x] Special wishes, driver levels, hints for the first ride
-- [ ] More vehicles, charging
+- [x] Battery rickshaw with charging
+- [ ] More vehicles
 - [ ] More passenger moods and dialogue
 
 ## Phase 3: breadth
@@ -37,6 +38,9 @@ Status words: `todo`, `doing`, `done`, `blocked`. Done means it was run and chec
 - [x] Sights of Ahmedabad (own designs), kites, speed test page
 - [x] Old city of Ahmedabad from OpenStreetMap: 15 streets, Teen Darwaja, Sidi Saiyyed, Bhadra, bus stand
 - [x] Quality control: steady 30 with the full picture instead of a spoiled 60
+- [x] New glass HUD, seven views, second signal heads across the junction, signal countdown
+- [x] Meme music with recorded instruments: 15 stings, 5 songs
+- [x] Ground shadows on every quality step; quality climbs back when there is room
 - [ ] Manek Chowk, Khanpur (next map addition)
 - [ ] Fleet, events, photo mode
 

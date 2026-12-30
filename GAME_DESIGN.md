@@ -113,7 +113,7 @@ Each wheel casts a ray, solves spring and damper force, then produces grip from 
 ### Controls, camera and haptics
 
 - Buttons, on-screen wheel, or tilt; sensitivity, dead zone and assists adjustable for each.
-- Cinemachine chase, first-person and pickup cameras. Field of view grows with speed. Shake is subtle and can be turned off.
+- Seven views for every vehicle (`ChaseCamera`): chase, wide, driver, dashboard, bonnet, cinema, free look. A tap changes, holding the button opens the choice; views glide. One finger on the road looks round, two change the distance. Distance, lens and shake are settings.
 - Haptics through a small native layer: Android vibration effects and iOS Core Haptics. Separate patterns for engine start, braking, pothole, speed breaker, collision, ride accepted and payment. The iOS half needs a Mac and an iPhone to test.
 
 ## 6. Ahmedabad map
@@ -166,7 +166,7 @@ OSM extract -> clean and validate -> road graph (lanes, one-ways, signals, U-tur
 
 ## 10. Interface
 
-- **Driving HUD:** speed, next turn, distance, fare, indicators, horn. Nothing else by default.
+- **Driving HUD:** the picture between 20 and 80 % of the width and 16 and 56 % of the height belongs to the road (`test_glass.gd`). On top only a slim strip: turn, next signal with countdown, three keys. Below: steering, round street map, digital instrument (speed, limit, fuel or battery, fare), pedals, horn, lamps. Tablets draw it smaller.
 - **In-game phone:** Home, Requests, Navigation, Earnings, Garage, Missions, Profile, Settings. It opens over the world and slows the game to a safe pause when parked.
 - Minimum touch target 48 dp, safe-area aware, contrast at least 4.5:1, left-handed layout, text size option, colour-blind safe route colours.
 - English, Gujarati and Hindi from the first screen, never added later.

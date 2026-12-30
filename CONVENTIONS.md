@@ -54,7 +54,7 @@ Auto: wheelbase 2.0 m, rear track 1.15 m, wheel radius 0.23 m, overall about 2.6
 - `signal state_changed(state: int, ride: Ride)`; `class_name Ride`: passenger name, mood, rating, pickup and drop stop dictionaries, distance_m, fare estimate, final `FareBreakdown`, otp, payment_mode, driver_rating.
 - `class_name Wallet` (paise ledger), `class_name SaveStore`.
 
-**ui/** `ui/hud.tscn` (`class_name Hud extends CanvasLayer`): `func bind(vehicle: RideVehicle, rides: RideManager, world: Node) -> void`, exposes `var driver_input: DriverInput` filled by touch controls and keyboard. Text through `tr()` with `ui/strings.csv` (keys, en, gu, hi).
+**ui/** `ui/hud.tscn` (`class_name Hud extends CanvasLayer`): `func bind(vehicle: RideVehicle, rides: RideManager, world: Node) -> void`, exposes `var driver_input: DriverInput` filled by touch controls and keyboard. Everything lives in `_root`, which is scaled by `UiKit.zoom` (tablets, setting `hud_size`): positions in HUD code are in its units, safe margins too. Nothing may enter the road window of `test_glass.gd`, and `test_signal_view.gd` must stay at 100 %. Text through `tr()` with `ui/strings.csv` (keys, en, gu, hi).
 
 **audio/** `class_name VehicleAudio extends Node3D`: `func bind(v: RideVehicle, kind: String) -> void`; `class_name CityAmbience extends Node`. Sounds synthesised by `tools/make_audio.py`, saved as mono 22 or 44 kHz WAV in `assets/audio/`.
 

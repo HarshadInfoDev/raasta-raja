@@ -89,7 +89,8 @@ func bind(main: Node) -> void:
 	if settings == null: settings = UiSettings.shared()
 	if bank == null: bank = VoiceBank.shared()
 	var own: Object = main.get(&"vehicle")
-	bank.left_out = PETROL_LINES if own != null and own.get(&"spec") != null and own.get(&"spec").electric else PackedStringArray()
+	var made: Object = own.get(&"spec") if own != null else null
+	bank.left_out = PETROL_LINES if made != null and made.get(&"electric") == true else PackedStringArray()
 	for b: StringName in [SoundBank.BUS_VOICE, SoundBank.BUS_COMIC, SoundBank.BUS_CITY, SoundBank.BUS_VEHICLE]: SoundBank.bus(b)
 	_duckers = [SoundBank.ducker(SoundBank.BUS_CITY), SoundBank.ducker(SoundBank.BUS_VEHICLE)]
 	for i in SPEAKERS:
