@@ -60,6 +60,8 @@ class Obstacle:
 	var hw: float
 	var hl: float
 	var owner: Object
+	var soon := false               ## not there yet: where the player will be in a moment
+	var now := Vector3.ZERO         ## where he is meanwhile
 ## A vehicle with right of way. Others pull to the left and let it by.
 class Siren:
 	var pos: Vector3
@@ -179,7 +181,7 @@ func _obstacles(dt: float) -> void:
 		elif _last_player != Vector3.INF: o.vel = (p - _last_player) / dt
 		_last_player = p; _obs.append(o)
 		if o.vel.length() > 2.0:       # also where the player will be in a moment
-			var f := Obstacle.new(); f.pos = p + o.vel * 0.7; f.vel = o.vel; f.hw = o.hw; f.hl = o.hl; f.owner = player; _obs.append(f)
+			var f := Obstacle.new(); f.pos = p + o.vel * 0.7; f.vel = o.vel; f.hw = o.hw; f.hl = o.hl; f.owner = player; f.now = p; f.soon = true; _obs.append(f)
 	for c in cows:
 		var o := Obstacle.new(); o.pos = c.pos; o.hw = 0.5; o.hl = 1.2; o.owner = c; _obs.append(o)
 	_obs.append_array(marks)
@@ -226,6 +228,9 @@ func _look(a: Agent) -> void:
 	a.lat_goal = a.lat_home; var by_player := false
 	for o in _obs:
 		if o.owner == a: continue
+		## Where the player will be matters to whoever he comes towards or crosses, never to somebody he is catching up
+		## with: that one would stop dead right in front of him.
+		if o.soon and (o.now - a.xf.origin).dot(a.xf.basis.z) > 0.0 and o.vel.dot(a.xf.basis.z) < -0.7 * o.vel.length(): continue
 		var dx := o.pos - a.xf.origin
 		if dx.length_squared() > LOOK * LOOK or dx.dot(a.xf.basis.z) > a.length + 5.0: continue
 		var base := 0.0; var sg := a.seg; var q := sg.project(o.pos, a.s if not sg.is_conn else -1.0)
@@ -472,6 +477,10 @@ func _spawn(at: Vector3) -> bool:
 		if (u.seg == lane or u.ghost == lane) and absf(u.s - s) < (u.length + spec[0]) * 0.5 + 8.0: return false
 		if u.xf.origin.distance_to(p) < 9.0: return false
 	for c in cows: if c.pos.distance_to(p) < 9.0: return false
+	_add(kind, lane, s, at); return true
+
+func _add(kind: String, lane: RoadGraph.Seg, s: float, at: Vector3) -> Agent:
+	var spec: Array = KINDS[kind]
 	var a := Agent.new(); a.kind = kind; a.length = spec[0]; a.width = spec[1]; a.wb = spec[2]; a.accel = spec[4]; a.pace = spec[5] * _rng.randf_range(0.82, 1.08)
 	a.seg = lane; a.s = s; a.v = lane.limit * 0.6; a.conn = _choose(a, lane); a.think = _rng.randf_range(1.0, 5.0)
 	a.lat_home = _rng.randf_range(-0.75, 0.55) if kind in ["bike", "scooter"] else (_rng.randf_range(-0.30, 0.10) if kind == "auto" else _rng.randf_range(-0.08, 0.08))
@@ -479,7 +488,7 @@ func _spawn(at: Vector3) -> bool:
 	a.tint = TINTS[_rng.randi() % TINTS.size()]; a.slot = (_slots[kind] as Array).size(); _slots[kind].append(a); (_mm[kind] as MultiMesh).visible_instance_count = a.slot + 1
 	a.body = _body(kind, spec); _born += 1; a.odd = _born % 2 == 0; agents.append(a); _dress(a); _pose(a, at)
 	a.body.reset_physics_interpolation(); (_mm[kind] as MultiMesh).reset_instance_physics_interpolation(a.slot)
-	return true
+	return a
 
 func _body(kind: String, spec: Array) -> AnimatableBody3D:
 	if not (_pool[kind] as Array).is_empty(): return (_pool[kind] as Array).pop_back()

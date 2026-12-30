@@ -12,6 +12,7 @@ signal hit(kind: String, strength: float, at: Vector3)   ## for the sounds
 enum Stage {NONE, IMPACT, REACTION, CALLED, RESPONSE, ON_SCENE, CLEARING, OVER}
 
 const HEAR_M := 38.0
+const HELP_M := 65.0                               ## how far somebody runs to help when nobody else is there
 const LEAVE_M := 55.0
 const REPAIR_S := 10.0
 const MAX_S := 160.0
@@ -263,6 +264,17 @@ func _gather() -> void:
 					if here and not slots.is_empty():
 						var spot: Vector3 = _closest(slots, m.pos); slots.erase(spot)
 						a.go(spot, rng.randf_range(1.1, 2.0)).face(incident.at)
+	## Somebody lies there and everyone near is across the road: help comes running from further along.
+	if helpers == 0 and incident.severity >= 3 and not victims.is_empty():
+		var near: SceneActor = null
+		for a in people:
+			if a.role in ["curious", "filmer", "scared"] and (a.pos - incident.lane_point).dot(incident.left) > 0.0 and (near == null or a.pos.distance_to(incident.at) < near.pos.distance_to(incident.at)): near = a
+		if near != null: helpers = 1; near.role = "helper"; near.stop().act("shock", 0.6).go(_near_victim(1), SceneActor.RUN).face(victims[0].pos)
+		for g: CrowdField.Party in parties:
+			if helpers >= 2 or g.members[0].pos.distance_to(incident.at) > HELP_M: break
+			if not g.out_now or g.members[0].state in [CrowdField.State.SCENE, CrowdField.State.CROSS] or (g.members[0].pos - incident.lane_point).dot(incident.left) <= 0.0: continue
+			_world.crowd.take(g)
+			for m in g.members: helpers += 1; _add(m, "helper", rng.randf_range(0.2, 0.8)).go(_near_victim(helpers), SceneActor.RUN).face(victims[0].pos)
 	if not people.is_empty(): speaks.emit("acc_gasp", people[0])
 
 

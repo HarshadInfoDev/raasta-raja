@@ -119,6 +119,26 @@ func test_traffic_passes_a_player_parked_at_the_kerb() -> void:
 		equal(touched[0], 0, "vehicle frames touching a parked player at %s" % s.name_key); equal(r.hits, 0, "traffic hit itself: " + r.first); check(r.worst < 30.0, "stuck %.0f s behind a parked player at %s" % [r.worst, s.name_key])
 		w.set_player(null); me.free()
 
+## The player catches up with a vehicle from behind. It must drive on, not stop dead in front of him.
+func test_traffic_drives_on_when_the_player_comes_up_behind() -> void:
+	var w := world(); var t := w.traffic; w.set_physics_process(false); var worst := 0.0; var met := 0
+	var me := Mover.new(); add_child(me); w.set_player(me)
+	for lane: RoadGraph.Seg in w.graph.lanes:
+		if lane.length < 80.0: continue
+		me.position = lane.at(5.0) + Vector3(0, 0, 0); me.linear_velocity = Vector3.ZERO
+		while not t.agents.is_empty(): t._remove(t.agents.size() - 1)
+		t.set_limit(0.0); t._filled = true; var a := t._add("scooter", lane, 24.0, me.position)
+		met += 1; var s := 6.0
+		for i in 150:
+			w.graph.advance_signals(1.0 / 60.0)
+			s += 10.0 / 60.0; me.position = lane.at(s); me.linear_velocity = lane.dir(s) * 10.0
+			var v := a.v; t.tick(1.0 / 60.0)
+			if a.seg != lane or lane.stop_s - a.s < 22.0 or a.s - s < 2.0: break
+			worst = maxf(worst, v - a.v)
+	check(met >= 5, "only %d lanes tried" % met); check(worst < 0.4, "lost %.1f m/s in one step with the player behind" % worst)
+	w.set_player(null); me.free(); t.set_limit(1.0); w.set_physics_process(true)
+class Mover extends Node3D: var linear_velocity := Vector3.ZERO
+
 func test_beside_matches_at_and_dir() -> void:
 	for sg in world().graph.segs:
 		for i in 7:

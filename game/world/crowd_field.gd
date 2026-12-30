@@ -284,6 +284,8 @@ func tick(dt: float) -> void:
 			elif k.state != State.STAND or k.nr == 0: _step(k, h); if k.state <= State.TURN and k.v < 0.1: _part(k, h)
 		elif dx < FAR and dz < FAR:
 			if (i + _frame) & 3 == 0: _step(k, h * 4.0)
+		elif dx < FAR + 12.0 and dz < FAR + 12.0:      # about to be seen: time to stop walking through each other
+			if (i + _frame) & 7 == 0: _step(k, h * 8.0)
 		elif (i + _frame) & 15 == 0: _step_unseen(k, h * 16.0)
 		if k.twin == null and dx < FAR and dz < FAR:
 			k.phase += k.rate * h

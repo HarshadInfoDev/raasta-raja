@@ -66,7 +66,7 @@ func _physics_process(dt: float) -> void:
 	# give way to whatever stands in front, over the full width: a scooter at the side of the lane counts too
 	var space := v.get_world_3d().direct_space_state
 	blocked_by = ""
-	for side: float in [0.0, -0.5, 0.5]:
+	for side: float in [0.0, -0.25, 0.25, -0.5, 0.5]:      # closer together than a bike is wide
 		var from := pos + Vector3.UP * 0.6 + v.global_basis.x * side * (v.spec.hull_half_width_m * 2.0 + 0.2)
 		var q := PhysicsRayQueryParameters3D.create(from + fwd * 1.5, from + fwd * (3.5 + v.speed_mps * 1.3), 0b11010)
 		q.exclude = [v.get_rid()]
