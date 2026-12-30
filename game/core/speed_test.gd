@@ -7,8 +7,10 @@ extends Node
 signal finished(report: String)
 
 ## [name, what is off]. The first lap only lets the phone prepare its shaders and is not reported.
-const PHASES: Array[Array] = [["warm", ""], ["all", ""], ["no shadows", "shadows"], ["half pixels", "pixels"], ["no traffic", "traffic"], ["no people", "people"], ["no screens", "screens"], ["empty", "all"]]
-const SETTLE := 0.25              ## share of each phase that is not measured
+## The phone runs without a limit meanwhile, else it slows its graphics chip down and every number looks alike.
+## "now" is the picture as the game shows it at the moment, all others start from the full picture with shadows.
+const PHASES: Array[Array] = [["warm", ""], ["now", "now"], ["all", ""], ["no shadows", "shadows"], ["half pixels", "pixels"], ["no traffic", "traffic"], ["no people", "people"], ["no screens", "screens"], ["empty", "all"]]
+const SETTLE := 0.35              ## share of each phase that is not measured
 
 var seconds := 4.5                ## per phase
 var results: Array[Dictionary] = []
@@ -28,6 +30,7 @@ var _script := 0.0
 var _draws := 0
 var _tris := 0
 var _step := 0
+var _choice := ""               ## what the game does with the result
 var _enabled := true
 
 
@@ -77,7 +80,8 @@ func _next() -> void:
 
 func _switch(off: String) -> void:
 	var every := off == "all"
-	_main.apply_quality()
+	_main.governor.step = _step if off == "now" else 1
+	_main.apply_quality(); Engine.max_fps = 0
 	if off == "shadows" or every: _main.world.sky.set_shadow_quality(false, 32.0)
 	if off == "pixels" or every: get_viewport().scaling_3d_scale *= 0.5
 	_show(_main.world.traffic, not (off == "traffic" or every))
@@ -91,12 +95,25 @@ static func _show(n: Node3D, on: bool) -> void:
 
 
 func _finish() -> void:
-	_switch("")
+	_switch("now")
 	_main.vehicle.input = _input; _main.hud.controls.set_active(true)
 	if _was != null and is_instance_valid(_was): _was.make_current()
 	_main.governor.step = _step; _main.governor.enabled = _enabled; _main.apply_quality()
+	if _enabled: _choose()
 	_layer.visible = false
 	finished.emit(report())
+
+
+## The full picture was measured, so the game need not guess: the fastest pace that leaves a fifth of the time free.
+func _choose() -> void:
+	var g: QualityGovernor = _main.governor
+	for r in results:
+		if r.name != "all" or r.gpu <= 0.0 or _main.governor.target_fps <= QualityGovernor.STEADY_FPS: continue
+		for rate: float in g.rates:
+			var room := 800.0 / rate
+			if r.gpu > room or r.cpu + r.script > room or r.p95 > 1150.0 / rate: continue
+			g.settle(rate, 1); _choice = "set to %d FPS with shadows" % int(rate)
+			return
 
 
 func report() -> String:
@@ -107,4 +124,5 @@ func report() -> String:
 		"%d cores   %d MB used" % [OS.get_processor_count(), int(Performance.get_monitor(Performance.MEMORY_STATIC) + Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)) / 1048576], ""]
 	for r in results.slice(1):
 		out.append("%s:  %d FPS   %.0f ms, worst %.0f   code %.0f   draw %.0f   gpu %s   %d / %dk" % [r.name, roundi(r.fps), r.avg, r.p95, r.script, r.cpu, "%.0f" % r.gpu if r.gpu > 0.0 else "?", r.draws, r.tris / 1000])
+	if _choice != "": out.append_array(["", _choice])
 	return "\n".join(out)

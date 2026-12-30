@@ -173,6 +173,7 @@ func start(kind: String) -> void:
 	add_child(ambience)
 
 	governor = QualityGovernor.new()
+	governor.use_screen(DisplayServer.screen_get_refresh_rate())
 	add_child(governor)
 	governor.step_changed.connect(func(_s: int) -> void: apply_quality())
 	clock = ScriptClock.new(); add_child(clock)
@@ -185,7 +186,7 @@ func start(kind: String) -> void:
 	print("READY ", kind, " after ", Time.get_ticks_msec(), " ms")
 
 ## Once a second: tells the quality control how busy the graphics chip is. Test builds show it at the bottom: frame rate,
-## how many quality steps down (s = steady 30), height of the 3D picture, and per picture in milliseconds the game's own
+## how many quality steps down (/30 or /45 = the pace it has settled on), height of the 3D picture, and per picture in milliseconds the game's own
 ## code, the preparation of drawing and the graphics chip (? = this phone does not tell).
 func _measure_phone() -> void:
 	var layer := CanvasLayer.new()
@@ -209,7 +210,7 @@ func _measure_phone() -> void:
 		var gpu := RenderingServer.viewport_get_measured_render_time_gpu(rid)
 		governor.gpu_ms = gpu
 		if speed_test_runs(): return
-		label.text = "v%s  %d FPS  step %d%s  %d lines  code %.1f  draw %.1f  gpu %s ms" % [ProjectSettings.get_setting("application/config/version"), Engine.get_frames_per_second(), governor.step, "s" if governor.steady else "",
+		label.text = "v%s  %d FPS  step %d%s  %d lines  code %.1f  draw %.1f  gpu %s ms" % [ProjectSettings.get_setting("application/config/version"), Engine.get_frames_per_second(), governor.step, ("/%d" % int(governor.fps_cap())) if governor.steady else "",
 			roundi(get_window().size.y * get_viewport().scaling_3d_scale), clock.take(), cpu, ("%.1f" % gpu) if gpu > 0.0 else "?"])
 	add_child(timer)
 
