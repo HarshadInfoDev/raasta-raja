@@ -56,5 +56,8 @@ merge_dict('building_mix', x['building_mix'])
 merge_dict('place_texts', {k: dict(zip(('en', 'gu', 'hi'), t)) for k, t in x['texts'].items()})
 r = dict(x['river']); r['bridges'] = [{k: vec(v) for k, v in b.items()} for b in r['bridges']]
 merge_dict('river', r)
+text = 'monuments = Array[Dictionary](' + gd([{k: vec(v) if k != 'spots' else [V(q) for q in v] for k, v in m.items()} for m in x.get('monuments', [])]) + ')'
+if any(l.startswith('monuments = ') for l in lines): lines[field('monuments')] = text
+else: lines.insert(field('landmarks') + 1, text)
 open(path, 'w').write('\n'.join(lines))
 print('wrote', path)

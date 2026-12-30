@@ -30,6 +30,9 @@ extends Resource
 @export var building_mix: Dictionary = {}
 ## Hand-placed things: {type: tea_stall|bus_stop|temple|hoarding|cart|transformer|direction, road, at, side (-1 left, 1 right of path), ..}
 @export var landmarks: Array[Dictionary] = []
+## Public buildings and sights from MonumentKit, set down after everything else so nothing old moves:
+## {type, road, at, side, back, name_key} or {type, pos, yaw, name_key}, and {type: "kite_bridge", from, to}
+@export var monuments: Array[Dictionary] = []
 
 @export_group("Look")
 @export var wall_tints: PackedColorArray = []

@@ -51,6 +51,20 @@ func test_every_lane_reaches_every_other() -> void:
 func test_no_lane_ends_in_nothing() -> void:
 	for l in world().graph.lanes: check(not l.outs.is_empty(), "%s lane %d stops dead at %s" % [w_name(l.edge), l.index, l.end_node])
 
+func test_sights_stand_where_they_should() -> void:
+	var w := world(); var kinds := {}
+	for m in w.pack.monuments: kinds[m.type] = true
+	equal(kinds.keys(), ["library", "town_hall", "station", "water_tower", "gate", "kite_bridge", "kites"], "sights in the pack")
+	var near := 0
+	for m in w.pack.monuments:
+		if m.has("road"):
+			var loc := w.layout.locate(m.road, m.at); var p := (loc[0] as RoadLayout.Edge).off(loc[1], float(m.side) * ((loc[0] as RoadLayout.Edge).half + 12.0))
+			for l in w.builder.lots: if l.center.distance_to(p) < 14.0 and l.h >= 7.0 and l.half.x >= 5.0: near += 1; break
+	equal(near, 4, "each has its own ground")
+	equal(w.builder.signs.size(), 3, "names on three of them")
+	for s: Array in w.builder.signs: check((w.pack.place_texts[s[1]] as Dictionary).has("gu"), "a Gujarati name")
+	check(w.kites != null, "kites"); w.set_time(12.0); check(w.kites.visible, "by day"); w.set_time(22.0); check(not w.kites.visible, "not at night"); w.set_time(9.0)
+
 func test_junctions_leave_room_for_roads() -> void:
 	var worst := 0.0
 	for e in world().layout.edges:

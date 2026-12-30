@@ -105,15 +105,59 @@ func new_streets(full: RoadLayout, spots: Array) -> void:
 	area = Rect2(todo[0].pts[0], Vector2.ZERO) if not todo.is_empty() else Rect2()
 	for e in todo: for q in e.pts: area = area.expand(q)
 	area = area.grow(70.0)
+	monuments()
 	_signals(pack.nodes.keys().filter(func(n: String) -> bool: return pack.nodes[n].get("late_signal", false)))
 	make_stops(); buildings(); street(); median(spots)
 	for n: String in pack.nodes:
 		if pack.nodes[n].get("late", false): _green(pack.nodes[n].pos)
+	for q in lawns: _green(q, 4)
 	rng = own; kit.rng = own; props.rng = own
 
+var signs: Array = []              ## [Transform3D, name key, ink, metres per pixel]
+var kites: PackedVector3Array = []
+var lawns: Array[Vector2] = []
+var views: Array[Vector2] = []     ## no trees in front of these
+func _in_view(p: Vector2) -> bool:
+	for q in views: if p.distance_to(q) < 21.0: return true
+	return false
+
+func monuments() -> void:
+	var mk := MonumentKit.new()
+	for m in pack.monuments:
+		if m.type == "kite_bridge": _kite_bridge(mk, m.from, m.to); continue
+		if m.type == "kites": for q: Vector2 in m.spots: kites.append(Vector3(q.x, 0, q.y))
+		if m.type == "kites": continue
+		var t: Transform3D
+		if m.has("road"): var loc := lay.locate(m.road, m.at); t = front(loc[0], loc[1], m.side, m.get("back", 0.3), -0.1)
+		else: t = Transform3D(Basis(Vector3.UP, deg_to_rad(m.yaw)), Vector3(m.pos.x, -0.1, m.pos.y))
+		var s := mk.make(m.type)
+		if s == null: continue
+		var tl := t; tl.origin -= t.basis.x * s.size.x * 0.5
+		var l := lot_at(tl, s.size.x, -s.size.z, 0.0, s.size.y)
+		if not fits(l, 0.1, 0.0): push_error("No room for %s at %s" % [m.type, t.origin]); continue
+		claim(l); ch.fr3(t.origin).city.add(s.full, t); ch.fr3(t.origin).masses.add(s.plain, t)
+		for b: Array in s.blocks: ch.blocks.append([t * Transform3D(Basis.IDENTITY, b[0]), b[1]])
+		for q: Array in s.lamps: lamps.append([t * (q[0] as Vector3), q[1], q[2]])
+		if m.get("open", false): views.append(l.center + Vector2(t.basis.z.x, t.basis.z.z) * 14.0)
+		if m.get("lawn", false): lawns.append(l.center)
+		if m.has("name_key"):
+			_near_places.append([Vector2(t.origin.x, t.origin.z), m.name_key])
+			if s.sign_at != Vector3.ZERO: signs.append([t * Transform3D(Basis.IDENTITY, s.sign_at), m.name_key, s.sign_ink, s.sign_px, s.two_lines])
+
+## A footbridge across the river in a gentle bow. To look at: its ends are closed by the railing of the promenade.
+func _kite_bridge(mk: MonumentKit, a: Vector2, b: Vector2) -> void:
+	var n := maxi(4, roundi(a.distance_to(b) / 12.0)); var bow := RoadLayout.right((b - a).normalized()) * 9.0
+	var at := func(u: float) -> Vector3: var p := a.lerp(b, u) + bow * sin(u * PI); return Vector3(p.x, 1.1 + 1.6 * sin(u * PI), p.y)
+	for i in n:
+		var p: Vector3 = at.call(float(i) / n); var q: Vector3 = at.call(float(i + 1) / n); var x := (q - p).normalized(); var z := x.cross(Vector3.UP).normalized()
+		var bay := mk.kite_bay(p.distance_to(q), sin((i + 0.5) / n * PI), i); var t := Transform3D(Basis(x, z.cross(x), z), p)
+		ch.fr3((p + q) * 0.5).city.add(bay, t); ch.fr3((p + q) * 0.5).masses.add(bay, t)
+		if i % 4 == 2:
+			for s: float in [-1.0, 1.0]: ch.fr3(p).city.tube(Vector3(p.x, float(pack.river.water_y) - 1.0, p.z) + z * s * 1.4, p + z * s * 2.4 - Vector3.UP * 0.4, 0.45, 0.35, 8, Color(0.9, 0.9, 0.88), MeshBuf.CONCRETE)
+
 ## A small park round a corner where nothing else stands: grass wherever there is room, trees and flowers on it.
-func _green(at: Vector2) -> void:
-	const CELL := 7.0; const N := 8
+func _green(at: Vector2, N := 8) -> void:
+	const CELL := 7.0
 	for i in range(-N, N):
 		for k in range(-N, N):
 			var q := at + Vector2(i, k) * CELL; var c := q + Vector2.ONE * CELL * 0.5
@@ -122,7 +166,7 @@ func _green(at: Vector2) -> void:
 			if not fits(l, 0.0, 0.4): continue
 			_flat([q, q + Vector2(CELL, 0), q + Vector2.ONE * CELL, q + Vector2(0, CELL)], -0.1, MeshBuf.lay(GRASS * rng.randf_range(0.94, 1.06), MeshBuf.DIRT), 0.33)
 			var spot := c + Vector2(rng.randf_range(-2.0, 2.0), rng.randf_range(-2.0, 2.0)); var g := Vector3(spot.x, -0.12, spot.y)
-			if rng.randf() < 0.34: _tree(["neem", "neem", "peepal", "palm", "ashoka"][rng.randi() % 5], g)
+			if rng.randf() < 0.34 and not _in_view(c): _tree(["neem", "neem", "peepal", "palm", "ashoka"][rng.randi() % 5], g)
 			elif rng.randf() < 0.4: _shrubs(Transform3D(Basis(Vector3.UP, rng.randf() * TAU), g), 4)
 
 # ---- lots ----

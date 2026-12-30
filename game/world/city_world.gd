@@ -56,6 +56,7 @@ func build(p: CityPack, seed: int) -> void:
 	builder.old_town(layout, roads.median_spots)
 	if layout.has_late: builder.new_streets(layout, roads.late_spots)
 	if p.river.get("far_land", false): _far_railing(roads)
+	_name_boards()
 	t = _lap("buildings", t)
 	if OS.is_debug_build(): _count(ch); layout_print = _fingerprint(ch)
 	_make_materials(); _make_meshes(ch); _make_water(); _make_ropes(); _make_beams(); _make_signals()
@@ -70,6 +71,17 @@ func build(p: CityPack, seed: int) -> void:
 	set_quality(quality); set_time(p.start_hour)
 	t = _lap("life", t)
 	build_ms["total"] = Time.get_ticks_msec() - t0
+
+var kites: KiteField
+## Names on public buildings, in Gujarati and English, and the kites over the river.
+func _name_boards() -> void:
+	if not builder.kites.is_empty(): kites = KiteField.new(); add_child(kites); kites.setup(builder.kites, 14)
+	if builder.signs.is_empty(): return
+	var f := (load("res://assets/fonts/mukta-vaani-gujarati-700.ttf") as FontFile).duplicate() as FontFile; f.fallbacks = [load("res://assets/fonts/mukta-vaani-latin-700.ttf")]
+	for s: Array in builder.signs:
+		var l := Label3D.new(); var names: Dictionary = pack.place_texts[s[1]]
+		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED; l.text = ("%s\n%s" if s[4] else "%s  ·  %s") % [names.get("gu", names.en), (names.en as String).to_upper()]; l.font = f; l.font_size = 72; l.line_spacing = -26.0; l.outline_size = 0
+		l.pixel_size = s[3]; l.modulate = s[2]; l.visibility_range_end = 75.0; l.alpha_cut = Label3D.ALPHA_CUT_DISCARD; l.double_sided = false; l.transform = s[0]; add_child(l)
 
 ## The same embankment on the far side as on this one, between and beside the bridges.
 func _far_railing(roads: RoadMesher) -> void:
@@ -150,6 +162,7 @@ func _look_again() -> void:
 func _refresh_sky() -> void:
 	sky.apply(_hour, _rain)
 	is_night = sky.night > 0.5
+	if kites != null: kites.set_weather(sky.night, _rain)
 	(_mats.leaf as ShaderMaterial).set_shader_parameter("wind", 1.0 + _rain * 1.5)
 	traffic.set_density(pack.traffic_at(_hour) * (1.0 - 0.25 * _rain)); crowd.set_density(pack.traffic_at(_hour) * (1.0 - 0.7 * _rain))
 	_update_beams(); _update_mirror()

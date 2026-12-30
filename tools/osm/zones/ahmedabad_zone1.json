@@ -1246,6 +1246,16 @@
     "Riverfront Road, East",
     "રિવરફ્રન્ટ રોડ, પૂર્વ",
     "रिवरफ्रंट रोड, पूर्व"
+   ],
+   "PLACE_LIBRARY": [
+    "City Library",
+    "શહેર પુસ્તકાલય",
+    "शहर पुस्तकालय"
+   ],
+   "PLACE_OLD_GATE": [
+    "Old City Gate",
+    "જૂનો દરવાજો",
+    "पुराना दरवाज़ा"
    ]
   },
   "river": {
@@ -1269,6 +1279,173 @@
      "road": "nehru_bridge"
     }
    ]
-  }
+  },
+  "monuments": [
+   {
+    "type": "library",
+    "road": "ashram",
+    "at": 836.0,
+    "side": 1.0,
+    "back": 2.0,
+    "name_key": "PLACE_LIBRARY",
+    "lawn": true
+   },
+   {
+    "type": "town_hall",
+    "road": "ashram",
+    "at": 888.0,
+    "side": 1.0,
+    "back": 2.0,
+    "name_key": "PLACE_TOWN_HALL",
+    "lawn": true
+   },
+   {
+    "type": "station",
+    "road": "station_side",
+    "at": 22.0,
+    "side": -1.0,
+    "back": 1.0,
+    "name_key": "PLACE_GANDHIGRAM",
+    "lawn": true
+   },
+   {
+    "type": "water_tower",
+    "road": "station_side",
+    "at": 196.0,
+    "side": 1.0,
+    "back": 2.0,
+    "lawn": true
+   },
+   {
+    "type": "gate",
+    "pos": [
+     650.0,
+     -64.0
+    ],
+    "yaw": -62.0,
+    "name_key": "PLACE_OLD_GATE",
+    "open": true
+   },
+   {
+    "type": "kite_bridge",
+    "from": [
+     432.0,
+     517.0
+    ],
+    "to": [
+     694.0,
+     517.0
+    ]
+   },
+   {
+    "type": "kites",
+    "spots": [
+     [
+      340,
+      -250
+     ],
+     [
+      352,
+      -150
+     ],
+     [
+      372,
+      -90
+     ],
+     [
+      392,
+      20
+     ],
+     [
+      398,
+      90
+     ],
+     [
+      405,
+      150
+     ],
+     [
+      412,
+      230
+     ],
+     [
+      420,
+      300
+     ],
+     [
+      428,
+      360
+     ],
+     [
+      440,
+      470
+     ],
+     [
+      500,
+      200
+     ],
+     [
+      520,
+      330
+     ],
+     [
+      540,
+      60
+     ],
+     [
+      560,
+      480
+     ],
+     [
+      650,
+      -90
+     ],
+     [
+      640,
+      -20
+     ],
+     [
+      660,
+      60
+     ],
+     [
+      676,
+      150
+     ],
+     [
+      690,
+      240
+     ],
+     [
+      700,
+      320
+     ],
+     [
+      715,
+      400
+     ],
+     [
+      725,
+      470
+     ],
+     [
+      610,
+      380
+     ],
+     [
+      600,
+      130
+     ],
+     [
+      470,
+      -40
+     ],
+     [
+      455,
+      420
+     ]
+    ]
+   }
+  ]
  }
 }
