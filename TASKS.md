@@ -34,6 +34,7 @@ Status words: `todo`, `doing`, `done`, `blocked`. Done means it was run and chec
 ## Phase 3: breadth
 - [x] Second city pack, proves the multi-city design
 - [x] Bridges with height, east riverside road
+- [x] Sights of Ahmedabad (own designs), kites, speed test page
 - [ ] Fleet, events, photo mode
 
 ## Phase 4: release

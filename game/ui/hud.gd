@@ -5,6 +5,7 @@ extends CanvasLayer
 
 signal camera_changed(mode: int)
 signal exit_to_title
+signal speed_test           ## the player wants to know how fast this phone is
 signal paused_changed(paused: bool)
 signal rerouted             ## the driver has left the route and a new one was made
 
@@ -82,6 +83,9 @@ func _ready() -> void:
 	pause_menu.exit_pressed.connect(func() -> void:
 		set_paused(false)
 		exit_to_title.emit())
+	pause_menu.test_pressed.connect(func() -> void:
+		set_paused(false)
+		speed_test.emit())
 	controls.camera_requested.connect(toggle_camera)
 	controls.pause_requested.connect(set_paused.bind(true))
 	controls.horn_changed.connect(func(on: bool) -> void: Bus.horn_pressed.emit(on))
@@ -330,6 +334,7 @@ func set_paused(on: bool) -> void:
 	get_tree().paused = on
 	pause_menu.visible = on
 	pause_menu.exit.visible = not exit_to_title.get_connections().is_empty()
+	pause_menu.test.visible = not speed_test.get_connections().is_empty() and _rides != null and _rides.ride == null
 	controls.set_active(not on and not phone.visible)
 	paused_changed.emit(on)
 

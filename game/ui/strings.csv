@@ -243,3 +243,8 @@ ui_first_pickup,"Follow the arrow. Stop beside the passenger.","તીર પ્
 ui_first_otp,"Type the code the passenger tells you.","પેસેન્જર કહે તે કોડ લખો.","सवारी जो कोड बताए वह लिखिए।"
 ui_first_drive,"Keep left, stop at red, go easy over bumps.","ડાબી બાજુ ચલાવો, લાલ પર ઊભા રહો, ખાડામાં ધીમે.","बाएँ चलिए, लाल पर रुकिए, गड्ढों में धीरे।"
 ui_first_bye,"First ride done! Fuel, upgrades and goals are on the phone.","પહેલી રાઇડ પૂરી! બળતણ, સુધારા અને લક્ષ્ય ફોનમાં છે.","पहली राइड पूरी! ईंधन, सुधार और लक्ष्य फ़ोन में हैं।"
+ui_speed_test,Speed test,સ્પીડ ટેસ્ટ,स्पीड टेस्ट
+ui_speed_send,"Send a screenshot of this page to the maker of the game.","આ પાનાનો સ્ક્રીનશોટ ગેમ બનાવનારને મોકલો.","इस पेज का स्क्रीनशॉट गेम बनाने वाले को भेजें।"
+ui_speed_copy,Copy,કોપી કરો,कॉपी करें
+ui_speed_copied,Copied,કોપી થઈ ગયું,कॉपी हो गया
+ui_speed_close,Close,બંધ કરો,बंद करें

@@ -4,8 +4,10 @@ extends Control
 
 signal resumed
 signal exit_pressed
+signal test_pressed
 var resume: KitButton
 var exit: KitButton
+var test: KitButton
 var settings_view := SettingsView.new()
 var _panel := Panel.new()
 var _band := KiteBand.new()
@@ -31,6 +33,9 @@ func _ready() -> void:
 	_left.add_theme_constant_override("separation", 16)
 	_left.add_child(resume)
 	_left.add_child(exit)
+	test = KitButton.make("ui_speed_test", "QuietButton")
+	test.pressed.connect(func() -> void: test_pressed.emit())
+	_left.add_child(test)
 	_panel.add_child(_left)
 	_panel.add_child(settings_view)
 	resized.connect(_layout)

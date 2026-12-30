@@ -106,6 +106,7 @@ func start(kind: String) -> void:
 	hud = (load("res://ui/hud.tscn") as PackedScene).instantiate()
 	add_child(hud)
 	hud.exit_to_title.connect(_leave)
+	hud.speed_test.connect(_speed_test)
 	hud.camera_changed.connect(_on_camera)
 	hud.bind(vehicle, rides, world)
 
@@ -285,6 +286,19 @@ func _rescue(dt: float) -> void:
 	var at: Vector3 = lane["point"]
 	vehicle.teleport(Transform3D(Basis.looking_at(lane["direction"], Vector3.UP), at + Vector3.UP * 0.1))
 	camera.snap()
+
+## Measures this phone and shows the result on one page.
+func _speed_test() -> void:
+	if rides.ride != null or has_node("SpeedTest"): return
+	var was_online := rides.state != RideManager.State.OFFLINE
+	rides.go_offline()
+	var t := SpeedTest.new(); t.name = "SpeedTest"; add_child(t)
+	t.finished.connect(func(report: String) -> void:
+		print(report)
+		t.queue_free()
+		add_child(SpeedCard.new(report))
+		if was_online: rides.go_online())
+	t.begin(self)
 
 func _leave() -> void:
 	rides.save_now()
